@@ -1,0 +1,55 @@
+name: ontology-ci
+
+on:
+  pull_request:
+    paths:
+      - "ontology/**"
+      - "ddl/**"
+      - "scripts/**"
+      - ".github/workflows/ontology-ci.yml"
+  push:
+    branches-ignore: ["main"]
+    paths:
+      - "ontology/**"
+      - "ddl/**"
+      - "scripts/**"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java (HermiT reasoner)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install owlready2 pyshacl rdflib
+
+      - name: Reasoner + SHACL validation (strict)
+        run: python scripts/validate_ontology.py --strict
+
+      - name: Regenerate DQ / lineage / glossary from the ontology
+        if: ${{ hashFiles('ontology/generators/gen_*.py') != '' }}
+        run: |
+          for g in ontology/generators/gen_*.py; do
+            echo "Running $g"
+            python "$g" || { echo "::error::$g failed"; exit 1; }
+          done
+
+      - name: Fail if generated artifacts are stale
+        if: ${{ hashFiles('ontology/generators/gen_*.py') != '' }}
+        run: |
+          git diff --exit-code -- ontology/dq ontology/lineage ontology/glossary \
+            || { echo "::error::Generated DQ/lineage/glossary are stale. Re-run the generators and commit them — they must be derived from the ontology, not hand-edited."; exit 1; }
