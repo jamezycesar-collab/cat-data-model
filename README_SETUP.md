@@ -1,9 +1,9 @@
 # Claude Code setup for the CAT ontology build
 
-Drop these files into the **root of `cat-pretrade-data-model`** so the layout becomes:
+Drop these files into the **root of `cat-data-model`** so the layout becomes:
 
 ```
-cat-pretrade-data-model/
+cat-data-model/
 ├── CLAUDE.md                              # standing project memory (auto-loaded each session)
 ├── .claude/
 │   ├── settings.json                      # registers the push gate hook
