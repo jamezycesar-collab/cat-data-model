@@ -2,789 +2,158 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased] - Tier 18.4: Mapping CSV ROW_MISMATCH polish (post-audit followup #4, FINAL)
-
-### Milestone
-
-**This sub-tier closes the last item on the post-audit followup list.** With this PR merged, all four post-Tier-17.5 followups are complete:
-- ✅ #1 Validator regex hardening (Tier 18.1, PR #24)
-- ✅ #2 Empty allowlist housekeeping + guardrails README (Tier 18.2, PR #25)
-- ✅ #3 Multi-leg Fabric Lakehouse Gold variant (Tier 18.3, PR #26)
-- ✅ #4 Mapping CSV section/row polish (this sub-tier)
-
-The cat-data-model is now in a fully steady-state.
+## [Unreleased] - Tier 18.4: mapping CSV row-reference polish
 
 ### Changed
 
-- `ddl/gold/06_cat_field_mapping.csv` - corrected 12 row-number references on `fact_multileg_option_events` rows where the PDF-verified row number differs from the row originally claimed in the mapping CSV. All 12 corrections were identified during Tier 17.0's PDF verification pass (recorded in `TIER_17_VERIFICATION.csv`) and deferred to optional polish per the Tier 17.5 CHANGELOG.
+- `ddl/gold/06_cat_field_mapping.csv`: corrected 12 row-number references on `fact_multileg_option_events` rows where the row in the mapping CSV was off by 1-6 compared to the spec PDF. All 12 are in sections 5.2.2, 5.2.6, and 5.2.7. Examples: `sender_imid` from row 14 to row 13, `paired_order_id` from row 34 to row 28, `cancel_qty` from row 13 to row 12.
 
-### Corrections applied
-
-All in `fact_multileg_option_events`. Format: `column: §section old_row → new_row`.
-
-In §5.2.2 (Multi-Leg Order Route Event field table — row numbering differs slightly from equity §4.3):
-
-| Column | Old row | New row (PDF-verified, page) |
-|---|---|---|
-| `sender_imid` | 14 | 13 (p 291) |
-| `destination` | 15 | 14 (p 291) |
-| `destination_type` | 16 | 15 (p 291) |
-| `routed_order_id` | 17 | 16 (p 291) |
-| `session` | 18 | 17 (p 291) |
-| `route_rejected_flag` | 27 | 26 (p 292) |
-| `exch_origin_code` | 28 | 27 (p 292) |
-| `paired_order_id` | 34 | 28 (p 292) |
-
-In §5.2.6 (Multi-Leg Order Modified field table):
-
-| Column | Old row | New row |
-|---|---|---|
-| `prior_order_id` | 10 | 9 (p 324) |
-| `initiator` | 22 | 21 (p 325) |
-| `leaves_qty` | 27 | 25 (p 325) |
-
-In §5.2.7 (Multi-Leg Order Cancelled field table):
-
-| Column | Old row | New row |
-|---|---|---|
-| `cancel_qty` | 13 | 12 (p 331) |
-
-### Why
-
-Cosmetic accuracy. These row numbers describe where each field appears in the multi-leg field-table rendering of CAT IM v4.1.0r15. The PDF verifier (`verify_cat_im_v3.py`) caught the off-by-one or off-by-multi-row discrepancies during Tier 17.0's comprehensive verification pass. The Tier 17.5 CHANGELOG explicitly deferred the polish: *"These references can be polished in an optional future tier (proposed Tier 18) without affecting DDL correctness or audit closure."*
-
-### Why this is the polish-stop point
-
-10 SECTION_MISMATCH cases identified in Tier 17.0 remain **intentionally unmodified**. They represent legitimate alternative references between:
-- Multi-leg event usage sites (§5.2.x sections) — where the field appears in a specific multi-leg event's field table
-- Single-leg canonical definition sites (§5.1.x sections) — where the field is first defined for option events
-
-Both reference styles are spec-supported. The mapping CSV's current §5.2.x style is meaningful in the multi-leg context and was preserved as a design decision.
-
-### Verification
-
-- All 8 guardrails pass.
-- 10/10 regression tests in `test__ddl_parser.py` pass.
-- All 12 corrected rows now match the PDF spot-check exactly.
-
-### Coverage
-
-```
-Validators:                        8/8 pass
-Allowlisted backlog:               0  (audit closed in Tier 17.5)
-Field-mapping rows verified:     257  (unchanged)
-DDL files in parity scope:        23  (unchanged)
-Mapping CSV row corrections:      12  (this sub-tier)
-```
-
-### Post-followup state — STEADY
-
-All four post-audit followups are complete:
-
-| # | Item | PR |
-|---|---|---|
-| 1 | Validator regex hardening (balanced-paren `_ddl_parser.py`) | #24 |
-| 2 | Empty allowlist housekeeping + guardrails README | #25 |
-| 3 | Multi-leg Fabric Lakehouse Gold variant | #26 |
-| 4 | Mapping CSV ROW_MISMATCH polish | this PR |
-
-The repository is in a fully steady-state:
-- F3.1 phantom-table backlog: **0** (closed Tier 13-16)
-- F3.2 missing-column backlog: **0** (closed Tier 17.1-17.5)
-- Post-audit tooling debt: **0** (closed Tier 18.1-18.4)
-- All 8 guardrails passing with 0 allowlist exceptions on field-mapping
-- 4-dialect parity coverage for option and multi-leg Gold layers
-
-## [Unreleased] - Tier 18.3: Multi-leg Fabric Lakehouse Gold variant
+## [Unreleased] - Tier 18.3: multi-leg Fabric Lakehouse Gold variant
 
 ### Added
 
-- `ddl/multileg/05_multileg_gold_fabric_lakehouse.sql` (NEW) - the fourth-dialect variant of the multi-leg Gold layer. Brings multi-leg Gold to 4-dialect parity with the option Gold layout (Delta + Fabric Lakehouse + Fabric Warehouse + Hive).
+- `ddl/multileg/05_multileg_gold_fabric_lakehouse.sql`: fourth-dialect mirror of multi-leg Gold (`dim_multileg_strategy`, `fact_multileg_option_events`, `fact_multileg_option_legs`, and the `vw_multileg_option_lifecycle` view). Column lists match the existing Delta, Hive, and Fabric Warehouse variants exactly; no new parity-allowlist entries needed. Closes a pre-existing gap where `ddl/option/` had four dialects but `ddl/multileg/` only had three.
 
-  Contains:
-  - `gold.dim_multileg_strategy` (9 cols) - SCD2 dimension of known multi-leg strategies
-  - `gold.fact_multileg_option_events` (75 cols) - full post-Tier-17.5 column set including all CAT IM v4.1.0r15 §5.2 spec-mapping columns
-  - `gold.fact_multileg_option_legs` (15 cols) - per-leg detail with `leg_*_indicator`/`leg_ratio_quantity` canonical names (Tier 17.3 renames)
-  - `gold.vw_multileg_option_lifecycle` - consolidated lifecycle view (mirrors the Delta + Hive variants)
-  - `CHECK (cat_event_code IN (...))` and `CHECK (leg_count >= 2)` constraints (Fabric Lakehouse supports CHECK via Delta underlying)
-
-### Why
-
-Pre-existing dialect-coverage gap closed. `ddl/option/` had 4 dialects (Delta, Hive, Fabric Lakehouse, Fabric Warehouse) but `ddl/multileg/` only had 3 — Fabric Lakehouse was missing. The gap predated the Tier 13 audit closure work and was flagged as followup item #3 in Tier 17.5's CHANGELOG.
-
-Closing this aligns the multi-leg and option Gold layouts symmetrically and means a Microsoft Fabric Lakehouse deployment can now provision both option and multi-leg facts from this repo without manual translation.
-
-### Coverage
-
-```
-Validators:                        8/8 pass
-DDL files in parity scope:        23  (was 22; +05_multileg_gold_fabric_lakehouse.sql)
-Tables in 2+ dialects:            42  (unchanged - new file adds dialect for existing tables)
-New parity violations:             0
-Allowlisted parity diffs:         12  (unchanged - F5.1, F5.2, F5.3 backlog)
-Allowlisted field mapping rows:    0  (unchanged - audit closed in Tier 17.5)
-```
-
-### Verification
-
-- All 8 guardrails pass.
-- 10/10 regression tests in `test__ddl_parser.py` pass (new file parses cleanly via the Tier-18.1 balanced-paren parser).
-- Column-name set on `dim_multileg_strategy`, `fact_multileg_option_events`, and `fact_multileg_option_legs` matches the existing 3 dialects exactly - no new parity-allowlist entries required.
-
-### Open followups remaining
-
-| # | Item | Status |
-|---|---|---|
-| 1 | Validator regex hardening | ✅ Tier 18.1 |
-| 2 | Empty allowlist housekeeping (stub + README) | ✅ Tier 18.2 |
-| 3 | Multi-leg Fabric Lakehouse Gold variant | ✅ this sub-tier |
-| 4 | Mapping CSV section/row polish (22 cosmetic refs) | open |
-
-## [Unreleased] - Tier 18.2: Post-audit guardrails README
+## [Unreleased] - Tier 18.2: guardrails README
 
 ### Added
 
-- `guardrails/README.md` - maintainer-facing operational guide to the validator suite. Documents:
-  - The 8 validators (purpose, allowlist file, scope notes)
-  - The 4 allowlist CSV files and their post-audit state (1 file at 0 rows; 3 retaining intentional deferred items)
-  - The shared utilities (`_ddl_parser.py`, `test__ddl_parser.py`, `spec_pins.json`, `pre-commit`)
-  - How to add new allowlist entries if a future audit cycle uncovers gaps
-  - How to close an allowlisted gap (delete the row; validator verifies)
-  - The two failure modes the Tier 18.1 parser fixed (parens-in-comments, per-column `COMMENT 'string'`)
-  - Post-audit state and references to the institutional-knowledge documents (CHANGELOG, VERIFICATION_PROTOCOL, ROOT_CAUSE_AUDIT)
+- `guardrails/README.md`: maintainer-facing guide to the validator suite. Covers what each of the 8 validators does, the 4 allowlist CSVs and their current state, the shared `_ddl_parser.py` module, and how to add or close allowlist entries. Complements (does not replace) `VERIFICATION_PROTOCOL.md`.
 
-### Why
+## [Unreleased] - Tier 18.1: balanced-paren CREATE TABLE parser
 
-Post-audit housekeeping. With the F3.1/F3.2 backlog closed and the validator regex hardened, the guardrails suite is in a steady-state. Capturing the operational knowledge in a maintainer-facing README protects future readers from having to reconstruct the audit closure history from CHANGELOG entries scattered across Tiers 13-18.
+### Added
 
-Complements (rather than replaces) the existing `guardrails/VERIFICATION_PROTOCOL.md`, which is the policy document. The new README is the operational reference: what each validator does, how to interpret its output, and how to extend the suite.
+- `guardrails/_ddl_parser.py`: shared `find_create_tables()` function that walks DDL bodies with explicit paren-depth tracking. Skips string literals, quoted identifiers, and SQL line/block comments.
+- `guardrails/test__ddl_parser.py`: 10 regression tests covering the failure modes the new parser fixes.
 
 ### Changed
 
-- None. This is a pure docs addition.
+- `guardrails/validate_field_specifications.py` and `guardrails/validate_cross_dialect_parity.py` now use the shared parser instead of an in-file regex.
 
-### Verification
+### Fixed
 
-- All 8 guardrails still pass (no behavior change).
-- 10/10 regression tests in `test__ddl_parser.py` still pass.
-- Audit-tracked backlog (`known_field_mapping_gaps.csv`) remains at 0 rows.
+- Catastrophic backtracking when DDL comments contained parens (e.g. `-- legs[] array (row 32.n.X)` in `ddl/multileg/02_multileg_gold_delta.sql`).
+- Premature CREATE TABLE termination when a column declared `DECIMAL(38, 18) COMMENT 'string'` (the regex treated the column-level `COMMENT` as the table-level terminator, silently truncating column discovery).
 
-### Coverage
-
-```
-Validators:                        8/8 pass
-Python files in scope:            43  (unchanged)
-Markdown files in guardrails/:     2  (was 1; +README.md)
-Allowlisted backlog:               0  (audit closed in Tier 17.5)
-```
-
-### Open followups remaining
-
-| # | Item | Status |
-|---|---|---|
-| 1 | Validator regex hardening | ✅ Tier 18.1 |
-| 2 | Empty `known_field_mapping_gaps.csv` housekeeping | ✅ this sub-tier (kept as header-only stub; documented in README) |
-| 3 | Multi-leg Fabric Lakehouse Gold variant | open |
-| 4 | Mapping CSV section/row polish (22 cosmetic refs) | open |
-
-## [Unreleased] - Tier 18.1: Validator regex hardening (post-audit tooling debt)
+## [Unreleased] - Tier 17.5: fact_multileg_option_events columns (closes F3.2 backlog)
 
 ### Added
 
-- `guardrails/_ddl_parser.py` - shared `find_create_tables()` function that replaces the brittle `_CREATE_TABLE_RE` regex previously duplicated in `validate_field_specifications.py` and `validate_cross_dialect_parity.py`. Uses an explicit balanced-paren walker that:
-  - Tracks paren depth so nested `()` in type declarations (`DECIMAL(38, 18)`, `VARCHAR(64)`) and `CHECK` constraints can't fool the body terminator
-  - Skips SQL string literals (`'BUY','SELL'`) including `''` escaped quotes
-  - Skips identifier-quoted names (`"col)"`, `\`col)\``)
-  - Skips line comments (`-- text with (parens)`) and block comments (`/* ... */`)
-  - Returns the trailing keyword (USING / PARTITIONED / TBLPROPERTIES / etc.) for downstream consumers like the parity validator's `PARTITIONED BY` lookahead
-- `guardrails/test__ddl_parser.py` - 10 regression tests covering the failure modes observed during Tier 17 work:
-  - Per-column `COMMENT 'string'` after `DECIMAL(...)` (Tier 17.4 Hive incident)
-  - Parens inside `--` line comments (Tier 17.3 multi-leg legs incident)
-  - Multi-table files, nested CHECK with quoted strings, escaped quotes, unterminated tables, block comments, backtick and double-quoted identifiers
-  - End-to-end sanity on actual repo DDL files
+- 51 spec-mapping columns to `gold.fact_multileg_option_events` across the three multi-leg Gold dialects (Delta, Hive, Fabric Warehouse). Columns cover CAT IM v4.1.0r15 section 5.2 in four groups: order header (22 cols), routing (11), modify/cancel/parent linkage (8), and RFQ/RFE quote context (10).
 
 ### Changed
 
-- `guardrails/validate_field_specifications.py` - replaces `_CREATE_TABLE_RE.finditer(text)` with `find_create_tables(text)` from the shared parser. Behavior unchanged when DDL is well-formed; previously-broken edge cases now parse correctly.
-- `guardrails/validate_cross_dialect_parity.py` - same swap. The `PARTITIONED BY` post-lookahead now uses `body_end` from the parser instead of `m.start(3)` from the regex's keyword group.
+- `guardrails/known_field_mapping_gaps.csv`: 51 to 0 rows. The audit-tracked F3.2 missing-column backlog is closed. The file is now an empty header-only stub.
 
-### Why
-
-During Tier 17 work, two distinct failure modes of the previous regex were observed:
-
-**Tier 17.3 (multi-leg legs):** Comments containing parens (e.g. `-- the n index in legs[] array (row 32.n.X)`) caused the non-greedy `[^;]+?` body pattern to enter catastrophic backtracking. The regex silently failed to match the affected CREATE TABLE — the parity validator then reported the entire table as a phantom. Worked around at the time by stripping parens from comments.
-
-**Tier 17.4 (Hive `fact_option_order_events`):** Per-column `COMMENT 'string'` clauses caused the body terminator alternation `\s*(?:USING|PARTITIONED|...|COMMENT|...)` to misfire — the regex matched the `)` of `DECIMAL(38, 18)` followed by the column-level `COMMENT`, prematurely truncating column discovery. Worked around at the time by switching Hive to `-- ` line comments.
-
-Both workarounds were textual constraints on how comments could be written. This sub-tier removes those constraints by switching to a structural (paren-balanced) parser.
-
-### Verification
-
-- All 8 guardrails pass.
-- 10/10 regression tests in `guardrails/test__ddl_parser.py` pass.
-- End-to-end test confirms the actual repo files where the regex previously failed (`ddl/multileg/02_multileg_gold_delta.sql`, `ddl/option/04_option_gold_hive.sql`, etc.) now parse all 3 tables correctly.
-
-### Coverage
-
-```
-Validators:                        8/8 pass
-Python files in scope:            43  (was 41; +_ddl_parser.py + test__ddl_parser.py)
-Field-mapping rows verified:     257  (unchanged)
-Allowlisted backlog:               0  (audit closed in Tier 17.5)
-New parity violations:             0
-```
-
-### Impact on the audit-closed state
-
-None. The validators produce the same outputs (PASS, 0 errors) before and after this change. The hardening is purely defensive — future DDL edits that use parens-in-comments or per-column `COMMENT 'string'` clauses won't silently break the validators.
-
-### Open followups remaining (non-blocking, from post-audit list)
-
-1. ~~Validator regex hardening~~ ✅ (this sub-tier)
-2. Empty `known_field_mapping_gaps.csv` housekeeping (delete or keep as header-only stub)
-3. Multi-leg Fabric Lakehouse Gold variant (4-dialect parity for multileg)
-4. Mapping CSV section/row polish (22 cosmetic refs deferred from Tier 17.5)
-
-## [Unreleased] - Tier 17.5: F3.2 closure sub-tier 5 — fact_multileg_option_events (FINAL — audit backlog fully closed)
-
-### Milestone
-
-**This sub-tier closes the entire F3.2 audit backlog.** With this PR merged, `guardrails/known_field_mapping_gaps.csv` drops to 0 rows — meaning every field-mapping CSV row resolves in DDL across at least one dialect. The audit-tracked remediation arc that began with `AUDIT_2026_05_04.md` is complete.
+## [Unreleased] - Tier 17.4: fact_option_order_events columns
 
 ### Added
 
-- 51 spec-mapping columns to `gold.fact_multileg_option_events` across all three multileg-Gold dialects (no Fabric Lakehouse variant for multileg):
-  - `ddl/multileg/02_multileg_gold_delta.sql`
-  - `ddl/multileg/04_multileg_fabric_warehouse.sql`
-  - `ddl/multileg/06_multileg_gold_hive.sql`
-
-  **Largest single sub-tier in the F3.2 closure** — 51 columns covering CAT IM v4.1.0r15 section 5.2 (multi-leg/complex option order events). Columns grouped by purpose:
-  - Order header (§5.2.1): `underlying`, `order_key_date`, `cat_order_id`, `event_timestamp`, `manual_flag`, `manual_order_key_date`, `manual_order_id`, `electronic_dup_flag`, `electronic_timestamp`, `dept_type`, `price`, `quantity`, `min_qty`, `order_type`, `trading_session`, `firm_designated_id`, `account_holder_type`, `affiliate_flag`, `representative_ind`, `solicitation_flag`, `rfq_id`, `number_of_legs` (22 cols)
-  - Routing (§5.2.2 Multi-Leg Order Route, §5.2.3 Multi-Leg Order Accepted): `sender_imid`, `destination`, `destination_type`, `routed_order_id`, `session`, `route_rejected_flag`, `exch_origin_code`, `paired_order_id`, `receiver_imid`, `sender_type`, `originating_imid` (11 cols)
-  - Modify/cancel/parent linkage (§5.2.5.1, §5.2.6, §5.2.7): `prior_order_key_date`, `prior_order_id`, `parent_order_key_date`, `parent_order_id`, `initiator`, `leaves_qty`, `cancel_qty`, `request_timestamp` (8 cols)
-  - Quote context for RFQ/RFE (§5.2.8.1–§5.2.8.6 multi-leg quote events MLNQ/MLRQ/MLQS/MLQR/MLQC/MLQM): `quote_key_date`, `quote_id`, `bid_price`, `ask_price`, `bid_qty`, `ask_qty`, `routed_quote_id`, `quote_rejected_flag`, `prior_quote_key_date`, `prior_quote_id` (10 cols)
+- 30 spec-mapping columns to `gold.fact_option_order_events` across all four dialects. Covers CAT IM v4.1.0r15 sections 5.1.1 (New Option Order), 5.1.3 (Order Route), 5.1.4 (Order Accepted), 5.1.6.1 (Child Option Order), and 5.1.7 (Order Modified).
 
 ### Changed
 
-- `guardrails/known_field_mapping_gaps.csv`: 51 → **0** rows. **The file is now an empty header-only stub.**
+- `guardrails/known_field_mapping_gaps.csv`: 81 to 51 rows.
 
-### Why
+### Note
 
-Fifth and final sub-tier of WS2 F3.2 follow-on. Mirrors the equity `fact_order_events` (Tier 16, 59 cols) + `fact_quotes` (Tier 15, 31 cols) structures combined — multi-leg events carry both order-lifecycle fields and quote-context fields because the multi-leg quote events (MLNQ/MLRQ/MLQS/MLQR/MLQC/MLQM) share the same fact-table host as the multi-leg order events.
+The Hive variant uses `-- ` line comments rather than per-column `COMMENT 'string'` clauses to avoid a pre-existing parser issue in the field-spec validator. The issue is fixed properly in Tier 18.1.
 
-### Mapping CSV reference notes
-
-The earlier PDF verification (`TIER_17_VERIFICATION.csv`) flagged 22 rows in this host table with `SECTION_MISMATCH` or `ROW_MISMATCH` status. These were not corrected in this sub-tier — they represent valid alternative references:
-- **10 SECTION_MISMATCH cases:** Mapping CSV points to multi-leg usage site (§5.2.x); PDF verifier picked the canonical single-leg definition site (§5.1.x). Both refs are valid for spec navigation.
-- **12 ROW_MISMATCH cases:** Row numbers in supplement/sub-event field tables differ from parent event by 1-2 rows. Cosmetic.
-
-These references can be polished in an optional future tier (proposed Tier 18) without affecting DDL correctness or audit closure.
-
-### Spec verification source
-
-All 51 columns confirmed in CAT IM v4.1.0r15 PDF via `verify_cat_im_v3.py`. Full per-column results: `TIER_17_VERIFICATION.csv` (workspace folder, not committed).
-
-### Coverage — AUDIT CLOSED
-
-```
-Validators:                        8/8 pass
-known_field_mapping_gaps.csv:      0  (was 51; -51 fact_multileg_option_events rows)
-  - F3.1 phantom-table rows:       0  (cleared in Tier 13-16)
-  - F3.2 missing-column rows:      0  (cleared in Tier 17.1-17.5)
-DDL files in parity scope:        22  (unchanged)
-Tables in 2+ dialects:            42  (unchanged - same tables, new columns)
-New parity violations:             0
-AUDIT BACKLOG TOTAL:               0  (was 212 at start of remediation arc)
-```
-
-### F3.2 burndown — COMPLETE
-
-| Sub-tier | Host table | Cols | Allowlist | Status |
-|---|---|---|---|---|
-| Tier 17.1 | `fact_option_executions` | 3 | 92 → 89 | ✅ |
-| Tier 17.2 | `fact_option_allocations` | 3 | 89 → 86 | ✅ |
-| Tier 17.3 | `fact_multileg_option_legs` | 5 | 86 → 81 | ✅ |
-| Tier 17.4 | `fact_option_order_events` | 30 | 81 → 51 | ✅ |
-| **Tier 17.5 (this)** | `fact_multileg_option_events` | 51 | 51 → **0** | ✅ |
-| **F3.2 total** | — | **92** | **92 → 0** | **CLOSED** |
-
-### Audit remediation arc — full summary
-
-```
-Phase                     Tiers      Cols cleared from allowlist
-------------------------------------------------------------------
-WS2 phantom-table (F3.1)  13-16      120 cols across 4 facts
-F3.2 missing-column       17.1-17.5   92 cols across 5 facts
-------------------------------------------------------------------
-Total audit closure       Tiers 13-17.5    212 cols cleared (212 -> 0)
-```
-
-### Open followups (non-blocking, not part of this sub-tier)
-
-1. **Validator regex hardening** (tooling debt from the COMMENT-as-terminator incident in Tier 17.4) — `_CREATE_TABLE_RE` in `validate_field_specifications.py` and `validate_cross_dialect_parity.py` should treat `COMMENT` as terminator only when adjacent to the body close-paren, not inside a column declaration.
-2. **Empty `known_field_mapping_gaps.csv` housekeeping** — file is now header-only. Could be deleted entirely + the `load_known_gaps()` call removed from the validator, or kept as a stub for future audit cycles.
-3. **Multi-leg Fabric Lakehouse variant** — `ddl/multileg/` has 3 dialects vs `ddl/option/`'s 4. Adding `05_multileg_gold_fabric_lakehouse.sql` would bring multileg Gold to 4-dialect parity.
-4. **Mapping CSV polish** — apply the 22 SECTION_MISMATCH / ROW_MISMATCH refinements deferred from this sub-tier.
-
-## [Unreleased] - Tier 17.4: F3.2 closure sub-tier 4 — fact_option_order_events columns (30 cols)
+## [Unreleased] - Tier 17.3: fact_multileg_option_legs columns
 
 ### Added
 
-- 30 spec-mapping columns to `gold.fact_option_order_events` across all four dialects:
-  - `ddl/option/02_option_gold_delta.sql`
-  - `ddl/option/04_option_gold_hive.sql`
-  - `ddl/option/05_option_silver_fabric_lakehouse.sql`
-  - `ddl/option/06_option_fabric_warehouse.sql`
-
-  Largest single-sub-tier addition in the F3.2 follow-on. Columns grouped by purpose:
-  - Order key + timestamps (2): `order_key_date`, `event_timestamp`
-  - Manual event flags (5): `manual_flag`, `manual_order_key_date`, `manual_order_id`, `electronic_dup_flag`, `electronic_timestamp`
-  - Order metadata (6): `dept_type`, `min_qty`, `solicitation_flag`, `rfq_id`, `representative_ind`, `exch_origin_code`
-  - Party / account (3): `firm_designated_id`, `account_holder_type`, `affiliate_flag`
-  - Routing (11): `sender_imid`, `receiver_imid`, `sender_type`, `originating_imid`, `destination`, `destination_type`, `routed_order_id`, `session`, `route_rejected_flag`, `multi_leg_ind`, `paired_order_id`
-  - Modify / parent linkage (3): `prior_order_key_date`, `parent_order_key_date`, `request_timestamp`
-
-  Mirrors the equity `fact_order_events` structure introduced in Tier 16 (30 cols here is a subset of the 59 in the equity equivalent — option order events are a slight subset of equity order events).
+- 3 new columns to `gold.fact_multileg_option_legs` across the three multi-leg Gold dialects: `leg_ref_id`, `leg_symbol`, `leg_option_id` (CAT IM v4.1.0r15 section 5.2.1 rows 32.n.1, 32.n.2, 32.n.3 respectively).
 
 ### Changed
 
-- `guardrails/known_field_mapping_gaps.csv`: 81 → 51 rows (30 `fact_option_order_events` rows removed).
+- Renamed two legacy columns to match the canonical CAT IM names:
+  - `leg_open_close` to `leg_open_close_indicator` (section 5.2.1 row 32.n.4)
+  - `leg_ratio` to `leg_ratio_quantity` (section 5.2.1 row 32.n.6)
+  Renames are atomic with view updates in the same files (`vw_multileg_option_lifecycle` references the new names).
+- `guardrails/known_field_mapping_gaps.csv`: 86 to 81 rows.
 
-### Why
-
-Fourth sub-tier of WS2 F3.2 follow-on. All 30 columns passed PDF verification with `OK` status against CAT IM v4.1.0r15 sections 5.1.1 (New Option Order), 5.1.3 (Option Order Route), 5.1.4 (Option Order Accepted), 5.1.6.1 (Child Option Order), and 5.1.7 (Option Order Modified). No mapping CSV section-ref corrections needed.
-
-### Spec verification
-
-All 30 columns verified against PDF section 5.1.x (chapter 5 = options) via `verify_cat_im_v3.py`. Examples:
-- `order_key_date` → JSON `orderKeyDate`, §5.1.1 row 6 (page 248)
-- `event_timestamp` → JSON `eventTimestamp`, §5.1.1 row 9
-- `dept_type` → JSON `deptType`, §5.1.1 row 15
-- `destination` → JSON `destination`, §5.1.3 row 15
-- `parent_order_key_date` → JSON `parentOrderKeyDate`, §5.1.6.1 row 9
-
-Full per-column verification in `TIER_17_VERIFICATION.csv` (workspace folder).
-
-### Lesson learned (validator quirk)
-
-The validator's `_CREATE_TABLE_RE` includes `COMMENT` in its terminator alternation (matching SQL's table-level `COMMENT '...'` clause). When this sub-tier initially used per-column `COMMENT 'section ...'` documentation in the Hive variant, the regex misinterpreted the first column-level `COMMENT` appearing after a `DECIMAL(38, 18))` close-paren as the table-level terminator — silently truncating column discovery and triggering false `parity` errors.
-
-Workaround applied: Hive variant uses `-- section ...` line comments for spec references instead of inline `COMMENT 'string'`. Delta / Fabric Warehouse / Fabric Lakehouse variants use `-- section ...` end-of-line comments (their dialects don't conventionally use `COMMENT 'string'` for column docs anyway).
-
-Tracking as a tooling debt item: harden the validator regex to require column-list close-paren (full body close) before considering the COMMENT alternative as a body terminator.
-
-### Coverage
-
-```
-Validators:                        8/8 pass
-known_field_mapping_gaps.csv:     51  (was 81; -30 fact_option_order_events rows)
-  - F3.1 phantom-table rows:       0  (unchanged - cleared in Tier 13-16)
-  - F3.2 missing-column rows:     51  (was 81)
-DDL files in parity scope:        22  (unchanged)
-Tables in 2+ dialects:            42  (unchanged - same tables, new columns)
-New parity violations:             0
-```
-
-### F3.2 burndown progress
-
-| Sub-tier | Host table | Cols | Allowlist | Status |
-|---|---|---|---|---|
-| Tier 17.1 | `fact_option_executions` | 3 | 92 → 89 | ✅ |
-| Tier 17.2 | `fact_option_allocations` | 3 | 89 → 86 | ✅ |
-| Tier 17.3 | `fact_multileg_option_legs` | 5 | 86 → 81 | ✅ |
-| **Tier 17.4 (this)** | `fact_option_order_events` | 30 | 81 → 51 | ✅ |
-| Tier 17.5 | `fact_multileg_option_events` | 51 | 51 → 0 | next (final) |
-
-## [Unreleased] - Tier 17.3: F3.2 closure sub-tier 3 — fact_multileg_option_legs columns
+## [Unreleased] - Tier 17.2: fact_option_allocations columns
 
 ### Added
 
-- 3 new spec-mapping columns to `gold.fact_multileg_option_legs` across all three dialects (multileg Gold has no Fabric Lakehouse variant):
-  - `ddl/multileg/02_multileg_gold_delta.sql`
-  - `ddl/multileg/04_multileg_fabric_warehouse.sql`
-  - `ddl/multileg/06_multileg_gold_hive.sql`
-
-  Columns: `leg_ref_id` (STRING/VARCHAR(64), legRefID per CAT IM v4.1.0r15 §5.2.1 row 32.n.1), `leg_symbol` (STRING/VARCHAR(14), §5.2.1 row 32.n.2), `leg_option_id` (STRING/VARCHAR(22), §5.2.1 row 32.n.3). All three are leg-array-indexed (`legs[n].<field>` in the JSON submission).
+- 3 spec-mapping columns to `gold.fact_option_allocations` across all four dialects: `allocation_key_date` (CAT IM v4.1.0r15 section 5.1.13.1 row 6), `prior_allocation_key_date` (5.1.13.2 row 8), and `allocation_instruction_time` (5.1.13.1 row 24).
 
 ### Changed
 
-- Renamed 2 legacy column names to match the canonical CAT IM spec naming:
-  - `leg_open_close` → `leg_open_close_indicator` (matches §5.2.1 row 32.n.4 `openCloseIndicator`)
-  - `leg_ratio` → `leg_ratio_quantity` (matches §5.2.1 row 32.n.6 `legRatioQuantity`)
-- `gold.vw_multileg_option_lifecycle` view (in same files): updated to reference the renamed columns + added the 3 new leg columns to the SELECT list.
-- `guardrails/known_field_mapping_gaps.csv`: 86 → 81 rows (5 `fact_multileg_option_legs` rows removed).
+- `guardrails/known_field_mapping_gaps.csv`: 89 to 86 rows.
 
-### Why
-
-Third sub-tier of WS2 F3.2 follow-on. The mapping CSV's 6 leg-array columns (`leg_ref_id`, `leg_symbol`, `leg_option_id`, `leg_open_close_indicator`, `leg_side`, `leg_ratio_quantity`) didn't all exist in the DDL: 2 had legacy names (`leg_open_close`, `leg_ratio`) and 3 were genuinely missing. Renamed + added per CAT IM v4.1.0r15 §5.2.1's `legs[]` sub-table.
-
-### Spec verification
-
-All columns verified against PDF page 289 (MLNO §5.2.1 row 32.n.1–6) where the legs[] sub-table is documented:
-```
-32.n.1 legRefID Text(64) Unique identifier of the leg
-32.n.2 symbol Symbol The symbol of the stock for the leg
-32.n.3 optionID Text(22) The 21-character OSI Symbol of the option
-32.n.4 openCloseIndicator Choice Opens or closes a position
-32.n.5 side Choice Side of the leg
-32.n.6 legRatioQuantity Real Ratio of quantity for this individual leg
-```
-
-The earlier verifier's `JSON_FIELD_NOT_IN_PDF` flag on these columns was a regex false negative — the spec uses the multi-leg leg-indexed row format `"32.n.N"` that the verifier's `^\d+ <field>` row-prefix regex didn't catch.
-
-### Coverage
-
-```
-Validators:                        8/8 pass
-known_field_mapping_gaps.csv:     81  (was 86; -5 fact_multileg_option_legs rows)
-  - F3.1 phantom-table rows:       0  (unchanged - cleared in Tier 13-16)
-  - F3.2 missing-column rows:     81  (was 86)
-DDL files in parity scope:        22  (unchanged)
-Tables in 2+ dialects:            42  (unchanged - same tables, new columns)
-New parity violations:             0
-```
-
-### F3.2 burndown progress
-
-| Sub-tier | Host table | Cols | Allowlist | Status |
-|---|---|---|---|---|
-| Tier 17.1 | `fact_option_executions` | 3 | 92 → 89 | ✅ |
-| Tier 17.2 | `fact_option_allocations` | 3 | 89 → 86 | ✅ |
-| **Tier 17.3 (this)** | `fact_multileg_option_legs` | 5 | 86 → 81 | ✅ |
-| Tier 17.4 | `fact_option_order_events` | 30 | 81 → 51 | next |
-| Tier 17.5 | `fact_multileg_option_events` | 51 | 51 → 0 | queued |
-
-### Note on column-rename backwards compatibility
-
-The renames `leg_open_close` → `leg_open_close_indicator` and `leg_ratio` → `leg_ratio_quantity` affect only `gold.fact_multileg_option_legs` and its consuming view `gold.vw_multileg_option_lifecycle` (both updated in the same files). Silver-layer tables continue to use the original names; their Silver→Gold pipeline mappings handle the rename. No external consumers identified — this is fresh Gold-layer DDL prior to deployment.
-
-## [Unreleased] - Tier 17.2: F3.2 closure sub-tier 2 — fact_option_allocations columns
+## [Unreleased] - Tier 17.1: fact_option_executions columns
 
 ### Added
 
-- 3 spec-mapping columns to `gold.fact_option_allocations` across all four dialects:
-  - `ddl/option/02_option_gold_delta.sql`
-  - `ddl/option/04_option_gold_hive.sql`
-  - `ddl/option/05_option_silver_fabric_lakehouse.sql`
-  - `ddl/option/06_option_fabric_warehouse.sql`
-
-  Columns: `allocation_key_date` (TIMESTAMP NOT NULL, CAT IM v4.1.0r15 §5.1.13.1 row 6 — MOPA/MOAA), `prior_allocation_key_date` (TIMESTAMP nullable, §5.1.13.2 row 8 — MOAA), `allocation_instruction_time` (TIMESTAMP nullable, §5.1.13.1 row 24 — MOPA/MOAA). Mirrors the equity-side `fact_allocations` layout introduced in Tier 14.
+- 3 spec-mapping columns to `gold.fact_option_executions` across all four dialects: `trade_key_date` (CAT IM v4.1.0r15 section 5.1.11 row 6, MOOT), `fill_key_date` (section 5.1.12.1 row 6, MOOF/MOOFS), and `prior_fill_key_date` (section 5.1.12.3 row 9, MOFA).
 
 ### Changed
 
-- `guardrails/known_field_mapping_gaps.csv`: 89 → 86 rows (3 `fact_option_allocations` rows removed).
+- `ddl/gold/06_cat_field_mapping.csv`: corrected two section references after PDF verification. `fill_key_date` from section 5.1.13.1 to 5.1.12.1; `prior_fill_key_date` from section 5.1.14 to 5.1.12.3.
+- `guardrails/known_field_mapping_gaps.csv`: 92 to 89 rows.
 
-### Why
+### Fixed
 
-Second sub-tier of WS2 F3.2 follow-on. Three columns total, all natural-key timestamps and operational time stamps grouped with their existing identifier counterparts (`allocation_id`, `prior_allocation_id`, and `cancel_flag` / `cancel_timestamp` respectively).
+- Removed leftover stash-pop merge-conflict markers from CHANGELOG.md that were inadvertently committed with PR #18.
 
-### Spec verification
+## [Unreleased] - Tier 15 (note): fact_quotes shipped with PR #16
 
-All 3 mapping CSV section references confirmed correct via direct PDF inspection (no mapping CSV fixes needed for this sub-tier — the earlier verifier `SECTION_MISMATCH` flag on `allocation_key_date` was a boundary artifact at the §5.1.13 → §5.1.13.1 page transition):
+The `fact_quotes` DDL and the 31 allowlist deletions intended for Tier 15 were physically committed in PR #16 (the Tier 14 branch) because the Tier 14 push script staged the same file list as the planned Tier 15 push, and the working tree carried both tiers' edits at the time. The standalone Tier 15 branch was empty and has been deleted. PR #16 contains both `fact_allocations` (Tier 14) and `fact_quotes` (Tier 15).
 
-- `allocation_key_date` → JSON `allocationKeyDate`, PDF §5.1.13.1 row 6, page 277
-- `prior_allocation_key_date` → JSON `priorAllocationKeyDate`, PDF §5.1.13.2 row 8, page 280
-- `allocation_instruction_time` → JSON `allocationInstructionTime`, PDF §5.1.13.1 row 24, page 278
-
-### Coverage
-
-```
-Validators:                        8/8 pass
-known_field_mapping_gaps.csv:     86  (was 89; -3 fact_option_allocations rows)
-  - F3.1 phantom-table rows:       0  (unchanged - cleared in Tier 13-16)
-  - F3.2 missing-column rows:     86  (was 89)
-DDL files in parity scope:        22  (unchanged)
-Tables in 2+ dialects:            42  (unchanged - same tables, new columns)
-New parity violations:             0
-```
-
-### F3.2 burndown progress
-
-| Sub-tier | Host table | Cols | Allowlist | Status |
-|---|---|---|---|---|
-| Tier 17.1 | `fact_option_executions` | 3 | 92 → 89 | ✅ |
-| **Tier 17.2 (this)** | `fact_option_allocations` | 3 | 89 → 86 | ✅ |
-| Tier 17.3 | `fact_multileg_option_legs` | 5 | 86 → 81 | next |
-| Tier 17.4 | `fact_option_order_events` | 30 | 81 → 51 | queued |
-| Tier 17.5 | `fact_multileg_option_events` | 51 | 51 → 0 | queued |
-
-## [Unreleased] - Tier 17.1: F3.2 closure sub-tier 1 — fact_option_executions columns
+## [Unreleased] - Tier 16: fact_order_events DDL
 
 ### Added
 
-- 3 spec-mapping columns to `gold.fact_option_executions` across all four dialects:
-  - `ddl/option/02_option_gold_delta.sql`
-  - `ddl/option/04_option_gold_hive.sql`
-  - `ddl/option/05_option_silver_fabric_lakehouse.sql`
-  - `ddl/option/06_option_fabric_warehouse.sql`
-
-  Columns: `trade_key_date` (TIMESTAMP, CAT IM v4.1.0r15 §5.1.11 row 6 — MOOT), `fill_key_date` (TIMESTAMP, §5.1.12.1 row 6 — MOOF/MOOFS), `prior_fill_key_date` (TIMESTAMP, §5.1.12.3 row 9 — MOFA). All three are natural-key timestamps grouped with the existing `trade_id` / `fulfillment_id` / `prior_fulfillment_id` identifiers.
+- `gold.fact_order_events` across the four equity Gold dialect files (`ddl/equity/02_equity_gold_delta.sql`, `04_equity_gold_hive.sql`, `05_equity_gold_fabric_lakehouse.sql`, `06_equity_gold_fabric_warehouse.sql`). 72 columns covering 24 equity order event codes (CAT IM v4.1.0r15 sections 4.1, 4.2, 4.3 routing family, 4.4, 4.5 internal-route family, 4.6 child-order family, 4.7 modified family, 4.8, 4.9 cancel family, 4.14). Trade events (MEOT/MEOTS, sections 4.11.1 and 4.11.2) intentionally excluded; they live on `fact_execution_events`.
+- Two CHECK constraints: `event_type_code IN (...)` for the 24 order codes, and `action_type IN ('NEW','FRC','RPR')` for the section 4.1 action discriminator.
 
 ### Changed
 
-- `ddl/gold/06_cat_field_mapping.csv`:
-  - `fact_option_executions.fill_key_date`: corrected section reference from §5.1.13.1 → §5.1.12.1 (PDF verification confirmed the field is in Option Order Fulfillment Event, not Option Post-Trade Allocation).
-  - `fact_option_executions.prior_fill_key_date`: corrected section reference from §5.1.14 → §5.1.12.3 (Option Order Fulfillment Amendment Event, not Option Order Effective Event).
-- `guardrails/known_field_mapping_gaps.csv`: 92 → 89 rows (3 `fact_option_executions` rows removed).
-- `CHANGELOG.md`: removed leftover stash-pop merge conflict markers (Tier 15 banner + Tier 16 entry both legitimate; markers were committed by accident with PR #18).
+- `guardrails/known_field_mapping_gaps.csv`: 151 to 92 rows. All 120 F3.1 phantom-table rows are cleared after this tier.
+- `guardrails/validate_check_constraints.py`: registered `event_type_code` (mapping to `cat_im_event_types.csv`, same target as `cat_event_code`) and `action_type` (added to `KNOWN_UNMAPPED_COLUMNS` since the NEW/FRC/RPR set has no separate primary-source CSV).
 
-### Why
+Replaces the legacy `fact_cat_order_events` (which compressed 59 spec fields into ~12 generic columns; only 7 overlapped).
 
-First sub-tier of WS2 phantom-table backlog's F3.2 follow-on (the 92 remaining missing-column rows after the WS2 phantom-table burndown completed in Tier 16). Each F3.2 sub-tier adds the absent columns to its host fact table's existing `CREATE TABLE` body across all available dialects, then removes the corresponding allowlist rows. Mapping CSV section corrections are pinned to the same PR for atomicity.
-
-Started with `fact_option_executions` because it's the smallest (3 cols) — establishes the pattern for the larger sub-tiers (17.2 / 17.3 / 17.4 / 17.5).
-
-### Spec verification
-
-All 3 columns verified against CAT IM v4.1.0r15 PDF using `verify_cat_im_v3.py`:
-- `trade_key_date` → JSON `tradeKeyDate`, PDF §5.1.11 row 6, page 268
-- `fill_key_date` → JSON `fillKeyDate`, PDF §5.1.12.1 row 6, page 271
-- `prior_fill_key_date` → JSON `priorFillKeyDate`, PDF §5.1.12.3 row 9, page 276
-
-### Coverage
-
-```
-Validators:                        8/8 pass
-known_field_mapping_gaps.csv:     89  (was 92; -3 fact_option_executions rows)
-  - F3.1 phantom-table rows:       0  (unchanged - cleared in Tier 13-16)
-  - F3.2 missing-column rows:     89  (was 92)
-DDL files in parity scope:        22  (unchanged)
-Tables in 2+ dialects:            42  (unchanged - same tables, new columns)
-New parity violations:             0
-```
-
-### F3.2 burndown progress
-
-| Sub-tier | Host table | Cols | Allowlist | Status |
-|---|---|---|---|---|
-| **Tier 17.1 (this)** | `fact_option_executions` | 3 | 92 → 89 | ✅ |
-| Tier 17.2 | `fact_option_allocations` | 3 | 89 → 86 | next |
-| Tier 17.3 | `fact_multileg_option_legs` | 5 | 86 → 81 | queued |
-| Tier 17.4 | `fact_option_order_events` | 30 | 81 → 51 | queued |
-| Tier 17.5 | `fact_multileg_option_events` | 51 | 51 → 0 | queued |
-
-## [Unreleased] - Tier 15 (post-hoc): fact_quotes shipped with PR #16
-
-> The `fact_quotes` DDL and 31 corresponding allowlist deletions were physically
-> committed in PR #16 (the Tier 14 branch) because the Tier 14 push script
-> staged the same file list as the planned Tier 15 push, and the working tree
-> carried both tiers' edits at the time of execution. The standalone Tier 15
-> branch was empty and has been deleted. The merge commit `b9f5d8c` (PR #16)
-> physically contains both `fact_allocations` (Tier 14) and `fact_quotes`
-> (Tier 15). This banner records the bundle for audit-trail completeness.
-## [Unreleased] - Tier 16: WS2 burndown sub-tier 4 — fact_order_events DDL (final WS2 sub-tier)
+## [Unreleased] - Tier 15: fact_quotes DDL
 
 ### Added
 
-- `gold.fact_order_events` across all four dialects (appended to existing Tier-13/14/15 `ddl/equity/` files):
-  - `ddl/equity/02_equity_gold_delta.sql`
-  - `ddl/equity/04_equity_gold_hive.sql`
-  - `ddl/equity/05_equity_gold_fabric_lakehouse.sql`
-  - `ddl/equity/06_equity_gold_fabric_warehouse.sql`
-
-  Largest fact table in the equity Gold layer: 72 columns total (59 spec + 9 framework + 4 lineage). PK + FK + two CHECK constraints:
-  - `event_type_code IN (24 codes)` — CAT IM v4.1.0r15 sections 4.1 New Order, 4.2 New Order Supplement, 4.3 Order Route family (MEOR/MEORS/MEMR/MEMRS/MECR/MECRS), 4.4 Order Accepted, 4.5 Internal Route family (MEIR/MEIM/MEIC/MEIMR/MEICR), 4.6 Child Order family (MECO/MECOM/MECOC), 4.7 Order Modified family (MEOM/MEOMS/MEOMR), 4.8 Order Adjusted (MEOJ), 4.9 Order Cancelled family (MEOC/MEOCR), 4.14 Order Effective (MEOE). Trade events (MEOT/MEOTS) intentionally excluded — they live on `fact_execution_events`.
-  - `action_type IN ('NEW', 'FRC', 'RPR')` — Section 4.1 row 1 firm-initiated correction vs error repair.
-
-  Replaces the legacy `fact_cat_order_events` (which compressed 59 spec fields into ~12 generic columns, only 7 overlapping).
+- `gold.fact_quotes` across the four equity Gold dialect files. 40 columns covering 8 equity quote event codes (CAT IM v4.1.0r15 sections 4.10.1 through 4.10.8: MENQ, MENQS, MERQ, MERQS, MEQR, MEQC, MEQM, MEQS).
 
 ### Changed
 
-- `guardrails/known_field_mapping_gaps.csv` - 151 → 92 rows. **All 120 F3.1 phantom-table rows are now cleared.** Only F3.2 missing-column rows (92) remain.
-- `guardrails/validate_check_constraints.py`:
-  - Added `event_type_code` → `primary-sources/cat_im_event_types.csv` mapping (same target as `cat_event_code`; equity order tables use the column name from the field mapping CSV).
-  - Added `action_type` to `KNOWN_UNMAPPED_COLUMNS` (CAT IM §4.1 row 1 fixed 3-value enum: NEW/FRC/RPR — no separate primary-source CSV).
+- `guardrails/known_field_mapping_gaps.csv`: 182 to 151 rows.
 
-### Why
+Replaces the legacy `fact_cat_quotes` (which covered only MEQR/MEQS with 2/31 column overlap).
 
-Final sub-tier of WS2 phantom-table burndown. `fact_order_events` was the largest phantom (59 mapping cols). Same Option B pattern: build the new spec-faithful design rather than retrofitting the legacy `fact_cat_order_events`. The legacy table flattened the entire order lifecycle into compact generic columns; the new `fact_order_events` keeps each spec field as a discrete column for spec-fidelity, downstream queries, and CAT JSON submission file generation.
-
-### Schema
-
-`fact_order_events` (72 columns):
-- `order_event_sk` BIGINT IDENTITY (PK)
-- `event_dts` / `event_date` (timestamps; partition key in non-Delta dialects)
-- 5 dim FKs: `date_sk`, `instrument_sk`, `party_sk`, `venue_sk` (nullable), `event_type_sk`
-- `action_type` (CHECK ⊂ {`NEW`, `FRC`, `RPR`})
-- `event_type_code` (CHECK ⊂ 24 equity order codes)
-- 57 other spec mapping columns (firm/error/CAT identifiers, order key/timestamps, side/price/quantity, manual-event flags, parent/child linkage, RFQ linkage, NBBO snapshot, BFMM/short-sale flag, routing destination/session/ISO indicator, paired order, quote-context refs)
-- 4 lineage cols
-
-### Coverage
-
-```
-Validators:                        8/8 pass
-known_field_mapping_gaps.csv:     92  (was 151)
-  - F3.1 phantom-table rows:       0  (was 120; -120 across Tiers 13-16)
-  - F3.2 missing-column rows:     92  (unchanged - next workstream target)
-DDL files in parity scope:        22  (unchanged - fact_order_events appended to existing equity/ files)
-Tables in 2+ dialects:            42  (was 41)
-New parity violations:             0
-SQL CHECK constraints validated:  74  (was 71; +3 = action_type x 3 dialects with constraint syntax)
-```
-
-### WS2 burndown — COMPLETE
-
-| Sub-tier | Phantom | Cols | Allowlist | Status |
-|---|---|---|---|---|
-| Tier 13 | `fact_execution_events` | 11 | 212 → 201 | ✅ |
-| Tier 14 | `fact_allocations` | 19 | 201 → 182 | ✅ |
-| Tier 15 | `fact_quotes` | 31 | 182 → 151 | ✅ (shipped with PR #16) |
-| **Tier 16 (this)** | `fact_order_events` | 59 | 151 → 92 | ✅ |
-| **Phantom-table total** | — | **120** | **212 → 92 (only F3.2 left)** | ✅ |
-
-### Next workstream
-
-F3.2 missing-column closure (~92 rows): add the absent columns to their host tables (mostly `fact_cat_order_events`, `fact_cat_quotes`, etc.). Will be sequenced as Tier 17.
-
-## [Unreleased] - Tier 15: WS2 burndown sub-tier 3 — fact_quotes DDL
+## [Unreleased] - Tier 14: fact_allocations DDL
 
 ### Added
 
-- `gold.fact_quotes` across all four dialects (appended to existing Tier-13/14 `ddl/equity/` files):
-  - `ddl/equity/02_equity_gold_delta.sql`
-  - `ddl/equity/04_equity_gold_hive.sql`
-  - `ddl/equity/05_equity_gold_fabric_lakehouse.sql`
-  - `ddl/equity/06_equity_gold_fabric_warehouse.sql`
-
-  PK + FK + CHECK constraint on `cat_event_code` accepting `MENQ`, `MENQS`, `MERQ`, `MERQS`, `MEQR`, `MEQC`, `MEQM`, `MEQS` (CAT IM v4.1.0r15 sections 4.10.1 New Quote, 4.10.2 New Quote Supplement, 4.10.3 Routed Quote, 4.10.4 Routed Quote Supplement, 4.10.5 Quote Received, 4.10.6 Quote Cancelled, 4.10.7 Quote Modified, 4.10.8 Quote Status). Eight distinct equity quote event codes — the broadest CHECK constraint added so far. Replaces the legacy `fact_cat_quotes` (which covered only MEQR/MEQS with 2/31 column overlap).
+- `gold.fact_allocations` across the four equity Gold dialect files. 28 columns for the MEPA (New Allocation) and MEAA (Allocation Amendment) events (CAT IM v4.1.0r15 sections 4.13.1 and 4.13.2). Structure mirrors `fact_option_allocations`.
 
 ### Changed
 
-- `guardrails/known_field_mapping_gaps.csv` - 182 → 151 rows (31 `fact_quotes` rows removed; columns now resolve in DDL).
+- `guardrails/known_field_mapping_gaps.csv`: 201 to 182 rows.
 
-### Why
+Some field-mapping rows list `cat_event_codes` as `MEPA,MEAA,MOPA,MOAA` mixing equity and option allocation codes. The CHECK constraint correctly limits `fact_allocations` to equity codes (MEPA, MEAA); the option codes are already handled by `fact_option_allocations`.
 
-Third sub-tier of WS2 phantom-table burndown. `fact_quotes` was the next-largest phantom (31 mapping cols vs Tier 14's 19). Same Option B pattern: build the new spec-faithful design rather than retrofitting the legacy `fact_cat_quotes`. The legacy table targeted only MEQR/MEQS and carried compact derived columns (`quote_status`, `quote_type`, `quote_expiry_timestamp`) that don't appear in the spec mapping; the new `fact_quotes` covers all eight quote event codes with the actual spec fields (`quote_id`, `quote_key_date`, `bid_price`/`ask_price`, RFQ-only relative pricing, ADF-only aggregated orders, IDQS-only quote-wanted, etc.).
-
-### Schema
-
-`fact_quotes` (40 columns total: 9 framework + 31 spec):
-- `quote_event_sk` BIGINT IDENTITY (PK)
-- `event_dts` / `event_date` (timestamps; partition key in non-Delta dialects)
-- 5 dim FKs: `date_sk`, `instrument_sk`, `party_sk`, `venue_sk` (nullable), `event_type_sk`
-- `cat_event_code` (CHECK ⊂ {`MENQ`, `MENQS`, `MERQ`, `MERQS`, `MEQR`, `MEQC`, `MEQM`, `MEQS`})
-- 31 spec mapping columns (quote IDs, prior quote refs, received/routed quote refs, bid/ask pricing & size, RFQ-only relative pricing & duration, ADF-only aggregated orders, IDQS-only quote-wanted, IMID routing fields, MEQC initiator, MEQS market-participant status, RFQ ID, originating IMID)
-- 4 lineage cols
-
-### Coverage
-
-```
-Validators:                        8/8 pass
-known_field_mapping_gaps.csv:    151  (was 182)
-DDL files in parity scope:        22  (unchanged - fact_quotes appended to existing equity/ files)
-Tables in 2+ dialects:            41  (was 40)
-New parity violations:             0
-```
-
-### WS2 burndown progress
-
-| Sub-tier | Phantom | Cols | Allowlist | Status |
-|---|---|---|---|---|
-| Tier 13 | `fact_execution_events` | 11 | 212 → 201 | ✅ |
-| Tier 14 | `fact_allocations` | 19 | 201 → 182 | ✅ |
-| **Tier 15 (this)** | `fact_quotes` | 31 | 182 → 151 | ✅ |
-| Tier 16 | `fact_order_events` | 59 | 151 → ~92 | next |
-
-## [Unreleased] - Tier 14: WS2 burndown sub-tier 2 — fact_allocations DDL
+## [Unreleased] - Tier 13: fact_execution_events DDL
 
 ### Added
 
-- `gold.fact_allocations` across all four dialects (appended to existing Tier-13 `ddl/equity/` files):
-  - `ddl/equity/02_equity_gold_delta.sql`
-  - `ddl/equity/04_equity_gold_hive.sql`
-  - `ddl/equity/05_equity_gold_fabric_lakehouse.sql`
-  - `ddl/equity/06_equity_gold_fabric_warehouse.sql`
-
-  PK + FK + CHECK constraint on `cat_event_code` accepting `MEPA`, `MEAA` (CAT IM v4.1.0r15 sections 4.13.1 New Allocation and 4.13.2 Allocation Amendment). Mirrors the structure of `fact_option_allocations` for cross-family consistency.
+- `ddl/equity/02_equity_gold_delta.sql` (new file) containing `gold.fact_execution_events` (Delta). Covers the MEOT (Trade) and MEOTS (Trade Supplement) events from CAT IM v4.1.0r15 section 4.11.1. Mirrors the structure of `fact_option_executions`.
+- `ddl/equity/04_equity_gold_hive.sql`, `05_equity_gold_fabric_lakehouse.sql`, `06_equity_gold_fabric_warehouse.sql` with the same table for the remaining three dialects.
 
 ### Changed
 
-- `guardrails/known_field_mapping_gaps.csv` - 201 → 182 rows (19 `fact_allocations` rows removed; columns now resolve in DDL).
+- `guardrails/validate_cross_dialect_parity.py`: extended `PARITY_DIRS` to include `equity` so the new directory is checked.
+- `guardrails/known_field_mapping_gaps.csv`: 212 to 201 rows.
 
-### Why
-
-Second sub-tier of WS2 phantom-table burndown. `fact_allocations` was the next-smallest phantom (19 mapping cols vs Tier 13's 11). Same Option B pattern: build the new spec-faithful design rather than retrofitting the legacy `fact_cat_allocations` (which had 0/19 column overlap with the field mapping).
-
-Note on event-code scope: some mapping rows use `cat_event_codes = "MEPA,MEAA,MOPA,MOAA"`, mixing equity and option allocation codes. The DDL CHECK constraint correctly limits `fact_allocations` to equity codes only (`MEPA`, `MEAA`); option codes (`MOPA`, `MOAA`) are already handled by `fact_option_allocations`.
-
-### Schema
-
-`fact_allocations` (28 columns):
-- `allocation_event_sk` BIGINT IDENTITY (PK)
-- `event_dts` / `event_date` (timestamps; partition key in non-Delta dialects)
-- 5 dim FKs: `date_sk`, `instrument_sk`, `party_sk`, `account_sk` (nullable), `event_type_sk`
-- `cat_event_code` (CHECK ⊂ {`MEPA`, `MEAA`})
-- 19 spec mapping columns
-- 4 lineage cols
-
-### Coverage
-
-```
-Validators:                        8/8 pass
-known_field_mapping_gaps.csv:    182  (was 201)
-DDL files in parity scope:        22  (unchanged - fact_allocations appended to existing equity/ files)
-Tables in 2+ dialects:            40  (was 39)
-New parity violations:             0
-```
-
-### WS2 burndown progress
-
-| Sub-tier | Phantom | Cols | Allowlist | Status |
-|---|---|---|---|---|
-| Tier 13 | `fact_execution_events` | 11 | 212 → 201 | ✅ |
-| **Tier 14 (this)** | `fact_allocations` | 19 | 201 → 182 | ✅ |
-| Tier 15 | `fact_quotes` | 31 | 182 → ~151 | next |
-| Tier 16 | `fact_order_events` | 59 | ~151 → ~92 | queued |
-
-## [Unreleased] - Tier 13: WS2 burndown sub-tier 1 — fact_execution_events DDL
-
-### Added
-
-- **`ddl/equity/02_equity_gold_delta.sql`** - new file. Builds `gold.fact_execution_events` (Delta) for CAT IM v4.1.0r15 section 4.11.1 trade events (MEOT/MEOTS). Mirrors the structure of `fact_option_executions`. PK + FK constraints to `dim_date`, `dim_instrument`, `dim_party`, `dim_event_type`. CHECK constraint on `cat_event_code` accepts `MEOT, MEOTS` (Order Fulfillment codes MEOF/MEOFS/MEFA still tracked in `known_uncovered_events.csv` per F4.1 pending dedicated reconciliation).
-- **`ddl/equity/04_equity_gold_hive.sql`** - Hive variant. Hive doesn't enforce constraints; documented as `COMMENT 'CHECK in (MEOT, MEOTS)'`. Partitioned by `event_date`, stored as Parquet.
-- **`ddl/equity/05_equity_gold_fabric_lakehouse.sql`** - Fabric Lakehouse variant. Uses Delta under the hood with conservative TBLPROPERTIES (Fabric manages autoOptimize via workspace settings).
-- **`ddl/equity/06_equity_gold_fabric_warehouse.sql`** - Fabric Warehouse variant. T-SQL semantics: `BIGINT IDENTITY(1,1)`, `DATETIME2(7)`, `VARCHAR(N)`, `BIT`, `NOT ENFORCED` constraints.
-
-### Changed
-
-- `guardrails/validate_cross_dialect_parity.py` - extended `PARITY_DIRS` to include `equity` so the new directory is parity-checked across all four dialects.
-- `guardrails/known_field_mapping_gaps.csv` - 212 → 201 rows (11 `fact_execution_events` rows removed; columns now resolve in DDL).
-
-### Why
-
-Tier 13 is the first sub-tier of WS2 (the 212-row field-mapping allowlist burndown). Picked Option B from the audit Workstream 2 menu: build the missing DDL across all four dialects so the field mapping is grounded. Started with `fact_execution_events` because it has the smallest scope (11 mapping columns) and no equivalent `fact_cat_executions` to migrate from.
-
-The audit's column-overlap analysis showed Option C (rename phantoms to existing `fact_cat_*` tables) was less attractive than initially hypothesized: only 7 of 59 columns in `fact_order_events` overlap with `fact_cat_order_events`, and 0 of 19 `fact_allocations` columns overlap with `fact_cat_allocations`. The phantom tables represent a different design philosophy (flatter, more spec-faithful) than the legacy `fact_cat_*` tables (compact, FK-heavy). Option B builds the new design cleanly.
-
-### Coverage
-
-```
-Validators:                       8/8 pass
-DDL files scanned (parity):       22  (was 18)
-Tables in 2+ dialects:            39  (was 38)
-known_field_mapping_gaps.csv:    201  (was 212)
-```
-
-`fact_execution_events` is now a real table across all 4 dialects, parity-checked, with zero new parity violations.
-
-### Next sub-tiers
-
-| Sub-tier | Phantom table | Mapping cols | Allowlist delta |
-|---|---|---|---|
-| **Tier 13 (this)** | `fact_execution_events` | 11 | -11 → 201 |
-| Tier 14 | `fact_allocations` | 19 | -19 → ~182 |
-| Tier 15 | `fact_quotes` | 31 | -31 → ~151 |
-| Tier 16 | `fact_order_events` | 59 | -59 → ~92 |
-
-After Tier 16, the remaining ~92 allowlist rows would be missing-column cases on existing tables (F3.2). Those need either DDL extensions or field-mapping corrections — handled in subsequent tiers.
-
-### Audit-finding closure status update
-
-| Finding | Status |
-|---|---|
-| F3.1 (4 phantom tables) | 1/4 fixed (`fact_execution_events`); 3 remaining |
-| F3.2 (92 missing columns) | unchanged (separate sub-tiers) |
+Order Fulfillment codes (MEOF, MEOFS, MEFA) remain tracked in `known_uncovered_events.csv` per the section 4.12 deferral noted in Tier 12.
 
 ## [Unreleased] - Tier 12: Event-coverage guardrail (close audit F4.1)
 
