@@ -19,3 +19,8 @@ __pycache__/
 
 # Node
 node_modules/
+
+# Local push and cleanup scripts (per-tier PR helpers; not part of the repo)
+push_*.sh
+push.sh
+cleanup_stale_branches.sh
