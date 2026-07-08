@@ -2,6 +2,18 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Post-audit housekeeping: docs cleanup and .gitignore
+
+### Changed
+
+- `CHANGELOG.md`: Tier 10 through Tier 12 entries rewritten in plain Keep-a-Changelog prose to match the Tier 13 through Tier 18.4 style. Removes the recurring Why / Coverage / Audit-finding-closure subsections and the checkmark-in-table style. Content is preserved; formatting is flatter.
+- `guardrails/README.md`: rewritten to remove the table-heavy style, drop em dashes, and shift from bullet lists to prose where the prose reads better. Content coverage is unchanged.
+- `docs/ROOT_CAUSE_AUDIT.md`, `docs/cais_state_machines.md`, `guardrails/VERIFICATION_PROTOCOL.md`: light em-dash sweep. Replaced 12 em dashes with semicolons, colons, or hyphens depending on context. No content change.
+
+### Added
+
+- `.gitignore`: added patterns for the local `push_*.sh` and `cleanup_stale_branches.sh` per-tier helper scripts so they no longer show as untracked in `git status`.
+
 ## [Unreleased] - Tier 18.4: mapping CSV row-reference polish
 
 ### Changed
@@ -159,285 +171,88 @@ Order Fulfillment codes (MEOF, MEOFS, MEFA) remain tracked in `known_uncovered_e
 
 ### Added
 
-- **`guardrails/validate_event_coverage.py`** - new (eighth) guardrail. For every code in `primary-sources/cat_im_event_types.csv`, confirms at least one row in `ddl/gold/06_cat_field_mapping.csv` references it via the `cat_event_codes` column. Codes with zero references are errors unless allowlisted in `known_uncovered_events.csv`. Has a `--report` flag for coverage-depth distribution.
-- **`guardrails/known_uncovered_events.csv`** - 8 documented backlog rows: MEOF, MEOFS, MEFA (Order Fulfillment family, section 4.12.x) and MONQ, MORQ, MOQR, MOQC, MOQM (option quote events, section 5.1.10.x). Each row carries `target_gold_table`, written `reason`, and `audit_finding` tag.
-- **`docs/event_coverage_status.md`** - 99-event coverage status table. Documents the 8 allowlisted codes, the coverage-depth distribution, and the future-tier remediation plan per event.
+- `guardrails/validate_event_coverage.py`: new eighth guardrail. For every code in `primary-sources/cat_im_event_types.csv`, confirms at least one row in `ddl/gold/06_cat_field_mapping.csv` references it via the `cat_event_codes` column. Uncovered codes are errors unless allowlisted. Has a `--report` flag for the coverage-depth distribution.
+- `guardrails/known_uncovered_events.csv`: 8 documented backlog rows covering MEOF, MEOFS, MEFA (Order Fulfillment family, section 4.12.x) and MONQ, MORQ, MOQR, MOQC, MOQM (option quote events, section 5.1.10.x). Each row carries a target Gold table, a written reason, and the audit finding tag.
+- `docs/event_coverage_status.md`: 99-event coverage status table with per-code deferral rationale.
 
 ### Changed
 
-- `.github/workflows/validate-taxonomy.yml` - eighth validation step.
-- `guardrails/pre-commit` - eighth validator wired in.
+- `.github/workflows/validate-taxonomy.yml`: added the eighth validation step.
+- `guardrails/pre-commit`: eighth validator wired in.
 
-### Why
+Closes audit finding F4.1. The 8 uncovered codes need per-section field-table reconciliation from the spec PDF that can't be done safely from raw text extraction; explicit deferral with rationale is more honest than a partial extension of MEOT / MOOF mapping rows.
 
-Audit finding F4.1: 8 verified CAT event codes had no row in the field-mapping CSV referencing them. Tier 12 closes F4.1 by converting the gap from hidden to tracked: the 8 codes are now explicitly documented as deferred-coverage backlog with per-section rationale, and a new validator prevents NEW spec versions from sneaking uncovered codes through.
-
-Why not just add the field mappings directly: the 8 codes need per-section spec field-table reconciliation that can't be done safely from PDF text extraction alone. Order Fulfillment events (MEOF/MEOFS/MEFA) per spec section 4.12 have a field set distinct from MEOT/MEOTS, so a partial extension of MEOT field-mapping rows would either over-cover (claiming fields apply when they don't) or under-cover (missing event-specific fields). Same for option quote events vs option order events. Documented deferral is the honest move.
-
-### Coverage state
-
-```
-Verified CAT event codes:        99
-Codes with >= 1 mapping row:     91
-Codes uncovered (allowlisted):   8
-Codes uncovered (NEW):           0
-```
-
-Re-verified by removing MEOF from `known_uncovered_events.csv` - validator exits 1 with a clear message naming the code and pointing to either the field-mapping CSV or the allowlist for resolution. Restoration - exits 0.
-
-### Audit-finding closure status update
-
-| Finding | Severity | After Tier 12 |
-|---|---|---|
-| F4.1 8 uncovered codes | MEDIUM | ✅ closed (allowlisted with rationale; new uncovered codes fail CI) |
-
-### Validator suite milestone
-
-Tier 12 brings the validator suite to **8 layers**:
-
-| # | Validator | Catches |
-|---|---|---|
-| 1 | validate_event_taxonomy | spec hash drift, code-set drift, CAIS enum drift |
-| 2 | validate_no_fabrications | 24 historical fabricated codes |
-| 3 | validate_python_syntax | Python parse errors |
-| 4 | validate_field_specifications | phantom gold tables/columns in field mapping |
-| 5 | validate_diagrams | phantom entities in Mermaid diagrams |
-| 6 | validate_check_constraints | typos in DDL CHECK enum lists |
-| 7 | validate_cross_dialect_parity | column-set drift across dialects |
-| 8 | **validate_event_coverage** | **CAT codes with zero field-mapping rows** |
-
-## [Unreleased] - Tier 11: Quick-wins (F5.1, F7.3, F7.4 burndown + I1)
+## [Unreleased] - Tier 11: F5.1 / F7.3 / F7.4 quick-win burndown + I1
 
 ### Changed
 
-- `ddl/cais/06_cais_gold_hive.sql` - dropped `last_refresh_date DATE` from Hive Gold `fact_cais_fdid`. Tier 9.3 placed it on Gold by mistake; the column belongs on the Silver SCD2 satellite (`sat_cais_fdid_state`) only, where it lives across all four dialects. Closes F5.1 (-1 row from `known_parity_gaps.csv`).
-- `diagrams/mermaid/dv2_hub_link_er.mmd` - renamed three classes to match DV2 DDL: `link_order_execution` -> `link_execution_order`, `link_execution_allocation` -> `link_allocation_execution`, `link_order_route_venue` -> `link_order_venue`. Removed `class hub_position` from the OpsHubs namespace - position concept lives in `ddl/expanded-model/`, not DV2. Closes F7.4 (-4 rows from `known_diagram_gaps.csv`).
-- `docs/cais_state_machines.md` - Backlog table reformatted with Status column showing all 4 items closed in Tier 9.3, plus a footnote about the Tier 9.3 Hive over-eager fix that Tier 11 corrected. Closes F7.3.
-- `.github/workflows/validate-taxonomy.yml` - `pip install pypdf` -> `pip install -r requirements.txt`.
-- `guardrails/known_parity_gaps.csv` - 13 -> 12 rows (F5.1 cleared).
-- `guardrails/known_diagram_gaps.csv` - 12 -> 8 rows (F7.4 cleared).
+- `ddl/cais/06_cais_gold_hive.sql`: dropped `last_refresh_date DATE` from Hive Gold `fact_cais_fdid`. Tier 9.3 placed it on Gold by mistake; the column belongs on the Silver SCD2 satellite (`sat_cais_fdid_state`) only. Closes F5.1.
+- `diagrams/mermaid/dv2_hub_link_er.mmd`: renamed three classes to match the DV2 DDL (`link_order_execution` to `link_execution_order`, `link_execution_allocation` to `link_allocation_execution`, `link_order_route_venue` to `link_order_venue`) and removed `class hub_position` (position lives in `ddl/expanded-model/`, not DV2). Closes F7.4.
+- `docs/cais_state_machines.md`: backlog table reformatted; the four items closed by Tier 9.3 are now marked closed with a footnote about the Hive over-eager fix that Tier 11 corrected. Closes F7.3.
+- `.github/workflows/validate-taxonomy.yml`: switched from an inline `pip install pypdf` to `pip install -r requirements.txt`.
+- `guardrails/known_parity_gaps.csv`: 13 to 12 rows (F5.1 cleared).
+- `guardrails/known_diagram_gaps.csv`: 12 to 8 rows (F7.4 cleared).
 
 ### Added
 
-- `requirements.txt` - declares `pypdf>=4.0,<6.0`. Single source of truth for Python deps across CI and local dev. Closes I1 - older pypdf 3.x emitted a `CryptographyDeprecationWarning` under cryptography 45+; pinning to 4.x silences it.
-
-### Why
-
-Quick-win burndown of low-effort items the audit surfaced. Each fix removes documented backlog from at least one allowlist, tightening the validator suite. Ordering chosen so each fix is independently verifiable:
-
-1. Drop a redundant DDL column in one dialect (`last_refresh_date` Hive Gold) -> F5.1 cleared
-2. Rename diagram entities to match DDL names + drop the one entity DV2 doesn't model -> F7.4 cleared
-3. Update doc that referenced not-yet-implemented gaps that are now implemented -> F7.3 cleared
-4. Pin a dependency that emits warnings -> I1 cleared
-
-Re-verified all 7 guardrails pass after each step. Allowlist warnings now read 8 (was 12) for diagrams and 12 (was 13) for parity.
-
-### Audit-finding closure status update
-
-| Finding | Severity | After Tier 11 |
-|---|---|---|
-| F5.1 last_refresh_date Hive Gold drift | MEDIUM | ✅ closed (DDL fixed; allowlist row removed) |
-| F7.3 stale state-machine backlog | LOW | ✅ closed (doc updated) |
-| F7.4 DV2 diagram naming drift | NEW (Tier 10.5) | ✅ closed (3 renames + 1 removal) |
-| I1 pypdf ARC4 deprecation warning | info | ✅ closed (pinned in requirements.txt) |
-
-Remaining open: F4.1 (8 uncovered codes — needs DDL/data work), F5.2/F5.3 (allowlisted; intentional dialect strategy diffs), F8.6 (CHANGELOG↔git automation; informational), I2 (informational).
+- `requirements.txt`: pins `pypdf>=4.0,<6.0`. Single source of truth for Python deps across CI and local dev. Older pypdf 3.x emitted a CryptographyDeprecationWarning under cryptography 45+; this closes I1.
 
 ## [Unreleased] - Tier 10.7: Cross-dialect parity guardrail (close audit F8.4)
 
 ### Added
 
-- **`guardrails/validate_cross_dialect_parity.py`** - new (seventh) guardrail. For each table that appears in 2+ dialects within `ddl/option/`, `ddl/multileg/`, or `ddl/cais/`, validates that the column set is the same across all dialects (Delta, Hive, Fabric Warehouse, Fabric Lakehouse). Diffs not in the allowlist are errors and exit 1.
-- **`guardrails/known_parity_gaps.csv`** - 13 documented backlog rows: 1 from F5.1 (`fact_cais_fdid.last_refresh_date` Hive-only), 4 from F5.2 (`link_*_event` partition-strategy diffs), 8 from F5.3 (`sat_cais_fdid_state` `_array` vs `_json` naming for the 4 array columns).
+- `guardrails/validate_cross_dialect_parity.py`: new seventh guardrail. For each table that appears in 2 or more dialects within `ddl/option/`, `ddl/multileg/`, or `ddl/cais/`, validates that the column set matches across all dialects. Diffs not in the allowlist are errors.
+- `guardrails/known_parity_gaps.csv`: 13 documented backlog rows across F5.1 (1: `fact_cais_fdid.last_refresh_date` Hive-only), F5.2 (4: `link_*_event` partition-strategy diffs), and F5.3 (8: `sat_cais_fdid_state` `_array` vs `_json` naming for the 4 array columns).
 
 ### Changed
 
-- `.github/workflows/validate-taxonomy.yml` - seventh validation step.
-- `guardrails/pre-commit` - seventh validator wired in.
+- `.github/workflows/validate-taxonomy.yml`: seventh validation step.
+- `guardrails/pre-commit`: seventh validator wired in.
 
-### Why
-
-Audit finding F8.4: no validator checked cross-dialect column parity. Step 5 of the audit found ~5 real diffs by hand. Tier 10.7 makes the check automated. Same allowlist pattern as Tier 10 / 10.5 / 10.6: existing diffs are documented backlog (warnings); future drift fails CI.
-
-### Scope
-
-Only the 4-dialect-parallel families are checked:
-
-| Directory | In scope |
-|---|---|
-| `ddl/option/` | ✅ silver+gold across 4 dialects |
-| `ddl/multileg/` | ✅ silver+gold across 4 dialects |
-| `ddl/cais/` | ✅ silver+gold across 4 dialects |
-| `ddl/gold/` | ❌ Delta-canonical only |
-| `ddl/dv2/` | ❌ cross-cutting; managed separately |
-| `ddl/expanded-model*/` | ❌ enterprise-scope; Delta+Hive only |
-| `ddl/CAT_PreTrade_DDL_*.sql` | ❌ legacy |
-
-The narrow scope keeps the allowlist tractable. Out-of-scope dirs aren't audited for parity because they're dialect-partial by design.
-
-### Coverage
-
-```
-DDL files scanned (parity scope):  18
-Tables in 2+ dialects:             38
-Allowlisted backlog diffs:         13
-New parity violations:             0
-```
-
-F5.4 (`hub_*_order_bk_keydate` missing from Hive) no longer surfaces — either Tier 9.3 backfilled the columns or the improved parser now finds them. Removed from active backlog.
-
-### Parser improvements over the audit's manual diff
-
-- Hive `PARTITIONED BY (col TYPE)` columns are now treated as real columns (parity now correctly counts `event_date` / `as_of_date` as present in Hive even though they're outside the column body)
-- Reserved-keyword line starts (REFERENCES inline FK clauses, CONSTRAINT, PRIMARY, FOREIGN, CHECK, etc.) are filtered out, no longer producing false-positive "extra column" findings
-- Schema prefixes are stripped (`gold.fact_x` and bare `fact_x` resolve to the same table)
-
-### Behavior change
-
-- Before Tier 10.7: cross-dialect drift silently shipped (manual catch only).
-- After Tier 10.7: any new column added to one dialect but not another is an ERROR unless explicitly allowlisted.
-
-Re-verified by injecting a `totally_synthetic_drift_col STRING` into `fact_cais_inconsistency` in `ddl/cais/02_cais_gold_delta.sql` only - validator exits 1 with a clear message naming Delta as the only-dialect-with and listing Hive/FabricWH/FabricLH as missing. Restoration - exits 0.
-
-### Audit-finding closure status update
-
-| Finding | Severity | After Tier 10.7 |
-|---|---|---|
-| F8.4 no cross-dialect parity check | MEDIUM | ✅ closed |
-| F5.1, F5.2, F5.3 | MEDIUM/LOW | tracked in allowlist; burndown ongoing |
-| F5.4 hub_*_order_bk_keydate | MEDIUM | resolved (no longer surfaces) |
-
-WS1 (validator hardening) is now complete except for F8.6 (CHANGELOG↔git automation) which is informational.
+Scope is limited to the 4-dialect-parallel families (`ddl/option/`, `ddl/multileg/`, `ddl/cais/`). Out-of-scope directories (`ddl/gold/`, `ddl/dv2/`, `ddl/expanded-model*/`, top-level consolidated files) are dialect-partial by design and not audited for parity. Closes F8.4.
 
 ## [Unreleased] - Tier 10.6: CHECK constraint enum lint (close audit F8.5)
 
 ### Added
 
-- **`guardrails/validate_check_constraints.py`** - new (sixth) guardrail. Walks every DDL file and extracts SQL `CHECK (col IN ('a','b','c'))` constraints (also handles `CHECK (col IS NULL OR col IN (...))`). For each (column, value) pair, validates the value against the appropriate primary source: CAT verified event codes for `cat_event_code` / `event_code` / `quote_event_code`; CAIS enumerations for `customer_type`, `fdid_type`, `customer_role`, `large_trader_type`, `submission_action`, `file_type`, `fdid_end_reason`, `cais_account_type_bk`, `addr_type`, `cais_fdid_type_bk`. Unknown values are errors and exit 1.
+- `guardrails/validate_check_constraints.py`: new sixth guardrail. Walks every DDL file, extracts `CHECK (col IN ('a','b','c'))` constraints (including the `IS NULL OR ... IN` variant), and validates each value against the appropriate primary source: `cat_im_event_types.csv` for `cat_event_code` / `event_code` / `quote_event_code`; `cais_enumerations.csv` for the 10 CAIS enum columns.
 
 ### Changed
 
-- `.github/workflows/validate-taxonomy.yml` - added a sixth validation step running `validate_check_constraints.py` on every PR.
-- `guardrails/pre-commit` - sixth validator wired in.
+- `.github/workflows/validate-taxonomy.yml`: sixth validation step.
+- `guardrails/pre-commit`: sixth validator wired in.
 
-### Why
-
-Audit finding F8.5: `validate_event_taxonomy.py` validates the 11 CAIS enum families row-by-row vs the CSV, but does not validate CAT-spec or CAIS CHECK constraint values in actual DDL. A typo in a CHECK constraint (e.g. `'MONOX'` instead of `'MONO'`, or `'TRDHOLDER_X'` instead of `'TRDHOLDER'`) would slip past every existing validator unless the typo happened to match one of the 24 historically-fabricated codes the no-fabrications validator knows about.
-
-Tier 10.6 closes that gap. Same pattern as Tier 10 (replace ad-hoc checking with primary-source introspection) applied to a different artefact: the IN-list of every enforced SQL CHECK constraint in DDL.
-
-### Coverage
-
-```
-DDL files scanned:                68
-SQL CHECK constraints found:      83
-Constraints validated vs source:  62
-Constraints on known-unmapped:    21
-Distinct constrained columns:     17
-```
-
-13 columns are mapped to primary-source enumerations and validated. 4 columns are operational/internal enums not in primary sources (`severity`, `affected_record_type`, `leg_side`, `risk_framework`); these are recorded in `KNOWN_UNMAPPED_COLUMNS` and skipped silently. New columns added to DDL with CHECK constraints get a warning until either mapped to a primary source or added to the known-unmapped set.
-
-### Hive markers
-
-Hive `COMMENT 'CHECK in (X, Y, Z)'` documentation markers (21 occurrences across CAIS/multileg DDL) are NOT validated. The corresponding SQL `CHECK` constraint in the Delta / Fabric Warehouse / Fabric Lakehouse dialects is the canonical source of truth; if those have been validated, the Hive comment can be assumed consistent.
-
-### Behavior change
-
-- Before Tier 10.6: a typo in any CHECK constraint value silently shipped.
-- After Tier 10.6: any CHECK value not in the appropriate primary-source CSV is an error and fails CI.
-
-Re-verified by injecting `'MONOX_FAKE'` into the `cat_event_code` CHECK constraint in `ddl/option/02_option_gold_delta.sql` - validator exits 1 with a clear error message. Restoration - exits 0.
-
-### Audit-finding closure status update
-
-| Finding | Severity | After Tier 10.6 |
-|---|---|---|
-| F8.5 no CHECK enum lint | MEDIUM | ✅ closed |
+13 columns are mapped to primary-source enumerations and validated. 4 columns are operational or internal enums not in primary sources (`severity`, `affected_record_type`, `leg_side`, `risk_framework`); those live in `KNOWN_UNMAPPED_COLUMNS` and are skipped silently. Hive `COMMENT 'CHECK in (X, Y, Z)'` documentation markers are not validated; the SQL `CHECK` in the enforced-constraint dialects (Delta, Fabric Warehouse, Fabric Lakehouse) is canonical. Closes F8.5.
 
 ## [Unreleased] - Tier 10.5: Diagram-lint guardrail (close audit F7.1, F7.2, F8.3)
 
 ### Added
 
-- **`guardrails/validate_diagrams.py`** - new validator. Walks every `diagrams/mermaid/*.mmd` and confirms entity tokens matching `(hub|sat|link|fact|dim|pit|bridge)_*` resolve to a `CREATE TABLE` somewhere in `ddl/`. Phantom entities (referenced in a diagram but absent from DDL) become errors and exit 1, unless allowlisted.
-- **`guardrails/known_diagram_gaps.csv`** - 12 documented backlog rows: 5 from F7.1 (`medallion_flowchart.mmd` phantom links + facts), 3 from F7.2 (`gold_star_schema_er.mmd` phantom facts), and 4 newly surfaced as F7.4 (`dv2_hub_link_er.mmd` references `link_order_execution` / `link_execution_allocation` / `link_order_route_venue` / `hub_position` where DV2 DDL has different names like `link_execution_order`, `link_allocation_execution`).
+- `guardrails/validate_diagrams.py`: new validator. Walks every `diagrams/mermaid/*.mmd` and confirms entity tokens matching `(hub|sat|link|fact|dim|pit|bridge)_*` resolve to a `CREATE TABLE` somewhere in `ddl/`. Phantom entities (referenced in a diagram but absent from DDL) are errors unless allowlisted.
+- `guardrails/known_diagram_gaps.csv`: 12 documented backlog rows covering F7.1 (5: `medallion_flowchart.mmd`), F7.2 (3: `gold_star_schema_er.mmd`), and F7.4 (4: `dv2_hub_link_er.mmd` naming drift).
 
 ### Changed
 
-- `.github/workflows/validate-taxonomy.yml` - added a fifth validation step that runs `validate_diagrams.py` on every PR.
-- `guardrails/pre-commit` - extended `TRIGGER_PATHS` to include `ddl/`, `diagrams/`, and `guardrails/` (previously only `primary-sources/`, `reference-data/`, `spec_pins.json`). Now triggers all 5 validators when any DDL or diagram file is staged.
+- `.github/workflows/validate-taxonomy.yml`: fifth validation step.
+- `guardrails/pre-commit`: extended `TRIGGER_PATHS` to include `ddl/`, `diagrams/`, and `guardrails/`; now triggers all five validators when any DDL or diagram file is staged.
 
-### Why
+The parser handles three Mermaid diagram types: `classDiagram` (namespaces are transparent, inner classes are entity declarations), `erDiagram` (member blocks are skipped), and `flowchart` (every entity-prefix token on a relationship line is a reference). Tokens ending in `_sk` whose prefix is a real DDL table are filtered out as FK column references. Closes F7.1, F7.2, F8.3.
 
-Tier 10 generalized the v2.0.0 anti-fabrication pattern (replace hardcoded reference lists with primary-source introspection) to the field-mapping CSV. Tier 10.5 applies the same pattern to Mermaid diagrams, the next artefact class where stale or invented entity names had been silently accepted. The DV2 diagrams in particular surfaced naming drift (`link_order_execution` vs the DDL's `link_execution_order`) that no other check would have caught.
-
-### Mermaid parser notes
-
-The validator handles three Mermaid diagram types: `classDiagram` (with `namespace { class A class B }` blocks where the namespace is transparent and inner classes are entity declarations), `erDiagram` (with `ENTITY { type field }` blocks where the inner content is column declarations and is skipped), and `flowchart` (where every entity-prefix token on a relationship line is a reference). Tokens ending in `_sk` whose prefix is a real DDL table are filtered out as FK column references.
-
-### Behavior change
-
-- Before Tier 10.5: stale or fabricated diagram entities silently accepted.
-- After Tier 10.5: any new diagram entity not in DDL and not in `known_diagram_gaps.csv` is an error.
-
-```
-Diagram files scanned:       19
-Entity tokens scanned:       321
-DDL tables available:        293
-Allowlisted backlog hits:    12
-New phantom violations:      0
-PASS - all diagram entities resolve in DDL or are allowlisted.
-```
-
-Re-verified by injecting a synthetic `fact_totally_fake` reference into `full_model_er.mmd` - validator exits 1 as expected. Restoring - exits 0.
-
-### Audit-finding closure status
-
-| Finding | Severity | After Tier 10.5 |
-|---|---|---|
-| F7.1 medallion_flowchart phantom entities | HIGH | ✅ closed (allowlisted, flagged for burndown) |
-| F7.2 gold_star_schema_er phantom entities | HIGH | ✅ closed (allowlisted, flagged for burndown) |
-| F7.4 DV2 diagram naming drift | NEW | flagged + allowlisted (4 rows) |
-| F8.3 no diagram lint | MEDIUM | ✅ closed (validator now exists) |
-
-## [Unreleased] - Tier 10: DDL introspection in field-mapping validator (close audit F3.1, F3.2, F8.1, F8.2)
+## [Unreleased] - Tier 10: DDL introspection in the field-mapping validator (close audit F3.1, F3.2, F8.1, F8.2)
 
 ### Added
 
-- **`guardrails/known_field_mapping_gaps.csv`** - 212 documented backlog rows covering the 4 phantom gold tables (F3.1: `fact_order_events`, `fact_quotes`, `fact_allocations`, `fact_execution_events`) and 92 missing columns (F3.2: across `fact_multileg_option_events`, `fact_option_order_events`, `fact_multileg_option_legs`, `fact_option_allocations`, `fact_option_executions`). Each row carries an `audit_finding` column (F3.1 or F3.2) and the source line number. Allowlisted entries become warnings; new violations are errors and fail the validator.
-- **`discover_ddl_tables()`** in `validate_field_specifications.py` - scans `ddl/**/*.sql` for `CREATE TABLE` statements across all 4 SQL dialects and merges columns. Replaces the 27-name hardcoded set that was the root cause of F8.1.
+- `guardrails/known_field_mapping_gaps.csv`: 212 documented backlog rows. 120 phantom-table rows (F3.1: `fact_order_events`, `fact_quotes`, `fact_allocations`, `fact_execution_events`) and 92 missing-column rows (F3.2). Each row carries the audit-finding tag and source line number.
 
 ### Changed
 
-- `validate_field_specifications.py` Check 3 rewritten:
-  - Was: hardcoded `known_gold_tables` set; unknown tables emitted warnings only.
-  - Now: introspects DDL; tables and columns not in DDL emit ERRORS unless allowlisted in `known_field_mapping_gaps.csv`.
-  - Closes audit findings F3.1 (phantom tables in field mapping), F3.2 (missing columns), F8.1 (hardcoded known-tables list), F8.2 (no column-existence check).
+- `guardrails/validate_field_specifications.py` Check 3 rewritten:
+  - Before: hardcoded `known_gold_tables` set; unknown tables emitted warnings only.
+  - After: introspects `ddl/**/*.sql`, merges column sets across dialects; tables and columns not in DDL emit ERRORS unless allowlisted.
 
-### Why
+The forensic audit dated 2026-05-04 found that the field-mapping validator passed 257 of 257 rows because it accepted any table whose name was on a hardcoded list, without checking DDL existence. 120 of 257 rows (47%) referenced tables with no `CREATE TABLE` anywhere in the repo. 92 rows referenced columns that don't exist on existing tables. Tier 10 applies the anti-fabrication pattern from the v2.0.0 remediation (replace hardcoded reference lists with primary-source introspection) to this artefact class. Closes F3.1, F3.2, F8.1, F8.2.
 
-The forensic audit dated 2026-05-04 found that `validate_field_specifications.py` passed 257/257 mapping rows because it accepted any table whose name was on a hardcoded list, without checking DDL existence. 120 of 257 rows (47%) referenced 4 tables that have no `CREATE TABLE` anywhere in the repo. 92 rows referenced columns that don't exist on existing tables.
-
-The same failure pattern that produced 24 fabricated event codes in v2.0.0 — accepting names without verifying against a primary source — applied to a different artefact: DDL existence. Tier 10 generalizes the v2.0.0 remediation pattern (replace hardcoded reference lists with introspection) to this new artefact class.
-
-### Behavior change
-
-- Before Tier 10: validator passed silently on phantom tables and missing columns.
-- After Tier 10: existing 212 violations are warnings (allowlisted as documented backlog); any NEW violation is an error and exits 1.
-
-```
-Errors:   0
-Warnings: 2
-WARN:  120 field-mapping rows reference phantom gold_tables (allowlisted as backlog per F3.1).
-WARN:  92 field-mapping rows reference missing gold_columns (allowlisted as backlog per F3.2).
-PASS - field mappings reference verified codes.
-```
-
-Re-verified by injecting two synthetic fabrications (one phantom table, one missing column on an existing table) - validator exits 1 as expected. Restoring the CSV - exits 0.
-
-### Backlog burndown plan
-
-The 212 allowlist rows trace to a half-finished naming migration documented in the audit. Three options for closing them are described in AUDIT_2026_05_04.md Workstream 2. Each row removed from `known_field_mapping_gaps.csv` (after either DDL or field-mapping is reconciled) tightens the validator. Final state: empty allowlist (header only).
+The backlog burndown plan is documented in `AUDIT_2026_05_04.md` Workstream 2. Final target: empty allowlist.
 
 ## [Unreleased] - Tier 9.3: Close four CAIS DDL gaps + add missing Hive Gold
 

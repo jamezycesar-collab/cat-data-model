@@ -1,6 +1,6 @@
 # Guardrails
 
-This directory contains the CI validators that protect against the failure modes catalogued in `docs/ROOT_CAUSE_AUDIT.md` and the closure work documented in `CHANGELOG.md`. For the high-level policy that motivates each check, see `VERIFICATION_PROTOCOL.md` in this directory.
+This directory contains the CI validators that protect against the failure modes catalogued in `docs/ROOT_CAUSE_AUDIT.md`. For the policy each check enforces, see `VERIFICATION_PROTOCOL.md` in this directory.
 
 ## Quick start
 
@@ -17,78 +17,81 @@ Each script exits 0 on PASS and non-zero on FAIL. The pre-commit hook in this di
 
 ## The eight validators
 
-| Validator | Checks | Allowlist file | Notes |
-|---|---|---|---|
-| `validate_event_taxonomy.py` | `primary-sources/cat_im_event_types.csv` and `cais_enumerations.csv` match the pinned PDFs | — | Re-runs PDF extraction; pinned hashes live in `spec_pins.json` |
-| `validate_no_fabrications.py` | No fabricated CAT/CAIS event codes outside allowlisted files | — | Hardcoded scope; flags any unknown 4-letter code starting with `M` |
-| `validate_python_syntax.py` | Every `*.py` file under the repo parses cleanly | — | Has an `EXEMPT` list for files awaiting Tier-2-style rewrites |
-| `validate_field_specifications.py` | Every row in `ddl/gold/06_cat_field_mapping.csv` has a matching DDL table + column across at least one dialect | `known_field_mapping_gaps.csv` | **Allowlist is at 0 rows** post-Tier 17.5 |
-| `validate_diagrams.py` | Every entity in `diagrams/mermaid/*.mmd` resolves to a CREATE TABLE in `ddl/` | `known_diagram_gaps.csv` | Allowlists F7.x backlog entries |
-| `validate_check_constraints.py` | Every SQL `CHECK (col IN (...))` enum resolves to a primary-source CSV | — | Internal enums declared in `KNOWN_UNMAPPED_COLUMNS` |
-| `validate_cross_dialect_parity.py` | A table's column set is identical across all dialects it appears in | `known_parity_gaps.csv` | Scope: `option`, `multileg`, `cais`, `equity` directories |
-| `validate_event_coverage.py` | Every CAT event code in `cat_im_event_types.csv` has ≥1 field-mapping row | `known_uncovered_events.csv` | F4.1 backlog |
+`validate_event_taxonomy.py` checks that `primary-sources/cat_im_event_types.csv` and `cais_enumerations.csv` match the pinned PDFs; hashes live in `spec_pins.json`.
+
+`validate_no_fabrications.py` scans the repo for the 24 fabricated CAT event codes from v2.0.0 outside a small set of allowlisted files (the audit history and reference data).
+
+`validate_python_syntax.py` parses every `*.py` file under the repo. Has an `EXEMPT` list for files awaiting Tier-2-style rewrites.
+
+`validate_field_specifications.py` checks that every row in `ddl/gold/06_cat_field_mapping.csv` has a matching DDL table and column across at least one dialect. Allowlist file: `known_field_mapping_gaps.csv`. Currently at 0 rows after the F3.1 and F3.2 closures.
+
+`validate_diagrams.py` checks that every entity in `diagrams/mermaid/*.mmd` resolves to a `CREATE TABLE` in `ddl/`. Allowlist file: `known_diagram_gaps.csv`.
+
+`validate_check_constraints.py` extracts every SQL `CHECK (col IN (...))` from DDL and validates each value against a primary-source CSV. Internal enums declared in `KNOWN_UNMAPPED_COLUMNS` are skipped.
+
+`validate_cross_dialect_parity.py` compares the column set of each table across all dialects it appears in. Scope: `ddl/option/`, `ddl/multileg/`, `ddl/cais/`, `ddl/equity/`. Allowlist file: `known_parity_gaps.csv`.
+
+`validate_event_coverage.py` checks that every CAT event code in `cat_im_event_types.csv` has at least one field-mapping row referencing it. Allowlist file: `known_uncovered_events.csv`.
 
 ## Allowlist pattern
 
-When the audit finds a gap that can't be closed immediately, the validator allowlists it instead of failing CI. Each allowlist file uses the same shape: per-row rationale, audit finding ID, and source line where the gap was first observed.
+When the audit finds a gap that can't be closed immediately, the validator allowlists it instead of failing CI. Each allowlist CSV has the same shape: per-row rationale, audit finding ID, and source line.
 
-| File | Rows (current) | Audit finding |
-|---|---|---|
-| `known_field_mapping_gaps.csv` | **0** | F3.1 phantom tables (cleared in Tier 13–16) + F3.2 missing columns (cleared in Tier 17.1–17.5) |
-| `known_diagram_gaps.csv` | 4 | F7.1, F7.2, F7.4 — diagram entities awaiting DDL backfill |
-| `known_parity_gaps.csv` | 12 | F5.1, F5.2, F5.3 — intentional dialect divergences (Hive backward-compat, etc.) |
-| `known_uncovered_events.csv` | 8 | F4.1 — event codes documented as deferred (MEOF/MEOFS/MEFA, MONQ/MORQ/MOQR/MOQC/MOQM) |
+Current state:
+
+- `known_field_mapping_gaps.csv`: 0 rows. F3.1 and F3.2 both closed across Tier 13 through Tier 17.5.
+- `known_diagram_gaps.csv`: 8 rows across F7.1 and F7.2. Diagram entities awaiting DDL backfill.
+- `known_parity_gaps.csv`: 12 rows across F5.2 and F5.3. Intentional dialect divergences (Hive backward-compat and CAIS array-vs-json naming).
+- `known_uncovered_events.csv`: 8 rows for F4.1. Event codes intentionally deferred (MEOF, MEOFS, MEFA, MONQ, MORQ, MOQR, MOQC, MOQM); need dedicated field-table reconciliation.
 
 ## Adding a new allowlist entry
 
-If a future audit cycle finds a new gap that's documented-deferred rather than immediately fixable:
+If a future audit cycle finds a new gap that's documented-deferred rather than immediately fixable, open the relevant CSV and add a row with the same shape as the existing rows: include the audit finding ID, a one-line reason, and the source line where the gap appears. Then run the affected validator to confirm it goes from FAIL to PASS with warning. Reference the entry in `CHANGELOG.md`.
 
-1. Open the relevant allowlist CSV.
-2. Add a row with the same shape as the existing rows: include the audit finding ID, a one-line `reason`, and the source `line` (or first-line for diagram entries) where the gap appears.
-3. Run the affected validator locally to confirm it goes from FAIL to PASS-with-warning.
-4. Reference the new entry in the CHANGELOG.
+The PASS-with-warning output is intentional. The allowlist is a paper trail, not a silencer; each warning line tells reviewers what is still open.
 
-The validator's PASS-with-warning output is intentional: the allowlist is a paper trail, not a silencer. Each warning line tells reviewers what's still open.
+## Closing a gap
 
-## Closing a gap (validator-side)
+When DDL is added or fixed to resolve an allowlisted gap, delete the matching row from the allowlist CSV. The validator will then verify the gap is actually closed before passing. If a row is removed but the gap is still present, the validator fails with a clear "neither in DDL nor in allowlist" error.
 
-When DDL is added or fixed to resolve an allowlisted gap, just delete the matching row from the allowlist CSV. The validator will then verify the gap is actually closed before passing. If you remove a row but the gap is still present, the validator will fail with a clear "neither in DDL nor in allowlist" error.
-
-The full audit closure arc (Tiers 13–17.5) cleared 212 such rows; the precedent is well-documented in `CHANGELOG.md`.
+The audit closure arc across Tier 13 through Tier 17.5 cleared 212 such rows. See `CHANGELOG.md` for the per-tier detail.
 
 ## Shared utilities
 
-| File | Purpose |
-|---|---|
-| `_ddl_parser.py` | Balanced-paren CREATE TABLE walker. Replaces the brittle `_CREATE_TABLE_RE` regex previously duplicated in `validate_field_specifications.py` and `validate_cross_dialect_parity.py`. Handles nested parens in types (`DECIMAL(38, 18)`), parens in comments, per-column `COMMENT 'string'` clauses, SQL escaped quotes, block comments, and quoted identifiers. Added in Tier 18.1 after two regex failure modes were observed during Tier 17 development. |
-| `test__ddl_parser.py` | 10 regression tests for the parser. Run via `python3 guardrails/test__ddl_parser.py`. |
-| `spec_pins.json` | Pinned versions, SHA-256 hashes, and effective dates for the CAT IM and CAIS spec PDFs. Used by `validate_event_taxonomy.py` to detect drift. |
-| `pre-commit` | git pre-commit hook. Runs all 8 validators on every commit. Install via `ln -s ../../guardrails/pre-commit .git/hooks/pre-commit`. |
-| `VERIFICATION_PROTOCOL.md` | Policy document: the four rules every contributor must follow. Read this before submitting reference-data or DDL changes. |
+`_ddl_parser.py` is the balanced-paren `CREATE TABLE` walker used by `validate_field_specifications.py` and `validate_cross_dialect_parity.py`. Handles nested parens in types (`DECIMAL(38, 18)`), parens in comments, per-column `COMMENT 'string'` clauses, SQL escaped quotes, block comments, and quoted identifiers. Added in Tier 18.1 after two regex failure modes were observed during Tier 17.
 
-## Post-audit state (as of Tier 17.5, PR #23)
+`test__ddl_parser.py` has 10 regression tests for the parser. Run with `python3 guardrails/test__ddl_parser.py`.
 
-The audit-tracked F3.1/F3.2 backlog is closed. All 8 validators pass with these remaining allowlisted items:
+`spec_pins.json` holds the pinned version, SHA-256 hash, and effective date for the CAT IM and CAIS spec PDFs. Used by `validate_event_taxonomy.py` to detect drift.
 
-- **F5.x parity diffs (12):** Intentional Hive-vs-non-Hive divergences in `link_*` tables and CAIS `sat_cais_fdid_state`. These are deliberate dialect-specific design choices, not gaps to close.
-- **F7.x diagram backlog (4):** Diagrams in `diagrams/mermaid/` reference entities that exist in the conceptual model but don't yet have CREATE TABLE statements. Tracked separately from the audit.
-- **F4.1 uncovered events (8):** CAT event codes (MEOF/MEOFS/MEFA, MONQ/MORQ/MOQR/MOQC/MOQM) intentionally deferred because they need dedicated field-table reconciliation. Documented in `docs/event_coverage_status.md`.
+`pre-commit` is the git pre-commit hook. Install via `ln -s ../../guardrails/pre-commit .git/hooks/pre-commit`.
 
-The `known_field_mapping_gaps.csv` file is a header-only stub kept for contract stability — future audit cycles can populate it again without code changes.
+`VERIFICATION_PROTOCOL.md` is the policy document: four rules every contributor must follow when adding or modifying reference data or DDL.
 
-## Failure modes the parser fixed (Tier 18.1)
+## Post-audit state
 
-Two distinct issues were observed during Tier 17 work that the new `_ddl_parser.py` resolves:
+The audit-tracked F3.1 and F3.2 backlog is closed. All 8 validators pass with the following remaining allowlisted items:
 
-1. **Catastrophic backtracking on parens-in-comments** (Tier 17.3). The previous regex's non-greedy `[^;]+?` body capture could not terminate when comments contained `()` pairs. The new parser tracks paren depth structurally.
-2. **Premature termination on per-column `COMMENT 'string'`** (Tier 17.4). The previous regex's terminator alternation included `COMMENT` as a body-end marker. After a `DECIMAL(38, 18))` close-paren, a column-level `COMMENT` clause looked indistinguishable from the table-level terminator. The new parser only terminates at body depth 0.
+- The 12 F5.x parity diffs are intentional Hive-vs-non-Hive divergences in the `link_*` tables and CAIS `sat_cais_fdid_state`. These are deliberate dialect-specific design choices, not gaps to close.
+- The 8 F7.x diagram entries reference entities that exist in the conceptual model but do not yet have `CREATE TABLE` statements.
+- The 8 F4.1 uncovered events (MEOF, MEOFS, MEFA, MONQ, MORQ, MOQR, MOQC, MOQM) are intentionally deferred; documented in `docs/event_coverage_status.md`.
 
-If either failure mode reappears (you'll see "phantom table" errors or silently-truncated column lists), check the parser logic first — not the DDL.
+The `known_field_mapping_gaps.csv` file is a header-only stub kept for contract stability. Future audit cycles can populate it again without code changes.
+
+## Failure modes the parser fixed
+
+Two failure modes of the previous regex-based `_CREATE_TABLE_RE` were observed during Tier 17 and are resolved in `_ddl_parser.py`:
+
+The first was catastrophic backtracking when comments contained parens. The non-greedy `[^;]+?` body pattern could not terminate cleanly when a body contained `-- ... (row 32.n.X) ...`. The new parser tracks paren depth structurally so comment content is bounded by the line-comment skip rule.
+
+The second was premature termination on per-column `COMMENT 'string'`. The old regex's terminator alternation included `COMMENT`. After a `DECIMAL(38, 18))` close-paren, a column-level `COMMENT` clause was indistinguishable from the table-level terminator. The new parser only terminates at body depth 0.
+
+If either failure mode reappears, check the parser logic first, not the DDL.
 
 ## References
 
-- `docs/ROOT_CAUSE_AUDIT.md` — the original failure analysis that motivated the guardrails suite
-- `CHANGELOG.md` — full per-tier history of additions, changes, and rationale
-- `VERIFICATION_PROTOCOL.md` — the four rules every contributor follows
-- `docs/event_coverage_status.md` — per-event coverage status, including the F4.1 deferred set
-- `primary-sources/SOURCES.md` — provenance for every pinned spec PDF
+- `docs/ROOT_CAUSE_AUDIT.md`: the original failure analysis that motivated this suite.
+- `CHANGELOG.md`: per-tier history.
+- `VERIFICATION_PROTOCOL.md`: policy every contributor follows.
+- `docs/event_coverage_status.md`: per-event coverage status.
+- `primary-sources/SOURCES.md`: provenance for the pinned spec PDFs.
