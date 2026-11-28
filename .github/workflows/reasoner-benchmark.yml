@@ -1,0 +1,58 @@
+name: reasoner-benchmark
+
+# Times ELK, HermiT and Konclude on the CAT ontology plus every vendored ontology
+# (all of FIBO). Not a gate: it produces the numbers used to choose the reasoners
+# in scripts/validate_ontology.py. Run it by hand, or it runs when this file or
+# the benchmark script changes.
+
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: ["main"]
+    paths:
+      - ".github/workflows/reasoner-benchmark.yml"
+      - "scripts/benchmark_reasoners.py"
+
+permissions:
+  contents: read
+
+env:
+  KONCLUDE_URL: https://github.com/konclude/Konclude/releases/download/v0.7.0-1138/Konclude-v0.7.0-1138-Linux-x64-GCC-Static-Qt5.12.10.zip
+  KONCLUDE_SHA256: 37216c18f45a80165aec1e76aeefd62d933d6a3f8f134c5aca0707c676fda76e
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements-ontology.txt
+
+      - name: Fetch pinned tools (ROBOT)
+        run: python scripts/fetch_tools.py
+
+      - name: Fetch Konclude (pinned, checksum verified)
+        run: |
+          curl -sSL -o konclude.zip "$KONCLUDE_URL"
+          echo "$KONCLUDE_SHA256  konclude.zip" | sha256sum --check
+          unzip -q konclude.zip -d konclude
+          chmod +x konclude/*/Binaries/Konclude
+
+      - name: Benchmark the reasoners on the whole vendored set
+        run: |
+          python scripts/benchmark_reasoners.py \
+            --timeout 10800 \
+            --konclude "$(echo "$PWD"/konclude/*/Binaries/Konclude)"
