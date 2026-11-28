@@ -19,3 +19,6 @@ __pycache__/
 
 # Node
 node_modules/
+
+# Pinned external tools downloaded by scripts/fetch_tools.py
+.tools/

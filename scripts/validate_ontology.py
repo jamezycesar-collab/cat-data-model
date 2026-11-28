@@ -15,15 +15,24 @@ What is checked, in order:
      vendored file used still matches its recorded checksum. Nothing is fetched
      from the network; an import that is not vendored is a failure.
   3. The ontology plus its full import closure is in the OWL 2 DL profile.
+     Violations already present in the vendored (third-party, read-only)
+     imports are counted and reported; only violations the CAT ontology adds fail.
   4. The ontology plus its full import closure is consistent and has no
-     unsatisfiable classes (HermiT).
+     unsatisfiable classes. Two reasoners run:
+       - ELK, always. It classifies the whole of FIBO in seconds, and catches
+         inconsistencies and unsatisfiable classes that follow from the class
+         hierarchy, existential restrictions and disjointness.
+       - HermiT, complete for OWL 2 DL, within a time budget (--dl-budget).
+         If it does not finish in time that is a warning locally, because ELK
+         has already passed and CI repeats the check with a far larger budget;
+         under --strict it is a failure.
   5. The SHACL shapes are themselves well-formed, every valid fixture conforms,
      and every invalid fixture is rejected. Fixtures are validated together with
      the ontology and its imports so class hierarchies are taken into account.
 
 Failure semantics:
   - Anything in 1-5 that is checked and wrong             -> FAIL (both modes)
-  - Missing tooling (rdflib / owlready2 / pyshacl / Java) -> FAIL if --strict, else WARN
+  - Missing tooling (rdflib / pyshacl / Java / ROBOT)     -> FAIL if --strict, else WARN
   - Missing shapes or fixtures (build not that far yet)   -> WARN (never fail)
   - No ontology TTL at all (build not started)            -> exit 0 (nothing to validate)
 
@@ -31,29 +40,31 @@ Fixture naming, under ontology/validation/sample_data/: a file whose name
 contains "invalid" must fail SHACL validation; any other file whose name
 contains "valid" must conform.
 
-owlready2 cannot read Turtle, so steps 3 and 4 run on one merged N-Triples copy
-of the ontology and its import closure, with the per-file ontology headers
-replaced by a single synthetic one.
+Steps 3 and 4 run ROBOT (scripts/fetch_tools.py downloads the pinned jar) on one
+merged N-Triples copy of the ontology and its import closure, with the per-file
+ontology headers replaced by a single synthetic one.
 """
 import argparse
 import glob
-import io
 import os
 import re
 import subprocess
 import sys
 import tempfile
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fetch_tools  # noqa: E402
 import vendor_imports  # noqa: E402
 
 MERGED_IRI = "http://cat/_validate_merge"
-PROFILE_CHECK_SOURCE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                    "OwlProfileCheck.java")
 MAX_LISTED = 10
-# Seconds fraction of 3 digits followed only by zeros: keep the 3 digits.
-_SUBMILLI_ZEROS = re.compile(r"(T\d\d:\d\d:\d\d\.\d{3})0+(?=$|[Zz+-])")
+# Complete OWL 2 DL reasoning budget, in seconds. The push hook allows the whole
+# validator 280 s, so the local default leaves room for the other checks.
+DL_BUDGET_LOCAL = 200
+DL_BUDGET_STRICT = 3 * 60 * 60
 _GENID = re.compile(r"_:genid\d+")
+_UNSAT = re.compile(r"unsatisfiable:\s+(\S+)")
 
 
 def log(msg):
@@ -72,14 +83,6 @@ def have(module):
         return False
 
 
-def java_exe():
-    try:
-        import owlready2
-        return owlready2.JAVA_EXE
-    except ImportError:
-        return "java"
-
-
 def java_available():
     """True if a working Java runtime is on PATH.
 
@@ -87,10 +90,23 @@ def java_available():
     stub that exists but exits non-zero when no runtime is installed.
     """
     try:
-        return subprocess.run([java_exe(), "-version"], capture_output=True,
+        return subprocess.run(["java", "-version"], capture_output=True,
                               timeout=30).returncode == 0
     except (OSError, subprocess.SubprocessError):
         return False
+
+
+def robot_jar():
+    """Path of the ROBOT jar: $ROBOT_JAR if set, else the pinned copy in .tools/. None if absent."""
+    path = os.environ.get("ROBOT_JAR") or fetch_tools.tool_path("robot.jar")
+    return path if os.path.exists(path) else None
+
+
+def run_robot(args, timeout):
+    """Run one ROBOT command. Raises subprocess.TimeoutExpired past `timeout` seconds."""
+    heap = os.environ.get("CAT_JAVA_XMX", "4G")
+    return subprocess.run(["java", f"-Xmx{heap}", "-jar", robot_jar(), *args],
+                          capture_output=True, text=True, timeout=timeout)
 
 
 def parse_local(ttl_files, failures):
@@ -163,16 +179,16 @@ def load_closure(imports_dir, entries, failures):
     return graph
 
 
-def single_ontology_copy(graph, quiet=False):
-    """Copy of `graph` with every ontology header replaced by one synthetic header.
+def single_ontology_nt(graph, path):
+    """Write `graph` to `path` as N-Triples with one synthetic ontology header.
 
     The merged graph holds one owl:Ontology per source file. Header-only
     vocabulary (imports, version IRIs) is dropped and a single ontology is
-    declared, so OWL tools read the whole closure as one ontology. `quiet`
-    suppresses the notes about datatype adjustments.
+    declared, so OWL tools read the whole closure as one ontology and never
+    try to fetch an import.
     """
     import rdflib
-    from rdflib.namespace import OWL, RDF, XSD
+    from rdflib.namespace import OWL, RDF
 
     out = rdflib.Graph()
     for t in graph:
@@ -183,70 +199,33 @@ def single_ontology_copy(graph, quiet=False):
         out.remove((None, p, None))
     out.remove((None, RDF.type, OWL.Ontology))
     out.add((rdflib.URIRef(MERGED_IRI), RDF.type, OWL.Ontology))
-
-    # rdf:langString (RDF 1.1) is not in the OWL 2 datatype map, and the HermiT /
-    # OWL API bundled with owlready2 reject it. OMG Commons, which FIBO imports,
-    # defines its Text datatype as the union of rdf:langString and xsd:string.
-    # OWL 2's own datatype for language-tagged text is rdf:PlainLiteral, whose
-    # value space is exactly that union, so the OWL tools read rdf:langString as
-    # rdf:PlainLiteral. Used on its own this is slightly wider (it also admits
-    # untagged strings), so it can never introduce an inconsistency.
-    lang_string, plain_literal = RDF.langString, RDF.PlainLiteral
-    out.remove((lang_string, RDF.type, None))
-    swapped = 0
-    for s, p, o in list(out.triples((None, None, lang_string))):
-        out.remove((s, p, o))
-        out.add((s, p, plain_literal))
-        swapped += 1
-    if swapped and not quiet:
-        log(f"[validate] note: rdf:langString read as rdf:PlainLiteral for the OWL checks "
-            f"({swapped} use(s)).")
-
-    # The bundled HermiT accepts at most millisecond precision in xsd:dateTime.
-    # Trailing zeros beyond that are dropped (the value is unchanged). A literal
-    # with real sub-millisecond precision is left alone and HermiT will name it.
-    trimmed = 0
-    for s, p, o in list(out):
-        if isinstance(o, rdflib.Literal) and o.datatype == XSD.dateTime:
-            lexical = str(o)
-            shorter = _SUBMILLI_ZEROS.sub(r"\1", lexical)
-            if shorter != lexical:
-                out.remove((s, p, o))
-                out.add((s, p, rdflib.Literal(shorter, datatype=XSD.dateTime, normalize=False)))
-                trimmed += 1
-    if trimmed and not quiet:
-        log(f"[validate] note: trailing zeros beyond milliseconds dropped from "
-            f"{trimmed} xsd:dateTime literal(s) for the OWL checks.")
-    return out
+    out.serialize(path, format="nt", encoding="utf-8")
 
 
-def profile_violations(nt_bytes):
+def profile_violations(nt_path):
     """OWL 2 DL profile violations of one N-Triples document, as a list of strings.
 
-    Uses the OWL API bundled with owlready2's HermiT. Raises RuntimeError if the
-    checker itself cannot run (for example a JRE with no compiler).
+    Raises RuntimeError if the check itself cannot run.
     """
-    from owlready2.reasoning import _HERMIT_CLASSPATH
-
-    with tempfile.NamedTemporaryFile("wb", suffix=".nt", delete=False) as tmp:
-        tmp.write(nt_bytes)
+    report = nt_path + ".profile.txt"
     try:
-        proc = subprocess.run(
-            [java_exe(), "-cp", _HERMIT_CLASSPATH, PROFILE_CHECK_SOURCE, tmp.name],
-            capture_output=True, text=True, timeout=900)
-    except (OSError, subprocess.SubprocessError) as e:
-        raise RuntimeError(first_line(e))
+        proc = run_robot(["validate-profile", "--profile", "DL",
+                          "--input", nt_path, "--output", report], timeout=900)
+        if proc.returncode == 0:
+            return []
+        if not os.path.exists(report):
+            detail = [ln for ln in (proc.stdout + proc.stderr).splitlines() if ln.strip()]
+            raise RuntimeError(detail[0] if detail else f"exit code {proc.returncode}")
+        with open(report, encoding="utf-8") as fh:
+            lines = [ln.strip() for ln in fh if ln.strip()]
+    except subprocess.TimeoutExpired:
+        raise RuntimeError("timed out after 900 s")
     finally:
-        os.unlink(tmp.name)
-    if proc.returncode == 0:
-        return []
-    if proc.returncode == 2:
-        # Anonymous-node ids differ from run to run; mask them so texts compare.
-        return [_GENID.sub("_:genid", ln.split("\t", 1)[1])
-                for ln in proc.stdout.splitlines() if ln.startswith("VIOLATION\t")] \
-            or ["not in profile (no detail reported)"]
-    detail = (proc.stderr or proc.stdout or "").strip().splitlines()
-    raise RuntimeError(detail[-1] if detail else f"exit code {proc.returncode}")
+        if os.path.exists(report):
+            os.unlink(report)
+    # First line is the report heading. Anonymous-node ids differ from run to
+    # run; mask them so the same violation compares equal across two runs.
+    return [_GENID.sub("_:genid", ln) for ln in lines[1:]] or ["not in profile (no detail reported)"]
 
 
 def check_profile(full_nt, imported_nt, failures, tooling):
@@ -277,37 +256,59 @@ def check_profile(full_nt, imported_nt, failures, tooling):
             "[validate] OWL 2 DL profile: no violations from the CAT ontology.")
 
 
-def check_consistency(nt_bytes, failures):
-    """Run HermiT over the merged closure."""
-    from owlready2 import World, sync_reasoner
-    from owlready2.base import OwlReadyInconsistentOntologyError
+def reason(nt_path, reasoner, timeout):
+    """Run one reasoner over the merged closure.
 
-    world = World()
+    Returns (status, detail): status is "ok", "unsatisfiable" (detail = class
+    IRIs), "inconsistent", "timeout", or "error" (detail = message lines).
+    """
     try:
-        world.get_ontology(MERGED_IRI + "#").load(fileobj=io.BytesIO(nt_bytes), format="ntriples")
-    except Exception as e:
-        failures.append(f"OWL: could not load the ontology into the reasoner: {first_line(e)}")
-        return
-    try:
-        with world.get_ontology("http://cat/_validate_inferences#"):
-            sync_reasoner(world, infer_property_values=False, debug=0)
-    except OwlReadyInconsistentOntologyError:
-        failures.append("OWL: ontology is inconsistent.")
-        return
-    except Exception as e:
-        # Keep the Java message, drop the stack trace.
-        lines = [ln.strip() for ln in str(e).splitlines()
-                 if ln.strip() and not ln.strip().startswith("at ")]
-        failures.append("OWL reasoner error: " + " ".join(lines[:6]))
-        return
-
-    unsat = sorted(str(c) for c in world.inconsistent_classes())
+        proc = run_robot(["reason", "--reasoner", reasoner, "--input", nt_path], timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return "timeout", []
+    if proc.returncode == 0:
+        return "ok", []
+    output = proc.stdout + proc.stderr
+    unsat = sorted(set(_UNSAT.findall(output)))
     if unsat:
-        listed = ", ".join(unsat[:MAX_LISTED])
-        more = f" and {len(unsat) - MAX_LISTED} more" if len(unsat) > MAX_LISTED else ""
-        failures.append(f"OWL: {len(unsat)} unsatisfiable class(es): {listed}{more}")
-    else:
-        log("[validate] OWL reasoner: consistent, 0 unsatisfiable classes.")
+        return "unsatisfiable", unsat
+    if "ontology is inconsistent" in output.lower():
+        return "inconsistent", []
+    lines = [ln.strip() for ln in output.splitlines()
+             if ln.strip() and not ln.strip().startswith(("at ", "Use the ", "For details"))]
+    return "error", lines[:4] or [f"exit code {proc.returncode}"]
+
+
+def check_consistency(nt_path, dl_budget, strict, failures, warnings):
+    """ELK always; then HermiT (complete OWL 2 DL) within the time budget."""
+    tiers = [("ELK", "ELK", 900), ("HermiT, complete OWL 2 DL", "hermit", dl_budget)]
+    for label, reasoner, timeout in tiers:
+        started = time.time()
+        status, detail = reason(nt_path, reasoner, timeout)
+        elapsed = time.time() - started
+        if status == "ok":
+            log(f"[validate] reasoner ({label}): consistent, 0 unsatisfiable classes "
+                f"({elapsed:.0f} s).")
+        elif status == "unsatisfiable":
+            listed = ", ".join(detail[:MAX_LISTED])
+            more = f" and {len(detail) - MAX_LISTED} more" if len(detail) > MAX_LISTED else ""
+            failures.append(f"OWL ({label}): {len(detail)} unsatisfiable class(es): {listed}{more}")
+            return
+        elif status == "inconsistent":
+            failures.append(f"OWL ({label}): ontology is inconsistent.")
+            return
+        elif status == "timeout" and reasoner == "hermit":
+            message = (f"complete OWL 2 DL reasoning (HermiT) did not finish within "
+                       f"{timeout:g} s; ELK passed.")
+            if strict:
+                failures.append("OWL: " + message + " Raise --dl-budget.")
+            else:
+                warnings.append("OWL: " + message + " CI repeats it with a "
+                                f"{DL_BUDGET_STRICT // 3600}-hour budget.")
+            return
+        else:
+            failures.append(f"OWL reasoner error ({label}): " + " ".join(detail or ["timed out"]))
+            return
 
 
 def check_shacl(shapes, valid, invalid, ontology_graph, failures):
@@ -354,6 +355,9 @@ def main(argv=None):
     ap.add_argument("--root", default=None)
     ap.add_argument("--strict", action="store_true",
                     help="Treat missing tooling as failure (use in CI).")
+    ap.add_argument("--dl-budget", type=float, default=None, metavar="SECONDS",
+                    help="Time allowed for complete OWL 2 DL reasoning "
+                         f"(default {DL_BUDGET_LOCAL}, or {DL_BUDGET_STRICT} with --strict).")
     args = ap.parse_args(argv)
 
     root = args.root or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
@@ -361,6 +365,8 @@ def main(argv=None):
     imports_dir = os.path.join(root, "ontology", "imports")
     shapes_dir = os.path.join(root, "ontology", "shapes")
     fixtures_dir = os.path.join(root, "ontology", "validation", "sample_data")
+    dl_budget = args.dl_budget if args.dl_budget is not None else (
+        DL_BUDGET_STRICT if args.strict else DL_BUDGET_LOCAL)
 
     ttl = sorted(glob.glob(os.path.join(onto_dir, "*.ttl")))
     if not ttl:
@@ -389,16 +395,22 @@ def main(argv=None):
     # --- 3 + 4. OWL 2 DL profile and consistency over the whole closure ---
     if failures:
         log("[validate] OWL checks skipped: fix the syntax/import failures first.")
-    elif not have("owlready2"):
-        tooling.append("OWL profile + reasoner skipped: owlready2 not installed (pip install owlready2).")
     elif not java_available():
-        tooling.append("OWL profile + reasoner skipped: no working Java runtime (HermiT needs Java).")
+        tooling.append("OWL profile + reasoner skipped: no working Java runtime "
+                       "(ROBOT needs Java 11 or later).")
+    elif not robot_jar():
+        tooling.append("OWL profile + reasoner skipped: ROBOT not found "
+                       "(run python3 scripts/fetch_tools.py).")
     else:
-        nt_bytes = single_ontology_copy(full).serialize(format="nt", encoding="utf-8")
-        imported_nt = (single_ontology_copy(imported, quiet=True)
-                       .serialize(format="nt", encoding="utf-8") if closure else None)
-        check_profile(nt_bytes, imported_nt, failures, tooling)
-        check_consistency(nt_bytes, failures)
+        with tempfile.TemporaryDirectory() as tmp:
+            full_nt = os.path.join(tmp, "full.nt")
+            single_ontology_nt(full, full_nt)
+            imported_nt = None
+            if closure:
+                imported_nt = os.path.join(tmp, "imported.nt")
+                single_ontology_nt(imported, imported_nt)
+            check_profile(full_nt, imported_nt, failures, tooling)
+            check_consistency(full_nt, dl_budget, args.strict, failures, warnings)
 
     # --- 5. SHACL ---
     shapes = sorted(glob.glob(os.path.join(shapes_dir, "*.ttl")))

@@ -9,19 +9,25 @@ cat-data-model/
 │   ├── settings.json                      # registers the push gate hook
 │   └── hooks/gate_push.py                 # PreToolUse: blocks `git push` on failed validation
 ├── scripts/validate_ontology.py           # shared imports + OWL 2 DL + reasoner + SHACL check (hook AND CI call it)
-├── scripts/OwlProfileCheck.java           # OWL 2 DL profile check, run by the validator
+├── scripts/fetch_tools.py                 # downloads the pinned ROBOT jar into .tools/ (checksum verified)
 ├── scripts/vendor_imports.py              # indexes / verifies / fetches the vendored ontologies
-├── scripts/test_*.py                      # self-tests for the two scripts above
+├── scripts/benchmark_reasoners.py         # times the reasoners on the whole vendored set
+├── scripts/test_*.py                      # self-tests for the validator and the vendoring tool
+├── requirements-ontology.txt              # pinned Python dependencies for the scripts above
+├── ontology/ontology/                     # the CAT ontology (base IRI https://w3id.org/cat-tlc/)
+├── ontology/shapes/                       # SHACL shapes
+├── ontology/validation/sample_data/       # valid_* and invalid_* fixtures
 ├── ontology/imports/                      # vendored FIBO 2026Q3 + the OMG ontologies it imports
-└── .github/workflows/ontology-ci.yml      # CI: re-validate + prove generated artifacts aren't stale
+├── .github/workflows/ontology-ci.yml      # CI: re-validate + prove generated artifacts aren't stale
+└── .github/workflows/reasoner-benchmark.yml  # CI: times ELK, HermiT and Konclude on all of FIBO
 ```
 
 ## One-time install
 ```bash
 # from the repo root
-pip install owlready2 pyshacl rdflib          # local validation deps
-# The OWL 2 DL profile check and the HermiT reasoner need a Java JDK (11+; CI uses Temurin 17).
-git add CLAUDE.md .claude scripts .github
+pip install -r requirements-ontology.txt      # rdflib + pyshacl, pinned
+python3 scripts/fetch_tools.py                # ROBOT jar into .tools/ (needs Java 11+; CI uses Temurin 17)
+python3 scripts/test_validate_ontology.py     # confirm the gate works on this machine
 ```
 No chmod needed — the hook is invoked as `python3 .../gate_push.py`.
 
@@ -35,8 +41,8 @@ No chmod needed — the hook is invoked as `python3 .../gate_push.py`.
   import closure is outside the OWL 2 DL profile, is inconsistent, or has unsatisfiable classes; the
   SHACL shapes are malformed; a valid fixture does not conform; an invalid fixture is not rejected.
   Non-push commands pass through untouched. Before the build exists (no `ontology/` TTL yet), the
-  gate is a no-op so it never blocks unrelated pushes. Without Java or the Python packages the
-  affected checks are skipped locally with a warning; CI treats the same gap as a failure.
+  gate is a no-op so it never blocks unrelated pushes. Without Java, ROBOT or the Python packages
+  the affected checks are skipped locally with a warning; CI treats the same gap as a failure.
 - **Vendored imports** — imports are never fetched at validation time. All of FIBO 2026Q3 and the
   OMG ontologies it imports are committed under `ontology/imports/` with a checksum manifest. See
   `ontology/imports/README.md` for provenance and how to refresh.
@@ -50,14 +56,19 @@ No chmod needed — the hook is invoked as `python3 .../gate_push.py`.
   `ontology/validation/sample_data/*valid*.ttl` — the exact paths the `cat-ontology-builder`
   skill writes to. No path edits needed. A fixture whose name contains `invalid` must fail SHACL
   validation; any other fixture must conform.
-- The OWL checks use the HermiT and OWL API builds bundled with owlready2, which date from 2013.
-  Three adjustments keep them usable on current FIBO, each made on a temporary merged copy and
-  logged when it applies: `rdf:langString` is read as `rdf:PlainLiteral`; trailing zeros beyond
-  milliseconds are dropped from `xsd:dateTime` literals; OWL 2 DL profile violations already present
-  in the vendored files are counted and tolerated, while any violation the CAT ontology adds fails.
-- Reasoning time grows with the import closure. A closure of about 20 FIBO ontologies takes a few
-  seconds; importing all of FIBO (`AboutFIBOProd`) runs well past the hook's 5-minute limit. Import
-  the specific FIBO ontologies the CAT ontology aligns to, not the whole release.
+- The OWL checks run ROBOT 1.9.11 (OWL API 5), pinned by checksum in `scripts/fetch_tools.py`.
+  Current FIBO needs no adjustments under it. OWL 2 DL profile violations that already exist in the
+  vendored third-party files are counted and tolerated; any violation the CAT ontology adds fails.
+- Two reasoners run, so the size of the import closure never blocks a push:
+  - **ELK** always runs. It classifies the CAT ontology plus all of FIBO in about 4 seconds and
+    catches problems that follow from the class hierarchy, existential restrictions and disjointness.
+  - **HermiT** is complete for OWL 2 DL and runs within a time budget (`--dl-budget`, 200 s locally,
+    3 hours in CI). For the closures the CAT ontology uses today it finishes in about a second.
+    If a much larger closure outruns the local budget, the push still goes through on ELK's result
+    with a warning, and CI repeats the complete check.
+  - `scripts/benchmark_reasoners.py` and the `reasoner-benchmark` workflow time both, plus Konclude
+    (a parallel OWL 2 DL reasoner), on the whole vendored set, to decide whether Konclude should
+    take over the complete check for very large closures.
 - Push to a **feature branch** and open a PR; CI runs there. The hook never pushes to `main`.
 - To temporarily bypass during heavy WIP: comment out the PreToolUse block in `.claude/settings.json`
   (CI still backstops on the PR).

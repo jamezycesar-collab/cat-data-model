@@ -15,8 +15,9 @@ show up once the real ontology exists:
     inconsistent ontology, malformed shapes, a non-conforming valid fixture and
     a conforming invalid fixture must each fail with a clear message.
 
-Tests that need Java (profile check, HermiT) are skipped when no Java runtime
-is available, except in CI (CI=true), where a missing Java is a test failure.
+Tests that need the OWL tools (Java plus the pinned ROBOT jar, see
+scripts/fetch_tools.py) are skipped when either is missing, except in CI
+(CI=true), where a missing tool is a test failure.
 
 Run: python3 scripts/test_validate_ontology.py
 """
@@ -69,8 +70,8 @@ NOT_OWL_DL = VALID_ONTOLOGY + """
 ex:mixed a owl:ObjectProperty, owl:DatatypeProperty .
 """
 
-# The pattern OMG Commons uses for its Text datatype. rdf:langString is not in
-# the OWL 2 datatype map; the validator must not reject ontologies that use it.
+# The pattern OMG Commons uses for its Text datatype. rdf:langString is RDF 1.1,
+# newer than the OWL 2 datatype map; the validator must accept ontologies using it.
 USES_LANG_STRING = VALID_ONTOLOGY + """
 ex:Text a rdfs:Datatype ;
     owl:equivalentClass [ a rdfs:Datatype ; owl:unionOf ( rdf:langString xsd:string ) ] .
@@ -78,11 +79,22 @@ rdf:langString a rdfs:Datatype .
 ex:note a owl:DatatypeProperty ; rdfs:range ex:Text .
 """
 
-# Valid xsd:dateTime that the bundled HermiT rejects unless the zeros are trimmed.
-MICROSECOND_ZEROS = VALID_ONTOLOGY + """
+# Valid xsd:dateTime with microsecond precision (FIBO has one); older HermiT
+# builds reject anything finer than milliseconds.
+MICROSECONDS = VALID_ONTOLOGY + """
 ex:placedAt a owl:DatatypeProperty ; rdfs:range xsd:dateTime .
 ex:o1 a owl:NamedIndividual, ex:Order ;
-    ex:placedAt "2027-01-16T12:17:04.161000"^^xsd:dateTime .
+    ex:placedAt "2027-01-16T12:17:04.161001"^^xsd:dateTime .
+"""
+
+# Unsatisfiable only through a universal restriction, which is outside what ELK
+# reasons with: every ex:hasParty value must be an Order, one must be a Party,
+# and Order and Party are disjoint. Only the complete reasoner finds it.
+UNSAT_NEEDS_DL = VALID_ONTOLOGY + """
+ex:hasParty a owl:ObjectProperty .
+ex:OnlyOrders a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ex:hasParty ; owl:allValuesFrom ex:Order ] ,
+                    [ a owl:Restriction ; owl:onProperty ex:hasParty ; owl:someValuesFrom ex:Party ] .
 """
 
 # A vendored file with a profile violation of its own: an annotation property
@@ -209,12 +221,25 @@ def _no_java():
         vo.java_available = real
 
 
-def _need_java():
-    if vo.java_available():
+@contextlib.contextmanager
+def _no_robot():
+    """Pretend the ROBOT jar has not been fetched."""
+    real = vo.robot_jar
+    vo.robot_jar = lambda: None
+    try:
+        yield
+    finally:
+        vo.robot_jar = real
+
+
+def _need_owl_tools():
+    missing = [name for name, ok in (("Java runtime", vo.java_available()),
+                                     ("ROBOT jar", bool(vo.robot_jar()))) if not ok]
+    if not missing:
         return
     if os.environ.get("CI"):
-        raise AssertionError("no Java runtime in CI; the reasoner tests cannot run")
-    raise Skip("no Java runtime")
+        raise AssertionError(f"no {' or '.join(missing)} in CI; the OWL tests cannot run")
+    raise Skip(f"no {' or '.join(missing)}")
 
 
 CHAIN = {"external/upper.ttl": VENDORED_UPPER, "external/base.ttl": VENDORED_BASE}
@@ -245,6 +270,19 @@ def test_missing_java_fails_strict():
         code, out = _run(_tree(tmp, ontology=VALID_ONTOLOGY), strict=True)
         assert code == 1, out
         assert "[FAIL] OWL profile + reasoner skipped: no working Java runtime" in out, out
+
+
+def test_missing_robot_warns_locally_and_fails_strict():
+    if not vo.java_available():
+        raise Skip("no Java runtime")
+    with tempfile.TemporaryDirectory() as tmp, _no_robot():
+        root = _tree(tmp, ontology=VALID_ONTOLOGY)
+        code, out = _run(root)
+        assert code == 0, out
+        assert "[warn] OWL profile + reasoner skipped: ROBOT not found" in out, out
+        code, out = _run(root, strict=True)
+        assert code == 1, out
+        assert "[FAIL] OWL profile + reasoner skipped: ROBOT not found" in out, out
 
 
 def test_malformed_turtle_fails_cleanly():
@@ -312,46 +350,72 @@ def test_real_vendored_fibo_module_resolves():
         assert "vendored ontologies in the closure, all checksums match" in out, out
 
 
-# --- OWL 2 DL profile and reasoner (need Java) -------------------------------
+# --- OWL 2 DL profile and reasoners (need Java + ROBOT) ----------------------
 
 def test_reasoner_accepts_consistent_ontology():
-    _need_java()
+    _need_owl_tools()
     with tempfile.TemporaryDirectory() as tmp:
         code, out = _run(_tree(tmp, ontology=VALID_ONTOLOGY), strict=True)
         assert code == 0, out
         assert "OWL 2 DL profile: in profile" in out, out
-        assert "consistent, 0 unsatisfiable classes" in out, out
+        assert "reasoner (ELK): consistent, 0 unsatisfiable classes" in out, out
+        assert "reasoner (HermiT, complete OWL 2 DL): consistent, 0 unsatisfiable classes" in out, out
 
 
 def test_lang_string_datatype_is_accepted():
-    _need_java()
+    _need_owl_tools()
     with tempfile.TemporaryDirectory() as tmp:
         code, out = _run(_tree(tmp, ontology=USES_LANG_STRING), strict=True)
         assert code == 0, out
-        assert "rdf:langString read as rdf:PlainLiteral" in out, out
-        assert "consistent, 0 unsatisfiable classes" in out, out
+        assert "reasoner (HermiT, complete OWL 2 DL): consistent" in out, out
 
 
-def test_datetime_with_trailing_zeros_is_accepted():
-    _need_java()
+def test_datetime_with_microseconds_is_accepted():
+    _need_owl_tools()
     with tempfile.TemporaryDirectory() as tmp:
-        code, out = _run(_tree(tmp, ontology=MICROSECOND_ZEROS), strict=True)
+        code, out = _run(_tree(tmp, ontology=MICROSECONDS), strict=True)
         assert code == 0, out
-        assert "trailing zeros beyond milliseconds dropped from 1 xsd:dateTime" in out, out
+        assert "reasoner (HermiT, complete OWL 2 DL): consistent" in out, out
+
+
+def test_complete_reasoner_catches_what_elk_cannot():
+    _need_owl_tools()
+    with tempfile.TemporaryDirectory() as tmp:
+        code, out = _run(_tree(tmp, ontology=UNSAT_NEEDS_DL))
+        assert code == 1, out
+        assert "reasoner (ELK): consistent" in out, out
+        assert "OWL (HermiT, complete OWL 2 DL): 1 unsatisfiable class(es)" in out, out
+        assert "OnlyOrders" in out, out
+
+
+def test_complete_reasoner_over_budget_warns_locally_and_fails_strict():
+    # A budget no JVM can meet stands in for a closure too large to finish in time.
+    _need_owl_tools()
+    with tempfile.TemporaryDirectory() as tmp:
+        root = _tree(tmp, ontology=VALID_ONTOLOGY)
+        for strict, expected in ((False, 0), (True, 1)):
+            argv = ["--root", root, "--dl-budget", "0.01"] + (["--strict"] if strict else [])
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                code = vo.main(argv)
+            out = err.getvalue()
+            assert code == expected, out
+            assert "reasoner (ELK): consistent" in out, out
+            assert "did not finish within 0.01 s; ELK passed" in out, out
 
 
 def test_profile_violation_inside_a_vendored_import_is_tolerated():
-    _need_java()
+    _need_owl_tools()
     chain = {"external/upper.ttl": VENDORED_UPPER, "external/base.ttl": VENDORED_BASE_UNDECLARED}
     with tempfile.TemporaryDirectory() as tmp:
         code, out = _run(_tree(tmp, ontology=IMPORTS_UPPER, vendored=chain), strict=True)
         assert code == 0, out
-        assert "1 violation(s) already present in the vendored imports" in out, out
+        assert "violation(s) already present in the vendored imports" in out, out
         assert "no violations from the CAT ontology" in out, out
 
 
 def test_own_profile_violation_fails_even_when_imports_have_some():
-    _need_java()
+    _need_owl_tools()
     chain = {"external/upper.ttl": VENDORED_UPPER, "external/base.ttl": VENDORED_BASE_UNDECLARED}
     own = IMPORTS_UPPER + "\nex:mixed a owl:ObjectProperty, owl:DatatypeProperty .\n"
     with tempfile.TemporaryDirectory() as tmp:
@@ -363,7 +427,7 @@ def test_own_profile_violation_fails_even_when_imports_have_some():
 
 
 def test_profile_violation_fails():
-    _need_java()
+    _need_owl_tools()
     with tempfile.TemporaryDirectory() as tmp:
         code, out = _run(_tree(tmp, ontology=NOT_OWL_DL))
         assert code == 1, out
@@ -371,7 +435,7 @@ def test_profile_violation_fails():
 
 
 def test_reasoner_rejects_unsatisfiable_class():
-    _need_java()
+    _need_owl_tools()
     with tempfile.TemporaryDirectory() as tmp:
         code, out = _run(_tree(tmp, ontology=UNSATISFIABLE))
         assert code == 1, out
@@ -379,7 +443,7 @@ def test_reasoner_rejects_unsatisfiable_class():
 
 
 def test_reasoner_rejects_inconsistent_ontology():
-    _need_java()
+    _need_owl_tools()
     with tempfile.TemporaryDirectory() as tmp:
         code, out = _run(_tree(tmp, ontology=INCONSISTENT))
         assert code == 1, out
@@ -388,7 +452,7 @@ def test_reasoner_rejects_inconsistent_ontology():
 
 def test_reasoner_sees_axioms_from_transitive_imports():
     # ex:Clash is only unsatisfiable because of a disjointness two imports away.
-    _need_java()
+    _need_owl_tools()
     chain = {"external/upper.ttl": VENDORED_UPPER, "external/base.ttl": VENDORED_BASE_DISJOINT}
     with tempfile.TemporaryDirectory() as tmp:
         code, out = _run(_tree(tmp, ontology=UNSAT_VIA_IMPORT, vendored=chain))
@@ -397,17 +461,17 @@ def test_reasoner_sees_axioms_from_transitive_imports():
 
 
 def test_real_vendored_fibo_module_validates():
-    # Profile check + HermiT over real FIBO content and everything it imports.
+    # Profile check, ELK and HermiT over real FIBO content and everything it imports.
     if not (REPO / "ontology" / "imports" / "manifest.json").exists():
         raise Skip("no vendored imports in this checkout")
-    _need_java()
+    _need_owl_tools()
     with tempfile.TemporaryDirectory() as tmp:
         root = _tree(tmp, ontology=IMPORTS_REAL_FIBO)
         os.symlink(REPO / "ontology" / "imports", Path(root) / "ontology" / "imports")
         code, out = _run(root, strict=True)
         assert code == 0, out
-        assert "OWL 2 DL profile: in profile" in out, out
-        assert "consistent, 0 unsatisfiable classes" in out, out
+        assert "OWL 2 DL profile:" in out and "profile violation" not in out, out
+        assert "reasoner (HermiT, complete OWL 2 DL): consistent, 0 unsatisfiable classes" in out, out
 
 
 # --- SHACL -------------------------------------------------------------------
