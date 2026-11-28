@@ -25,7 +25,9 @@ enterprise trade-lifecycle platform and given a formal taxonomy + ontology
 - Position is Gold-layer only — never in Silver DV2.
 
 ## Decisions log (fill in during P0, then keep)
-- Ontology base IRI: <CONFIRM — e.g. https://w3id.org/cat-tlc/>
+- Ontology base IRI: https://w3id.org/cat-tlc/ (decided 2026-11-28). The w3id redirect is not
+  registered yet: w3id requires the redirect target to be live first, so register it once the
+  ontology is on `main` and published (see `ontology/w3id/README.md`).
 - Scope: <74 | 93>
 - Target platform: <Databricks | Fabric | both>
 
