@@ -37,7 +37,16 @@ jobs:
       - name: Install dependencies
         run: pip install owlready2 pyshacl rdflib
 
-      - name: Reasoner + SHACL validation (strict)
+      - name: Vendored ontologies match the manifest and every import resolves locally
+        run: python scripts/vendor_imports.py check
+
+      - name: Vendoring tool self-tests
+        run: python scripts/test_vendor_imports.py
+
+      - name: Validator self-tests (Java-dependent tests must not skip in CI)
+        run: python scripts/test_validate_ontology.py
+
+      - name: Imports + OWL 2 DL profile + reasoner + SHACL validation (strict)
         run: python scripts/validate_ontology.py --strict
 
       - name: Regenerate DQ / lineage / glossary from the ontology
