@@ -18,8 +18,9 @@ Each row reports the reasoner's verdict, not its exit code. Konclude prints
 line it prints makes that row a failure. The script exits non-zero when a
 reasoner could not be run at all; a timeout is a measurement, not a failure.
 
-Konclude 0.7.0 needs its input prepared (prepare_for_konclude): it rejects
-declarations of annotation properties, and it crashes on xsd:dateTimeStamp.
+Konclude 0.7.0 needs its input prepared (validate_ontology.prepare_for_konclude):
+it rejects declarations of annotation properties, and it crashes on
+xsd:dateTimeStamp.
 
 Usage:
   python3 scripts/benchmark_reasoners.py [--timeout SECONDS]
@@ -28,7 +29,6 @@ Usage:
 import argparse
 import glob
 import os
-import re
 import subprocess
 import sys
 import tempfile
@@ -39,56 +39,6 @@ import validate_ontology as vo  # noqa: E402
 import vendor_imports  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OWL_NOTHING = "http://www.w3.org/2002/07/owl#Nothing"
-_EQUIVALENT = re.compile(r"<EquivalentClasses>(.*?)</EquivalentClasses>", re.S)
-_IRI = re.compile(r'IRI="([^"]+)"')
-
-
-def prepare_for_konclude(source_ofn, target_ofn):
-    """Rewrite an annotation-free functional-syntax file into one Konclude 0.7.0 reads.
-
-    Drops declarations of annotation properties (Konclude reports each as an
-    error) and replaces xsd:dateTimeStamp with xsd:dateTime, its supertype
-    (Konclude crashes on a cardinality restriction over xsd:dateTimeStamp). The
-    replacement loosens those restrictions, so Konclude cannot see a conflict
-    that depends on a time zone being required.
-    """
-    with open(source_ofn, encoding="utf-8") as src, open(target_ofn, "w", encoding="utf-8") as dst:
-        for line in src:
-            if line.startswith("Declaration(AnnotationProperty("):
-                continue
-            dst.write(line.replace("xsd:dateTimeStamp", "xsd:dateTime")
-                      .replace("<http://www.w3.org/2001/XMLSchema#dateTimeStamp>", "xsd:dateTime"))
-
-
-def konclude(binary, command, ofn, timeout, output=None):
-    """Run one Konclude command. Returns (status, detail) like validate_ontology.reason()."""
-    args = [binary, command, "-w", "AUTO", "-i", ofn] + (["-o", output] if output else [])
-    try:
-        proc = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
-    except subprocess.TimeoutExpired:
-        return "timeout", []
-    except OSError as exc:
-        return "error", [str(exc)]
-    text = proc.stdout + proc.stderr
-    errors = [ln.split(">> ", 1)[-1].strip() for ln in text.splitlines() if "{error}" in ln]
-    if proc.returncode != 0 or errors:
-        tail = [ln.strip() for ln in text.splitlines() if ln.strip()][-2:]
-        return "error", [f"exit code {proc.returncode}"] + (errors[:3] or tail)
-    if command == "classification":
-        if not output or not os.path.exists(output):
-            return "error", ["no class hierarchy was written"]
-        with open(output, encoding="utf-8") as fh:
-            hierarchy = fh.read()
-        unsat = sorted({iri for block in _EQUIVALENT.findall(hierarchy) if OWL_NOTHING in block
-                        for iri in _IRI.findall(block)} - {OWL_NOTHING})
-        return ("unsatisfiable", unsat) if unsat else ("ok", [])
-    if "is inconsistent" in text:
-        return "inconsistent", []
-    if "is consistent" in text:
-        return "ok", []
-    return "error", ["no verdict in the output"]
-
 
 def describe(status, detail, timeout):
     """One-line outcome for a (status, detail) pair."""
@@ -111,8 +61,8 @@ def main(argv=None):
                     help="Time allowed per reasoner run (default 600).")
     ap.add_argument("--hermit-timeout", type=float, default=None, metavar="SECONDS",
                     help="Time allowed for HermiT on everything (default: --timeout; 0 skips that row).")
-    ap.add_argument("--konclude", default=None, metavar="PATH",
-                    help="Konclude binary to include in the benchmark.")
+    ap.add_argument("--konclude", default=vo.konclude_bin(), metavar="PATH",
+                    help="Konclude binary to include (default: $KONCLUDE or the pinned copy, if present).")
     args = ap.parse_args(argv)
     hermit_timeout = args.timeout if args.hermit_timeout is None else args.hermit_timeout
 
@@ -162,11 +112,11 @@ def main(argv=None):
             logical, prepared = os.path.join(tmp, "logical.ofn"), os.path.join(tmp, "konclude.ofn")
             if timed("  prepare Konclude input", 900,
                      robot("remove", "--input", nt, "--axioms", "annotation", "--output", logical)) == "prepared":
-                prepare_for_konclude(logical, prepared)
+                vo.prepare_for_konclude(logical, prepared)
                 timed("Konclude consistency, everything", args.timeout,
-                      lambda: konclude(args.konclude, "consistency", prepared, args.timeout))
+                      lambda: vo.konclude(args.konclude, "consistency", prepared, args.timeout))
                 timed("Konclude classification, everything", args.timeout,
-                      lambda: konclude(args.konclude, "classification", prepared, args.timeout,
+                      lambda: vo.konclude(args.konclude, "classification", prepared, args.timeout,
                                        os.path.join(tmp, "classes.owx")))
 
         schema = os.path.join(tmp, "schema.ofn")

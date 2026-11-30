@@ -1,0 +1,9 @@
+{
+  "comment": "Defects of the vendored third-party ontologies that scripts/validate_ontology.py reports but does not fail on. Each entry is explained in README.md, 'Known issues in the vendored release'. Remove an entry when a refreshed release fixes it; the validator warns when a listed class has become satisfiable.",
+  "unsatisfiable_classes": {
+    "https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/NorthAmericanEntities/USFinancialServicesEntities/SubsidiaryOfADomesticEntity": "FIBO 2026Q3. DomesticEntity is inferred to be both a Role and a Party, which are disjoint.",
+    "https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/NorthAmericanEntities/USFinancialServicesEntities/NonBankSubsidiaryOfADomesticEntity": "FIBO 2026Q3. Subclass of SubsidiaryOfADomesticEntity.",
+    "https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/NorthAmericanEntities/USFinancialServicesEntities/DomesticNonBankSubsidiaryOfADomesticEntity": "FIBO 2026Q3. Subclass of SubsidiaryOfADomesticEntity.",
+    "https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/NorthAmericanEntities/USFinancialServicesEntities/InternationalNonBankSubsidiaryOfADomesticEntity": "FIBO 2026Q3. Subclass of SubsidiaryOfADomesticEntity."
+  }
+}

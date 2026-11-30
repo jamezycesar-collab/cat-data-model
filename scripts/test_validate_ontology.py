@@ -11,6 +11,11 @@ show up once the real ontology exists:
     block every push with a reasoner error.
   - owl:imports must resolve, transitively, to vendored and checksummed files;
     an import that is not vendored, or a vendored file that was edited, fails.
+  - An unsatisfiable class that is a known defect of a vendored import is
+    reported but does not fail; any other unsatisfiable class still does.
+  - When the complete reasoner outruns its budget, the schema axioms are still
+    checked with it, and Konclude (if installed) completes the check; without
+    Konclude that is a warning locally and a failure under --strict.
   - Malformed Turtle, an OWL 2 DL profile violation, unsatisfiable classes, an
     inconsistent ontology, malformed shapes, a non-conforming valid fixture and
     a conforming invalid fixture must each fail with a clear message.
@@ -134,6 +139,29 @@ base:Other a owl:Class ; owl:disjointWith base:Thing .
 UNSAT_VIA_IMPORT = IMPORTS_UPPER + """
 ex:Clash a owl:Class ; rdfs:subClassOf ex:Order, base:Other .
 """
+# A vendored file with a defect of its own: base:Broken cannot have instances.
+VENDORED_BASE_UNSAT = VENDORED_BASE_DISJOINT + """
+base:Broken a owl:Class ; rdfs:subClassOf base:Thing, base:Other .
+"""
+BROKEN_IRI = "https://example.org/base#Broken"
+# A CAT class placed under the upstream defect is a new unsatisfiable class.
+UNDER_BROKEN = IMPORTS_UPPER + """
+ex:Inherits a owl:Class ; rdfs:subClassOf base:Broken .
+"""
+
+# Stand-ins for the Konclude binary: same command line, same output conventions.
+FAKE_KONCLUDE_OK = """#!/bin/sh
+out=""
+while [ $# -gt 0 ]; do [ "$1" = "-o" ] && out="$2"; shift; done
+[ -n "$out" ] && echo '<Ontology></Ontology>' > "$out"
+echo "{info} 00:00:00:000 >> Ontology 'x' is consistent."
+"""
+# What the real one does when it cannot read its input: an error line, then
+# "consistent" and exit code 0.
+FAKE_KONCLUDE_UNREADABLE = """#!/bin/sh
+echo "{error} 00:00:00:000 >> All parsers failed for 'x'."
+echo "{info} 00:00:00:000 >> Ontology 'x' is consistent."
+"""
 
 IMPORTS_REAL_FIBO = VALID_ONTOLOGY + """
 <https://example.org/cat-test> owl:imports
@@ -230,6 +258,46 @@ def _no_robot():
         yield
     finally:
         vo.robot_jar = real
+
+
+@contextlib.contextmanager
+def _konclude(script):
+    """Use a stand-in Konclude with this shell script, or none at all if script is None."""
+    real = vo.konclude_bin
+    with tempfile.TemporaryDirectory() as tmp:
+        path = None
+        if script is not None:
+            path = os.path.join(tmp, "Konclude")
+            Path(path).write_text(script)
+            os.chmod(path, 0o755)
+        vo.konclude_bin = lambda: path
+        try:
+            yield
+        finally:
+            vo.konclude_bin = real
+
+
+@contextlib.contextmanager
+def _hermit_never_finishes_on_everything():
+    """Make HermiT time out on the full closure only, as it does on all of FIBO."""
+    real = vo.reason
+
+    def fake(path, reasoner, timeout):
+        if reasoner == "hermit" and path.endswith("full.nt"):
+            return "timeout", []
+        return real(path, reasoner, timeout)
+    vo.reason = fake
+    try:
+        yield
+    finally:
+        vo.reason = real
+
+
+def _known_issues(root, iris):
+    """Write ontology/imports/known_issues.json listing these classes as unsatisfiable upstream."""
+    import json
+    path = Path(root) / "ontology" / "imports" / "known_issues.json"
+    path.write_text(json.dumps({"unsatisfiable_classes": {iri: "test" for iri in iris}}))
 
 
 def _need_owl_tools():
@@ -391,7 +459,7 @@ def test_complete_reasoner_catches_what_elk_cannot():
 def test_complete_reasoner_over_budget_warns_locally_and_fails_strict():
     # A budget no JVM can meet stands in for a closure too large to finish in time.
     _need_owl_tools()
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory() as tmp, _konclude(None):
         root = _tree(tmp, ontology=VALID_ONTOLOGY)
         for strict, expected in ((False, 0), (True, 1)):
             argv = ["--root", root, "--dl-budget", "0.01"] + (["--strict"] if strict else [])
@@ -402,6 +470,128 @@ def test_complete_reasoner_over_budget_warns_locally_and_fails_strict():
             assert code == expected, out
             assert "reasoner (ELK): consistent" in out, out
             assert "did not finish within 0.01 s; ELK passed" in out, out
+
+
+def test_schema_axioms_are_checked_when_the_complete_reasoner_cannot_finish():
+    _need_owl_tools()
+    with tempfile.TemporaryDirectory() as tmp, _konclude(None), _hermit_never_finishes_on_everything():
+        root = _tree(tmp, ontology=VALID_ONTOLOGY)
+        code, out = _run(root)
+        assert code == 0, out
+        assert "reasoner (HermiT, schema axioms only): consistent, 0 unsatisfiable classes" in out, out
+        assert "[warn]" in out and "HermiT passed on the schema axioms" in out, out
+        assert "Konclude is not installed" in out, out
+        code, out = _run(root, strict=True)
+        assert code == 1, out
+        assert "Konclude is not installed" in out, out
+
+
+def test_schema_only_run_still_catches_what_elk_cannot():
+    _need_owl_tools()
+    with tempfile.TemporaryDirectory() as tmp, _konclude(None), _hermit_never_finishes_on_everything():
+        code, out = _run(_tree(tmp, ontology=UNSAT_NEEDS_DL))
+        assert code == 1, out
+        assert "OWL (HermiT, schema axioms only): 1 unsatisfiable class(es)" in out and "OnlyOrders" in out, out
+
+
+def test_konclude_completes_the_check_when_the_complete_reasoner_cannot_finish():
+    _need_owl_tools()
+    with tempfile.TemporaryDirectory() as tmp, _konclude(FAKE_KONCLUDE_OK), \
+            _hermit_never_finishes_on_everything():
+        code, out = _run(_tree(tmp, ontology=VALID_ONTOLOGY), strict=True)
+        assert code == 0, out
+        assert "reasoner (Konclude, consistency): consistent" in out, out
+        assert "reasoner (Konclude, classification): consistent" in out, out
+        assert "Konclude completed the check on everything instead" in out, out
+        assert "[warn] OWL" not in out, out
+
+
+def test_konclude_error_lines_are_not_a_pass():
+    # Konclude prints "consistent" and exits 0 even when it read nothing.
+    _need_owl_tools()
+    with tempfile.TemporaryDirectory() as tmp, _konclude(FAKE_KONCLUDE_UNREADABLE), \
+            _hermit_never_finishes_on_everything():
+        code, out = _run(_tree(tmp, ontology=VALID_ONTOLOGY), strict=True)
+        assert code == 1, out
+        assert "Konclude could not take over" in out and "All parsers failed" in out, out
+
+
+def test_real_konclude_agrees_when_installed():
+    _need_owl_tools()
+    if not vo.konclude_bin():
+        if os.environ.get("CAT_REQUIRE_KONCLUDE"):
+            raise AssertionError("Konclude is required here but is not installed")
+        raise Skip("Konclude is not installed (Linux x86-64 only)")
+    with tempfile.TemporaryDirectory() as tmp, _hermit_never_finishes_on_everything():
+        code, out = _run(_tree(tmp, ontology=VALID_ONTOLOGY), strict=True)
+        assert code == 0, out
+        assert "Konclude completed the check on everything instead" in out, out
+    with tempfile.TemporaryDirectory() as tmp, _hermit_never_finishes_on_everything():
+        code, out = _run(_tree(tmp, ontology=UNSATISFIABLE), strict=True)
+        assert code == 1, out
+        assert "Impossible" in out, out
+
+
+def test_konclude_input_is_prepared():
+    with tempfile.TemporaryDirectory() as tmp:
+        src, dst = os.path.join(tmp, "in.ofn"), os.path.join(tmp, "out.ofn")
+        Path(src).write_text(
+            "Declaration(AnnotationProperty(<https://example.org/note>))\n"
+            "Declaration(Class(<https://example.org/A>))\n"
+            "DataPropertyRange(<https://example.org/at> xsd:dateTimeStamp)\n")
+        vo.prepare_for_konclude(src, dst)
+        out = Path(dst).read_text()
+        assert "AnnotationProperty" not in out and "dateTimeStamp" not in out, out
+        assert "Declaration(Class(<https://example.org/A>))" in out, out
+        assert "DataPropertyRange(<https://example.org/at> xsd:dateTime)" in out, out
+
+
+def test_known_upstream_unsatisfiable_class_is_tolerated():
+    _need_owl_tools()
+    chain = {"external/upper.ttl": VENDORED_UPPER, "external/base.ttl": VENDORED_BASE_UNSAT}
+    with tempfile.TemporaryDirectory() as tmp:
+        root = _tree(tmp, ontology=IMPORTS_UPPER, vendored=chain)
+        code, out = _run(root, strict=True)
+        assert code == 1 and "Broken" in out, out          # not listed: it fails
+        _known_issues(root, [BROKEN_IRI])
+        code, out = _run(root, strict=True)
+        assert code == 0, out
+        assert "1 unsatisfiable class(es), all known defects of the vendored imports" in out, out
+
+
+def test_new_unsatisfiable_class_fails_despite_known_ones():
+    _need_owl_tools()
+    chain = {"external/upper.ttl": VENDORED_UPPER, "external/base.ttl": VENDORED_BASE_UNSAT}
+    with tempfile.TemporaryDirectory() as tmp:
+        root = _tree(tmp, ontology=UNDER_BROKEN, vendored=chain)
+        _known_issues(root, [BROKEN_IRI])
+        code, out = _run(root)
+        assert code == 1, out
+        failed = [ln for ln in out.splitlines() if "[FAIL]" in ln]
+        assert any("1 unsatisfiable class(es)" in ln and "Inherits" in ln and "1 known defect(s)" in ln
+                   for ln in failed), out
+
+
+def test_known_issue_that_no_longer_applies_is_flagged():
+    _need_owl_tools()
+    chain = {"external/upper.ttl": VENDORED_UPPER, "external/base.ttl": VENDORED_BASE}
+    with tempfile.TemporaryDirectory() as tmp:
+        root = _tree(tmp, ontology=IMPORTS_UPPER, vendored=chain)
+        _known_issues(root, ["https://example.org/base#Thing", "https://example.org/base#NotInThisClosure"])
+        code, out = _run(root)
+        assert code == 0, out
+        assert "base#Thing as unsatisfiable, but it is satisfiable now" in out, out
+        assert "NotInThisClosure" not in out, out
+
+
+def test_unreadable_known_issues_file_fails():
+    _need_owl_tools()
+    chain = {"external/upper.ttl": VENDORED_UPPER, "external/base.ttl": VENDORED_BASE}
+    with tempfile.TemporaryDirectory() as tmp:
+        root = _tree(tmp, ontology=IMPORTS_UPPER, vendored=chain)
+        (Path(root) / "ontology" / "imports" / "known_issues.json").write_text("{ not json")
+        code, out = _run(root)
+        assert code == 1 and "known_issues.json is not readable" in out, out
 
 
 def test_profile_violation_inside_a_vendored_import_is_tolerated():

@@ -76,8 +76,11 @@ OMG Commons:
 6. `cmns-pts:Party` and `cmns-rlcmp:Role` are disjoint. Contradiction.
 
 No ontology in the CAT ontology's current import closure contains these
-classes, so the validator is unaffected today. Importing
-`USFinancialServicesEntities` would make the complete reasoner report them.
+classes. They are listed in `known_issues.json`, so importing
+`USFinancialServicesEntities` does not fail the validator: it reports the four
+classes and fails only on an unsatisfiable class that is not listed. Remove the
+entries when a refreshed FIBO release fixes them; the validator warns when a
+listed class has become satisfiable.
 Not found in FIBO's issue tracker (`edmcouncil/fibo`) when searched on 2026-11-30.
 
 ### `xsd:dateTimeStamp` crashes Konclude 0.7.0
@@ -85,8 +88,9 @@ Not found in FIBO's issue tracker (`edmcouncil/fibo`) when searched on 2026-11-3
 `https://www.omg.org/spec/Commons/DatesAndTimes/` restricts
 `cmns-dt:hasDateTimeStampValue` with a cardinality over `xsd:dateTimeStamp`.
 Konclude 0.7.0-1138 ends with a segmentation fault on it. Two axioms reproduce
-the crash. `scripts/benchmark_reasoners.py` replaces the datatype with
-`xsd:dateTime` in the copy it gives Konclude; HermiT and ELK read it unchanged.
+the crash. `prepare_for_konclude` in `scripts/validate_ontology.py` replaces
+the datatype with `xsd:dateTime` in the copy given to Konclude; HermiT and ELK
+read it unchanged.
 
 ## Refreshing or adding
 

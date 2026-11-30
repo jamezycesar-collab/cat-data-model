@@ -12,13 +12,10 @@ on:
     paths:
       - ".github/workflows/reasoner-benchmark.yml"
       - "scripts/benchmark_reasoners.py"
+      - "scripts/fetch_tools.py"
 
 permissions:
   contents: read
-
-env:
-  KONCLUDE_URL: https://github.com/konclude/Konclude/releases/download/v0.7.0-1138/Konclude-v0.7.0-1138-Linux-x64-GCC-Static-Qt5.12.10.zip
-  KONCLUDE_SHA256: 37216c18f45a80165aec1e76aeefd62d933d6a3f8f134c5aca0707c676fda76e
 
 jobs:
   benchmark:
@@ -42,23 +39,19 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements-ontology.txt
 
-      - name: Fetch pinned tools (ROBOT)
-        run: python scripts/fetch_tools.py
-
       # The "static" Konclude build still loads libpcre.so.3 and libglib-2.0.so.0
       # at run time; the runner image has no libpcre3.
-      - name: Fetch Konclude (pinned, checksum verified)
+      - name: Install the system libraries Konclude loads
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq libpcre3 libglib2.0-0
-          curl -sSL -o konclude.zip "$KONCLUDE_URL"
-          echo "$KONCLUDE_SHA256  konclude.zip" | sha256sum --check
-          unzip -q konclude.zip -d konclude
-          chmod +x konclude/*/Binaries/Konclude
+
+      - name: Fetch pinned tools (ROBOT and Konclude), checksum verified
+        run: python scripts/fetch_tools.py --with-konclude
 
       - name: Check that Konclude starts
         run: |
-          cd konclude/*/
+          cd .tools/konclude/*/
           ./Binaries/Konclude consistency -i Tests/galen.owl.xml > "$RUNNER_TEMP/konclude-check.log" 2>&1 || true
           tail -n 5 "$RUNNER_TEMP/konclude-check.log"
           grep -q "is consistent" "$RUNNER_TEMP/konclude-check.log"
@@ -70,4 +63,4 @@ jobs:
           python scripts/benchmark_reasoners.py \
             --timeout 1800 \
             --hermit-timeout 600 \
-            --konclude "$(echo "$PWD"/konclude/*/Binaries/Konclude)"
+            --konclude "$(echo "$PWD"/.tools/konclude/*/Binaries/Konclude)"

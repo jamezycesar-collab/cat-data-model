@@ -18,14 +18,22 @@ What is checked, in order:
      Violations already present in the vendored (third-party, read-only)
      imports are counted and reported; only violations the CAT ontology adds fail.
   4. The ontology plus its full import closure is consistent and has no
-     unsatisfiable classes. Two reasoners run:
+     unsatisfiable classes. The reasoners, in order:
        - ELK, always. It classifies the whole of FIBO in seconds, and catches
          inconsistencies and unsatisfiable classes that follow from the class
          hierarchy, existential restrictions and disjointness.
        - HermiT, complete for OWL 2 DL, within a time budget (--dl-budget).
-         If it does not finish in time that is a warning locally, because ELK
-         has already passed and CI repeats the check with a far larger budget;
-         under --strict it is a failure.
+       - Only if HermiT does not finish in time (it does not on all of FIBO):
+         HermiT again on the schema axioms alone (no individuals), which is
+         complete for the classes and finishes in under a minute on all of
+         FIBO; and Konclude, a parallel OWL 2 DL reasoner, on everything, when
+         it is installed (scripts/fetch_tools.py --with-konclude, Linux x86-64;
+         or point $KONCLUDE at a binary or wrapper). CI installs Konclude.
+         Under --strict the check then passes only if Konclude finished clean;
+         locally a missing Konclude is a warning, because CI repeats the check.
+     Unsatisfiable classes that are defects of the vendored third-party files
+     are listed in ontology/imports/known_issues.json and do not fail; any
+     other unsatisfiable class does.
   5. The SHACL shapes are themselves well-formed, every valid fixture conforms,
      and every invalid fixture is rejected. Fixtures are validated together with
      the ontology and its imports so class hierarchies are taken into account.
@@ -46,6 +54,7 @@ ontology headers replaced by a single synthetic one.
 """
 import argparse
 import glob
+import json
 import os
 import re
 import subprocess
@@ -59,12 +68,19 @@ import vendor_imports  # noqa: E402
 
 MERGED_IRI = "http://cat/_validate_merge"
 MAX_LISTED = 10
-# Complete OWL 2 DL reasoning budget, in seconds. The push hook allows the whole
-# validator 280 s, so the local default leaves room for the other checks.
-DL_BUDGET_LOCAL = 200
-DL_BUDGET_STRICT = 3 * 60 * 60
+KNOWN_ISSUES_NAME = "known_issues.json"
+# Budget for one complete OWL 2 DL reasoning run, in seconds. When HermiT
+# outruns it, the schema-only run gets the same budget again, and the push hook
+# allows the whole validator 280 s, so the local default leaves room for both.
+# HermiT did not finish all of FIBO in 3 hours, so a larger CI budget buys
+# nothing; Konclude takes over there.
+DL_BUDGET_LOCAL = 100
+DL_BUDGET_STRICT = 30 * 60
+OWL_NOTHING = "http://www.w3.org/2002/07/owl#Nothing"
 _GENID = re.compile(r"_:genid\d+")
 _UNSAT = re.compile(r"unsatisfiable:\s+(\S+)")
+_EQUIVALENT = re.compile(r"<EquivalentClasses>(.*?)</EquivalentClasses>", re.S)
+_IRI = re.compile(r'IRI="([^"]+)"')
 
 
 def log(msg):
@@ -279,36 +295,195 @@ def reason(nt_path, reasoner, timeout):
     return "error", lines[:4] or [f"exit code {proc.returncode}"]
 
 
-def check_consistency(nt_path, dl_budget, strict, failures, warnings):
-    """ELK always; then HermiT (complete OWL 2 DL) within the time budget."""
-    tiers = [("ELK", "ELK", 900), ("HermiT, complete OWL 2 DL", "hermit", dl_budget)]
-    for label, reasoner, timeout in tiers:
+def konclude_bin():
+    """Path of a usable Konclude: $KONCLUDE if set, else the pinned copy in .tools/. None if absent."""
+    path = os.environ.get("KONCLUDE") or fetch_tools.konclude_path()
+    return path if path and os.path.exists(path) else None
+
+
+def prepare_for_konclude(source_ofn, target_ofn):
+    """Rewrite an annotation-free functional-syntax file into one Konclude 0.7.0 reads.
+
+    Drops declarations of annotation properties (Konclude reports each as an
+    error) and replaces xsd:dateTimeStamp with xsd:dateTime, its supertype
+    (Konclude crashes on a cardinality restriction over xsd:dateTimeStamp). The
+    replacement loosens those restrictions, so Konclude cannot see a conflict
+    that depends on a time zone being required.
+    """
+    with open(source_ofn, encoding="utf-8") as src, open(target_ofn, "w", encoding="utf-8") as dst:
+        for line in src:
+            if line.startswith("Declaration(AnnotationProperty("):
+                continue
+            dst.write(line.replace("xsd:dateTimeStamp", "xsd:dateTime")
+                      .replace("<http://www.w3.org/2001/XMLSchema#dateTimeStamp>", "xsd:dateTime"))
+
+
+def konclude(binary, command, ofn, timeout, output=None):
+    """Run one Konclude command ("consistency" or "classification").
+
+    Returns (status, detail) like reason(). Konclude prints "consistent" and
+    exits 0 even when it could not read its input, so any error line it prints
+    makes the run an error, whatever the exit code.
+    """
+    args = [binary, command, "-w", "AUTO", "-i", ofn] + (["-o", output] if output else [])
+    try:
+        proc = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return "timeout", []
+    except OSError as exc:
+        return "error", [first_line(exc)]
+    text = proc.stdout + proc.stderr
+    errors = [ln.split(">> ", 1)[-1].strip() for ln in text.splitlines() if "{error}" in ln]
+    if proc.returncode != 0 or errors:
+        tail = [ln.strip() for ln in text.splitlines() if ln.strip()][-2:]
+        return "error", [f"exit code {proc.returncode}"] + (errors[:3] or tail)
+    if command == "classification":
+        if not output or not os.path.exists(output):
+            return "error", ["no class hierarchy was written"]
+        with open(output, encoding="utf-8") as fh:
+            hierarchy = fh.read()
+        unsat = sorted({iri for block in _EQUIVALENT.findall(hierarchy) if OWL_NOTHING in block
+                        for iri in _IRI.findall(block)} - {OWL_NOTHING})
+        return ("unsatisfiable", unsat) if unsat else ("ok", [])
+    if "is inconsistent" in text:
+        return "inconsistent", []
+    if "is consistent" in text:
+        return "ok", []
+    return "error", ["no verdict in the output"]
+
+
+def load_known_unsatisfiable(imports_dir, failures):
+    """IRIs listed in ontology/imports/known_issues.json as unsatisfiable upstream."""
+    path = os.path.join(imports_dir, KNOWN_ISSUES_NAME)
+    if not os.path.exists(path):
+        return frozenset()
+    try:
+        with open(path, encoding="utf-8") as fh:
+            listed = json.load(fh).get("unsatisfiable_classes", {})
+        if not isinstance(listed, dict):
+            raise ValueError('"unsatisfiable_classes" must map each class IRI to a note')
+        return frozenset(listed)
+    except (OSError, ValueError, AttributeError) as e:
+        failures.append(f"{KNOWN_ISSUES_NAME} is not readable: {first_line(e)}")
+        return frozenset()
+
+
+def check_consistency(nt_path, dl_budget, strict, failures, warnings, known=frozenset(), present=None):
+    """ELK, then HermiT; if HermiT outruns its budget, HermiT on the schema axioms and Konclude.
+
+    `known` holds the IRIs of classes that are unsatisfiable in the vendored
+    imports themselves; they are reported but do not fail. `present` holds the
+    known IRIs that occur in this closure, to flag entries that no longer apply.
+    """
+    seen = set()
+
+    def run(label, call):
+        """Run one reasoner. Returns "ok", "failed", "timeout" or ("error", detail)."""
         started = time.time()
-        status, detail = reason(nt_path, reasoner, timeout)
+        status, detail = call()
         elapsed = time.time() - started
+        if status == "unsatisfiable":
+            seen.update(detail)
+            new = [c for c in detail if c not in known]
+            if new:
+                listed = ", ".join(new[:MAX_LISTED])
+                more = f" and {len(new) - MAX_LISTED} more" if len(new) > MAX_LISTED else ""
+                tolerated = (f" ({len(detail) - len(new)} known defect(s) of the vendored imports not counted)"
+                             if len(new) < len(detail) else "")
+                failures.append(f"OWL ({label}): {len(new)} unsatisfiable class(es): {listed}{more}{tolerated}")
+                return "failed"
+            log(f"[validate] reasoner ({label}): consistent, {len(detail)} unsatisfiable class(es), all known "
+                f"defects of the vendored imports listed in {KNOWN_ISSUES_NAME} ({elapsed:.0f} s).")
+            return "ok"
         if status == "ok":
-            log(f"[validate] reasoner ({label}): consistent, 0 unsatisfiable classes "
-                f"({elapsed:.0f} s).")
-        elif status == "unsatisfiable":
-            listed = ", ".join(detail[:MAX_LISTED])
-            more = f" and {len(detail) - MAX_LISTED} more" if len(detail) > MAX_LISTED else ""
-            failures.append(f"OWL ({label}): {len(detail)} unsatisfiable class(es): {listed}{more}")
-            return
-        elif status == "inconsistent":
+            log(f"[validate] reasoner ({label}): consistent, 0 unsatisfiable classes ({elapsed:.0f} s).")
+            return "ok"
+        if status == "inconsistent":
             failures.append(f"OWL ({label}): ontology is inconsistent.")
+            return "failed"
+        return "timeout" if status == "timeout" else ("error", detail)
+
+    def flag_stale():
+        """After a complete class-level check: known entries that are satisfiable here."""
+        for iri in sorted((present or set()) - seen):
+            warnings.append(f"{KNOWN_ISSUES_NAME} lists {iri} as unsatisfiable, but it is satisfiable now; "
+                            "remove the entry.")
+
+    outcome = run("ELK", lambda: reason(nt_path, "ELK", 900))
+    if outcome != "ok":
+        if outcome != "failed":
+            failures.append("OWL reasoner error (ELK): " +
+                            ("timed out" if outcome == "timeout" else " ".join(outcome[1])))
+        return
+
+    outcome = run("HermiT, complete OWL 2 DL", lambda: reason(nt_path, "hermit", dl_budget))
+    if outcome == "ok":
+        flag_stale()
+    if outcome in ("ok", "failed"):
+        return
+    if outcome != "timeout":
+        failures.append("OWL reasoner error (HermiT, complete OWL 2 DL): " + " ".join(outcome[1]))
+        return
+
+    # HermiT did not finish on everything. Its cost is in the individuals, so
+    # check the schema axioms with it, and everything with Konclude.
+    message = f"complete OWL 2 DL reasoning (HermiT) did not finish within {dl_budget:g} s; ELK passed."
+    notes = []
+    work = os.path.dirname(nt_path)
+
+    schema = os.path.join(work, "schema.ofn")
+    schema_ok = False
+    try:
+        prepared = run_robot(["remove", "--input", nt_path, "--axioms", "abox", "--output", schema],
+                             timeout=900).returncode == 0
+    except subprocess.TimeoutExpired:
+        prepared = False
+    if prepared:
+        outcome = run("HermiT, schema axioms only", lambda: reason(schema, "hermit", dl_budget))
+        if outcome == "failed":
             return
-        elif status == "timeout" and reasoner == "hermit":
-            message = (f"complete OWL 2 DL reasoning (HermiT) did not finish within "
-                       f"{timeout:g} s; ELK passed.")
-            if strict:
-                failures.append("OWL: " + message + " Raise --dl-budget.")
-            else:
-                warnings.append("OWL: " + message + " CI repeats it with a "
-                                f"{DL_BUDGET_STRICT // 3600}-hour budget.")
-            return
-        else:
-            failures.append(f"OWL reasoner error ({label}): " + " ".join(detail or ["timed out"]))
-            return
+        schema_ok = outcome == "ok"
+    notes.append("HermiT passed on the schema axioms (no individuals)." if schema_ok else
+                 "HermiT did not finish on the schema axioms either.")
+
+    binary = konclude_bin()
+    konclude_ok = False
+    if not binary:
+        notes.append("Konclude is not installed to take over (python3 scripts/fetch_tools.py "
+                     "--with-konclude on Linux x86-64, or set $KONCLUDE).")
+    else:
+        logical, ofn = os.path.join(work, "logical.ofn"), os.path.join(work, "konclude.ofn")
+        try:
+            prepared = run_robot(["remove", "--input", nt_path, "--axioms", "annotation", "--output", logical],
+                                 timeout=900).returncode == 0
+        except subprocess.TimeoutExpired:
+            prepared = False
+        outcomes = []
+        if prepared:
+            prepare_for_konclude(logical, ofn)
+            for label, command, output in (("Konclude, consistency", "consistency", None),
+                                           ("Konclude, classification", "classification",
+                                            os.path.join(work, "konclude-classes.owx"))):
+                outcome = run(label, lambda: konclude(binary, command, ofn, dl_budget, output))
+                if outcome == "failed":
+                    return
+                outcomes.append(outcome)
+        konclude_ok = outcomes == ["ok", "ok"]
+        if not konclude_ok:
+            problem = next((o for o in outcomes if o != "ok"), None)
+            notes.append("Konclude could not take over: " +
+                         ("its input could not be prepared." if not prepared else
+                          f"it did not finish within {dl_budget:g} s." if problem == "timeout" else
+                          " ".join(problem[1])))
+
+    if schema_ok or konclude_ok:
+        flag_stale()
+    if konclude_ok:
+        log(f"[validate] {message} Konclude completed the check on everything instead.")
+    elif strict:
+        failures.append("OWL: " + message + " " + " ".join(notes) + " Or raise --dl-budget.")
+    else:
+        warnings.append("OWL: " + message + " " + " ".join(notes) + " CI repeats the check with Konclude.")
 
 
 def check_shacl(shapes, valid, invalid, ontology_graph, failures):
@@ -410,7 +585,10 @@ def main(argv=None):
                 imported_nt = os.path.join(tmp, "imported.nt")
                 single_ontology_nt(imported, imported_nt)
             check_profile(full_nt, imported_nt, failures, tooling)
-            check_consistency(full_nt, dl_budget, args.strict, failures, warnings)
+            from rdflib import URIRef
+            known = load_known_unsatisfiable(imports_dir, failures)
+            present = {iri for iri in known if (URIRef(iri), None, None) in full}
+            check_consistency(full_nt, dl_budget, args.strict, failures, warnings, known, present)
 
     # --- 5. SHACL ---
     shapes = sorted(glob.glob(os.path.join(shapes_dir, "*.ttl")))

@@ -9,7 +9,7 @@ cat-data-model/
 │   ├── settings.json                      # registers the push gate hook
 │   └── hooks/gate_push.py                 # PreToolUse: blocks `git push` on failed validation
 ├── scripts/validate_ontology.py           # shared imports + OWL 2 DL + reasoner + SHACL check (hook AND CI call it)
-├── scripts/fetch_tools.py                 # downloads the pinned ROBOT jar into .tools/ (checksum verified)
+├── scripts/fetch_tools.py                 # downloads the pinned ROBOT jar (and optionally Konclude) into .tools/, checksum verified
 ├── scripts/vendor_imports.py              # indexes / verifies / fetches the vendored ontologies
 ├── scripts/benchmark_reasoners.py         # times the reasoners on the whole vendored set
 ├── scripts/test_*.py                      # self-tests for the validator and the vendoring tool
@@ -17,7 +17,7 @@ cat-data-model/
 ├── ontology/ontology/                     # the CAT ontology (base IRI https://w3id.org/cat-tlc/)
 ├── ontology/shapes/                       # SHACL shapes
 ├── ontology/validation/sample_data/       # valid_* and invalid_* fixtures
-├── ontology/imports/                      # vendored FIBO 2026Q3 + the OMG ontologies it imports
+├── ontology/imports/                      # vendored FIBO 2026Q3 + the OMG ontologies it imports, and known_issues.json
 ├── .github/workflows/ontology-ci.yml      # CI: re-validate + prove generated artifacts aren't stale
 └── .github/workflows/reasoner-benchmark.yml  # CI: times ELK, HermiT and Konclude on all of FIBO
 ```
@@ -62,10 +62,22 @@ No chmod needed — the hook is invoked as `python3 .../gate_push.py`.
 - Two reasoners run, so the size of the import closure never blocks a push:
   - **ELK** always runs. It classifies the CAT ontology plus all of FIBO in about 4 seconds and
     catches problems that follow from the class hierarchy, existential restrictions and disjointness.
-  - **HermiT** is complete for OWL 2 DL and runs within a time budget (`--dl-budget`, 200 s locally,
-    3 hours in CI). For the closures the CAT ontology uses today it finishes in about a second.
-    If a much larger closure outruns the local budget, the push still goes through on ELK's result
-    with a warning, and CI repeats the complete check.
+  - **HermiT** is complete for OWL 2 DL and runs within a time budget (`--dl-budget`, 100 s locally,
+    30 minutes in CI). For the closures the CAT ontology uses today it finishes in about a second.
+  - **If HermiT outruns its budget** (it does on all of FIBO, because of FIBO's 61,000 facts about
+    individuals), two more runs replace it:
+    - HermiT on the schema axioms alone, which is complete for the classes and takes under a minute
+      on all of FIBO. It runs on every machine.
+    - **Konclude**, a parallel OWL 2 DL reasoner, on everything: about 17 s for all of FIBO. It is
+      published for Linux x86-64 only, so CI installs it (`fetch_tools.py --with-konclude`) and a
+      Mac does not have it by default. To use it on a Mac, set `$KONCLUDE` to a wrapper script
+      that runs the Linux binary in a container.
+    In CI the check then passes only if Konclude finished clean. Locally, without Konclude, the
+    push goes through with a warning once ELK and the schema run have passed.
+  - **Known defects of the vendored files** are listed in `ontology/imports/known_issues.json`.
+    A class listed there is reported but does not fail the gate; any other unsatisfiable class
+    does, including a CAT class placed under a listed one. The validator warns when a listed
+    class has become satisfiable, so the list does not go stale.
   - `scripts/benchmark_reasoners.py` and the `reasoner-benchmark` workflow time both, plus Konclude
     (a parallel OWL 2 DL reasoner), on the whole vendored set: the CAT ontology plus all 186
     vendored ontologies, 154,691 triples. Measured so far:
@@ -74,13 +86,15 @@ No chmod needed — the hook is invoked as `python3 .../gate_push.py`.
     |---|---|---|
     | ELK, everything | 8 s on a GitHub runner, 4 s on an M-series Mac | consistent; cannot see the 4 classes below |
     | HermiT, everything | did not finish in 3 hours (GitHub runner) | none |
-    | HermiT, schema axioms only (no individuals) | 33 s (Mac) | 4 unsatisfiable FIBO classes |
-    | Konclude, everything | about 10 s (Mac, emulated x86-64 container) | consistent; the same 4 unsatisfiable FIBO classes |
+    | HermiT, schema axioms only | 42 s on a GitHub runner | 4 unsatisfiable FIBO classes |
+    | Konclude, everything | 7 s consistency + 9 s classification on a GitHub runner | consistent; the same 4 unsatisfiable FIBO classes |
 
     The 4 classes are a defect in FIBO 2026Q3 itself, outside the CAT ontology's current import
-    closure; see "Known issues" in `ontology/imports/README.md`. Konclude needs its input prepared
-    (two workarounds, both in the benchmark script) and has not yet been timed on a native Linux
-    runner, so the validator still uses ELK and HermiT.
+    closure; see "Known issues" in `ontology/imports/README.md`. Konclude 0.7.0 needs its input
+    prepared (`prepare_for_konclude` in the validator): declarations of annotation properties are
+    dropped, and `xsd:dateTimeStamp` is replaced by `xsd:dateTime`, on which it would otherwise
+    crash. The replacement means Konclude cannot see a conflict that depends on a time zone being
+    required; HermiT on the schema axioms reads the datatype unchanged.
 - Push to a **feature branch** and open a PR; CI runs there. The hook never pushes to `main`.
 - To temporarily bypass during heavy WIP: comment out the PreToolUse block in `.claude/settings.json`
   (CI still backstops on the PR).
