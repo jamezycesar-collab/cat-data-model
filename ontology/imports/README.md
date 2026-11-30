@@ -42,6 +42,52 @@ and `cmns-av:copyright`); those statements are redistributed unmodified. See
 Only the production release is vendored. FIBO's development release (which adds
 provisional and informative ontologies) is not.
 
+## Known issues in the vendored release
+
+Found by reasoning over the vendored files as they are, on 2026-11-30. Re-check
+after every refresh with `python3 scripts/benchmark_reasoners.py`.
+
+### Four unsatisfiable classes in FIBO 2026Q3
+
+[VERIFIED] by two independent complete reasoners (HermiT through ROBOT 1.9.11,
+and Konclude 0.7.0-1138). ELK does not find them because the proof needs an
+inverse property. All four are in
+`fibo/2026Q3/FBC/FunctionalEntities/NorthAmericanEntities/USFinancialServicesEntities.ttl`:
+
+- `fibo-fbc-fct-usfse:SubsidiaryOfADomesticEntity`
+- `fibo-fbc-fct-usfse:NonBankSubsidiaryOfADomesticEntity`
+- `fibo-fbc-fct-usfse:DomesticNonBankSubsidiaryOfADomesticEntity`
+- `fibo-fbc-fct-usfse:InternationalNonBankSubsidiaryOfADomesticEntity`
+
+The other three are subclasses of the first. The smallest set of axioms that
+makes `SubsidiaryOfADomesticEntity` unsatisfiable is 11 axioms across FIBO and
+OMG Commons:
+
+1. `SubsidiaryOfADomesticEntity` ⊑ `isSubsidiaryOf` some (`isPlayedBy` some `DomesticEntity`).
+   So a subsidiary *x* has a parent *y* that is played by some `DomesticEntity` *z*.
+2. `isPlayedBy` is the inverse of `playsRole`, and `isParentCompanyOf` is the
+   inverse of `isSubsidiaryOf`. So *z* `playsRole` *y*, and *y* `isParentCompanyOf` *x*.
+3. `hasSubsidiary` has the property chain `playsRole` ∘ `isParentCompanyOf`
+   (`BE/OwnershipAndControl/CorporateControl.ttl`). So *z* `hasSubsidiary` *x*.
+4. The domain of `hasSubsidiary` is `cmns-org:LegalEntity`, which is a
+   `cmns-pts:Party`. So *z* is a Party.
+5. `DomesticEntity` ⊑ `isPlayedBy` some (…), and the domain of `isPlayedBy` is
+   `cmns-rlcmp:Role`. So *z* is also a Role.
+6. `cmns-pts:Party` and `cmns-rlcmp:Role` are disjoint. Contradiction.
+
+No ontology in the CAT ontology's current import closure contains these
+classes, so the validator is unaffected today. Importing
+`USFinancialServicesEntities` would make the complete reasoner report them.
+Not found in FIBO's issue tracker (`edmcouncil/fibo`) when searched on 2026-11-30.
+
+### `xsd:dateTimeStamp` crashes Konclude 0.7.0
+
+`https://www.omg.org/spec/Commons/DatesAndTimes/` restricts
+`cmns-dt:hasDateTimeStampValue` with a cardinality over `xsd:dateTimeStamp`.
+Konclude 0.7.0-1138 ends with a segmentation fault on it. Two axioms reproduce
+the crash. `scripts/benchmark_reasoners.py` replaces the datatype with
+`xsd:dateTime` in the copy it gives Konclude; HermiT and ELK read it unchanged.
+
 ## Refreshing or adding
 
 1. FIBO: download the release's `prod.ttl.zip` from

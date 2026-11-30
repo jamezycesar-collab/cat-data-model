@@ -22,8 +22,9 @@ env:
 
 jobs:
   benchmark:
-    runs-on: ubuntu-latest
-    timeout-minutes: 240
+    # Pinned: Konclude 0.7.0 needs libpcre3, which Ubuntu 24.04 still packages.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
 
@@ -44,15 +45,29 @@ jobs:
       - name: Fetch pinned tools (ROBOT)
         run: python scripts/fetch_tools.py
 
+      # The "static" Konclude build still loads libpcre.so.3 and libglib-2.0.so.0
+      # at run time; the runner image has no libpcre3.
       - name: Fetch Konclude (pinned, checksum verified)
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libpcre3 libglib2.0-0
           curl -sSL -o konclude.zip "$KONCLUDE_URL"
           echo "$KONCLUDE_SHA256  konclude.zip" | sha256sum --check
           unzip -q konclude.zip -d konclude
           chmod +x konclude/*/Binaries/Konclude
 
+      - name: Check that Konclude starts
+        run: |
+          cd konclude/*/
+          ./Binaries/Konclude consistency -i Tests/galen.owl.xml > "$RUNNER_TEMP/konclude-check.log" 2>&1 || true
+          tail -n 5 "$RUNNER_TEMP/konclude-check.log"
+          grep -q "is consistent" "$RUNNER_TEMP/konclude-check.log"
+
+      # HermiT on the whole set did not finish in 3 hours (run 46176913835), so
+      # it gets 10 minutes here; raise --hermit-timeout to measure it again.
       - name: Benchmark the reasoners on the whole vendored set
         run: |
           python scripts/benchmark_reasoners.py \
-            --timeout 10800 \
+            --timeout 1800 \
+            --hermit-timeout 600 \
             --konclude "$(echo "$PWD"/konclude/*/Binaries/Konclude)"

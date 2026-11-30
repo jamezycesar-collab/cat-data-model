@@ -67,8 +67,20 @@ No chmod needed — the hook is invoked as `python3 .../gate_push.py`.
     If a much larger closure outruns the local budget, the push still goes through on ELK's result
     with a warning, and CI repeats the complete check.
   - `scripts/benchmark_reasoners.py` and the `reasoner-benchmark` workflow time both, plus Konclude
-    (a parallel OWL 2 DL reasoner), on the whole vendored set, to decide whether Konclude should
-    take over the complete check for very large closures.
+    (a parallel OWL 2 DL reasoner), on the whole vendored set: the CAT ontology plus all 186
+    vendored ontologies, 154,691 triples. Measured so far:
+
+    | Run | Time | Result |
+    |---|---|---|
+    | ELK, everything | 8 s on a GitHub runner, 4 s on an M-series Mac | consistent; cannot see the 4 classes below |
+    | HermiT, everything | did not finish in 3 hours (GitHub runner) | none |
+    | HermiT, schema axioms only (no individuals) | 33 s (Mac) | 4 unsatisfiable FIBO classes |
+    | Konclude, everything | about 10 s (Mac, emulated x86-64 container) | consistent; the same 4 unsatisfiable FIBO classes |
+
+    The 4 classes are a defect in FIBO 2026Q3 itself, outside the CAT ontology's current import
+    closure; see "Known issues" in `ontology/imports/README.md`. Konclude needs its input prepared
+    (two workarounds, both in the benchmark script) and has not yet been timed on a native Linux
+    runner, so the validator still uses ELK and HermiT.
 - Push to a **feature branch** and open a PR; CI runs there. The hook never pushes to `main`.
 - To temporarily bypass during heavy WIP: comment out the PreToolUse block in `.claude/settings.json`
   (CI still backstops on the PR).
