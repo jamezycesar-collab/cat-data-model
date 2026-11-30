@@ -1,0 +1,6 @@
+@prefix cat: <https://w3id.org/cat-tlc/> .
+@prefix ex:  <https://example.org/cat-sample/> .
+
+# Must be rejected: a legal entity with no entity name.
+ex:bad1 a cat:LegalEntity ;
+    cat:partyId "00000000-0000-4000-8000-000000000011" .

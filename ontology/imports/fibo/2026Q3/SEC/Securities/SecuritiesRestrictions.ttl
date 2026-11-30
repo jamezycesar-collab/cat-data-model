@@ -1,0 +1,277 @@
+# baseURI: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/SEC/Securities/SecuritiesRestrictions/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/LegalEntities/LegalPersons/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/OwnershipAndControl/OwnershipParties/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FinancialInstruments/FinancialInstruments/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Agreements/Contracts/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Law/LegalCapacity/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Law/LegalCore/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Relations/Relations/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Utilities/AnnotationVocabulary/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/SEC/Securities/SecuritiesListings/
+# imports: https://www.omg.org/spec/Commons/AnnotationVocabulary/
+# imports: https://www.omg.org/spec/Commons/ContextualDesignators/
+# imports: https://www.omg.org/spec/Commons/DatesAndTimes/
+# imports: https://www.omg.org/spec/Commons/Designators/
+# imports: https://www.omg.org/spec/Commons/Documents/
+# imports: https://www.omg.org/spec/Commons/Organizations/
+# imports: https://www.omg.org/spec/Commons/RolesAndCompositions/
+
+@base <https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/SEC/Securities/SecuritiesRestrictions/> .
+@prefix cmns-av: <https://www.omg.org/spec/Commons/AnnotationVocabulary/> .
+@prefix cmns-cxtdsg: <https://www.omg.org/spec/Commons/ContextualDesignators/> .
+@prefix cmns-doc: <https://www.omg.org/spec/Commons/Documents/> .
+@prefix cmns-dsg: <https://www.omg.org/spec/Commons/Designators/> .
+@prefix cmns-dt: <https://www.omg.org/spec/Commons/DatesAndTimes/> .
+@prefix cmns-org: <https://www.omg.org/spec/Commons/Organizations/> .
+@prefix cmns-rlcmp: <https://www.omg.org/spec/Commons/RolesAndCompositions/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix fibo-be-le-lp: <https://spec.edmcouncil.org/fibo/ontology/BE/LegalEntities/LegalPersons/> .
+@prefix fibo-be-oac-opty: <https://spec.edmcouncil.org/fibo/ontology/BE/OwnershipAndControl/OwnershipParties/> .
+@prefix fibo-fbc-fi-fi: <https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/> .
+@prefix fibo-fnd-agr-ctr: <https://spec.edmcouncil.org/fibo/ontology/FND/Agreements/Contracts/> .
+@prefix fibo-fnd-law-cor: <https://spec.edmcouncil.org/fibo/ontology/FND/Law/LegalCore/> .
+@prefix fibo-fnd-law-lcap: <https://spec.edmcouncil.org/fibo/ontology/FND/Law/LegalCapacity/> .
+@prefix fibo-fnd-rel-rel: <https://spec.edmcouncil.org/fibo/ontology/FND/Relations/Relations/> .
+@prefix fibo-fnd-utl-av: <https://spec.edmcouncil.org/fibo/ontology/FND/Utilities/AnnotationVocabulary/> .
+@prefix fibo-sec-sec-lst: <https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesListings/> .
+@prefix fibo-sec-sec-rst: <https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesRestrictions/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesRestrictions/>
+	a owl:Ontology ;
+	rdfs:label "Securities Restrictions Ontology" ;
+	dcterms:abstract "This ontology defines the concepts related to restrictions on finanicial instruments, securities and listings." ;
+	dcterms:license """Copyright (c) 2016-2025 EDM Council, Inc.
+Copyright (c) 2018-2025 Object Management Group, Inc.
+		
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the 'Software'), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+		
+		See https://opensource.org/licenses/MIT.""" ;
+	owl:imports
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/LegalEntities/LegalPersons/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/OwnershipAndControl/OwnershipParties/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FinancialInstruments/FinancialInstruments/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Agreements/Contracts/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Law/LegalCapacity/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Law/LegalCore/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Relations/Relations/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Utilities/AnnotationVocabulary/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/SEC/Securities/SecuritiesListings/> ,
+		<https://www.omg.org/spec/Commons/AnnotationVocabulary/> ,
+		<https://www.omg.org/spec/Commons/ContextualDesignators/> ,
+		<https://www.omg.org/spec/Commons/DatesAndTimes/> ,
+		<https://www.omg.org/spec/Commons/Designators/> ,
+		<https://www.omg.org/spec/Commons/Documents/> ,
+		<https://www.omg.org/spec/Commons/Organizations/> ,
+		<https://www.omg.org/spec/Commons/RolesAndCompositions/>
+		;
+	owl:versionIRI <https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/SEC/Securities/SecuritiesRestrictions/> ;
+	skos:changeNote
+		"The https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesRestrictions.rdf version of the ontology was modified to add a definition for institutional investor and move jurisdiction-specific definitions to new ontologies for those jurisdictions (SEC-113)." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesRestrictions.rdf version of the ontology was modified to eliminate an unused ontology import and to augment the information associated with references needed to define depositary receipts." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesRestrictions.rdf version of the ontology was modified to eliminate deprecations that are more than 6 months old." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesRestrictions.rdf version of the ontology was modified to eliminate duplication of concepts in LCC." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesRestrictions.rdf version of the ontology was modified to eliminate elements that have been deprecated over 6 months (FND-386)." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesRestrictions.rdf version of the ontology was modified to fix spelling errors." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesRestrictions.rdf version of the ontology was modified to reflect the change in representation of a listing." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesRestrictions.rdf version of the ontology was modified to replace additional content that is now available in the OMG Commons Ontology Library (Commons) v1.2 (FND-389)." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesRestrictions.rdf version of the ontology was modified to replace content that is now available in the OMG Commons Ontology Library (Commons) v1.1 (FND-380)." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesRestrictions.rdf version of the ontology was modified to simplify the hierarchy with respect to regulatory requirements and eliminate deprecated elements." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesRestrictions.rdf version of the ontology was modified to use the Commons Ontology Library (Commons) Annotation Vocabulary rather than the OMG's Specification Metadata vocabulary." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesRestrictions.rdf version of this ontology was modified to move the property, 'is conferred on' to the Legal Capacity ontology and to use the Commons Ontology Library (Commons) rather than the OMG's Languages, Countries and Codes (LCC), eliminating redundancies in FIBO as appropriate." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesRestrictions.rdf version of this ontology was revised to reuse the representation of institutions based on their definitions in the law."
+		;
+	fibo-fnd-utl-av:hasMaturityLevel fibo-fnd-utl-av:Release ;
+	cmns-av:copyright
+		"Copyright (c) 2016-2025 EDM Council, Inc." ,
+		"Copyright (c) 2018-2025 Object Management Group, Inc."
+		;
+	.
+
+fibo-fbc-fi-fi:FinancialInstrument
+	a owl:Class ;
+	rdfs:subClassOf [
+		a owl:Restriction ;
+		owl:onProperty fibo-sec-sec-rst:hasRestriction ;
+		owl:onClass fibo-sec-sec-rst:SecuritiesRestriction ;
+		owl:minQualifiedCardinality "0"^^xsd:nonNegativeInteger ;
+	] ;
+	.
+
+fibo-sec-sec-lst:Listing
+	a owl:Class ;
+	rdfs:subClassOf [
+		a owl:Restriction ;
+		owl:onProperty fibo-sec-sec-rst:hasRestriction ;
+		owl:onClass fibo-sec-sec-rst:SecuritiesRestriction ;
+		owl:minQualifiedCardinality "0"^^xsd:nonNegativeInteger ;
+	] ;
+	.
+
+fibo-sec-sec-rst:ContractualRestriction
+	a owl:Class ;
+	rdfs:subClassOf
+		fibo-fnd-agr-ctr:ContractualCommitment ,
+		fibo-sec-sec-rst:SecuritiesRestriction ,
+		[
+			a owl:Restriction ;
+			owl:onProperty fibo-fnd-rel-rel:isMandatedBy ;
+			owl:allValuesFrom fibo-fnd-agr-ctr:Contract ;
+		]
+		;
+	rdfs:label "contractual restriction" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesRestrictions/> ;
+	skos:definition "contract terms setting out restrictions on either the holder or the issuer of the security, as specified in the terms of the instrument itself" ;
+	.
+
+fibo-sec-sec-rst:IndividualInvestor
+	a owl:Class ;
+	rdfs:subClassOf
+		fibo-be-oac-opty:Investor ,
+		[
+			a owl:Restriction ;
+			owl:onProperty cmns-rlcmp:isPlayedBy ;
+			owl:allValuesFrom fibo-be-le-lp:LegallyCompetentNaturalPerson ;
+		]
+		;
+	rdfs:label "individual investor" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesRestrictions/> ;
+	skos:definition "investor that is a person, rather than an organization, who may or may not be considered a qualified investor from a legal perspective" ;
+	.
+
+fibo-sec-sec-rst:InstitutionalInvestor
+	a owl:Class ;
+	rdfs:subClassOf
+		fibo-be-oac-opty:Investor ,
+		[
+			a owl:Restriction ;
+			owl:onProperty cmns-rlcmp:isPlayedBy ;
+			owl:allValuesFrom cmns-org:LegalEntity ;
+		]
+		;
+	rdfs:label "institutional investor" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesRestrictions/> ;
+	owl:disjointWith fibo-sec-sec-rst:IndividualInvestor ;
+	skos:definition "investor that pools money to purchase securities, real property, and other investment assets or originates loans" ;
+	cmns-av:explanatoryNote "Institutional investors typically buy, sell, and manage stocks, bonds, and other investment securities on behalf of its clients, customers, members, or shareholders. These include endowment funds, commercial banks, mutual funds, hedge funds, pension funds, and insurance companies. Institutional investors are able to invest in riskier securities and ventures than average investors because they are more sophisticated with respect to their investment methodologies." ;
+	.
+
+fibo-sec-sec-rst:InvestorsDomicileRestriction
+	a owl:Class ;
+	rdfs:subClassOf fibo-sec-sec-rst:LegalHoldingRestriction ;
+	rdfs:label "investors' domicile restriction" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesRestrictions/> ;
+	skos:definition "legal holding restriction that specifies where holders of a security may be domiciled" ;
+	.
+
+fibo-sec-sec-rst:LegalHoldingRestriction
+	a owl:Class ;
+	rdfs:subClassOf fibo-sec-sec-rst:SecuritiesRestriction ;
+	rdfs:label "legal holding restriction" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesRestrictions/> ;
+	skos:definition "security restriction applicable to holding the security" ;
+	.
+
+fibo-sec-sec-rst:QualifiedInvestorRestriction
+	a owl:Class ;
+	rdfs:subClassOf
+		fibo-sec-sec-rst:LegalHoldingRestriction ,
+		[
+			a owl:Restriction ;
+			owl:onProperty fibo-sec-sec-rst:hasHoldingPeriod ;
+			owl:allValuesFrom cmns-dt:DatePeriod ;
+		]
+		;
+	rdfs:label "qualified investor restriction" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesRestrictions/> ;
+	skos:definition "legal holding restriction that defines the concept of a qualified investor for a given purpose and specifies that only such qualified investors may hold the security" ;
+	cmns-av:explanatoryNote "If a holding period is not defined, then the period for which the restriction applies is indefinite." ;
+	.
+
+fibo-sec-sec-rst:SecuritiesRegulation
+	a owl:Class ;
+	rdfs:subClassOf
+		fibo-fnd-law-lcap:Regulation ,
+		[
+			a owl:Restriction ;
+			owl:onProperty cmns-dsg:defines ;
+			owl:allValuesFrom fibo-sec-sec-rst:SecuritiesRestriction ;
+		] ,
+		[
+			a owl:Restriction ;
+			owl:onProperty fibo-fnd-rel-rel:isConferredBy ;
+			owl:someValuesFrom fibo-fnd-law-cor:StatuteLaw ;
+		]
+		;
+	rdfs:label "securities regulation" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesRestrictions/> ;
+	skos:definition "regulation codified in law specific to securities and investments" ;
+	.
+
+fibo-sec-sec-rst:SecuritiesRestriction
+	a owl:Class ;
+	rdfs:subClassOf
+		fibo-fnd-law-lcap:LegalObligation ,
+		[
+			a owl:Restriction ;
+			owl:onProperty cmns-cxtdsg:appliesTo ;
+			owl:allValuesFrom [
+				a owl:Class ;
+				owl:unionOf (
+					fibo-fbc-fi-fi:FinancialInstrument
+					fibo-sec-sec-lst:Listing
+				) ;
+			] ;
+		] ,
+		[
+			a owl:Restriction ;
+			owl:onProperty fibo-fnd-rel-rel:isMandatedBy ;
+			owl:allValuesFrom [
+				a owl:Class ;
+				owl:unionOf (
+					fibo-fnd-law-cor:StatuteLaw
+					fibo-sec-sec-rst:SecuritiesRegulation
+					fibo-fnd-agr-ctr:Contract
+				) ;
+			] ;
+		]
+		;
+	rdfs:label "securities restriction" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesRestrictions/> ;
+	skos:definition "legal obligation that is applicable to a financial instrument or listing as mandated in a law or by contract" ;
+	.
+
+fibo-sec-sec-rst:TradingRestriction
+	a owl:Class ;
+	rdfs:subClassOf fibo-sec-sec-rst:SecuritiesRestriction ;
+	rdfs:label "trading restriction" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesRestrictions/> ;
+	skos:definition "restriction that limits trading in some manner, typically summarized on term sheets or in other documentation, including but not limited to restrictions on day trading" ;
+	.
+
+fibo-sec-sec-rst:hasHoldingPeriod
+	a owl:ObjectProperty ;
+	rdfs:subPropertyOf cmns-dt:hasDatePeriod ;
+	rdfs:label "has holding period" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesRestrictions/> ;
+	rdfs:range cmns-dt:DatePeriod ;
+	skos:definition "identifies a holding period applicable to some financial asset" ;
+	.
+
+fibo-sec-sec-rst:hasRestriction
+	a owl:ObjectProperty ;
+	rdfs:subPropertyOf cmns-doc:specifies ;
+	rdfs:label "has restriction" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesRestrictions/> ;
+	rdfs:range fibo-sec-sec-rst:SecuritiesRestriction ;
+	skos:definition "identifies a restriction applicable to a given financial instrument or listing" ;
+	.
+

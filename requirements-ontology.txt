@@ -1,0 +1,6 @@
+# Python dependencies for the ontology tooling under scripts/ (validator,
+# vendoring tool, benchmark). Pinned to the versions the self-tests were run
+# against. The OWL checks additionally need Java 11+ and the pinned ROBOT jar
+# (python3 scripts/fetch_tools.py).
+rdflib==7.6.0
+pyshacl==0.31.0

@@ -1,0 +1,24 @@
+# # /cat-tlc/
+#
+# Content-negotiated IRIs for the CAT Trade Lifecycle Ontology, which models the
+# U.S. broker-dealer trade lifecycle aligned to SEC Rule 613 / FINRA CAT reporting.
+# Source: https://github.com/jamezycesar-collab/cat-data-model
+#
+# ## Contact
+# This space is administered by:
+#
+# FIRSTNAME LASTNAME
+# EMAIL
+# GitHub username: jamezycesar-collab
+
+RewriteEngine on
+
+# Turtle
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^$ https://jamezycesar-collab.github.io/cat-data-model/ontology/cat-core.ttl [R=303,L]
+
+# Shapes
+RewriteRule ^shapes/?$ https://jamezycesar-collab.github.io/cat-data-model/shapes/cat-core-shapes.ttl [R=303,L]
+
+# Anything else, including browsers, gets the human-readable page.
+RewriteRule ^(.*)$ https://jamezycesar-collab.github.io/cat-data-model/ [R=303,L]

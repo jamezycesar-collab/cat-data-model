@@ -1,0 +1,200 @@
+# baseURI: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/SEC/Debt/DistributedLoans/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/FunctionalEntities/FunctionalEntities/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/DebtAndEquities/Debt/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FunctionalEntities/FinancialServicesEntities/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/ProductsAndServices/FinancialProductsAndServices/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Utilities/AnnotationVocabulary/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/LOAN/LoansSpecific/CommercialLoans/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/SEC/Debt/DebtInstruments/
+# imports: https://www.omg.org/spec/Commons/AnnotationVocabulary/
+# imports: https://www.omg.org/spec/Commons/Collections/
+# imports: https://www.omg.org/spec/Commons/PartiesAndSituations/
+# imports: https://www.omg.org/spec/Commons/RolesAndCompositions/
+
+@base <https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/SEC/Debt/DistributedLoans/> .
+@prefix cmns-av: <https://www.omg.org/spec/Commons/AnnotationVocabulary/> .
+@prefix cmns-col: <https://www.omg.org/spec/Commons/Collections/> .
+@prefix cmns-pts: <https://www.omg.org/spec/Commons/PartiesAndSituations/> .
+@prefix cmns-rlcmp: <https://www.omg.org/spec/Commons/RolesAndCompositions/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix fibo-be-fct-fct: <https://spec.edmcouncil.org/fibo/ontology/BE/FunctionalEntities/FunctionalEntities/> .
+@prefix fibo-fbc-dae-dbt: <https://spec.edmcouncil.org/fibo/ontology/FBC/DebtAndEquities/Debt/> .
+@prefix fibo-fbc-fct-fse: <https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/FinancialServicesEntities/> .
+@prefix fibo-fbc-pas-fpas: <https://spec.edmcouncil.org/fibo/ontology/FBC/ProductsAndServices/FinancialProductsAndServices/> .
+@prefix fibo-fnd-utl-av: <https://spec.edmcouncil.org/fibo/ontology/FND/Utilities/AnnotationVocabulary/> .
+@prefix fibo-loan-spc-com: <https://spec.edmcouncil.org/fibo/ontology/LOAN/LoansSpecific/CommercialLoans/> .
+@prefix fibo-sec-dbt-dbti: <https://spec.edmcouncil.org/fibo/ontology/SEC/Debt/DebtInstruments/> .
+@prefix fibo-sec-dbt-dln: <https://spec.edmcouncil.org/fibo/ontology/SEC/Debt/DistributedLoans/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://spec.edmcouncil.org/fibo/ontology/SEC/Debt/DistributedLoans/>
+	a owl:Ontology ;
+	rdfs:label "Distributed Loans Ontology"@en ;
+	dcterms:abstract "This ontology defines contracts which give the holder some formal participation in some loan." ;
+	dcterms:license """Copyright (c) 2016-2025 EDM Council, Inc.
+		Copyright (c) 2024-2025 FIUTUR
+		Copyright (c) 2024-2025 Object Management Group, Inc.
+		
+		Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the 'Software'), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+		
+		See https://opensource.org/licenses/MIT.""" ;
+	owl:imports
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/FunctionalEntities/FunctionalEntities/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/DebtAndEquities/Debt/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FunctionalEntities/FinancialServicesEntities/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/ProductsAndServices/FinancialProductsAndServices/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Utilities/AnnotationVocabulary/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/LOAN/LoansSpecific/CommercialLoans/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/SEC/Debt/DebtInstruments/> ,
+		<https://www.omg.org/spec/Commons/AnnotationVocabulary/> ,
+		<https://www.omg.org/spec/Commons/Collections/> ,
+		<https://www.omg.org/spec/Commons/PartiesAndSituations/> ,
+		<https://www.omg.org/spec/Commons/RolesAndCompositions/>
+		;
+	owl:versionIRI <https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/SEC/Debt/DistributedLoans/> ;
+	skos:changeNote "The https://spec.edmcouncil.org/fibo/ontology/SEC/Debt/DistributedLoans.rdf version of the ontology was modified to replace additional content that is now available in the OMG Commons Ontology Library (Commons) v1.2 (FND-389)." ;
+	fibo-fnd-utl-av:hasMaturityLevel fibo-fnd-utl-av:Release ;
+	cmns-av:copyright
+		"Copyright (c) 2016-2025 EDM Council, Inc." ,
+		"Copyright (c) 2024-2025 FIUTUR" ,
+		"Copyright (c) 2024-2025 Object Management Group, Inc."
+		;
+	.
+
+fibo-sec-dbt-dln:AdministrativeAgent
+	a owl:Class ;
+	rdfs:subClassOf fibo-be-fct-fct:SyndicateMember ;
+	rdfs:label "administrative agent"@en ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/SEC/Debt/DistributedLoans/> ;
+	skos:definition "role of a financial institution (often one of the primary lenders in the syndicate) designated to act as an intermediary between the borrowers and the syndicate lenders"@en ;
+	cmns-av:explanatoryNote "An administrative agent is designated by the syndicate and granted the authority to disburse funds, collect payments, monitor compliance and act as the communications intermediary with the borrower on behalf of the syndicate. This coordination role is crucial to ensuring that lenders' rights and oblications are properly coordinated and to streamline operations. Their authority and the scope of what they can do is explicitly stated in the loan agreement, and does not allow unilateral decision making with respect to the terms of the loan."@en ;
+	.
+
+fibo-sec-dbt-dln:Bookrunner
+	a owl:Class ;
+	rdfs:subClassOf fibo-fbc-fct-fse:FinancialInstitution ;
+	rdfs:label "bookrunner"@en ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/SEC/Debt/DistributedLoans/> ;
+	skos:definition "financial institution (typically a commercial or investment bank) responsible for coordinating the arrangement, structuring, and marketing of the loan to potential lenders"@en ;
+	cmns-av:explanatoryNote "A 'bookrunner' is primarily responsible for managing the distribution and sale of a security during a new issuance, while a 'lead arranger' is the primary bank that structures and leads a syndicated loan, often assigning portions of the loan to other banks to participate in the deal; essentially, the bookrunner focuses on selling the security to investors, while the lead arranger focuses on structuring the loan itself and coordinating the syndicate of lenders involved."@en ;
+	.
+
+fibo-sec-dbt-dln:DocumentationAgent
+	a owl:Class ;
+	rdfs:subClassOf fibo-be-fct-fct:SyndicateMember ;
+	rdfs:label "documentation agent"@en ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/SEC/Debt/DistributedLoans/> ;
+	skos:definition "financial institution designated to oversee the drafting, negotiation, and finalization of the loan documentation"@en ;
+	.
+
+fibo-sec-dbt-dln:FinanceSyndicate
+	a owl:Class ;
+	rdfs:subClassOf fibo-be-fct-fct:Syndicate ;
+	rdfs:label "finance syndicate"@en ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/SEC/Debt/DistributedLoans/> ;
+	skos:definition "group of financial institutions or lenders that collectively agree to provide funding for a large loan to a single borrower"@en ;
+	cmns-av:explanatoryNote "Syndicates are formed to enable the provision of substantial financing amounts that would be challenging or risky for any one lender to offer alone. The syndicate structure allows lenders to share the loan amount, spreading both the funding and associated risks among multiple participants."@en ;
+	.
+
+fibo-sec-dbt-dln:FinanceSyndicateMember
+	a owl:Class ;
+	rdfs:subClassOf
+		fibo-be-fct-fct:SyndicateMember ,
+		fibo-fbc-pas-fpas:FinancialServiceProvider ,
+		[
+			a owl:Restriction ;
+			owl:onProperty cmns-rlcmp:isPlayedBy ;
+			owl:someValuesFrom [
+				a owl:Restriction ;
+				owl:onProperty cmns-col:isMemberOf ;
+				owl:allValuesFrom fibo-sec-dbt-dln:FinanceSyndicate ;
+			] ;
+		]
+		;
+	rdfs:label "finance syndicate member"@en ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/SEC/Debt/DistributedLoans/> ;
+	skos:definition "syndicate member that is a financial services provider that contributes funds to a syndicated loan or loan participation note"@en ;
+	cmns-av:explanatoryNote "Syndicate members may include a variety of financial institutions, such as commercial banks, investment banks, institutional investors - insurance companies, pension funds, and hedge funds, and specialty finance firms, focused on specific industries or credit profiles, which may join syndicates for specialized or higher-risk loans."@en ;
+	.
+
+fibo-sec-dbt-dln:LeadArranger
+	a owl:Class ;
+	rdfs:subClassOf fibo-fbc-fct-fse:FinancialInstitution ;
+	rdfs:label "lead arranger"@en ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/SEC/Debt/DistributedLoans/> ;
+	skos:definition "financial institution that spearheads the loan structuring and syndication process on behalf of the borrower"@en ;
+	cmns-av:explanatoryNote "The lead arranger acts as the primary point of contact for the borrower. They perform credit analysis and due diligence, ensure that the structure meets borrowers goals, and coordinates with potential lenders regarding the initial structure and commitments."@en ;
+	cmns-av:synonym
+		"arranger"@en ,
+		"lead bank"@en ,
+		"lead manager"@en
+		;
+	.
+
+fibo-sec-dbt-dln:LoanParticipationNote
+	a owl:Class ;
+	rdfs:subClassOf
+		fibo-fbc-dae-dbt:CreditFacility ,
+		fibo-loan-spc-com:CommercialLoan ,
+		fibo-sec-dbt-dbti:FixedIncomeSecurity ,
+		[
+			a owl:Restriction ;
+			owl:onProperty cmns-pts:hasActor ;
+			owl:onClass fibo-sec-dbt-dln:LeadArranger ;
+			owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+		]
+		;
+	rdfs:label "loan participation note"@en ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/SEC/Debt/DistributedLoans/> ;
+	skos:definition "credit facility and fixed-income security that may be distributed across a group of lenders"@en ;
+	cmns-av:abbreviation "LPN"@en ;
+	cmns-av:explanatoryNote
+		"The main difference between a loan participation and a loan syndication is that in a loan participation, one lender sells ownership interests in a loan to other lenders, while in a loan syndication, the lenders work together to originate and lend on the loan."@en ,
+		"With an LPN, a lead bank underwrites and issues the loan. This lending institution then recruits other banks to participate and share the risks and profits on a pro rata basis. The lead lender keeps a partial interest in the loan and is responsible for servicing it."@en
+		;
+	.
+
+fibo-sec-dbt-dln:SyndicatedLoan
+	a owl:Class ;
+	rdfs:subClassOf
+		fibo-fbc-dae-dbt:CreditFacility ,
+		fibo-loan-spc-com:CommercialLoan ,
+		[
+			a owl:Restriction ;
+			owl:onProperty cmns-pts:hasActor ;
+			owl:someValuesFrom [
+				a owl:Class ;
+				owl:unionOf (
+					fibo-sec-dbt-dln:LeadArranger
+					fibo-sec-dbt-dln:Bookrunner
+					fibo-sec-dbt-dln:AdministrativeAgent
+					fibo-sec-dbt-dln:DocumentationAgent
+					fibo-sec-dbt-dln:SyndicationAgent
+					fibo-sec-dbt-dln:FinanceSyndicateMember
+				) ;
+			] ;
+		]
+		;
+	rdfs:label "syndicated loan"@en ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/SEC/Debt/DistributedLoans/> ;
+	skos:definition "credit agreement in which a group of lenders, known as a syndicate, collectively provides a large loan to a single borrower"@en ;
+	cmns-av:explanatoryNote "A syndicated loan enables pooling of funds from multiple financial institutions, typically under the leadership of one or more arranging banks. These kinds of credit agreements are often used by large corporations, private equity investors and government entities for significant capital needs such as acquisitions, project financing, or to meet operational requirements."@en ;
+	.
+
+fibo-sec-dbt-dln:SyndicationAgent
+	a owl:Class ;
+	rdfs:subClassOf fibo-fbc-fct-fse:FinancialInstitution ;
+	rdfs:label "syndication agent"@en ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/SEC/Debt/DistributedLoans/> ;
+	skos:definition "financial institution (typically a commercial or investment bank) designated to help structure, arrange, and manage the loan syndication process"@en ;
+	cmns-av:explanatoryNote "Syndication agents are important at the beginning of the process, including setting up the syndicate, supporting distribution of the loan across lenders, marketing, and the like. They are far less involved in loan administration, which is managed by the administrative agent."@en ;
+	.
+

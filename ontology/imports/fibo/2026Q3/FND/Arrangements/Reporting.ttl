@@ -1,0 +1,324 @@
+# baseURI: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Arrangements/Reporting/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Arrangements/Documents/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/DatesAndTimes/Occurrences/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Relations/Relations/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Utilities/AnnotationVocabulary/
+# imports: https://www.omg.org/spec/Commons/AnnotationVocabulary/
+# imports: https://www.omg.org/spec/Commons/DatesAndTimes/
+# imports: https://www.omg.org/spec/Commons/Documents/
+# imports: https://www.omg.org/spec/Commons/Organizations/
+# imports: https://www.omg.org/spec/Commons/PartiesAndSituations/
+
+@base <https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Arrangements/Reporting/> .
+@prefix cmns-av: <https://www.omg.org/spec/Commons/AnnotationVocabulary/> .
+@prefix cmns-doc: <https://www.omg.org/spec/Commons/Documents/> .
+@prefix cmns-dt: <https://www.omg.org/spec/Commons/DatesAndTimes/> .
+@prefix cmns-org: <https://www.omg.org/spec/Commons/Organizations/> .
+@prefix cmns-pts: <https://www.omg.org/spec/Commons/PartiesAndSituations/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix fibo-fnd-arr-doc: <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Documents/> .
+@prefix fibo-fnd-arr-rep: <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting/> .
+@prefix fibo-fnd-dt-oc: <https://spec.edmcouncil.org/fibo/ontology/FND/DatesAndTimes/Occurrences/> .
+@prefix fibo-fnd-rel-rel: <https://spec.edmcouncil.org/fibo/ontology/FND/Relations/Relations/> .
+@prefix fibo-fnd-utl-av: <https://spec.edmcouncil.org/fibo/ontology/FND/Utilities/AnnotationVocabulary/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting/>
+	a owl:Ontology ;
+	rdfs:label "Reporting Ontology" ;
+	dcterms:abstract "This ontology defines the notion of a Report and related party concepts." ;
+	dcterms:license """Copyright (c) 2018-2025 EDM Council, Inc.
+Copyright (c) 2018-2025 Object Management Group, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the 'Software'), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+		
+		See https://opensource.org/licenses/MIT.""" ;
+	owl:imports
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Arrangements/Documents/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/DatesAndTimes/Occurrences/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Relations/Relations/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Utilities/AnnotationVocabulary/> ,
+		<https://www.omg.org/spec/Commons/AnnotationVocabulary/> ,
+		<https://www.omg.org/spec/Commons/DatesAndTimes/> ,
+		<https://www.omg.org/spec/Commons/Documents/> ,
+		<https://www.omg.org/spec/Commons/Organizations/> ,
+		<https://www.omg.org/spec/Commons/PartiesAndSituations/>
+		;
+	owl:versionIRI <https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Arrangements/Reporting/> ;
+	skos:changeNote
+		"The https://spec.edmcouncil.org/fibo/ontology/Arrangements/Reporting.rdf version of the ontology was modified to replace additional content that is now available in the OMG Commons Ontology Library (Commons) v1.2 (FND-389)." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting.rdf version of the ontology was modified to replace additional concepts from several FIBO FND ontologies with their counterparts added to the Commons Ontology Library (Commons) v1.1." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting.rdf version of the ontology was modified to replace an additional property with its counterpart from the Commons Ontology Library (Commons) v1.1 (FBC-322)." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting.rdf version of the ontology was modified to replace concepts from several FIBO FND ontologies with their counterparts added to the Commons Ontology Library (Commons) v1.1." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting.rdf version of the ontology was modified to use the Commons Ontology Library (Commons) Annotation Vocabulary rather than the OMG's Specification Metadata vocabulary." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting.rdf version of this ontology was modified to eliminate references to deprecated elements and to external dictionary sites that no longer resolve, and to integrate concepts related to making a request for something." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting.rdf version of this ontology was modified to incorporate evaluates and isEvaluatedBy." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting.rdf version of this ontology was modified to use the Commons Ontology Library (Commons) rather than the OMG's Languages, Countries and Codes (LCC), eliminating redundancies in FIBO as appropriate."
+		;
+	fibo-fnd-utl-av:hasMaturityLevel fibo-fnd-utl-av:Release ;
+	cmns-av:copyright
+		"Copyright (c) 2018-2025 EDM Council, Inc." ,
+		"Copyright (c) 2018-2025 Object Management Group, Inc."
+		;
+	.
+
+fibo-fnd-arr-rep:Report
+	a owl:Class ;
+	rdfs:subClassOf
+		cmns-doc:Document ,
+		[
+			a owl:Restriction ;
+			owl:onProperty fibo-fnd-arr-rep:isSubmittedBy ;
+			owl:onClass fibo-fnd-arr-rep:Submitter ;
+			owl:minQualifiedCardinality "0"^^xsd:nonNegativeInteger ;
+		] ,
+		[
+			a owl:Restriction ;
+			owl:onProperty fibo-fnd-arr-doc:hasReportingPeriod ;
+			owl:onClass cmns-dt:DatePeriod ;
+			owl:minQualifiedCardinality "0"^^xsd:nonNegativeInteger ;
+		] ,
+		[
+			a owl:Restriction ;
+			owl:onProperty fibo-fnd-arr-rep:hasReportDateTime ;
+			owl:onClass cmns-dt:DateTime ;
+			owl:minQualifiedCardinality "0"^^xsd:nonNegativeInteger ;
+		] ,
+		[
+			a owl:Restriction ;
+			owl:onProperty fibo-fnd-arr-rep:hasReportDate ;
+			owl:onClass cmns-dt:ExplicitDate ;
+			owl:minQualifiedCardinality "0"^^xsd:nonNegativeInteger ;
+		] ,
+		[
+			a owl:Restriction ;
+			owl:onProperty fibo-fnd-arr-rep:isSubmittedTo ;
+			owl:onClass cmns-pts:PartyRole ;
+			owl:minQualifiedCardinality "0"^^xsd:nonNegativeInteger ;
+		] ,
+		[
+			a owl:Restriction ;
+			owl:onProperty fibo-fnd-arr-rep:isReportedTo ;
+			owl:someValuesFrom cmns-pts:PartyRole ;
+		] ,
+		[
+			a owl:Restriction ;
+			owl:onProperty cmns-org:isProvidedBy ;
+			owl:someValuesFrom fibo-fnd-arr-rep:ReportingParty ;
+		]
+		;
+	rdfs:label "report" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting/> ;
+	skos:definition "document that provides a structured description of something, prepared on ad hoc, periodic, recurring, regular, or as required basis" ;
+	cmns-av:explanatoryNote "Reports may refer to specific periods, events, occurrences, or subjects, and may be communicated or presented in oral, electronic, or written form." ;
+	.
+
+fibo-fnd-arr-rep:ReportingParty
+	a owl:Class ;
+	rdfs:subClassOf
+		cmns-pts:PartyRole ,
+		[
+			a owl:Restriction ;
+			owl:onProperty cmns-org:provides ;
+			owl:someValuesFrom fibo-fnd-arr-rep:Report ;
+		]
+		;
+	rdfs:label "reporting party" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting/> ;
+	skos:definition "party providing a report, typically in response to some contractual, legal, regulatory or other business requirement" ;
+	.
+
+fibo-fnd-arr-rep:Request
+	a owl:Class ;
+	rdfs:subClassOf
+		fibo-fnd-dt-oc:Occurrence ,
+		[
+			a owl:Restriction ;
+			owl:onProperty fibo-fnd-arr-rep:hasRequestDateTime ;
+			owl:onClass cmns-dt:DateTime ;
+			owl:minQualifiedCardinality "0"^^xsd:nonNegativeInteger ;
+		] ,
+		[
+			a owl:Restriction ;
+			owl:onProperty fibo-fnd-arr-rep:hasRequestDate ;
+			owl:onClass cmns-dt:ExplicitDate ;
+			owl:minQualifiedCardinality "0"^^xsd:nonNegativeInteger ;
+		] ,
+		[
+			a owl:Restriction ;
+			owl:onProperty fibo-fnd-arr-rep:isRequestedBy ;
+			owl:someValuesFrom fibo-fnd-arr-rep:Requester ;
+		] ,
+		[
+			a owl:Restriction ;
+			owl:onProperty fibo-fnd-arr-rep:isRequestedOf ;
+			owl:someValuesFrom cmns-pts:PartyRole ;
+		] ,
+		[
+			a owl:Restriction ;
+			owl:onProperty fibo-fnd-rel-rel:exemplifies ;
+			owl:someValuesFrom fibo-fnd-arr-rep:RequestActivity ;
+		]
+		;
+	rdfs:label "request" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting/> ;
+	skos:definition "event in which some party asks another party for something at some point in time" ;
+	.
+
+fibo-fnd-arr-rep:RequestActivity
+	a owl:Class ;
+	rdfs:subClassOf
+		fibo-fnd-dt-oc:OccurrenceKind ,
+		[
+			a owl:Restriction ;
+			owl:onProperty fibo-fnd-arr-rep:requests ;
+			owl:someValuesFrom owl:Thing ;
+		]
+		;
+	rdfs:label "request activity" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting/> ;
+	skos:definition "activity in which some party asks another party for something or to do something" ;
+	.
+
+fibo-fnd-arr-rep:Requester
+	a owl:Class ;
+	rdfs:subClassOf cmns-pts:PartyRole ;
+	rdfs:label "requester"@en ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting/> ;
+	skos:definition "party that asks for something"@en ;
+	.
+
+fibo-fnd-arr-rep:Submitter
+	a owl:Class ;
+	rdfs:subClassOf
+		cmns-pts:PartyRole ,
+		[
+			a owl:Restriction ;
+			owl:onProperty fibo-fnd-arr-rep:submits ;
+			owl:someValuesFrom fibo-fnd-arr-rep:Report ;
+		]
+		;
+	rdfs:label "submitter" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting/> ;
+	skos:definition "party presenting something, such as a regulatory report" ;
+	.
+
+fibo-fnd-arr-rep:hasReportDate
+	a owl:ObjectProperty ;
+	rdfs:subPropertyOf
+		cmns-dt:hasDateOfIssuance ,
+		cmns-dt:hasExplicitDate
+		;
+	rdfs:label "has report date"@en ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting/> ;
+	rdfs:range cmns-dt:ExplicitDate ;
+	skos:definition "date on which a report was issued"@en ;
+	.
+
+fibo-fnd-arr-rep:hasReportDateTime
+	a owl:ObjectProperty ;
+	rdfs:subPropertyOf cmns-dt:hasDateTime ;
+	rdfs:label "has report date time"@en ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting/> ;
+	rdfs:range cmns-dt:DateTime ;
+	skos:definition "date and time at which a report was issued"@en ;
+	.
+
+fibo-fnd-arr-rep:hasRequestDate
+	a owl:ObjectProperty ;
+	rdfs:subPropertyOf cmns-dt:hasExplicitDate ;
+	rdfs:label "has request date"@en ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting/> ;
+	rdfs:range cmns-dt:ExplicitDate ;
+	skos:definition "date on which a request was made"@en ;
+	.
+
+fibo-fnd-arr-rep:hasRequestDateTime
+	a owl:ObjectProperty ;
+	rdfs:subPropertyOf cmns-dt:hasDateTime ;
+	rdfs:label "has request date time"@en ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting/> ;
+	rdfs:range cmns-dt:DateTime ;
+	skos:definition "date and time at which a request was made"@en ;
+	.
+
+fibo-fnd-arr-rep:isReportedTo
+	a owl:ObjectProperty ;
+	rdfs:subPropertyOf cmns-pts:hasPartyRole ;
+	rdfs:label "is reported to" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting/> ;
+	rdfs:range cmns-pts:PartyRole ;
+	skos:definition "indicates the party to which something is reported" ;
+	.
+
+fibo-fnd-arr-rep:isRequestedBy
+	a owl:ObjectProperty ;
+	rdfs:subPropertyOf cmns-pts:hasPartyRole ;
+	rdfs:label "is requested by" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting/> ;
+	rdfs:range fibo-fnd-arr-rep:Requester ;
+	skos:definition "indicates the party that asks for something" ;
+	.
+
+fibo-fnd-arr-rep:isRequestedOf
+	a owl:ObjectProperty ;
+	rdfs:subPropertyOf cmns-pts:hasPartyRole ;
+	rdfs:label "is requested of" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting/> ;
+	rdfs:range cmns-pts:PartyRole ;
+	skos:definition "indicates the party that is asked for something" ;
+	.
+
+fibo-fnd-arr-rep:isSubmittedBy
+	a owl:ObjectProperty ;
+	rdfs:subPropertyOf cmns-org:isProvidedBy ;
+	rdfs:label "is submitted by" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting/> ;
+	rdfs:range fibo-fnd-arr-rep:Submitter ;
+	owl:inverseOf fibo-fnd-arr-rep:submits ;
+	skos:definition "indicates the party that submits something" ;
+	.
+
+fibo-fnd-arr-rep:isSubmittedTo
+	a owl:ObjectProperty ;
+	rdfs:subPropertyOf cmns-pts:hasPartyRole ;
+	rdfs:label "is submitted to" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting/> ;
+	rdfs:range cmns-pts:PartyRole ;
+	skos:definition "indicates the party to which something is submitted" ;
+	.
+
+fibo-fnd-arr-rep:reportsOn
+	a owl:ObjectProperty ;
+	rdfs:subPropertyOf cmns-doc:isAbout ;
+	rdfs:label "reports on" ;
+	rdfs:domain fibo-fnd-arr-rep:Report ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting/> ;
+	skos:definition "indicates a subject matter, observation(s), assessment(s), focus or other topic of a report" ;
+	.
+
+fibo-fnd-arr-rep:requests
+	a owl:ObjectProperty ;
+	rdfs:subPropertyOf cmns-doc:isAbout ;
+	rdfs:label "requests" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting/> ;
+	skos:definition "asks for something" ;
+	.
+
+fibo-fnd-arr-rep:submits
+	a owl:ObjectProperty ;
+	rdfs:subPropertyOf cmns-org:provides ;
+	rdfs:label "submits" ;
+	rdfs:domain fibo-fnd-arr-rep:Submitter ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting/> ;
+	skos:definition "presents something (a proposal, application, report, or other document) for consideration or review" ;
+	.
+

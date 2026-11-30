@@ -1,0 +1,84 @@
+name: ontology-ci
+
+on:
+  pull_request:
+    paths:
+      - "ontology/**"
+      - "ddl/**"
+      - "scripts/**"
+      - "requirements-ontology.txt"
+      - ".github/workflows/ontology-ci.yml"
+  push:
+    branches-ignore: ["main"]
+    paths:
+      - "ontology/**"
+      - "ddl/**"
+      - "scripts/**"
+      - "requirements-ontology.txt"
+      - ".github/workflows/ontology-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    # Pinned: Konclude 0.7.0 needs libpcre3, which Ubuntu 24.04 still packages.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install the system libraries Konclude loads
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libpcre3 libglib2.0-0
+
+      - name: Set up Java (for ROBOT - profile check, ELK and HermiT reasoners)
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements-ontology.txt
+
+      - name: Cache pinned tools
+        uses: actions/cache@v6
+        with:
+          path: .tools
+          key: ontology-tools-${{ hashFiles('scripts/fetch_tools.py') }}
+
+      - name: Fetch pinned tools (ROBOT and Konclude), checksum verified
+        run: python scripts/fetch_tools.py --with-konclude
+
+      - name: Vendored ontologies match the manifest and every import resolves locally
+        run: python scripts/vendor_imports.py check
+
+      - name: Vendoring tool self-tests
+        run: python scripts/test_vendor_imports.py
+
+      - name: Validator self-tests (tests that need Java, ROBOT or Konclude must not skip in CI)
+        env:
+          CAT_REQUIRE_KONCLUDE: "1"
+        run: python scripts/test_validate_ontology.py
+
+      - name: Imports + OWL 2 DL profile + reasoners (ELK, HermiT, Konclude if needed) + SHACL validation (strict)
+        run: python scripts/validate_ontology.py --strict
+
+      - name: Regenerate DQ / lineage / glossary from the ontology
+        if: ${{ hashFiles('ontology/generators/gen_*.py') != '' }}
+        run: |
+          for g in ontology/generators/gen_*.py; do
+            echo "Running $g"
+            python "$g" || { echo "::error::$g failed"; exit 1; }
+          done
+
+      - name: Fail if generated artifacts are stale
+        if: ${{ hashFiles('ontology/generators/gen_*.py') != '' }}
+        run: |
+          git diff --exit-code -- ontology/dq ontology/lineage ontology/glossary \
+            || { echo "::error::Generated DQ/lineage/glossary are stale. Re-run the generators and commit them — they must be derived from the ontology, not hand-edited."; exit 1; }

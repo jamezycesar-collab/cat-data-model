@@ -2,6 +2,26 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Ontology tooling: validation gate, vendored FIBO, seed ontology
+
+### Added
+
+- `ontology/ontology/cat-core.ttl`: seed module of the CAT Trade Lifecycle Ontology at base IRI `https://w3id.org/cat-tlc/`. Declares `Party`, `LegalEntity` and `NaturalPerson` with three attributes, each extracted from `ddl/CAT_PreTrade_DDL_DeltaLake.sql` and cited with `dcterms:source`. `Party` and `LegalEntity` are aligned to OMG Commons; the alignment is marked for confirmation.
+- `ontology/shapes/cat-core-shapes.ttl` and `ontology/validation/sample_data/`: two SHACL shapes restating NOT NULL and length rules from the DDL, with one valid fixture and three invalid fixtures.
+- `ontology/imports/`: the complete FIBO 2026Q3 production release (156 ontologies) and the 30 OMG Commons, LCC and MVF ontologies it imports, vendored unmodified with a SHA-256 manifest. Every import in the set resolves locally.
+- `scripts/validate_ontology.py`: validator run by the push gate and by CI. Checks Turtle syntax, that every import resolves to a vendored file with a matching checksum, the OWL 2 DL profile, consistency and unsatisfiable classes (ELK, then HermiT within a time budget; if HermiT cannot finish, HermiT on the schema axioms and Konclude on everything), and SHACL (shapes well-formed, valid fixtures conform, invalid fixtures rejected).
+- `scripts/vendor_imports.py`, `scripts/fetch_tools.py`, `scripts/benchmark_reasoners.py`: manage the vendored ontologies, download the checksum-pinned ROBOT jar and, on request, Konclude, and time the reasoners on the whole vendored set.
+- `scripts/test_validate_ontology.py` (39 tests) and `scripts/test_vendor_imports.py` (11 tests).
+- `.github/workflows/ontology-ci.yml` and `.github/workflows/reasoner-benchmark.yml`.
+- `ontology/imports/README.md`, "Known issues in the vendored release": four unsatisfiable classes in FIBO 2026Q3 (`USFinancialServicesEntities`), confirmed by HermiT and Konclude with an 11-axiom explanation, and a Konclude 0.7.0 crash on `xsd:dateTimeStamp`. Neither affects the CAT ontology's current import closure.
+- `ontology/imports/known_issues.json`: the four FIBO classes above, which the validator reports but does not fail on. Any other unsatisfiable class still fails.
+- `.claude/` push-gate hook, `CLAUDE.md`, `README_SETUP.md`, `requirements-ontology.txt`, and `ontology/w3id/` (draft registration for the base IRI).
+
+### Changed
+
+- `NOTICE` and `THIRD_PARTY_LICENSES.md`: record FIBO and the OMG Commons, LCC and MVF ontologies as redistributed works under the MIT License. These are the first third-party files redistributed in this repository.
+- `.gitignore`: ignore `.tools/`, where the pinned ROBOT jar is downloaded.
+
 ## [Unreleased] - Tier 18.4: mapping CSV row-reference polish
 
 ### Changed

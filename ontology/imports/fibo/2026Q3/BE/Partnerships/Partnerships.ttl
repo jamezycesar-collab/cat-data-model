@@ -1,0 +1,330 @@
+# baseURI: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/Partnerships/Partnerships/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/LegalEntities/FormalBusinessOrganizations/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/LegalEntities/LegalPersons/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/OwnershipAndControl/ControlParties/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/OwnershipAndControl/OwnershipParties/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/GoalsAndObjectives/Objectives/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Law/LegalCapacity/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Utilities/AnnotationVocabulary/
+# imports: https://www.omg.org/spec/Commons/AnnotationVocabulary/
+# imports: https://www.omg.org/spec/Commons/Collections/
+# imports: https://www.omg.org/spec/Commons/Organizations/
+# imports: https://www.omg.org/spec/Commons/PartiesAndSituations/
+# imports: https://www.omg.org/spec/Commons/RegulatoryAgencies/
+# imports: https://www.omg.org/spec/Commons/RolesAndCompositions/
+
+@base <https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/Partnerships/Partnerships/> .
+@prefix cmns-av: <https://www.omg.org/spec/Commons/AnnotationVocabulary/> .
+@prefix cmns-col: <https://www.omg.org/spec/Commons/Collections/> .
+@prefix cmns-org: <https://www.omg.org/spec/Commons/Organizations/> .
+@prefix cmns-pts: <https://www.omg.org/spec/Commons/PartiesAndSituations/> .
+@prefix cmns-rga: <https://www.omg.org/spec/Commons/RegulatoryAgencies/> .
+@prefix cmns-rlcmp: <https://www.omg.org/spec/Commons/RolesAndCompositions/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix fibo-be-le-fbo: <https://spec.edmcouncil.org/fibo/ontology/BE/LegalEntities/FormalBusinessOrganizations/> .
+@prefix fibo-be-le-lp: <https://spec.edmcouncil.org/fibo/ontology/BE/LegalEntities/LegalPersons/> .
+@prefix fibo-be-oac-cpty: <https://spec.edmcouncil.org/fibo/ontology/BE/OwnershipAndControl/ControlParties/> .
+@prefix fibo-be-oac-opty: <https://spec.edmcouncil.org/fibo/ontology/BE/OwnershipAndControl/OwnershipParties/> .
+@prefix fibo-be-ptr-ptr: <https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships/> .
+@prefix fibo-fnd-gao-obj: <https://spec.edmcouncil.org/fibo/ontology/FND/GoalsAndObjectives/Objectives/> .
+@prefix fibo-fnd-law-lcap: <https://spec.edmcouncil.org/fibo/ontology/FND/Law/LegalCapacity/> .
+@prefix fibo-fnd-utl-av: <https://spec.edmcouncil.org/fibo/ontology/FND/Utilities/AnnotationVocabulary/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships/>
+	a owl:Ontology ;
+	rdfs:label "Partnerships Ontology" ;
+	dcterms:abstract "This ontology defines partnerships and related concepts. The concepts distinguish general from limited partners, as well as the types of equity that they hold. Included are abstract definitions of partnership types based on whether they have general, limited or both kinds of partners. Both legally incorporated and non incorporated forms of partnerships are covered." ;
+	dcterms:license """Copyright (c) 2013-2025 EDM Council, Inc.
+Copyright (c) 2013-2025 Object Management Group, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the 'Software'), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+		
+		See https://opensource.org/licenses/MIT.""" ;
+	owl:imports
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/LegalEntities/FormalBusinessOrganizations/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/LegalEntities/LegalPersons/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/OwnershipAndControl/ControlParties/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/OwnershipAndControl/OwnershipParties/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/GoalsAndObjectives/Objectives/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Law/LegalCapacity/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Utilities/AnnotationVocabulary/> ,
+		<https://www.omg.org/spec/Commons/AnnotationVocabulary/> ,
+		<https://www.omg.org/spec/Commons/Collections/> ,
+		<https://www.omg.org/spec/Commons/Organizations/> ,
+		<https://www.omg.org/spec/Commons/PartiesAndSituations/> ,
+		<https://www.omg.org/spec/Commons/RegulatoryAgencies/> ,
+		<https://www.omg.org/spec/Commons/RolesAndCompositions/>
+		;
+	owl:versionIRI <https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/Partnerships/Partnerships/> ;
+	skos:changeNote
+		"The https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships.rdf version of the ontology was modified to replace additional content that is now available in the OMG Commons Ontology Library (Commons) v1.2 (FND-389)." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships.rdf version of the ontology was modified to use the Commons Ontology Library (Commons) Annotation Vocabulary rather than the OMG's Specification Metadata vocabulary." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships.rdf version of this ontology was modified per the FIBO 2.0 RFC to reference shareholders' equity vs. stockholders' equity and correct a number of restrictions." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships.rdf version of this ontology was modified per the issue resolutions identified in the FIBO BE 1.0 FTF report." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships.rdf version of this ontology was modified to address text formatting hygiene issues." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships.rdf version of this ontology was modified to eliminate deprecated elements." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships.rdf version of this ontology was modified to eliminate duplication with concepts in LCC." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships.rdf version of this ontology was modified to fix spelling errors." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships.rdf version of this ontology was modified to reflect the move of OrganizationMember from Parties to Organizations in FND." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships.rdf version of this ontology was modified to reflect the move of hasObjective to FND to enable higher level reuse." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships.rdf version of this ontology was modified to replace content that is now available in the OMG Commons Ontology Library (Commons) v1.1 (FND-380)." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships.rdf version of this ontology was modified to simplify / merge the legal person and formal organization class hierarchies." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships.rdf version of this ontology was modified to use the Commons Ontology Library (Commons) rather than the OMG's Languages, Countries and Codes (LCC), eliminating redundancies in FIBO as appropriate." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships.rdf version of this ontology was restructured to simplify the overall structure of partnerships, eliminate kinds of partnerships that do not exist, simplify the concept of a partnership agreement, loosen or eliminate restrictions as appropriate, add common forms of partnership that were missing, and revise definitions to be ISO 704 compliant."
+		;
+	fibo-fnd-utl-av:hasMaturityLevel fibo-fnd-utl-av:Release ;
+	cmns-av:copyright
+		"Copyright (c) 2013-2025 EDM Council, Inc." ,
+		"Copyright (c) 2013-2025 Object Management Group, Inc."
+		;
+	.
+
+fibo-be-ptr-ptr:GeneralPartner
+	a owl:Class ;
+	rdfs:subClassOf
+		fibo-be-oac-cpty:DeJureControllingInterestParty ,
+		fibo-be-ptr-ptr:Partner ,
+		[
+			a owl:Restriction ;
+			owl:onProperty cmns-rlcmp:isPlayedBy ;
+			owl:someValuesFrom [
+				a owl:Restriction ;
+				owl:onProperty fibo-fnd-law-lcap:hasCapacity ;
+				owl:someValuesFrom fibo-fnd-law-lcap:LiabilityCapacity ;
+			] ;
+		]
+		;
+	rdfs:label "general partner" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships/> ;
+	skos:definition "partner and part-owner that is responsible for managing the day to day operations of the partnership and that may be jointly and severally liable for the obligations of the partnership" ;
+	cmns-av:explanatoryNote "Note that although typically a general partner is a person, in the context of certain funds, such as private equity, a general partner may be a firm that manages the fund." ;
+	.
+
+fibo-be-ptr-ptr:GeneralPartnership
+	a owl:Class ;
+	rdfs:subClassOf
+		fibo-be-ptr-ptr:Partnership ,
+		[
+			a owl:Restriction ;
+			owl:onProperty fibo-be-ptr-ptr:hasGeneralPartner ;
+			owl:someValuesFrom fibo-be-ptr-ptr:GeneralPartner ;
+		] ,
+		[
+			a owl:Restriction ;
+			owl:onProperty cmns-col:hasMember ;
+			owl:someValuesFrom [
+				a owl:Restriction ;
+				owl:onProperty cmns-rlcmp:playsRole ;
+				owl:onClass fibo-be-ptr-ptr:GeneralPartner ;
+				owl:minQualifiedCardinality "2"^^xsd:nonNegativeInteger ;
+			] ;
+		]
+		;
+	rdfs:label "general partnership" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships/> ;
+	skos:definition "partnership that has at least two general partners that agree to share in all assets, profits, and financial and legal liabilities of the business" ;
+	cmns-av:abbreviation "GP" ;
+	cmns-av:explanatoryNote "General partnerships are the most basic and common form of partnership world-wide." ;
+	.
+
+fibo-be-ptr-ptr:LimitedLiabilityLimitedPartnership
+	a owl:Class ;
+	rdfs:subClassOf fibo-be-ptr-ptr:LimitedPartnership ;
+	rdfs:label "limited liability limited partnership" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships/> ;
+	skos:definition "limited partnership that consists of one or more general partners who are liable for the obligations of the entity as well as one or more protected limited liability partners" ;
+	cmns-av:abbreviation "LLLP" ;
+	cmns-av:explanatoryNote "The primary difference between an LLLP and more traditional limited partnership is that an LLLP allows liability transfer from the general partner's (to external insurer) for debts and obligations of the limited partnership. Typically, general partners manage the LLLP, while the limited partners' interest is primarily for investment purposes." ;
+	.
+
+fibo-be-ptr-ptr:LimitedLiabilityPartnership
+	a owl:Class ;
+	rdfs:subClassOf
+		fibo-be-ptr-ptr:Partnership ,
+		[
+			a owl:Restriction ;
+			owl:onProperty fibo-be-ptr-ptr:hasGeneralPartner ;
+			owl:someValuesFrom fibo-be-ptr-ptr:GeneralPartner ;
+		]
+		;
+	rdfs:label "limited liability partnership" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships/> ;
+	owl:disjointWith fibo-be-ptr-ptr:LimitedPartnership ;
+	skos:definition "partnership that has general partners but provides its individual partners some level of protection against personal liability for certain partnership liabilities" ;
+	skos:example
+		"Law firms, accountancies, wealth managers, professional medical groups, and other professional consultancies often take the form of a limited liability partnership." ,
+		"One example of a limited liability partnership is that of an incorporated limited partnership (ILP) in Australia."
+		;
+	cmns-av:abbreviation "LLP" ;
+	cmns-av:explanatoryNote "LLPs are a flexible legal and tax entity that allows partners to benefit from economies of scale by working together while also reducing their liability for the actions of other partners." ;
+	.
+
+fibo-be-ptr-ptr:LimitedPartner
+	a owl:Class ;
+	rdfs:subClassOf fibo-be-ptr-ptr:Partner ;
+	rdfs:label "limited partner" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships/> ;
+	owl:disjointWith fibo-be-ptr-ptr:GeneralPartner ;
+	skos:definition "partner whose liabilities are limited to the extent of their investment or guarantees and that has no involvement in the day to day operations of the partnership" ;
+	.
+
+fibo-be-ptr-ptr:LimitedPartnership
+	a owl:Class ;
+	rdfs:subClassOf
+		fibo-be-ptr-ptr:Partnership ,
+		[
+			a owl:Restriction ;
+			owl:onProperty fibo-be-ptr-ptr:hasGeneralPartner ;
+			owl:someValuesFrom fibo-be-ptr-ptr:GeneralPartner ;
+		] ,
+		[
+			a owl:Restriction ;
+			owl:onProperty fibo-be-ptr-ptr:hasLimitedPartner ;
+			owl:someValuesFrom fibo-be-ptr-ptr:LimitedPartner ;
+		]
+		;
+	rdfs:label "limited partnership" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships/> ;
+	skos:definition "partnership that has at least one general partner and at least one limited partner" ;
+	skos:example "In the United States, film production companies, real estate investment firms, and private equity firms are typically formed as limited partnerships. In the United Kingdom, limited partnerships are governed by the Limited Partnerships Act 1907 and, on matters on which that Act is silent, also by the Partnership Act 1890." ;
+	cmns-av:abbreviation "LP" ;
+	cmns-av:explanatoryNote "Limited partnerships are distinct from limited liability partnerships, in which all partners have limited liability. Similar to a general partnership, the general partners have management control, share the right to use partnership property, share the profits of the firm in predefined proportions, and have joint and several liability for the debts of the partnership." ;
+	.
+
+fibo-be-ptr-ptr:Partner
+	a owl:Class ;
+	rdfs:subClassOf
+		fibo-be-oac-opty:ConstitutionalOwner ,
+		cmns-org:OrganizationMember ,
+		[
+			a owl:Restriction ;
+			owl:onProperty cmns-rlcmp:isPlayedBy ;
+			owl:onClass cmns-org:LegalPerson ;
+			owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+		] ,
+		[
+			a owl:Restriction ;
+			owl:onProperty cmns-rlcmp:isPlayedBy ;
+			owl:someValuesFrom [
+				a owl:Restriction ;
+				owl:onProperty cmns-col:isMemberOf ;
+				owl:someValuesFrom fibo-be-ptr-ptr:Partnership ;
+			] ;
+		] ,
+		[
+			a owl:Restriction ;
+			owl:onProperty cmns-rlcmp:isPlayedBy ;
+			owl:someValuesFrom [
+				a owl:Restriction ;
+				owl:onProperty cmns-pts:isAPartyTo ;
+				owl:someValuesFrom fibo-be-ptr-ptr:PartnershipAgreement ;
+			] ;
+		]
+		;
+	rdfs:label "partner" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships/> ;
+	skos:definition "co-owner, member, and agent of a partnership whose participation level, including proportional liabilities and share in the profit / loss of the business is specified in a partnership agreement" ;
+	.
+
+fibo-be-ptr-ptr:Partnership
+	a owl:Class ;
+	rdfs:subClassOf
+		fibo-be-le-lp:BusinessEntity ,
+		cmns-org:LegalEntity ,
+		[
+			a owl:Restriction ;
+			owl:onProperty fibo-fnd-gao-obj:hasObjective ;
+			owl:onClass fibo-be-le-lp:ProfitObjective ;
+			owl:minQualifiedCardinality "0"^^xsd:nonNegativeInteger ;
+		] ,
+		[
+			a owl:Restriction ;
+			owl:onProperty cmns-col:hasMember ;
+			owl:someValuesFrom [
+				a owl:Restriction ;
+				owl:onProperty cmns-rlcmp:playsRole ;
+				owl:someValuesFrom fibo-be-ptr-ptr:Partner ;
+			] ;
+		] ,
+		[
+			a owl:Restriction ;
+			owl:onProperty cmns-rga:isGovernedBy ;
+			owl:someValuesFrom fibo-be-ptr-ptr:PartnershipAgreement ;
+		]
+		;
+	rdfs:label "partnership" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships/> ;
+	skos:definition "association of two or more legal persons to carry on as co-owners a business for profit" ;
+	cmns-av:explanatoryNote
+		"Partnerships exist in many countries world-wide. Examples of the laws related to the establishment and operation of partnerships include the Partnership Act of 1890 in the United Kingdom and the Uniform Partnership Act in the United States." ,
+		"Whether or not partnerships are established through, for example, incorporation, depends on the jurisdiction. Partnerships typically not corporations in the US, but can be in Australia and Ghana. See https://legalvision.com.au/what-are-incorporated-limited-partnerships/ and http://swiftlaw.co/incorporated-partnership/ for additional details."
+		;
+	.
+
+fibo-be-ptr-ptr:PartnershipAgreement
+	a owl:Class ;
+	rdfs:subClassOf
+		fibo-be-le-fbo:OrganizationCoveringAgreement ,
+		[
+			a owl:Restriction ;
+			owl:onProperty cmns-pts:hasPartyRole ;
+			owl:someValuesFrom fibo-be-ptr-ptr:Partner ;
+		]
+		;
+	rdfs:label "partnership agreement" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships/> ;
+	skos:definition "contract between partners in a partnership that establishes the terms and conditions of the relationship between the partners" ;
+	cmns-av:synonym "articles of partnership" ;
+	.
+
+fibo-be-ptr-ptr:hasGeneralPartner
+	a owl:ObjectProperty ;
+	rdfs:subPropertyOf cmns-pts:isAffectedBy ;
+	rdfs:label "has general partner" ;
+	rdfs:domain fibo-be-ptr-ptr:Partnership ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships/> ;
+	rdfs:range fibo-be-ptr-ptr:GeneralPartner ;
+	skos:definition "indicates an actor that has some measure of control over the partnership" ;
+	.
+
+fibo-be-ptr-ptr:hasLimitedPartner
+	a owl:ObjectProperty ;
+	rdfs:subPropertyOf cmns-pts:isAffectedBy ;
+	rdfs:label "has limited partner" ;
+	rdfs:domain fibo-be-ptr-ptr:Partnership ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships/> ;
+	rdfs:range fibo-be-ptr-ptr:LimitedPartner ;
+	skos:definition "indicates an actor that may have some measure of influence over the partnership" ;
+	.
+
+fibo-be-ptr-ptr:isGeneralPartnerOf
+	a owl:ObjectProperty ;
+	rdfs:subPropertyOf cmns-pts:actsOn ;
+	rdfs:label "is general partner of" ;
+	rdfs:domain fibo-be-ptr-ptr:GeneralPartner ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships/> ;
+	rdfs:range fibo-be-ptr-ptr:Partnership ;
+	owl:inverseOf fibo-be-ptr-ptr:hasGeneralPartner ;
+	skos:definition "indicates the organization that the general partner manages" ;
+	.
+
+fibo-be-ptr-ptr:isLimitedPartnerOf
+	a owl:ObjectProperty ;
+	rdfs:subPropertyOf cmns-pts:actsOn ;
+	rdfs:label "is limited partner of" ;
+	rdfs:domain fibo-be-ptr-ptr:LimitedPartner ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships/> ;
+	rdfs:range fibo-be-ptr-ptr:Partnership ;
+	owl:inverseOf fibo-be-ptr-ptr:hasLimitedPartner ;
+	skos:definition "indicates the organization that the limited partner participates in" ;
+	.
+
