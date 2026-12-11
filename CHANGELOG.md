@@ -2,6 +2,23 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - ref_cat_event_type pipeline matches the DDL
+
+### Fixed
+
+- `ref-data-pipelines/ingestion/dlt_ref_cat_taxonomy.py` wrote `ref_cat_event_type` with columns `event_code`, `event_name`, `section`, `description`, `source_spec` and `source_spec_version`. The DDL in all four dialects, and the rules in `ref-data-pipelines/configs/validation_rules.json`, use `cat_event_type_code`, `cat_event_type_name`, `cat_event_type_description`, `lifecycle_stage`, the effective-date pair, `is_active`, `source_authority`, `source_version`, `last_updated_date`, `record_source` and `load_date`. The pipeline now writes the DDL's columns. The only DDL columns it does not write are the generated `_created_at` and `_updated_at`.
+
+### Changed
+
+- `effective_start_date` and `last_updated_date` are the spec's effective date, read from `guardrails/spec_pins.json`. The pipeline refuses to run if its `CAT_SPEC_VERSION` constant disagrees with the pin.
+- `lifecycle_stage` is written as NULL: the primary-source CSV has no such attribute, and reference data is extracted, not authored.
+- The spec section number is no longer written to this table, because the DDL has no column for it. It remains in `dim_event_type.section_number`.
+- The pipeline now applies the common not-null and date-window rules plus the `ref_cat_event_type` hard-fail rules from `validation_rules.json` as `@dlt.expect_all_or_fail`, and rejects duplicate event codes in the CSV.
+
+### Verification
+
+- Run locally against a Spark session with a stubbed `dlt` module: 99 rows, 99 distinct codes, all 10 expectations pass, and the output column set equals the DDL's in all six files that define the table, apart from the two generated columns. Not run on Databricks.
+
 ## [Unreleased] - Pipeline and reference-data config cleanup
 
 ### Changed
