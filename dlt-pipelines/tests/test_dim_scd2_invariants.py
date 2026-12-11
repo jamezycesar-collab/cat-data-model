@@ -111,18 +111,18 @@ def test_dv2_source_hk_not_null(spark, dim_name, _):
 )
 
 # ---------------------------------------------------------------------------
-# 7. dim_event_type seed check - exactly 50 CAT events
+# 7. dim_event_type seed check - exactly 99 CAT events
 # ---------------------------------------------------------------------------
-def test_dim_event_type_seed_50_rows(spark):
+def test_dim_event_type_seed_99_rows(spark):
  df = spark.table(f"{GOLD_DB}.dim_event_type")
  n = df.count
- assert n == 50, (
- f"dim_event_type must seed exactly 50 CAT events, got {n}"
+ assert n == 99, (
+ f"dim_event_type must seed exactly 99 CAT events, got {n}"
 )
  # Each cat_event_code must be distinct
  distinct = df.select("cat_event_code").distinct.count
- assert distinct == 50, (
- f"dim_event_type: {50 - distinct} duplicate cat_event_code values"
+ assert distinct == 99, (
+ f"dim_event_type: {99 - distinct} duplicate cat_event_code values"
 )
 
 # ---------------------------------------------------------------------------

@@ -14,7 +14,7 @@ cd "$REPO_ROOT"
 
 # Only run if any tracked file under one of the trigger paths is staged.
 # Diagrams and DDL are triggers because validate_diagrams checks both.
-TRIGGER_PATHS="primary-sources/ reference-data/ ddl/ diagrams/ guardrails/"
+TRIGGER_PATHS="primary-sources/ ref-data-pipelines/ ddl/ diagrams/ guardrails/"
 NEED_RUN=0
 for path in $TRIGGER_PATHS; do
   if git diff --cached --name-only | grep -q "^$path"; then

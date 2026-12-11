@@ -24,7 +24,7 @@ does not imply endorsement.
     Used under fair-use for regulatory compliance implementation by registered
     broker-dealers. See https://www.catnmsplan.com/specifications.
     No FINRA CAT source code is redistributed; only the event code taxonomy
-    (50 event codes, v4.1.0r9) is seeded for submission generation.
+    (99 event codes, v4.1.0r15) is seeded for submission generation.
 
   U.S. Securities and Exchange Commission (SEC) Rule 613
     17 CFR 242.613 - public law of the United States, not copyrighted.

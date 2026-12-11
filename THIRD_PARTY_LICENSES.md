@@ -37,13 +37,13 @@ Inclusion here is an acknowledgement of contribution and does not imply endorsem
 ### 1.1 FINRA Consolidated Audit Trail (CAT)
 
 - **Copyright holder**: FINRA CAT, LLC (a subsidiary of Financial Industry Regulatory Authority, Inc.)
-- **Work**: Industry Member Technical Specifications, version 4.1.0r9
+- **Work**: Industry Member Technical Specifications, version 4.1.0r15
 - **Source**: https://www.catnmsplan.com/specifications
 - **Use in this repository**:
- - The 50-event CAT taxonomy is seeded in `ref-data-pipelines/ingestion/dlt_ref_cat_taxonomy.py`
- - Event codes, category, lifecycle stage, phase, and submission file type are encoded as a Python data literal
+ - The 99-event CAT taxonomy is extracted to `primary-sources/cat_im_event_types.csv` and loaded by `ref-data-pipelines/ingestion/dlt_ref_cat_taxonomy.py`
+ - Event codes, category, lifecycle stage, phase, and submission file type are read from that CSV
  - Fact table column naming (e.g. `firm_roe_id`, `cat_event_code`) follows the CAT camelCase-to-snake_case convention
- - The submission-generator at `gold/07_submission_generator.py` produces JSON in the CAT-specified schema
+ - The submission-generator at `ddl/gold/07_submission_generator.py` produces JSON in the CAT-specified schema
 - **License basis**: Fair-use for regulatory compliance implementation by registered broker-dealers subject to SEC Rule 613 and FINRA Rule 6800 series
 - **Not redistributed**: No FINRA source code, JSON Schema, or PDF specification text
 - **Responsibility**: Implementers are responsible for validating the taxonomy against the then-current FINRA CAT specification

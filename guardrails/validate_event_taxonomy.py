@@ -2,7 +2,7 @@
 """Validator that the reference data matches the FINRA spec PDFs.
 
 Run before every commit that touches `primary-sources/` or
-`reference-data/dlt_ref_cat_taxonomy.py` (and ideally in CI). Exits non-zero
+`ref-data-pipelines/ingestion/dlt_ref_cat_taxonomy.py` (and ideally in CI). Exits non-zero
 if any of the following drift conditions are detected:
 
   1. The expected CAT or CAIS spec PDF is missing from primary-sources/.

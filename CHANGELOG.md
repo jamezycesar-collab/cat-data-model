@@ -2,6 +2,28 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Documentation drift cleanup
+
+### Changed
+
+- Stale path references corrected. `reference-data/` is now `ref-data-pipelines/` in `guardrails/VERIFICATION_PROTOCOL.md`, the `guardrails/pre-commit` trigger paths, the `validate_event_taxonomy.py` docstring and the deprecated `dlt_fact_cat_customer_records.py` docstring. `output/...` paths are now `ddl/...` or `diagrams/...` in `dlt-pipelines/README.md`, `ddl/fabric-migration-notes.md` and `diagrams/README.md`. The protocol now says the wiki is a separate repository and lists the three files that hold the `CAT_SPEC_VERSION` constant.
+- Stale taxonomy counts and versions corrected from "50 events, v4.1.0r9" to the pinned spec (99 events, CAT IM v4.1.0r15, count taken from `primary-sources/cat_im_event_types.csv`) in `NOTICE`, `THIRD_PARTY_LICENSES.md`, `MANIFEST.md`, `ref-data-pipelines/README.md`, `diagrams/README.md`, `docs/entity_catalog_expanded.md`, `ddl/gold/05_etl_silver_to_gold.md`, and the `ref_cat_event_type` comments and `description` table property in all six DDL files that define it. No columns or constraints changed.
+- `dlt-pipelines/README.md` and `MANIFEST.md` now list the fact pipelines actually in `fact_pipelines/`, and the README states that `config/pipeline_config.json` still deploys only the original four.
+- `reference/CAT_PreTrade_Schema_Summary.txt`: section 7 now points to the primary-source CSV and the coverage status doc; section 9 points to the guardrail validators.
+- `CLAUDE.md`: the "Known drift in the docs" section is replaced by a list of the configuration files that are still stale.
+
+### Removed
+
+- `reference/CAT_PreTrade_Schema_Summary.txt` section 7 listed three event codes (MEAM, MOAM, MECF) that are not in `primary-sources/cat_im_event_types.csv`, and sections 7 and 9 cited `audit/validate_entity_matrix.csv` and `audit/validate_report.md`, which are not in the repository. All removed.
+
+### Fixed
+
+- `dlt-pipelines/tests/test_dim_scd2_invariants.py` asserted that `dim_event_type` seeds exactly 50 rows; `dlt_dim_event_type.py` seeds 99. The test now expects 99.
+
+### Not changed
+
+- `dlt-pipelines/config/pipeline_config.json`, `ref-data-pipelines/configs/source_registry.json` and `ref-data-pipelines/configs/validation_rules.json` still describe the earlier taxonomy. They are configuration, not documentation, and need a separate change.
+
 ## [Unreleased] - Tier 18.4: mapping CSV row-reference polish
 
 ### Changed

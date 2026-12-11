@@ -26,7 +26,7 @@ If a value cannot be cited to a specific table or section in the pinned PDF, it 
 
 ### Rule 3: The validator must pass
 
-`guardrails/validate_event_taxonomy.py` compares the CSV reference data against the PDF on disk. It must exit with code 0 before any commit that touches `primary-sources/` or `reference-data/`. The pre-commit hook in `guardrails/pre-commit` runs it automatically.
+`guardrails/validate_event_taxonomy.py` compares the CSV reference data against the PDF on disk. It must exit with code 0 before any commit that touches `primary-sources/` or `ref-data-pipelines/`. The pre-commit hook in `guardrails/pre-commit` runs it automatically.
 
 The validator checks:
 
@@ -60,10 +60,10 @@ The model covers 99 reportable event types
 7. Update `CHANGELOG.md` with the spec version, date, and a summary of added / removed / renamed codes.
 8. Update version references in:
    - `README.md`
-   - `cat-data-model.wiki/Home.md`
-   - `cat-data-model.wiki/CAT-Event-Mapping.md`
-   - `cat-data-model.wiki/Reference-Data.md`
-   - `reference-data/dlt_ref_cat_taxonomy.py` (the `CAT_SPEC_VERSION` constant)
+   - `ref-data-pipelines/ingestion/dlt_ref_cat_taxonomy.py` (the `CAT_SPEC_VERSION` constant)
+   - `dlt-pipelines/dim_pipelines/dlt_dim_event_type.py` (the `CAT_SPEC_VERSION` constant)
+   - `ddl/gold/07_submission_generator.py` (the `CAT_SPEC_VERSION` constant)
+   - The wiki, which is a separate repository (`cat-data-model.wiki`): `Home.md`, `CAT-Event-Mapping.md`, `Reference-Data.md`
 9. Commit. The pre-commit hook will run the validator one more time.
 
 ## What the validator cannot catch

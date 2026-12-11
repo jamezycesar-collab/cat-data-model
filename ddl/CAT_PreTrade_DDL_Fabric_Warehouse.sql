@@ -3246,7 +3246,7 @@ WITH (
 
 -- ----------------------------------------------------------------------------
 -- Entity 1 of 16: ref_cat_event_type
--- FINRA CAT 99-event taxonomy (CAT IM v4.1.0r15) (v4.1.0r9)
+-- FINRA CAT 99-event taxonomy (CAT IM v4.1.0r15)
 -- ----------------------------------------------------------------------------
 -- ref_cat_event_type: FINRA CAT 99-event taxonomy (CAT IM v4.1.0r15) reference - all CAT event codes - source of truth: primary-sources/cat_im_event_types.csv (MEIR, MOIR, MENO, MONO, MEOA, MEOC, MEOT (Trade) and MEOTS (Trade Supplement), MEOTS, MEOF, MEQR, MEQS, MEPA, MEAA, MOOT, Section 5.2 multi-leg events, etc.); enforces cat_event_type enum in order_event, execution, allocation, quote_event, order_request
 CREATE TABLE IF NOT EXISTS ref_cat_event_type (
@@ -3260,7 +3260,7 @@ CREATE TABLE IF NOT EXISTS ref_cat_event_type (
  effective_end_date DATE NOT NULL DEFAULT '9999-12-31' /* Effective end date (SCD2) */,
  is_active BIT NOT NULL DEFAULT TRUE /* Active flag */,
  source_authority NVARCHAR(MAX) NOT NULL DEFAULT 'FINRA_CAT' /* Authority publishing this code */,
- source_version NVARCHAR(MAX) /* Version of source specification (e.g. v4.1.0r9) */,
+ source_version NVARCHAR(MAX) /* Version of source specification (e.g. v4.1.0r15) */,
  last_updated_date DATE /* Last update from source */,
  record_source NVARCHAR(MAX) NOT NULL /* Source system lineage identifier */,
  load_date DATETIME2(7) NOT NULL DEFAULT SYSUTCDATETIME /* Load date into this table */,
@@ -3275,7 +3275,7 @@ WITH (
 -- 'delta.autoOptimize.autoCompact' = 'true',
 -- 'delta.columnMapping.mode' = 'name',
 -- 'delta.enableChangeDataFeed' = 'true',
--- 'description' = 'CAT event type reference - 50 events',
+-- 'description' = 'CAT event type reference - 99 events',
 -- 'compression.codec' = 'zstd',
 -- 'subject_area' = 'reference',
 -- 'source_lineage' = ' section Reference Tables - ref_cat_event_type'
