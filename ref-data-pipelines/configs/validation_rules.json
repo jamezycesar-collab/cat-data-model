@@ -1,8 +1,8 @@
 {
  "$schema": "https://cat-pretrade.internal/schemas/ref-validation-rules-v1.json",
  "description": "Per-table DQ rule catalog consumed by @dlt.expect_* decorators in ref-ingestion pipelines.",
- "version": "1.0.0",
- "last_updated": "2026-04-22",
+ "version": "1.1.0",
+ "last_updated": "2026-12-11",
  "common_rules": {
  "code_not_null": "{code_col} IS NOT NULL",
  "name_not_null": "{name_col} IS NOT NULL",
@@ -16,11 +16,20 @@
  "ref_cat_event_type": {
  "hard_fail": {
  "code_alpha_3_10": "cat_event_type_code RLIKE '^[A-Z]{3,10}$'",
- "category_enum": "category IS NULL OR category IN ('ORDER_REQUEST','ORDER','ROUTING','MODIFICATION','EXECUTION','ALLOCATION','QUOTE','COMBINED_ORDER','REPRESENTATIVE_ORDER','MANUAL')",
- "phase_enum": "phase IS NULL OR phase IN ('2a','2b','2c','2d','2e')"
+ "category_enum": "category IS NULL OR category IN ('EQUITY_ORDER','EQUITY_QUOTE','EQUITY_EXECUTION','EQUITY_ALLOCATION','SIMPLE_OPTION','SIMPLE_OPTION_QUOTE','SIMPLE_OPTION_EXECUTION','SIMPLE_OPTION_ALLOCATION','MULTILEG_OPTION','MULTILEG_OPTION_QUOTE')",
+ "phase_enum": "phase IS NULL OR phase IN ('ORDER','CHILD_ORDER','ROUTING','INTERNAL_ROUTE','MODIFICATION','QUOTE','EXECUTION','FULFILLMENT','POST_TRADE','LIFECYCLE')"
  },
  "warn_only": {
- "exactly_50_rows": "(SELECT COUNT(*) FROM ref_cat_event_type WHERE is_active = TRUE) = 50"
+ "exactly_99_rows": "(SELECT COUNT(*) FROM ref_cat_event_type WHERE is_active = TRUE) = 99"
+ }
+ },
+ "ref_cais_enumeration": {
+ "hard_fail": {
+ "enum_field_known": "enum_field IN ('accountType','addrType','customerRole','customerType','fdidEndReason','fdidType','fileType','largeTraderType','ltidEndReason','roleEndReason','submissionAction')",
+ "enum_value_not_null": "enum_value IS NOT NULL"
+ },
+ "warn_only": {
+ "exactly_53_rows": "(SELECT COUNT(*) FROM ref_cais_enumeration) = 53"
  }
  },
  "ref_mic": {
