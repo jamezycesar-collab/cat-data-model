@@ -8,7 +8,7 @@ Records and Customer Records.
 The replacement model lives in:
   - ddl/cais/01_cais_silver_delta.sql
   - ddl/cais/02_cais_gold_delta.sql
-  - reference-data/dlt_ref_cais_taxonomy.py (when implemented)
+  - ref-data-pipelines/ingestion/dlt_ref_cais_taxonomy.py
 
 The new Gold tables are:
   - fact_cais_fdid           (snapshot-grain row per FDID)
@@ -16,8 +16,10 @@ The new Gold tables are:
   - fact_cais_submission     (per-file submission registry)
   - fact_cais_inconsistency  (material inconsistency tracking)
 
-Until the new CAIS DLT pipelines are implemented, this file is retained as a
-deprecation marker. Do not run.
+The replacement pipelines are dlt_fact_cais_fdid.py, dlt_fact_cais_customer.py
+and dlt_fact_cais_submission.py in this directory. There is no pipeline for
+fact_cais_inconsistency yet. This file is retained as a deprecation marker.
+Do not run.
 """
 import dlt
 

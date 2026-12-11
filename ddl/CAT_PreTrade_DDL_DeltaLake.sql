@@ -3115,7 +3115,7 @@ TBLPROPERTIES (
 
 -- ----------------------------------------------------------------------------
 -- Entity 1 of 16: ref_cat_event_type
--- FINRA CAT 99-event taxonomy (CAT IM v4.1.0r15) (v4.1.0r9)
+-- FINRA CAT 99-event taxonomy (CAT IM v4.1.0r15)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS ref_cat_event_type (
  cat_event_type_code STRING NOT NULL COMMENT 'CAT event code (e.g. MEIR, MOIR, MENO, MEOT, MEQS, MEPA)',
@@ -3128,7 +3128,7 @@ CREATE TABLE IF NOT EXISTS ref_cat_event_type (
  effective_end_date DATE NOT NULL DEFAULT DATE'9999-12-31' COMMENT 'Effective end date (SCD2)',
  is_active BOOLEAN NOT NULL DEFAULT TRUE COMMENT 'Active flag',
  source_authority STRING NOT NULL DEFAULT 'FINRA_CAT' COMMENT 'Authority publishing this code',
- source_version STRING COMMENT 'Version of source specification (e.g. v4.1.0r9)',
+ source_version STRING COMMENT 'Version of source specification (e.g. v4.1.0r15)',
  last_updated_date DATE COMMENT 'Last update from source',
  record_source STRING NOT NULL COMMENT 'Source system lineage identifier',
  load_date TIMESTAMP NOT NULL DEFAULT current_timestamp COMMENT 'Load date into this table',
@@ -3143,7 +3143,7 @@ TBLPROPERTIES (
  'delta.autoOptimize.autoCompact' = 'true',
  'delta.columnMapping.mode' = 'name',
  'delta.enableChangeDataFeed' = 'true',
- 'description' = 'CAT event type reference - 50 events',
+ 'description' = 'CAT event type reference - 99 events',
  'compression.codec' = 'zstd',
  'subject_area' = 'reference',
  'source_lineage' = ' section Reference Tables - ref_cat_event_type'

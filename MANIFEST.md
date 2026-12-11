@@ -57,7 +57,7 @@ Split-by-subject-area DDL (easier to review) lives under:
 - `README.md`
 - `config/pipeline_config.json`
 - `dim_pipelines/` - 8 dimension pipelines
-- `fact_pipelines/` - 4 fact pipelines
+- `fact_pipelines/` - 10 fact pipelines (CAT equity, option, multi-leg, CAIS) plus one deprecated marker file
 - `tests/` - SCD2 invariants, fact quality gates, referential-integrity checks
 
 ## ref-data-pipelines/ - reference-data ingestion
@@ -66,7 +66,8 @@ Split-by-subject-area DDL (easier to review) lives under:
 - `configs/pipeline_config.json`
 - `configs/source_registry.json`
 - `configs/validation_rules.json`
-- `ingestion/dlt_ref_cat_taxonomy.py` - FINRA CAT 50-event taxonomy
+- `ingestion/dlt_ref_cat_taxonomy.py` - FINRA CAT IM event taxonomy, loaded from `primary-sources/cat_im_event_types.csv`
+- `ingestion/dlt_ref_cais_taxonomy.py` - FINRA CAIS enumerations, loaded from `primary-sources/cais_enumerations.csv`
 - `ingestion/dlt_ref_iso_codes.py` - ISO 3166-1 / 4217 / 10383
 - `ingestion/dlt_ref_isda_conventions.py` - ISDA day-count conventions
 - `ingestion/dlt_ref_fix_enums.py` - FIX tag 40/59/21 enums

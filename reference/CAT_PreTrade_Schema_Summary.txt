@@ -2,7 +2,7 @@
 CAT Pre-Trade Data Model - Schema Summary
 ================================================================================
 
-Repository : github.com/jamezycesar-collab/cat-pretrade-data-model
+Repository : github.com/jamezycesar-collab/cat-data-model
 Version : v2.0.0 (post-refactor)
 Revised : 2026-04-22
 License : Apache License, Version 2.0 (see LICENSE, NOTICE)
@@ -103,7 +103,7 @@ constraints used only where a small closed set is not a reference table
 Delta Live Tables - Silver -> Gold:
 
  dlt-pipelines/dim_pipelines/ 8 dimensions (SCD2 via apply_changes)
- dlt-pipelines/fact_pipelines/ 4 fact tables with expect_all_or_fail gates
+ dlt-pipelines/fact_pipelines/ CAT, option, multi-leg and CAIS facts
  dlt-pipelines/tests/ SCD2 invariants, fact quality gates,
  referential integrity
 
@@ -122,20 +122,14 @@ Reference data ingestion:
 7. CAT event coverage
 --------------------------------------------------------------------------------
 
-All 50 CAT events from the FINRA CAT Industry Member Technical
-Specifications v4.1.0r9 taxonomy are mapped to target entities:
+The taxonomy is the 99 reportable event types in the FINRA CAT Industry
+Member Technical Specifications v4.1.0r15 (39 equity, 35 simple option,
+25 multi-leg), extracted to primary-sources/cat_im_event_types.csv.
 
- MEIR / MOIR - Order Request (electronic / manual receipt)
- MEQR - Quote Request / RFQ
- MEQS - Quote response
- MENO / MONO - New Order / Manual New Order
- MEMR / MOMR - Route / Manual Route
- MEOT / / MEOF - Execution (trade / quote-trade / fulfillment)
- MECR / MOCR - Cancel / Replace
- MEAM / MOAM - Allocation
- MECF - Confirmation... and 38 additional events
-
-See audit/validate_entity_matrix.csv for the per-event mapping.
+That CSV is the only authoritative list of event codes. Field-level
+mapping to Gold tables is in ddl/gold/06_cat_field_mapping.csv, and
+docs/event_coverage_status.md lists which codes have mappings and which
+are deferred.
 
 --------------------------------------------------------------------------------
 8. Regulatory and standards references
@@ -161,19 +155,10 @@ See THIRD_PARTY_LICENSES.md for the full attribution catalog.
 9. Validation status
 --------------------------------------------------------------------------------
 
-See audit/validate_report.md for the ten-gate cross-cutting integrity
-audit. All gates PASS as of the current HEAD:
-
- V01 Entity parity................. PASS
- V02 Data Vault structure.......... PASS
- V03 Gold star schema.............. PASS
- V04 DLT pipeline coverage......... PASS
- V05 Reference table coverage...... PASS
- V06 Enumeration enforcement....... PASS
- V07 Foreign key integrity......... PASS
- V08 Fabric DDL parity............. PASS
- V09 Diagram completeness.......... PASS
- V10 Documentation completeness.... PASS
+Validation is done by the eight validators in guardrails/, which run in
+CI on every pull request and on push to main. See guardrails/README.md
+for what each one checks and for the open allowlisted gaps. Status is
+whatever the latest CI run reports; it is not restated here.
 
 ================================================================================
 End of Schema Summary

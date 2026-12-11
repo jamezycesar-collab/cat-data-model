@@ -39,7 +39,7 @@
 
 -- ----------------------------------------------------------------------------
 -- Entity 1 of 16: ref_cat_event_type
--- FINRA CAT 99-event taxonomy (CAT IM v4.1.0r15) (v4.1.0r9)
+-- FINRA CAT 99-event taxonomy (CAT IM v4.1.0r15)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS ref_cat_event_type (
  cat_event_type_code STRING NOT NULL COMMENT 'CAT event code (e.g. MEIR, MOIR, MENO, MEOT, MEQS, MEPA)',
@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS ref_cat_event_type (
  effective_end_date DATE NOT NULL DEFAULT DATE'9999-12-31' COMMENT 'Effective end date (SCD2)',
  is_active BOOLEAN NOT NULL COMMENT 'Active flag',
  source_authority STRING NOT NULL DEFAULT 'FINRA_CAT' COMMENT 'Authority publishing this code',
- source_version STRING COMMENT 'Version of source specification (e.g. v4.1.0r9)',
+ source_version STRING COMMENT 'Version of source specification (e.g. v4.1.0r15)',
  last_updated_date DATE COMMENT 'Last update from source',
  record_source STRING NOT NULL COMMENT 'Source system lineage identifier',
  load_date TIMESTAMP NOT NULL DEFAULT current_timestamp COMMENT 'Load date into this table',
@@ -63,7 +63,7 @@ STORED AS PARQUET
 COMMENT 'FINRA CAT 99-event taxonomy (CAT IM v4.1.0r15) reference - all CAT event codes - source of truth: primary-sources/cat_im_event_types.csv (MEIR, MOIR, MENO, MONO, MEOA, MEOC, MEOT (Trade) and MEOTS (Trade Supplement), MEOTS, MEOF, MEQR, MEQS, MEPA, MEAA, MOOT, Section 5.2 multi-leg events, etc.); enforces cat_event_type enum in order_event, execution, allocation, quote_event, order_request'
 PARTITIONED BY (effective_start_date)
 TBLPROPERTIES (
- 'description' = 'CAT event type reference - 50 events',
+ 'description' = 'CAT event type reference - 99 events',
  'parquet.compression' = 'ZSTD',
  'subject_area' = 'reference',
  'source_lineage' = ' section Reference Tables - ref_cat_event_type'

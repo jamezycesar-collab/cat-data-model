@@ -91,8 +91,9 @@ Housekeeping:
 - Commit messages use a `type(scope): summary` prefix, for example `docs(changelog): ...`.
 - Changes go through pull requests using `.github/PULL_REQUEST_TEMPLATE.md`, including its Verification and Self-audit checklists. `.github/CODEOWNERS` covers the source-of-truth paths.
 
-## Known drift in the docs
+## Known stale configuration
 
-- `VERIFICATION_PROTOCOL.md` and the pre-commit hook refer to a `reference-data/` directory and to `cat-data-model.wiki/` pages. Neither is in this tree; the ingestion code is in `ref-data-pipelines/`.
-- `dlt-pipelines/README.md` lists four fact pipelines and points to `output/gold/`; the directory now holds more fact pipelines and the Gold DDL is in `ddl/gold/`.
-- Some comments and file descriptions still say "50 events" from an earlier taxonomy. Trust `primary-sources/` and the validators over prose.
+These are config files, not docs, and still describe an earlier taxonomy. Do not treat them as correct:
+
+- `dlt-pipelines/config/pipeline_config.json`: `gold_fact_pipeline` lists four notebooks, one of them the deprecated `dlt_fact_cat_customer_records`, and none of the option, multi-leg or CAIS fact notebooks.
+- `ref-data-pipelines/configs/source_registry.json` and `validation_rules.json`: the `ref_cat_event_type` entries still carry the old spec version, the old row count, a seed file that is not in the tree, and category and phase enums that predate the current CSV.
