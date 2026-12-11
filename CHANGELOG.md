@@ -2,6 +2,25 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Pipeline and reference-data config cleanup
+
+### Changed
+
+- `dlt-pipelines/config/pipeline_config.json`: `gold_fact_pipeline` no longer lists the deprecated `dlt_fact_cat_customer_records` notebook, which refuses to run. It now lists the three simple-option fact notebooks and the three CAIS fact notebooks alongside the three CAT equity ones. `dlt_fact_multileg_option_events` is left out because it reads Silver tables with `dlt.read(...)` and cannot resolve them inside this pipeline.
+- `ref-data-pipelines/configs/pipeline_config.json`: `ref_ingest_adhoc` now includes `dlt_ref_cais_taxonomy`.
+- `ref-data-pipelines/configs/source_registry.json`: the `ref_cat_event_type` entry now points to CAT IM v4.1.0r15, `primary-sources/cat_im_event_types.csv` and a row count of 99, with the source URL from `guardrails/spec_pins.json`. The `next_known_release` field (2026-Q3, already past and not traceable to a source) is removed. A `ref_cais_enumeration` entry is added (CAIS v2.2.0r4, 53 rows). Registry version 1.1.0.
+- `ref-data-pipelines/configs/validation_rules.json`: the `ref_cat_event_type` category and phase lists are now the distinct values in `primary-sources/cat_im_event_types.csv`, and the row-count rule expects 99. Rules for `ref_cais_enumeration` are added, with the field list taken from `primary-sources/cais_enumerations.csv`. Version 1.1.0.
+- The `category` and `phase` column comments on `ref_cat_event_type` in all six DDL files now list the same CSV values. No columns or constraints changed.
+- `dlt-pipelines/README.md`, `ref-data-pipelines/README.md` and `CLAUDE.md` updated to match.
+
+### Fixed
+
+- `dlt_ref_cat_taxonomy.py` and `dlt_ref_cais_taxonomy.py` resolved the primary-source CSV one directory too high (`parents[1]`, which is `ref-data-pipelines/`), left over from when the files sat one level up. They now use `parents[2]`, the repo root, as `dlt_dim_event_type.py` already does.
+
+### Not changed
+
+- The column mismatch between the `ref_cat_event_type` DLT output and its DDL, the multi-leg fact notebook, and the `seed_file` paths for the non-FINRA tables in `source_registry.json`. All are listed under "Known open issues" in `CLAUDE.md`.
+
 ## [Unreleased] - Documentation drift cleanup
 
 ### Changed

@@ -101,6 +101,10 @@ Per-table rules (from `configs/validation_rules.json`):
 - `ref_cat_event_type.cat_event_type_code` - matches `^[A-Z]{3,10}$`
 - `ref_credit_rating_scale.rating_agency` - `IN ('SP','MOODYS','FITCH','DBRS','JCR','R_AND_I','SCOPE','KROLL')`
 
+`dlt_ref_cais_taxonomy.py` also loads `ref_cais_enumeration` (53 rows, FINRA CAIS
+Tech Specs v2.2.0r4, from `primary-sources/cais_enumerations.csv`). It is not one
+of the 16 tables above and has no DDL in `ddl/`.
+
 ## Orchestration
 
 Two Databricks DLT pipelines defined in `configs/pipeline_config.json`:
@@ -108,7 +112,7 @@ Two Databricks DLT pipelines defined in `configs/pipeline_config.json`:
 | Pipeline | Schedule | Purpose |
 |---|---|---|
 | `ref_ingest_monthly` | Cron `0 0 6 1 * ?` (1st of month, 06:00 ET) | ISO refresh + GLEIF |
-| `ref_ingest_adhoc` | Manual trigger | CAT/FIX/ISDA version releases, rating-agency refresh |
+| `ref_ingest_adhoc` | Manual trigger | CAT/CAIS/FIX/ISDA version releases, rating-agency refresh |
 
 All pipelines target `gold` database (same as dims/facts) to keep ref
 tables visible to downstream joins without cross-catalog overhead.

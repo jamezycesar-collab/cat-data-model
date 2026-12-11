@@ -79,12 +79,20 @@ Two DLT pipelines are defined:
 | `gold_dim_pipeline` | SCD2 merge of 6 dims + seed of 2 static dims | Nightly 02:00 ET | Advanced | Current |
 | `gold_fact_pipeline` | Append-only merge of the facts listed in the config | Every 15 min intraday | Advanced | Current |
 
-`config/pipeline_config.json` has not kept up with `fact_pipelines/`. Its
-`gold_fact_pipeline` still lists four notebooks: `dlt_fact_cat_order_events`,
-`dlt_fact_cat_allocations`, `dlt_fact_cat_quotes` and the deprecated
-`dlt_fact_cat_customer_records`, which refuses to run. The option, multi-leg
-and CAIS fact notebooks are not in the config yet. Update the config before
-deploying.
+`gold_fact_pipeline` in `config/pipeline_config.json` lists nine notebooks:
+the three CAT equity facts, the three simple-option facts and the three CAIS
+facts. Two files in `fact_pipelines/` are left out on purpose:
+
+- `dlt_fact_cat_customer_records.py` is a deprecation marker that refuses to run.
+- `dlt_fact_multileg_option_events.py` reads its Silver inputs with
+  `dlt.read(...)`, which only resolves datasets defined in the same pipeline.
+  The Silver multi-leg tables are not DLT datasets here, so the notebook needs
+  a code change before it can join a pipeline.
+
+The CAIS facts are snapshot-grain but run on the same 15-minute trigger as the
+event facts, as the earlier customer-records notebook did. Give them their own
+pipeline if a daily schedule is wanted. None of this has been deployed or run
+from this repository.
 
 `Advanced` edition is required for expectations (`@dlt.expect_all_or_fail`),
 change data capture (`dlt.apply_changes`), and CDF consumption.

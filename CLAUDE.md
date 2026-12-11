@@ -91,9 +91,11 @@ Housekeeping:
 - Commit messages use a `type(scope): summary` prefix, for example `docs(changelog): ...`.
 - Changes go through pull requests using `.github/PULL_REQUEST_TEMPLATE.md`, including its Verification and Self-audit checklists. `.github/CODEOWNERS` covers the source-of-truth paths.
 
-## Known stale configuration
+## Known open issues
 
-These are config files, not docs, and still describe an earlier taxonomy. Do not treat them as correct:
+The pipeline and reference-data configs were brought in line with the pinned specs, but nothing under `dlt-pipelines/` or `ref-data-pipelines/` has been deployed or run from this repo, and no code reads the JSON configs. Known gaps:
 
-- `dlt-pipelines/config/pipeline_config.json`: `gold_fact_pipeline` lists four notebooks, one of them the deprecated `dlt_fact_cat_customer_records`, and none of the option, multi-leg or CAIS fact notebooks.
-- `ref-data-pipelines/configs/source_registry.json` and `validation_rules.json`: the `ref_cat_event_type` entries still carry the old spec version, the old row count, a seed file that is not in the tree, and category and phase enums that predate the current CSV.
+- `dlt_ref_cat_taxonomy.py` writes `ref_cat_event_type` with columns `event_code`, `event_name`, `section`, ... while the DDL and `validation_rules.json` use `cat_event_type_code`, `is_active` and the SCD2 columns. The pipeline output does not match the DDL table.
+- `dlt_fact_multileg_option_events.py` is not in `dlt-pipelines/config/pipeline_config.json`; it reads Silver tables with `dlt.read(...)` and needs a code change first.
+- In `ref-data-pipelines/configs/source_registry.json`, the `seed_file` entries for tables other than the two FINRA ones point to `ingestion/seeds/*.csv`, which is not in the tree; those pipelines hold their seed rows inline.
+- There is no DLT pipeline for `fact_cais_inconsistency` and no DDL for `ref_cais_enumeration`.
