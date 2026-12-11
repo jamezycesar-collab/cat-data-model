@@ -2,22 +2,33 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased] - ref_cat_event_type pipeline matches the DDL
+## [Unreleased] - ref_cat_event_type pipeline matches the DDL and keeps history
 
 ### Fixed
 
 - `ref-data-pipelines/ingestion/dlt_ref_cat_taxonomy.py` wrote `ref_cat_event_type` with columns `event_code`, `event_name`, `section`, `description`, `source_spec` and `source_spec_version`. The DDL in all four dialects, and the rules in `ref-data-pipelines/configs/validation_rules.json`, use `cat_event_type_code`, `cat_event_type_name`, `cat_event_type_description`, `lifecycle_stage`, the effective-date pair, `is_active`, `source_authority`, `source_version`, `last_updated_date`, `record_source` and `load_date`. The pipeline now writes the DDL's columns. The only DDL columns it does not write are the generated `_created_at` and `_updated_at`.
 
+### Added
+
+- SCD type 2 history across spec versions. A new dataset, `ref_cat_event_type_history`, takes each pinned spec as one snapshot through `dlt.apply_changes_from_snapshot`, versioned by the spec's effective date. `ref_cat_event_type` is now built from it: a code changed or dropped by a later spec keeps its old row with `is_active = FALSE` and an `effective_end_date` one day before the new spec takes effect, so a `BETWEEN effective_start_date AND effective_end_date` join returns one row per code.
+
 ### Changed
 
-- `effective_start_date` and `last_updated_date` are the spec's effective date, read from `guardrails/spec_pins.json`. The pipeline refuses to run if its `CAT_SPEC_VERSION` constant disagrees with the pin.
+- The effective date comes from `guardrails/spec_pins.json`. The pipeline refuses to run if its `CAT_SPEC_VERSION` constant disagrees with the pin.
+- `source_version`, `last_updated_date` and `record_source` are not tracked for history, so a new spec that leaves an event unchanged does not open a new row for it. They show the spec version that introduced the row.
 - `lifecycle_stage` is written as NULL: the primary-source CSV has no such attribute, and reference data is extracted, not authored.
 - The spec section number is no longer written to this table, because the DDL has no column for it. It remains in `dim_event_type.section_number`.
-- The pipeline now applies the common not-null and date-window rules plus the `ref_cat_event_type` hard-fail rules from `validation_rules.json` as `@dlt.expect_all_or_fail`, and rejects duplicate event codes in the CSV.
+- Quality gates: each snapshot is checked in Python against the common not-null rules and the `ref_cat_event_type` hard-fail rules from `validation_rules.json` before it reaches DLT, because DLT does not support expectations on an apply-changes target. Duplicate event codes in the CSV are rejected. The published table carries the not-null and date-window rules as `@dlt.expect_all_or_fail`.
+- `ref-data-pipelines/manual-procedures/02_cat_taxonomy_version_upgrade.md` and `ref-data-pipelines/README.md` describe the history behaviour and warn against a full refresh.
 
 ### Verification
 
-- Run locally against a Spark session with a stubbed `dlt` module: 99 rows, 99 distinct codes, all 10 expectations pass, and the output column set equals the DDL's in all six files that define the table, apart from the two generated columns. Not run on Databricks.
+- Run locally on a Spark session with a stubbed `dlt` module. Checked: the snapshot function offers the pinned spec once and then returns nothing; a bad category and a NULL name are both rejected; the published columns equal the DDL's in all six files that define the table, apart from the two generated columns; and, for a synthetic second spec version that drops one code, renames one and adds one, the published table holds 101 rows with 99 active and returns exactly one row per code for dates before and after the change.
+- The SCD2 step itself was emulated in the test, not run. `dlt.apply_changes_from_snapshot` has not been exercised on Databricks, including the assumption that DLT writes the snapshot version into `__START_AT` and `__END_AT`.
+
+### Known limit
+
+- A full refresh rebuilds history from the pinned spec alone, because the repository holds only the current spec's CSV. Earlier versions would be lost.
 
 ## [Unreleased] - Pipeline and reference-data config cleanup
 

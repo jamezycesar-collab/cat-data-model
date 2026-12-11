@@ -82,6 +82,13 @@ Downstream entities (order_event, instrument, party, etc.) FK onto
 `(code,...)` and join point-in-time using
 `trade_date BETWEEN effective_start_date AND effective_end_date`.
 
+`ref_cat_event_type` follows this pattern through `dlt.apply_changes_from_snapshot`
+rather than a hand-written MERGE: each pinned spec version is one snapshot, the
+history lands in `ref_cat_event_type_history`, and `ref_cat_event_type` is built
+from it with the DDL's column names. `effective_end_date` on a closed row is the
+day before the next spec takes effect, so the `BETWEEN` join above returns one
+row per code.
+
 ## Quality gates
 
 Every pipeline enforces (as `@dlt.expect_all_or_fail`):
