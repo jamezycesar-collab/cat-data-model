@@ -95,7 +95,9 @@ Housekeeping:
 
 The pipeline and reference-data configs were brought in line with the pinned specs, but nothing under `dlt-pipelines/` or `ref-data-pipelines/` has been deployed or run from this repo, and no code reads the JSON configs. Known gaps:
 
-- `dlt_ref_cat_taxonomy.py` writes `ref_cat_event_type` with columns `event_code`, `event_name`, `section`, ... while the DDL and `validation_rules.json` use `cat_event_type_code`, `is_active` and the SCD2 columns. The pipeline output does not match the DDL table.
+- Several pipeline and test files have lost the `()` on calls, for example `StringType` for `StringType()`, `F.current_date` for `F.current_date()` and `df.count` for `df.count()`. They pass `validate_python_syntax.py` but would fail when run. Seen in the five reference pipelines other than the two FINRA ones and in the three files under `dlt-pipelines/tests/`; other notebooks were not checked line by line.
+- `dlt_ref_cat_taxonomy.py` keeps SCD2 history in `ref_cat_event_type_history` through `dlt.apply_changes_from_snapshot`. That step has only been emulated locally, never run on Databricks. A full refresh would lose earlier spec versions, since the repo holds only the current spec's CSV. The pipeline sets `lifecycle_stage` to NULL because the primary source has no such attribute, and does not carry the spec section number, for which the DDL has no column.
+- The Mermaid diagrams show `ref_cat_event_type` with column names (`cat_event_code`, `event_phase`, `active_flag`) that differ from the DDL.
 - `dlt_fact_multileg_option_events.py` is not in `dlt-pipelines/config/pipeline_config.json`; it reads Silver tables with `dlt.read(...)` and needs a code change first.
 - In `ref-data-pipelines/configs/source_registry.json`, the `seed_file` entries for tables other than the two FINRA ones point to `ingestion/seeds/*.csv`, which is not in the tree; those pipelines hold their seed rows inline.
 - There is no DLT pipeline for `fact_cais_inconsistency` and no DDL for `ref_cais_enumeration`.

@@ -77,6 +77,22 @@ Files that need updating typically include:
 - `ref-data-pipelines/ingestion/dlt_ref_cat_taxonomy.py` (`CAT_SPEC_VERSION` constant)
 - `ddl/gold/01_dim_tables.sql` (table comment)
 
+### 6a. Run the reference pipeline as a normal update
+
+`ref_ingest_adhoc` keeps history for `ref_cat_event_type` in
+`ref_cat_event_type_history`. On the next update after the pin changes, the new
+spec is applied as a snapshot dated by its effective date: codes it changes or
+drops are closed, and new or changed codes get a new row.
+
+- Run a normal update. Do not full-refresh `ref_cat_event_type_history`: the
+  repository holds only the current spec's CSV, so a full refresh rebuilds
+  history from that alone and earlier versions are lost.
+- The new spec's effective date in `guardrails/spec_pins.json` must be later
+  than the previous one, or the snapshot is not offered.
+- If the new spec changes the category or phase values, update the
+  `ref_cat_event_type` rules in `ref-data-pipelines/configs/validation_rules.json`
+  first. The pipeline checks the snapshot against them and stops before writing.
+
 ### 7. Update the changelog
 
 Add an entry to `CHANGELOG.md` under a new release section describing:
