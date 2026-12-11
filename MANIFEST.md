@@ -9,6 +9,7 @@ File inventory for the expanded CAT data model. Organized by directory.
 - `NOTICE` - third-party attribution notices
 - `THIRD_PARTY_LICENSES.md` - external-source attribution
 - `MANIFEST.md` - this file
+- `CLAUDE.md` - guidance for Claude Code sessions working in this repo
 - `.gitignore`
 
 ## ddl/

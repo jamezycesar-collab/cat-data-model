@@ -1,0 +1,98 @@
+# CLAUDE.md
+
+Guidance for Claude Code when working in this repository.
+
+## What this is
+
+A data model for the U.S. broker-dealer trade lifecycle, aligned to SEC Rule 613 and FINRA CAT reporting (the Industry Member and CAIS technical specifications). It ships DDL in four dialects, Delta Live Tables pipelines, reference-data ingestion, diagrams, and a validator suite that checks everything against the pinned spec PDFs.
+
+Pinned spec versions, hashes and expected counts live in `guardrails/spec_pins.json`. Read versions and counts from there or from validator output; do not copy them from this file or from memory.
+
+## Read before changing reference data, DDL or regulatory claims
+
+1. `guardrails/VERIFICATION_PROTOCOL.md` — the four rules. Mandatory.
+2. `guardrails/README.md` — what each validator checks and how the allowlists work.
+3. `docs/ROOT_CAUSE_AUDIT.md` — why the rules exist: an earlier version of this repo contained fabricated CAT event codes.
+
+## Stack
+
+- SQL DDL in four dialects: Databricks Delta Lake, Apache Hive, Microsoft Fabric Lakehouse, Microsoft Fabric Warehouse (T-SQL)
+- Medallion layering: Data Vault 2.0 Silver (`ddl/dv2/`), star-schema Gold (`ddl/gold/`)
+- Python 3.11 in CI: validators in `guardrails/` (only dependency: `pypdf`), PySpark / Delta Live Tables notebooks in `dlt-pipelines/` and `ref-data-pipelines/`
+- Mermaid and draw.io diagrams
+
+## Commands
+
+Run from the repo root.
+
+```bash
+pip install -r requirements.txt
+
+# All eight validators (the same set CI runs)
+for v in event_taxonomy no_fabrications python_syntax field_specifications \
+         diagrams check_constraints cross_dialect_parity event_coverage; do
+  python3 "guardrails/validate_$v.py" || break
+done
+
+python3 guardrails/validate_event_taxonomy.py --strict   # as CI runs it
+python3 guardrails/test__ddl_parser.py                   # parser regression tests
+
+ln -sf ../../guardrails/pre-commit .git/hooks/pre-commit # install the pre-commit hook
+```
+
+Each validator exits 0 on PASS. PASS-with-warning lines are intended: they list allowlisted gaps still open.
+
+`dlt-pipelines/tests/` needs PySpark and a Spark session and is not run in CI. The DLT pipelines deploy to Databricks (`databricks bundle deploy`); nothing here runs them locally. There is no DDL execution step in CI, so parse or run changed DDL on the target dialect where you can, and say so when you could not.
+
+CI is `.github/workflows/validate-taxonomy.yml`: the eight validators on every pull request and on push to `main`.
+
+## Layout
+
+| Path | Role |
+|---|---|
+| `primary-sources/` | Pinned spec PDFs and the CSVs extracted from them. The source of truth. |
+| `guardrails/` | Validators, `_ddl_parser.py`, `spec_pins.json`, allowlist CSVs (`known_*.csv`), pre-commit hook |
+| `ddl/CAT_PreTrade_DDL_*.sql` | Full transactional model, one file per dialect |
+| `ddl/expanded-model/`, `ddl/expanded-model-hive/` | The same model split by subject area (Delta and Hive) |
+| `ddl/dv2/` | Data Vault 2.0 Silver: hubs, links, satellites, PIT, bridge, business vault |
+| `ddl/gold/` | Dimensions, facts, views, `06_cat_field_mapping.csv` (Gold column to CAT field), submission generator |
+| `ddl/equity/`, `ddl/option/`, `ddl/multileg/`, `ddl/cais/` | Per-product Silver and Gold, in each dialect |
+| `dlt-pipelines/` | Silver-to-Gold DLT notebooks (`dim_pipelines/`, `fact_pipelines/`) and tests |
+| `ref-data-pipelines/` | Ingestion for ISO, FIX, ISDA and CAT/CAIS taxonomies; manual refresh procedures |
+| `diagrams/` | Mermaid (`full_model_er.mmd` is the entry point) and draw.io |
+| `docs/` | Entity catalog, state machines, event coverage status, audit, branch-protection runbook |
+| `audit/`, `reference/` | Reconciliation CSVs; business dictionary and schema summary |
+| `MANIFEST.md`, `CHANGELOG.md` | File inventory; per-change history |
+
+## Rules to keep
+
+Verification (from `guardrails/VERIFICATION_PROTOCOL.md`):
+
+- **Primary source or no claim.** Every statement about CAT, CAIS, Rule 613 or FINRA rules cites the pinned document version and section. Search snippets, blog posts, model recall and earlier versions of this repo are not sources.
+- **Reference data is extracted, not authored.** Never invent or guess an event code, enum value, message type or field name. If it cannot be traced to a table or section in a pinned PDF, it does not go in.
+- **Validators must pass** before a commit that touches `primary-sources/`, `ddl/`, `diagrams/` or `guardrails/`.
+- **Counts come from the validator or the CSV**, never typed by hand.
+- Tag claims in deliverables as `[VERIFIED]`, `[INFERRED]` or `[SPECULATION]`. Use `[VERIFIED]` only when the citation is in the same change.
+- Do not edit a validator or an allowlist to make a failure go away. Allowlist entries need a finding ID and a reason, and a CHANGELOG mention. If a validator is wrong, fix the validator and say so.
+- A spec upgrade follows the protocol's workflow: new PDF, new hash and count in `spec_pins.json`, re-extract the CSV section by section, update `CHANGELOG.md` and all version references.
+
+DDL:
+
+- A table's column set must match across every dialect it appears in (`validate_cross_dialect_parity.py`). Change all dialect files together; intended divergences go in `guardrails/known_parity_gaps.csv`.
+- `CHECK (col IN (...))` values must resolve to a primary-source CSV.
+- Every row in `ddl/gold/06_cat_field_mapping.csv` must point to a real table and column; every entity in a Mermaid diagram must have a `CREATE TABLE`.
+- Gold rows carry `firm_roe_id` and `dv2_source_hk` (lineage back to Silver). Dimensions are SCD2.
+- Follow the existing file header block (File, Purpose, Grain, ...) and numbered file names within each directory.
+
+Housekeeping:
+
+- Python and Markdown files under the pipelines carry the Apache-2.0 SPDX header.
+- Update `CHANGELOG.md` (Keep a Changelog format) for any model, DDL, pipeline or guardrail change, and `MANIFEST.md` when files are added or removed.
+- Commit messages use a `type(scope): summary` prefix, for example `docs(changelog): ...`.
+- Changes go through pull requests using `.github/PULL_REQUEST_TEMPLATE.md`, including its Verification and Self-audit checklists. `.github/CODEOWNERS` covers the source-of-truth paths.
+
+## Known drift in the docs
+
+- `VERIFICATION_PROTOCOL.md` and the pre-commit hook refer to a `reference-data/` directory and to `cat-data-model.wiki/` pages. Neither is in this tree; the ingestion code is in `ref-data-pipelines/`.
+- `dlt-pipelines/README.md` lists four fact pipelines and points to `output/gold/`; the directory now holds more fact pipelines and the Gold DDL is in `ddl/gold/`.
+- Some comments and file descriptions still say "50 events" from an earlier taxonomy. Trust `primary-sources/` and the validators over prose.
