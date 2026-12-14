@@ -1,0 +1,24 @@
+value_list,values,severity,code_list,used_by_property_shapes,source
+codes.currency,163,Warning,https://w3id.org/cat-tlc/code/currency,20,"[VERIFIED] 163 codes read from the vendored snapshot ontology/imports/fibo/2026Q3/FND/Accounting/ISO4217-CurrencyCodes.ttl. The pipelines load the current list at run time, so a code outside the snapshot is a warning."
+codes.cat_event_type,99,Warning,https://w3id.org/cat-tlc/code/cat_event_type,5,[VERIFIED] 99 notations of https://w3id.org/cat-tlc/code/cat_event_type in ontology/ontology/cat-taxonomy.ttl
+codes.mic,2883,Warning,https://w3id.org/cat-tlc/code/mic,1,"[VERIFIED] 2883 codes read from the vendored snapshot ontology/imports/fibo/2026Q3/FBC/FunctionalEntities/MarketsIndividuals.ttl. The pipelines load the current list at run time, so a code outside the snapshot is a warning."
+codes.instrument_type,31,Warning,https://w3id.org/cat-tlc/code/instrument_type,1,[VERIFIED] 31 notations of https://w3id.org/cat-tlc/code/instrument_type in ontology/ontology/cat-taxonomy.ttl
+codes.country,249,Warning,https://w3id.org/cat-tlc/code/country,11,"[VERIFIED] 249 codes read from the vendored snapshot ontology/imports/external/www.omg.org/spec/LCC/Countries/ISO3166-1-CountryCodes.rdf. The pipelines load the current list at run time, so a code outside the snapshot is a warning."
+codes.entity_legal_form,3599,Warning,https://w3id.org/cat-tlc/code/entity_legal_form,1,[VERIFIED] 3599 notations of https://w3id.org/cat-tlc/code/entity_legal_form in ontology/ontology/cat-taxonomy.ttl
+codes.order_type,25,Warning,https://w3id.org/cat-tlc/code/order_type,1,[VERIFIED] 25 notations of https://w3id.org/cat-tlc/code/order_type in ontology/ontology/cat-taxonomy.ttl
+codes.time_in_force,8,Warning,https://w3id.org/cat-tlc/code/time_in_force,1,[VERIFIED] 8 notations of https://w3id.org/cat-tlc/code/time_in_force in ontology/ontology/cat-taxonomy.ttl
+codes.handling_instruction,3,Warning,https://w3id.org/cat-tlc/code/handling_instruction,1,[VERIFIED] 3 notations of https://w3id.org/cat-tlc/code/handling_instruction in ontology/ontology/cat-taxonomy.ttl
+codes.regulator,0,,https://w3id.org/cat-tlc/code/regulator,0,"The list has no values in the repository, so nothing is checked."
+codes.settlement_venue,0,,https://w3id.org/cat-tlc/code/settlement_venue,0,"The list has no values in the repository, so nothing is checked."
+allowed.hub_cais_customer.customer_type,2,Violation,https://w3id.org/cat-tlc/code/cais_customerType,1,[VERIFIED] the CHECK constraint on hub_cais_customer.customer_type
+allowed.sat_cais_customer_address.addr_type,4,Violation,https://w3id.org/cat-tlc/code/cais_addrType,1,[VERIFIED] the CHECK constraint on sat_cais_customer_address.addr_type
+allowed.sat_cais_fdid_address.addr_type,4,Violation,https://w3id.org/cat-tlc/code/cais_addrType,1,[VERIFIED] the CHECK constraint on sat_cais_fdid_address.addr_type
+allowed.sat_cais_fdid_state.fdid_type,3,Violation,https://w3id.org/cat-tlc/code/cais_fdidType,1,[VERIFIED] the CHECK constraint on sat_cais_fdid_state.fdid_type
+allowed.sat_cais_fdid_state.fdid_end_reason,6,Violation,https://w3id.org/cat-tlc/code/cais_fdidEndReason,1,[VERIFIED] the CHECK constraint on sat_cais_fdid_state.fdid_end_reason
+allowed.hub_cais_large_trader.large_trader_type,2,Violation,https://w3id.org/cat-tlc/code/cais_largeTraderType,1,[VERIFIED] the CHECK constraint on hub_cais_large_trader.large_trader_type
+allowed.link_cais_fdid_customer.customer_role,3,Violation,https://w3id.org/cat-tlc/code/cais_customerRole,1,[VERIFIED] the CHECK constraint on link_cais_fdid_customer.customer_role
+allowed.link_cais_submission.submission_action,7,Violation,https://w3id.org/cat-tlc/code/cais_submissionAction,1,[VERIFIED] the CHECK constraint on link_cais_submission.submission_action
+allowed.link_cais_submission.file_type,2,Violation,https://w3id.org/cat-tlc/code/cais_fileType,1,[VERIFIED] the CHECK constraint on link_cais_submission.file_type
+allowed.link_multileg_event.event_code,25,Violation,https://w3id.org/cat-tlc/code/cat_event_type,1,[VERIFIED] the CHECK constraint on link_multileg_event.event_code
+allowed.link_multileg_quote.quote_event_code,6,Violation,https://w3id.org/cat-tlc/code/cat_event_type,1,[VERIFIED] the CHECK constraint on link_multileg_quote.quote_event_code
+allowed.link_option_event.event_code,35,Violation,https://w3id.org/cat-tlc/code/cat_event_type,1,[VERIFIED] the CHECK constraint on link_option_event.event_code

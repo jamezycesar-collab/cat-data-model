@@ -1,8 +1,0 @@
-@prefix cat: <https://w3id.org/cat-tlc/> .
-@prefix ex:  <https://example.org/cat-sample/> .
-
-# Must be rejected: an LEI that is not 20 characters.
-ex:bad2 a cat:LegalEntity ;
-    cat:Party.partyId "00000000-0000-4000-8000-000000000012" ;
-    cat:LegalEntity.entityName "Example Corp" ;
-    cat:LegalEntity.lei "TOO-SHORT" .

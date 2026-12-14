@@ -704,6 +704,110 @@ def test_shacl_uses_the_ontology_class_hierarchy():
         assert "1 invalid fixture(s) rejected" in out, out
 
 
+# A violation where the order has no id, a warning where its venue is not one of the listed codes.
+# The list is a node shape reached through sh:node, so a bad code produces a nested sh:detail result.
+SHAPES_WITH_WARNING = PREFIXES + """
+ex:VenueCode a sh:NodeShape ; sh:in ( "XNYS" "XNAS" ) .
+ex:OrderShape a sh:NodeShape ;
+    sh:targetClass ex:Order ;
+    sh:property [ sh:path ex:orderId ; sh:minCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path ex:venue ; sh:node ex:VenueCode ; sh:severity sh:Warning ] .
+"""
+WARNING_ONLY_DATA = PREFIXES + 'ex:order4 a ex:Order ; ex:orderId "A-4" ; ex:venue "XXXX" .\n'
+WARNING_AND_VIOLATION_DATA = PREFIXES + 'ex:order5 a ex:Order ; ex:venue "XXXX" .\n'
+CLEAN_DATA = PREFIXES + 'ex:order6 a ex:Order ; ex:orderId "A-6" ; ex:venue "XNYS" .\n'
+
+
+def test_shacl_warning_fixture_must_warn_and_not_violate():
+    with tempfile.TemporaryDirectory() as tmp, _no_java():
+        root = _tree(tmp, ontology=VALID_ONTOLOGY, shapes=SHAPES_WITH_WARNING,
+                     fixtures={"valid_orders.ttl": CLEAN_DATA, "invalid_orders.ttl": WARNING_AND_VIOLATION_DATA,
+                               "warning_venue.ttl": WARNING_ONLY_DATA})
+        code, out = _run(root)
+        assert code == 0, out
+        assert "1 valid fixture(s) conform, 1 invalid fixture(s) rejected, 1 warning fixture(s) warn only" in out, out
+    for data, why in ((WARNING_AND_VIOLATION_DATA, "1 violation(s), 1 warning(s)"), (CLEAN_DATA, "0 violation(s), 0 warning(s)")):
+        with tempfile.TemporaryDirectory() as tmp, _no_java():
+            root = _tree(tmp, ontology=VALID_ONTOLOGY, shapes=SHAPES_WITH_WARNING,
+                         fixtures={"valid_orders.ttl": CLEAN_DATA, "warning_venue.ttl": data})
+            code, out = _run(root)
+            assert code == 1, out
+            assert "warning fixture must raise a warning and no violation: warning_venue.ttl" in out and why in out, out
+
+
+def test_shacl_a_warning_is_not_enough_to_reject_and_too_much_to_conform():
+    # A valid fixture must raise nothing at all, and an invalid one must raise a violation.
+    with tempfile.TemporaryDirectory() as tmp, _no_java():
+        root = _tree(tmp, ontology=VALID_ONTOLOGY, shapes=SHAPES_WITH_WARNING,
+                     fixtures={"valid_orders.ttl": WARNING_ONLY_DATA})
+        code, out = _run(root)
+        assert code == 1 and "valid fixture did not conform: valid_orders.ttl (1 warning(s))" in out, out
+    with tempfile.TemporaryDirectory() as tmp, _no_java():
+        root = _tree(tmp, ontology=VALID_ONTOLOGY, shapes=SHAPES_WITH_WARNING,
+                     fixtures={"valid_orders.ttl": CLEAN_DATA, "invalid_orders.ttl": WARNING_ONLY_DATA})
+        code, out = _run(root)
+        assert code == 1 and "invalid fixture was not rejected: invalid_orders.ttl" in out, out
+
+
+def test_shacl_a_range_in_the_ontology_does_not_excuse_a_wrong_reference():
+    # ex:placedBy has range ex:Party. With RDFS inference whatever it points at would become a Party
+    # and sh:class could never fail. The order below points at another order.
+    ontology = VALID_ONTOLOGY + "ex:placedBy a owl:ObjectProperty ; rdfs:domain ex:Order ; rdfs:range ex:Party .\n"
+    shapes = PREFIXES + """
+ex:OrderShape a sh:NodeShape ;
+    sh:targetClass ex:Order ;
+    sh:property [ sh:path ex:placedBy ; sh:class ex:Party ] .
+"""
+    wrong = PREFIXES + "ex:order7 a ex:Order ; ex:placedBy ex:order8 .\nex:order8 a ex:Order .\n"
+    right = PREFIXES + "ex:order9 a ex:Order ; ex:placedBy ex:firm1 .\nex:firm1 a ex:LegalEntity .\n"
+    with tempfile.TemporaryDirectory() as tmp, _no_java():
+        root = _tree(tmp, ontology=ontology, shapes=shapes,
+                     fixtures={"valid_reference.ttl": right, "invalid_reference.ttl": wrong})
+        code, out = _run(root)
+        assert code == 0, out
+        assert "1 valid fixture(s) conform, 1 invalid fixture(s) rejected" in out, out
+
+
+def test_shacl_a_long_value_list_is_checked_quickly_and_still_enforced():
+    import time
+    codes = " ".join(f'"C{i:05d}"' for i in range(4000))
+    shapes = PREFIXES + f"""
+ex:OrderShape a sh:NodeShape ;
+    sh:targetClass ex:Order ;
+    sh:property [ sh:path ex:orderId ; sh:in ( {codes} ) ] .
+"""
+    with tempfile.TemporaryDirectory() as tmp, _no_java():
+        root = _tree(tmp, ontology=VALID_ONTOLOGY, shapes=shapes,
+                     fixtures={"valid_orders.ttl": PREFIXES + 'ex:order10 a ex:Order ; ex:orderId "C03999" .\n',
+                               "invalid_orders.ttl": PREFIXES + 'ex:order11 a ex:Order ; ex:orderId "C04000" .\n'})
+        started = time.time()
+        code, out = _run(root)
+        assert code == 0, out
+        assert "1 valid fixture(s) conform, 1 invalid fixture(s) rejected" in out, out
+        assert time.time() - started < 60, "a long sh:in list must not make the well-formedness check quadratic"
+
+
+def test_shacl_a_malformed_value_list_fails():
+    import rdflib
+    from rdflib import RDF, Literal, Namespace
+    sh = Namespace("http://www.w3.org/ns/shacl#")
+    g = rdflib.Graph()
+    g.parse(data=SHAPES_WITH_WARNING, format="turtle")
+    copy, problems = vo.shapes_for_wellformedness_check(g)
+    assert problems == [] and len(copy) == len(g), "a short, well-formed list is passed through unchanged"
+    head = next(g.objects(None, sh["in"]))
+    g.add((head, RDF.first, Literal("a second first")))
+    _, problems = vo.shapes_for_wellformedness_check(g)
+    assert problems and "not a well-formed RDF list" in problems[0], problems
+    # A long list is cut for the SHACL shapes for SHACL, and only in the copy.
+    long_list = rdflib.Graph()
+    long_list.parse(data=PREFIXES + "ex:S a sh:NodeShape ; sh:in ( " + " ".join(f'"{i}"' for i in range(500)) + " ) .", format="turtle")
+    before = len(long_list)
+    copy, problems = vo.shapes_for_wellformedness_check(long_list)
+    assert problems == [] and len(long_list) == before
+    assert len(list(copy.subjects(RDF.first, None))) == vo.LONG_LIST
+
+
 def test_malformed_shapes_fail():
     with tempfile.TemporaryDirectory() as tmp, _no_java():
         root = _tree(tmp, ontology=VALID_ONTOLOGY, shapes=MALFORMED_SHAPES,

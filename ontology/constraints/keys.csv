@@ -1,0 +1,100 @@
+class,key_properties,severity,evidence,reason_for_no_key
+Account,Account.accountId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+Agreement,Agreement.agreementId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+AgreementNettingSet,AgreementNettingSet.nettingSetId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+AgreementSchedule,AgreementSchedule.scheduleId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+Allocation,Allocation.allocationId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+AllocationInstruction,AllocationInstruction.instructionId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+AuditTrailEvent,AuditTrailEvent.auditEventId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+BeneficialOwnership,BeneficialOwnership.ownershipId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+ClearingRecord,ClearingRecord.clearingId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+ClockSyncAudit,ClockSyncAudit.auditId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+CollateralAgreement,CollateralAgreement.collateralAgreementId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+CollateralHaircut,CollateralHaircut.haircutId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+CommissionSchedule,CommissionSchedule.scheduleId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+CorporateActionLinkage,CorporateActionLinkage.actionId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+DerivativeContract,DerivativeContract.derivativeId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+Desk,Desk.deskId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+DigitalAssetAttributes,,,,"The primary key (instrument_id) is the link to Instrument. A record of this class is also a record of Instrument, and that class's key covers it."
+EquityAttributes,,,,"The primary key (instrument_id) is the link to Instrument. A record of this class is also a record of Instrument, and that class's key covers it."
+ErrorCorrection,ErrorCorrection.correctionId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+Execution,Execution.executionId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+ExecutionLeg,ExecutionLeg.executionLegId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+FixedIncomeAttributes,,,,"The primary key (instrument_id) is the link to Instrument. A record of this class is also a record of Instrument, and that class's key covers it."
+IndicationOfInterest,IndicationOfInterest.ioiId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+Instrument,Instrument.instrumentId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+InstrumentClassification,InstrumentClassification.classificationId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+InstrumentIdentifier,InstrumentIdentifier.identifierId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+InstrumentLeg,InstrumentLeg.legId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+InstrumentListing,InstrumentListing.listingId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+InstrumentRiskClassification,InstrumentRiskClassification.riskClassificationId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+InstrumentUnderlying,InstrumentUnderlying.underlyingLinkageId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+LegalEntity,,,,"The primary key (party_id) is the link to Party. A record of this class is also a record of Party, and that class's key covers it."
+MarginCall,MarginCall.marginCallId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+NaturalPerson,,,,"The primary key (party_id) is the link to Party. A record of this class is also a record of Party, and that class's key covers it."
+OptionAttributes,,,,"The primary key (instrument_id) is the link to Instrument. A record of this class is also a record of Instrument, and that class's key covers it."
+OrderEvent,OrderEvent.orderEventId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+OrderLeg,OrderLeg.orderLegId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+OrderModification,OrderModification.modificationId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+OrderRequest,OrderRequest.orderRequestId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+OrderRoute,OrderRoute.routeId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+Party,Party.partyId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+PartyAddress,PartyAddress.addressId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+PartyClassification,PartyClassification.classificationId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+PartyContact,PartyContact.contactId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+PartyCreditRating,PartyCreditRating.ratingId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+PartyIdentifier,PartyIdentifier.identifierId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+PartyRegulatoryStatus,PartyRegulatoryStatus.regulatoryStatusId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+PartyRelationship,PartyRelationship.relationshipId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+PartyRole,PartyRole.partyRoleId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+Position,Position.positionId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+PositionBreak,PositionBreak.breakId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+QuoteEvent,QuoteEvent.quoteEventId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+QuoteRequest,QuoteRequest.quoteRequestId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+QuoteResponse,QuoteResponse.quoteResponseId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+RefCatEventType,RefCatEventType.catEventTypeCode RefCatEventType.effectiveStartDate,Violation,[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one,
+RefCfiCategory,RefCfiCategory.cfiCode RefCfiCategory.effectiveStartDate,Violation,[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one,
+RefCountry,RefCountry.countryCode RefCountry.effectiveStartDate,Violation,[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one,
+RefCreditRatingScale,RefCreditRatingScale.creditRatingCode RefCreditRatingScale.effectiveStartDate,Violation,[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one,
+RefCurrency,RefCurrency.currencyCode RefCurrency.effectiveStartDate,Violation,[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one,
+RefDayCount,RefDayCount.dayCountCode RefDayCount.effectiveStartDate,Violation,[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one,
+RefEntityLegalForm,RefEntityLegalForm.elfCode RefEntityLegalForm.effectiveStartDate,Violation,[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one,
+RefHandlingInstruction,RefHandlingInstruction.handlingInstructionCode RefHandlingInstruction.effectiveStartDate,Violation,[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one,
+RefInstrumentType,RefInstrumentType.instrumentTypeCode RefInstrumentType.effectiveStartDate,Violation,[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one,
+RefMic,RefMic.micCode RefMic.effectiveStartDate,Violation,[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one,
+RefOrderType,RefOrderType.orderTypeCode RefOrderType.effectiveStartDate,Violation,[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one,
+RefPartyRole,RefPartyRole.partyRoleCode RefPartyRole.effectiveStartDate,Violation,[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one,
+RefRegulator,RefRegulator.regulatorCode RefRegulator.effectiveStartDate,Violation,[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one,
+RefSettlementVenue,RefSettlementVenue.settlementVenueCode RefSettlementVenue.effectiveStartDate,Violation,[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one,
+RefTaxJurisdiction,RefTaxJurisdiction.taxJurisdictionCode RefTaxJurisdiction.effectiveStartDate,Violation,[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one,
+RefTimeInForce,RefTimeInForce.tifCode RefTimeInForce.effectiveStartDate,Violation,[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one,
+RegulatoryHold,RegulatoryHold.holdId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+RegulatoryReport,RegulatoryReport.reportId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+RepoTransaction,RepoTransaction.repoId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+ReportingSubmission,ReportingSubmission.submissionId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+RequestForExecution,RequestForExecution.rfeId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+SecuritiesLoan,SecuritiesLoan.loanId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+SettlementInstruction,SettlementInstruction.settlementId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+SettlementObligation,SettlementObligation.obligationId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+StructuredProduct,StructuredProduct.structuredProductId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+TradeConfirmation,TradeConfirmation.confirmationId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+Venue,Venue.venueId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+VenueAssetClass,,,,Neither the DDL nor the entity catalog states a primary key.
+VenueConnectivity,VenueConnectivity.connectivityId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+VenueTradingSession,VenueTradingSession.sessionId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+CaisCustomer,,,,"The hub's primary key is its hash key, which the ontology leaves out, and its DDL comment states no business key."
+CaisFdid,CaisFdid.caisFdidBkCatreportercrd CaisFdid.caisFdidBkFirmdesignatedid,Warning,"[VERIFIED] the hub's DDL comment says: 'Business key is (catReporterCRD, firmDesignatedID)'. [INFERRED] the columns that hold it are cais_fdid_bk_catreportercrd, cais_fdid_bk_firmdesignatedid.",
+CaisLargeTrader,,,,"The hub's primary key is its hash key, which the ontology leaves out, and its DDL comment states no business key."
+MultilegLeg,,,,"The hub's primary key is its hash key, which the ontology leaves out, and its DDL comment states no business key."
+MultilegOrder,MultilegOrder.multilegOrderBkOrderid MultilegOrder.multilegOrderBkKeydate MultilegOrder.multilegOrderBkImid,Warning,"[VERIFIED] the hub's DDL comment says: 'Business key is (orderID, orderKeyDate, CATReporterIMID)'. [INFERRED] the columns that hold it are multileg_order_bk_orderid, multileg_order_bk_keydate, multileg_order_bk_imid.",
+OptionInstrument,OptionInstrument.optionIdBk,Warning,[VERIFIED] the hub's DDL comment says: 'keyed on the OSI Symbol'. [INFERRED] the columns that hold it are option_id_bk.,
+OptionOrder,OptionOrder.optionOrderBkOrderid OptionOrder.optionOrderBkKeydate OptionOrder.optionOrderBkImid,Warning,"[VERIFIED] the hub's DDL comment says: 'BK = (orderID, orderKeyDate, CATReporterIMID)'. [INFERRED] the columns that hold it are option_order_bk_orderid, option_order_bk_keydate, option_order_bk_imid.",
+LinkCaisFdidCustomer,,,,"The link's primary key is its hash key, which the ontology leaves out."
+LinkCaisFdidLargeTrader,,,,"The link's primary key is its hash key, which the ontology leaves out."
+LinkCaisSubmission,,,,"The link's primary key is its hash key, which the ontology leaves out."
+LinkMultilegChildOrder,,,,"The link's primary key is its hash key, which the ontology leaves out."
+LinkMultilegEvent,,,,"The link's primary key is its hash key, which the ontology leaves out."
+LinkMultilegOrderLeg,,,,"The link's primary key is its hash key, which the ontology leaves out."
+LinkMultilegQuote,,,,"The link's primary key is its hash key, which the ontology leaves out."
+LinkOptionChildOrder,,,,"The link's primary key is its hash key, which the ontology leaves out."
+LinkOptionEvent,,,,"The link's primary key is its hash key, which the ontology leaves out."

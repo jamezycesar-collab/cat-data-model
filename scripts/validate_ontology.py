@@ -34,9 +34,11 @@ What is checked, in order:
      Unsatisfiable classes that are defects of the vendored third-party files
      are listed in ontology/imports/known_issues.json and do not fail; any
      other unsatisfiable class does.
-  5. The SHACL shapes are themselves well-formed, every valid fixture conforms,
-     and every invalid fixture is rejected. Fixtures are validated together with
-     the ontology and its imports so class hierarchies are taken into account.
+  5. The SHACL shapes are themselves well-formed, every valid fixture raises
+     nothing, every invalid fixture raises a violation, and every warning
+     fixture raises a warning and no violation. Fixtures are validated together
+     with the ontology and its imports so class hierarchies are taken into
+     account. No RDFS inference is applied (see check_shacl).
 
 Failure semantics:
   - Anything in 1-5 that is checked and wrong             -> FAIL (both modes)
@@ -45,8 +47,9 @@ Failure semantics:
   - No ontology TTL at all (build not started)            -> exit 0 (nothing to validate)
 
 Fixture naming, under ontology/validation/sample_data/: a file whose name
-contains "invalid" must fail SHACL validation; any other file whose name
-contains "valid" must conform.
+contains "invalid" must raise a SHACL violation; any other file whose name
+contains "valid" must raise nothing at all; a file whose name starts with
+"warning" must raise a warning and no violation.
 
 Steps 3 and 4 run ROBOT (scripts/fetch_tools.py downloads the pinned jar) on one
 merged N-Triples copy of the ontology and its import closure, with the per-file
@@ -486,8 +489,72 @@ def check_consistency(nt_path, dl_budget, strict, failures, warnings, known=froz
         warnings.append("OWL: " + message + " " + " ".join(notes) + " CI repeats the check with Konclude.")
 
 
-def check_shacl(shapes, valid, invalid, ontology_graph, failures):
-    """Shapes must be well-formed; valid fixtures conform; invalid fixtures are rejected."""
+SHACL_SEVERITIES = ("Violation", "Warning", "Info")
+
+
+def shacl_results(report_graph):
+    """{severity: number of validation results} of a SHACL validation report.
+
+    Only the results the report itself lists are counted. A result nested under another as its
+    sh:detail (what a value failed inside sh:node) is part of that result, not one of its own.
+    """
+    from rdflib import Namespace
+    sh = Namespace("http://www.w3.org/ns/shacl#")
+    counts = dict.fromkeys(SHACL_SEVERITIES, 0)
+    for result in set(report_graph.objects(None, sh.result)):
+        severity = str(report_graph.value(result, sh.resultSeverity)).rsplit("#", 1)[-1]
+        counts[severity] = counts.get(severity, 0) + 1
+    return counts
+
+
+LONG_LIST = 20
+
+
+def shapes_for_wellformedness_check(shapes_g):
+    """(copy of the shapes with every long sh:in list shortened, problems found in the lists).
+
+    The SHACL shapes for SHACL walk an RDF list from each of its nodes, so their cost grows with the
+    square of its length, and a list of a few thousand codes takes many minutes. Each sh:in list is
+    therefore checked here in one pass (every node has one rdf:first and one rdf:rest, and the list
+    ends in rdf:nil without looping), and the copy handed to the SHACL shapes for SHACL keeps only
+    the first LONG_LIST members of a long list. Everything else in the shapes is checked as usual.
+    """
+    import rdflib
+    from rdflib import RDF, Namespace
+    sh = Namespace("http://www.w3.org/ns/shacl#")
+    copy = rdflib.Graph()
+    for triple in shapes_g:
+        copy.add(triple)
+    problems = []
+    for shape, head in shapes_g.subject_objects(sh["in"]):
+        node, seen, nodes = head, set(), []
+        while node != RDF.nil:
+            firsts, rests = list(shapes_g.objects(node, RDF.first)), list(shapes_g.objects(node, RDF.rest))
+            if node in seen or len(firsts) != 1 or len(rests) != 1:
+                problems.append(f"the sh:in list of {shape} is not a well-formed RDF list")
+                break
+            seen.add(node)
+            nodes.append(node)
+            node = rests[0]
+        else:
+            if len(nodes) > LONG_LIST:
+                copy.set((nodes[LONG_LIST - 1], RDF.rest, RDF.nil))
+                for extra in nodes[LONG_LIST:]:
+                    copy.remove((extra, None, None))
+    return copy, problems
+
+
+def check_shacl(shapes, valid, invalid, warning, ontology_graph, failures):
+    """Shapes must be well-formed, and each fixture must get the result its name promises.
+
+    valid     no result of any severity
+    invalid   at least one violation
+    warning   at least one warning and no violation
+
+    No RDFS inference is applied. SHACL itself treats an instance of a subclass as an instance of the
+    class, and that is all the shapes need. With RDFS inference an rdfs:range would make whatever a
+    property points at a member of the expected class, and no reference to the wrong class could fail.
+    """
     import rdflib
     from pyshacl import validate as shacl_validate
 
@@ -499,8 +566,20 @@ def check_shacl(shapes, valid, invalid, ontology_graph, failures):
             failures.append(f"SHACL: shapes file {os.path.basename(s)} does not parse: {first_line(e)}")
             return
 
+    # The shapes are checked against the SHACL shapes for SHACL once; they are the same for every fixture.
+    checkable, problems = shapes_for_wellformedness_check(shapes_g)
+    if problems:
+        failures.append(f"SHACL: shapes are not valid SHACL: {problems[0]}")
+        return
+    try:
+        shacl_validate(rdflib.Graph(), shacl_graph=checkable, inference="none", advanced=True, meta_shacl=True)
+    except Exception as e:
+        failures.append(f"SHACL: shapes are not valid SHACL: {first_line(e)}")
+        return
+
     before = len(failures)
-    for fixture, must_conform in [(f, True) for f in valid] + [(f, False) for f in invalid]:
+    cases = [(f, "valid") for f in valid] + [(f, "invalid") for f in invalid] + [(f, "warning") for f in warning]
+    for fixture, kind in cases:
         name = os.path.basename(fixture)
         data_g = rdflib.Graph()
         try:
@@ -509,20 +588,24 @@ def check_shacl(shapes, valid, invalid, ontology_graph, failures):
             failures.append(f"SHACL: fixture {name} does not parse: {first_line(e)}")
             continue
         try:
-            conforms, _, _ = shacl_validate(
+            _, report, _ = shacl_validate(
                 data_g, shacl_graph=shapes_g, ont_graph=ontology_graph,
-                inference="rdfs", advanced=True, meta_shacl=True)
+                inference="none", advanced=True, meta_shacl=False)
         except Exception as e:
-            # Raised when the shapes graph itself is malformed; every fixture would hit it.
-            failures.append(f"SHACL: shapes are not valid SHACL: {first_line(e)}")
-            return
-        if must_conform and not conforms:
-            failures.append(f"SHACL: valid fixture did not conform: {name}")
-        elif not must_conform and conforms:
+            failures.append(f"SHACL: fixture {name} could not be validated: {first_line(e)}")
+            continue
+        found = shacl_results(report)
+        if kind == "valid" and any(found.values()):
+            raised = ", ".join(f"{n} {k.lower()}(s)" for k, n in found.items() if n)
+            failures.append(f"SHACL: valid fixture did not conform: {name} ({raised})")
+        elif kind == "invalid" and not found["Violation"]:
             failures.append(f"SHACL: invalid fixture was not rejected: {name}")
+        elif kind == "warning" and (found["Violation"] or not found["Warning"]):
+            failures.append(f"SHACL: warning fixture must raise a warning and no violation: {name} "
+                            f"({found['Violation']} violation(s), {found['Warning']} warning(s))")
     if len(failures) == before:
         log(f"[validate] SHACL: {len(valid)} valid fixture(s) conform, "
-            f"{len(invalid)} invalid fixture(s) rejected.")
+            f"{len(invalid)} invalid fixture(s) rejected, {len(warning)} warning fixture(s) warn only.")
 
 
 def main(argv=None):
@@ -595,6 +678,7 @@ def main(argv=None):
     fixtures = sorted(glob.glob(os.path.join(fixtures_dir, "*valid*.ttl")))
     invalid = [f for f in fixtures if "invalid" in os.path.basename(f).lower()]
     valid = [f for f in fixtures if f not in invalid]
+    warning = sorted(glob.glob(os.path.join(fixtures_dir, "warning*.ttl")))
     if not shapes or not fixtures:
         warnings.append("SHACL skipped: shapes or fixtures not present yet.")
     elif not have("pyshacl"):
@@ -604,7 +688,7 @@ def main(argv=None):
             warnings.append("SHACL: no valid fixtures — nothing proves the shapes accept good data.")
         if not invalid:
             warnings.append("SHACL: no invalid fixtures — nothing proves the shapes reject bad data.")
-        check_shacl(shapes, valid, invalid, full, failures)
+        check_shacl(shapes, valid, invalid, warning, full, failures)
 
     return report(failures, warnings)
 

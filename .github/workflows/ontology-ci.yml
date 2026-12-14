@@ -87,6 +87,12 @@ jobs:
       - name: Fail if the P3 ontology files are stale
         run: python scripts/build_ontology.py --check
 
+      - name: P4 shape self-tests (every fixture raises what it promises; bulk tests that every shape has teeth)
+        run: python scripts/test_build_shapes.py
+
+      - name: Fail if the P4 shapes, reports or fixtures are stale
+        run: python scripts/build_shapes.py --check
+
       - name: P2 taxonomy self-tests
         run: python scripts/test_build_taxonomy.py
 

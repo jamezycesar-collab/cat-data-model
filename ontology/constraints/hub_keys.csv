@@ -1,0 +1,5 @@
+concept,key_columns,quote,note
+cais_fdid,cais_fdid_bk_catreportercrd cais_fdid_bk_firmdesignatedid,"Business key is (catReporterCRD, firmDesignatedID)",The two columns of the hub named after the parts of the key.
+multileg_order,multileg_order_bk_orderid multileg_order_bk_keydate multileg_order_bk_imid,"Business key is (orderID, orderKeyDate, CATReporterIMID)",The three columns of the hub named after the parts of the key.
+option_order,option_order_bk_orderid option_order_bk_keydate option_order_bk_imid,"BK = (orderID, orderKeyDate, CATReporterIMID)",The three columns of the hub named after the parts of the key.
+option_instrument,option_id_bk,keyed on the OSI Symbol,The hub has one business column; an inline DDL comment calls it the OSI Symbol.

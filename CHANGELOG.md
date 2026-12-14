@@ -2,6 +2,38 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Ontology P4: constraints (SHACL shapes)
+
+### Added
+
+- `scripts/build_shapes.py` generates `ontology/shapes/cat-core-shapes.ttl` from the core module's property list, the extract and the code lists: 99 node shapes (one per class), 1,498 property shapes (one per property), 80 key shapes and 19 lists of allowed values. Every constraint restates the DDL.
+- Violations, for what the DDL declares: the type of every column (1,313 `sh:datatype`, among them the 212 DATE columns that have no OWL range), the class a foreign key refers to (185 `sh:class`), `NOT NULL` (751 `sh:minCount`), one value per column (1,410 `sh:maxCount`), the range of `INT`, `BIGINT` and `DECIMAL(p,s)` columns (194), the values of `CHECK` constraints (12 `sh:in`), and the uniqueness of each stated primary key (76 SPARQL constraints).
+- Warnings, for what a DDL comment says: the value is a code of the list the comment names (42 property shapes), a length the comment states (3, in `ontology/constraints/format_constraints.csv`), and a hub's business key (4, in `ontology/constraints/hub_keys.csv`). The generator checks each quoted comment against the DDL.
+- The country, currency and market code lists are read from the vendored LCC and FIBO files (249, 163 and 2,883 codes) and checked as warnings, because they are snapshots.
+- `ontology/constraints/`: `property_shapes.csv`, `keys.csv`, `value_lists.csv`, `fixtures.csv`, `P4_CONSTRAINTS_REPORT.md`, and a README with the rules and the P4 gate.
+- Eleven generated fixtures in `ontology/validation/sample_data/`: two valid data sets with one record of every class (required columns only, and every column), seven invalid fixtures and two warning fixtures, each breaking one kind of constraint.
+- `scripts/test_build_shapes.py`, 21 tests. Each fixture must raise exactly the constraint, record and property it promises. Four bulk tests break every constraint of one kind at once and compare the violations with the list of shapes, so a shape that enforced nothing would be found.
+
+### Changed
+
+- `scripts/validate_ontology.py`, SHACL step:
+  - No RDFS inference. With it, an `rdfs:range` made whatever a property pointed at a member of the expected class, so a reference to the wrong class could never fail.
+  - Results are judged by severity. A `valid*` fixture must raise nothing, an `invalid*` fixture must raise a violation, and a new `warning*` fixture must raise a warning and no violation. Results nested as `sh:detail` are not counted.
+  - The shapes are checked against the SHACL shapes for SHACL once, not once per fixture. A long `sh:in` list is checked in one pass and shortened in the copy given to that check, which is quadratic in the length of a list and did not finish on lists of 3,000 codes.
+- `scripts/test_validate_ontology.py`: five more tests, for the warning rules, a wrong reference where the ontology states a range, and long and malformed value lists.
+- The hand-written starter shapes and the four hand-written fixtures are replaced by the generated ones.
+- `.github/workflows/ontology-ci.yml` runs the shape tests and fails if the shapes, reports or fixtures are stale. `CLAUDE.md` records the P4 decisions.
+
+### Rules worth knowing
+
+- A column that comes from a Data Vault satellite gets a type and a value list but no "required" or "one value", even when the satellite says `NOT NULL`: a hub may have no row in a satellite, or several. 88 property shapes are of this kind.
+- A key has a shape of its own, because SHACL takes severity from the shape, not from the constraint.
+
+### Not expressed
+
+- The scale of a DECIMAL; the values behind a foreign key to a reference table; columns tied to the two lists that have no values (`regulator`, `settlement_venue`).
+- Nineteen classes have no key. Four of them need an owner: `venue_asset_class`, and the hubs `cais_customer`, `cais_large_trader` and `multileg_leg`.
+
 ## [Unreleased] - Ontology: open gate items closed before P4
 
 ### Added
