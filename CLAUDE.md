@@ -49,6 +49,8 @@ python3 scripts/test_validate_ontology.py     # validator self-tests
 python3 scripts/validate_ontology.py --strict # as CI runs it
 python3 scripts/extract_model.py              # regenerate ontology/extract/ after a DDL or docs change
 python3 scripts/extract_model.py --check      # as CI runs it
+python3 scripts/align_concepts.py             # check ontology/alignment/concept_alignment.csv and regenerate
+python3 scripts/align_concepts.py --probe     # test the subclass matches with the reasoner
 ```
 
 Each validator exits 0 on PASS. PASS-with-warning lines are intended: they list allowlisted gaps still open.
@@ -73,7 +75,7 @@ CI is `.github/workflows/validate-taxonomy.yml`: the eight validators on every p
 | `diagrams/` | Mermaid (`full_model_er.mmd` is the entry point) and draw.io |
 | `docs/` | Entity catalog, state machines, event coverage status, audit, branch-protection runbook |
 | `audit/`, `reference/` | Reconciliation CSVs; business dictionary and schema summary |
-| `ontology/` | The CAT ontology (`ontology/`), SHACL shapes (`shapes/`), fixtures (`validation/sample_data/`), vendored FIBO and OMG ontologies (`imports/`), generated P0 inventory (`extract/`) |
+| `ontology/` | The CAT ontology (`ontology/`), SHACL shapes (`shapes/`), fixtures (`validation/sample_data/`), vendored FIBO and OMG ontologies (`imports/`), generated P0 inventory (`extract/`), P1 alignment to FIBO and Commons (`alignment/`) |
 | `scripts/` | Ontology validator, vendoring and tool-fetch scripts, reasoner benchmark, and their tests |
 | `MANIFEST.md`, `CHANGELOG.md` | File inventory; per-change history |
 
@@ -108,7 +110,7 @@ Housekeeping:
 
 How to work:
 
-- Work through the phase gates in order, and stop at each gate for the decisions it raises: P0 Extract → P1 Align → P2 Taxonomy → P3 Ontology → P4 Constraints → P5 Mapping → P6 Generators → P7 Validate+Ship. P0 is done; its output is `ontology/extract/`.
+- Work through the phase gates in order, and stop at each gate for the decisions it raises: P0 Extract → P1 Align → P2 Taxonomy → P3 Ontology → P4 Constraints → P5 Mapping → P6 Generators → P7 Validate+Ship. P0 is done; its output is `ontology/extract/`. P1's output is `ontology/alignment/`, and its gate is in `ontology/alignment/README.md`.
 - Each phase is run with a script under `scripts/` that writes under `ontology/`, with tests and a CI check. Earlier versions of this file named skills to drive the phases (`cat-ontology-builder`, `fin-standards-alignment`, `relational-to-ontology`, `shacl-dq-generator`, `ontology-validate`); they are not installed, and the work does not depend on them.
 - The model is read from the DDL by `scripts/extract_model.py`. Re-run it after any change to the DDL, the entity catalog or the relationship matrix.
 
