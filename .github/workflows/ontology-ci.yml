@@ -72,6 +72,17 @@ jobs:
       - name: Fail if the P0 extract is stale
         run: python scripts/extract_model.py --check
 
+      - name: P1 alignment self-tests
+        run: python scripts/test_align_concepts.py
+
+      - name: Fail if the P1 alignment files are stale, or a target is not in a vendored file
+        run: python scripts/align_concepts.py --check
+
+      # HermiT does not finish on the 94 ontologies the targets import, so it gets 60 seconds
+      # before the validator falls back to HermiT on the schema axioms and to Konclude.
+      - name: P1 alignment probe (the subclass matches are consistent together)
+        run: python scripts/align_concepts.py --probe --strict --dl-budget 60
+
       - name: Vendoring tool self-tests
         run: python scripts/test_vendor_imports.py
 

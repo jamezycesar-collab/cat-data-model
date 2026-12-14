@@ -2,6 +2,25 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Ontology P1: alignment to FIBO and OMG Commons
+
+### Added
+
+- `ontology/alignment/concept_alignment.csv`: for each of the 90 concepts in scope, the FIBO or OMG Commons class it is aligned to, the kind of match and the reason. 35 are subclass matches, 35 are close matches and 20 have no match. The choices are judgements, labelled `[INFERRED]`.
+- `scripts/align_concepts.py`: checks the table against the vendored ontologies and refuses a target that is not a class defined in a vendored file. Writes `alignment_resolved.csv`, with each target's label, definition, version and file copied from the vendored copy, and `P1_ALIGN_REPORT.md`. `--probe` asserts every subclass match at once, with the subtype links the DDL states, and runs the ontology validator on the result.
+- `scripts/test_align_concepts.py` (10 tests), including one that shows the probe rejects an alignment that puts a role under a party.
+- `ontology/alignment/README.md`: how to read the files, and the four items for review before P2.
+- `.github/workflows/ontology-ci.yml`: runs the alignment tests, the staleness check and the probe in strict mode.
+
+### Verification
+
+- All 56 distinct target classes are defined in the vendored files.
+- The probe passed on 2026-12-14 under ELK, HermiT (schema axioms) and Konclude: the 35 subclass matches are consistent together and leave no class unsatisfiable. Konclude was run locally in an emulated Linux container; CI runs it natively.
+
+### Not covered
+
+- FINOS CDM and ISO 20022 are not vendored, so nothing is aligned to them yet.
+
 ## [Unreleased] - Ontology decisions before P1 Align
 
 ### Changed
