@@ -81,7 +81,8 @@ classes. They are listed in `known_issues.json`, so importing
 classes and fails only on an unsatisfiable class that is not listed. Remove the
 entries when a refreshed FIBO release fixes them; the validator warns when a
 listed class has become satisfiable.
-Not found in FIBO's issue tracker (`edmcouncil/fibo`) when searched on 2026-11-30.
+Reported upstream on 2026-12-14 as [edmcouncil/fibo#2264](https://github.com/edmcouncil/fibo/issues/2264); the tracker had
+no earlier report. The axioms were unchanged on FIBO's `master` (commit `33a92cd`) that day.
 
 ### `xsd:dateTimeStamp` crashes Konclude 0.7.0
 

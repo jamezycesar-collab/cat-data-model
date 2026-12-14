@@ -13,7 +13,7 @@ All notable changes to the data model are documented here. The format is based o
 - `scripts/vendor_imports.py`, `scripts/fetch_tools.py`, `scripts/benchmark_reasoners.py`: manage the vendored ontologies, download the checksum-pinned ROBOT jar and, on request, Konclude, and time the reasoners on the whole vendored set.
 - `scripts/test_validate_ontology.py` (39 tests) and `scripts/test_vendor_imports.py` (11 tests).
 - `.github/workflows/ontology-ci.yml` and `.github/workflows/reasoner-benchmark.yml`.
-- `ontology/imports/README.md`, "Known issues in the vendored release": four unsatisfiable classes in FIBO 2026Q3 (`USFinancialServicesEntities`), confirmed by HermiT and Konclude with an 11-axiom explanation, and a Konclude 0.7.0 crash on `xsd:dateTimeStamp`. Neither affects the CAT ontology's current import closure.
+- `ontology/imports/README.md`, "Known issues in the vendored release": four unsatisfiable classes in FIBO 2026Q3 (`USFinancialServicesEntities`), confirmed by HermiT and Konclude with an 11-axiom explanation and reported upstream as [edmcouncil/fibo#2264](https://github.com/edmcouncil/fibo/issues/2264), and a Konclude 0.7.0 crash on `xsd:dateTimeStamp`. Neither affects the CAT ontology's current import closure.
 - `ontology/imports/known_issues.json`: the four FIBO classes above, which the validator reports but does not fail on. Any other unsatisfiable class still fails.
 - `.claude/` push-gate hook, `CLAUDE.md`, `README_SETUP.md`, `requirements-ontology.txt`, and `ontology/w3id/` (draft registration for the base IRI).
 
