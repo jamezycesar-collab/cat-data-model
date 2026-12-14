@@ -175,6 +175,9 @@ does not imply endorsement.
     Copyright (c) FIX Protocol Ltd. All Rights Reserved. Licensed under the
     Apache License, Version 2.0. Only the codes of those three tags are
     extracted (28, 29 and 43); the files themselves are not redistributed.
+    The tag number and name of each field are extracted from the FIX Latest
+    and FIX 4.2 files to primary-sources/fix_field_names.csv (6,205 fields)
+    and fix42_field_names.csv (405 fields). Descriptions are not extracted.
 
   FINOS Common Domain Model (CDM), version 7.13.0
     Developed by the Common Domain Model working group at FINOS, the Fintech

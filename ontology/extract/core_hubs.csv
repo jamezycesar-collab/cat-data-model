@@ -1,0 +1,24 @@
+hub,hash_key,business_key_columns,business_key_comment,entity_of_the_same_name,source_file,line
+hub_account,account_hk,account_bk,Account number (natural key),account,ddl/dv2/dv2_hubs.sql,43
+hub_agreement,agreement_hk,agreement_bk,Agreement reference number (ISDA/CSA/GMRA/GMSLA/PB),agreement,ddl/dv2/dv2_hubs.sql,73
+hub_allocation,allocation_hk,allocation_bk,Allocation reference ID,allocation,ddl/dv2/dv2_hubs.sql,223
+hub_clearing,clearing_hk,clearing_bk,CCP clearing reference ID,,ddl/dv2/dv2_hubs.sql,253
+hub_confirmation,confirmation_hk,confirmation_bk,Confirmation reference ID (DTCC CTM / Omgeo TMI),,ddl/dv2/dv2_hubs.sql,238
+hub_country,country_hk,country_bk,ISO 3166-1 alpha-2,,ddl/dv2/dv2_reference.sql,352
+hub_currency,currency_hk,currency_bk,ISO 4217,,ddl/dv2/dv2_reference.sql,342
+hub_desk,desk_hk,desk_bk,"Desk code (e.g. US_EQUITIES_CASH, EMEA_RATES)",desk,ddl/dv2/dv2_hubs.sql,58
+hub_execution,execution_hk,execution_bk,cat_execution_id (preferred) or internal execution_id,execution,ddl/dv2/dv2_hubs.sql,208
+hub_instrument,instrument_hk,instrument_bk,Business key: ISIN > CUSIP > FIGI > internal,instrument,ddl/dv2/dv2_hubs.sql,88
+hub_ioi,ioi_hk,ioi_bk,IOI reference ID (FIX tag 23 IOIID),,ddl/dv2/dv2_hubs.sql,178
+hub_mic,mic_hk,mic_bk,ISO 10383 MIC code,,ddl/dv2/dv2_reference.sql,331
+hub_order,order_hk,order_bk,cat_order_id (SEC Rule 613 mandated - NOT surrogate key),,ddl/dv2/dv2_hubs.sql,193
+hub_order_request,order_request_hk,order_request_bk,firm_roe_id - unique within firm,order_request,ddl/dv2/dv2_hubs.sql,118
+hub_party,party_hk,party_bk,Business key: LEI if available else internal party_id,party,ddl/dv2/dv2_hubs.sql,28
+hub_quote,quote_hk,quote_bk,FIX tag 117 QuoteID,,ddl/dv2/dv2_hubs.sql,148
+hub_quote_request,quote_request_hk,quote_request_bk,FIX tag 131 QuoteReqID,quote_request,ddl/dv2/dv2_hubs.sql,133
+hub_repo,repo_hk,repo_bk,Repo transaction reference,,ddl/dv2/dv2_hubs.sql,298
+hub_rfe,rfe_hk,rfe_bk,RFE reference ID,,ddl/dv2/dv2_hubs.sql,163
+hub_securities_loan,securities_loan_hk,securities_loan_bk,Securities loan reference,securities_loan,ddl/dv2/dv2_hubs.sql,313
+hub_settlement,settlement_hk,settlement_bk,Settlement instruction ID,,ddl/dv2/dv2_hubs.sql,268
+hub_submission,submission_hk,submission_bk,Submission batch ID (CAT/TRF/BLUESHEETS),,ddl/dv2/dv2_hubs.sql,283
+hub_venue,venue_hk,venue_bk,ISO 10383 MIC code,venue,ddl/dv2/dv2_hubs.sql,103

@@ -10,7 +10,10 @@ on:
       - "guardrails/**"
       - "README.md"
       - "scripts/**"
+      - "ref-data-pipelines/**"
+      - "dlt-pipelines/**"
       - "requirements-ontology.txt"
+      - "requirements.txt"
       - ".github/workflows/ontology-ci.yml"
   push:
     branches-ignore: ["main"]
@@ -22,7 +25,10 @@ on:
       - "guardrails/**"
       - "README.md"
       - "scripts/**"
+      - "ref-data-pipelines/**"
+      - "dlt-pipelines/**"
       - "requirements-ontology.txt"
+      - "requirements.txt"
       - ".github/workflows/ontology-ci.yml"
 
 permissions:
@@ -52,7 +58,7 @@ jobs:
           python-version: "3.11"
 
       - name: Install dependencies
-        run: pip install -r requirements-ontology.txt
+        run: pip install -r requirements-ontology.txt -r requirements.txt
 
       - name: Cache pinned tools
         uses: actions/cache@v6
@@ -92,6 +98,12 @@ jobs:
 
       - name: Fail if the P4 shapes, reports or fixtures are stale
         run: python scripts/build_shapes.py --check
+
+      - name: P5 mapping self-tests (round trip from table rows to the fixtures; spec quotes checked against the PDF)
+        run: python scripts/test_build_mappings.py
+
+      - name: Fail if the P5 mapping or crosswalks are stale
+        run: python scripts/build_mappings.py --check
 
       - name: P2 taxonomy self-tests
         run: python scripts/test_build_taxonomy.py

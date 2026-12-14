@@ -1,0 +1,100 @@
+class,kind,table,identifier_columns,subject_template,basis
+Account,transactional_entity,account,account_id,Account/{account_id},[VERIFIED] primary key stated in the DDL column comments
+Agreement,transactional_entity,agreement,agreement_id,Agreement/{agreement_id},[VERIFIED] primary key stated in the DDL column comments
+AgreementNettingSet,transactional_entity,agreement_netting_set,netting_set_id,AgreementNettingSet/{netting_set_id},[VERIFIED] primary key stated in the DDL column comments
+AgreementSchedule,transactional_entity,agreement_schedule,schedule_id,AgreementSchedule/{schedule_id},[VERIFIED] primary key stated in the DDL column comments
+Allocation,transactional_entity,allocation,allocation_id,Allocation/{allocation_id},[VERIFIED] primary key stated in the DDL column comments
+AllocationInstruction,transactional_entity,allocation_instruction,instruction_id,AllocationInstruction/{instruction_id},[VERIFIED] primary key stated in the DDL column comments
+AuditTrailEvent,transactional_entity,audit_trail_event,audit_event_id,AuditTrailEvent/{audit_event_id},[VERIFIED] primary key stated in the DDL column comments
+BeneficialOwnership,transactional_entity,beneficial_ownership,ownership_id,BeneficialOwnership/{ownership_id},[VERIFIED] primary key stated in the DDL column comments
+ClearingRecord,transactional_entity,clearing_record,clearing_id,ClearingRecord/{clearing_id},[VERIFIED] primary key stated in the DDL column comments
+ClockSyncAudit,transactional_entity,clock_sync_audit,audit_id,ClockSyncAudit/{audit_id},[VERIFIED] primary key stated in the DDL column comments
+CollateralAgreement,transactional_entity,collateral_agreement,collateral_agreement_id,CollateralAgreement/{collateral_agreement_id},[VERIFIED] primary key stated in the DDL column comments
+CollateralHaircut,transactional_entity,collateral_haircut,haircut_id,CollateralHaircut/{haircut_id},[VERIFIED] primary key stated in the DDL column comments
+CommissionSchedule,transactional_entity,commission_schedule,schedule_id,CommissionSchedule/{schedule_id},[VERIFIED] primary key stated in the DDL column comments
+CorporateActionLinkage,transactional_entity,corporate_action_linkage,action_id,CorporateActionLinkage/{action_id},[VERIFIED] primary key stated in the DDL column comments
+DerivativeContract,transactional_entity,derivative_contract,derivative_id,DerivativeContract/{derivative_id},[VERIFIED] primary key stated in the DDL column comments
+Desk,transactional_entity,desk,desk_id,Desk/{desk_id},[VERIFIED] primary key stated in the DDL column comments
+DigitalAssetAttributes,transactional_entity,digital_asset_attributes,instrument_id,Instrument/{instrument_id},"the subtype's foreign key digital_asset_attributes.instrument_id, which is also its primary key: a row is the same record as its instrument row"
+EquityAttributes,transactional_entity,equity_attributes,instrument_id,Instrument/{instrument_id},"the subtype's foreign key equity_attributes.instrument_id, which is also its primary key: a row is the same record as its instrument row"
+ErrorCorrection,transactional_entity,error_correction,correction_id,ErrorCorrection/{correction_id},[VERIFIED] primary key stated in the DDL column comments
+Execution,transactional_entity,execution,execution_id,Execution/{execution_id},[VERIFIED] primary key stated in the DDL column comments
+ExecutionLeg,transactional_entity,execution_leg,execution_leg_id,ExecutionLeg/{execution_leg_id},[VERIFIED] primary key stated in the DDL column comments
+FixedIncomeAttributes,transactional_entity,fixed_income_attributes,instrument_id,Instrument/{instrument_id},"the subtype's foreign key fixed_income_attributes.instrument_id, which is also its primary key: a row is the same record as its instrument row"
+IndicationOfInterest,transactional_entity,indication_of_interest,ioi_id,IndicationOfInterest/{ioi_id},[VERIFIED] primary key stated in the DDL column comments
+Instrument,transactional_entity,instrument,instrument_id,Instrument/{instrument_id},[VERIFIED] primary key stated in the DDL column comments
+InstrumentClassification,transactional_entity,instrument_classification,classification_id,InstrumentClassification/{classification_id},[VERIFIED] primary key stated in the DDL column comments
+InstrumentIdentifier,transactional_entity,instrument_identifier,identifier_id,InstrumentIdentifier/{identifier_id},[VERIFIED] primary key stated in the DDL column comments
+InstrumentLeg,transactional_entity,instrument_leg,leg_id,InstrumentLeg/{leg_id},[VERIFIED] primary key stated in the DDL column comments
+InstrumentListing,transactional_entity,instrument_listing,listing_id,InstrumentListing/{listing_id},[VERIFIED] primary key stated in the DDL column comments
+InstrumentRiskClassification,transactional_entity,instrument_risk_classification,risk_classification_id,InstrumentRiskClassification/{risk_classification_id},[VERIFIED] primary key stated in the DDL column comments
+InstrumentUnderlying,transactional_entity,instrument_underlying,underlying_linkage_id,InstrumentUnderlying/{underlying_linkage_id},[VERIFIED] primary key stated in the DDL column comments
+LegalEntity,transactional_entity,legal_entity,party_id,Party/{party_id},"the subtype's foreign key legal_entity.party_id, which is also its primary key: a row is the same record as its party row"
+MarginCall,transactional_entity,margin_call,margin_call_id,MarginCall/{margin_call_id},[VERIFIED] primary key stated in the DDL column comments
+NaturalPerson,transactional_entity,natural_person,party_id,Party/{party_id},"the subtype's foreign key natural_person.party_id, which is also its primary key: a row is the same record as its party row"
+OptionAttributes,transactional_entity,option_attributes,instrument_id,Instrument/{instrument_id},"the subtype's foreign key option_attributes.instrument_id, which is also its primary key: a row is the same record as its instrument row"
+OrderEvent,transactional_entity,order_event,order_event_id,OrderEvent/{order_event_id},[VERIFIED] primary key stated in the DDL column comments
+OrderLeg,transactional_entity,order_leg,order_leg_id,OrderLeg/{order_leg_id},[VERIFIED] primary key stated in the DDL column comments
+OrderModification,transactional_entity,order_modification,modification_id,OrderModification/{modification_id},[VERIFIED] primary key stated in the DDL column comments
+OrderRequest,transactional_entity,order_request,order_request_id,OrderRequest/{order_request_id},[VERIFIED] primary key stated in the DDL column comments
+OrderRoute,transactional_entity,order_route,route_id,OrderRoute/{route_id},[VERIFIED] primary key stated in the DDL column comments
+Party,transactional_entity,party,party_id,Party/{party_id},[VERIFIED] primary key stated in the DDL column comments
+PartyAddress,transactional_entity,party_address,address_id,PartyAddress/{address_id},[VERIFIED] primary key stated in the DDL column comments
+PartyClassification,transactional_entity,party_classification,classification_id,PartyClassification/{classification_id},[VERIFIED] primary key stated in the DDL column comments
+PartyContact,transactional_entity,party_contact,contact_id,PartyContact/{contact_id},[VERIFIED] primary key stated in the DDL column comments
+PartyCreditRating,transactional_entity,party_credit_rating,rating_id,PartyCreditRating/{rating_id},[VERIFIED] primary key stated in the DDL column comments
+PartyIdentifier,transactional_entity,party_identifier,identifier_id,PartyIdentifier/{identifier_id},[VERIFIED] primary key stated in the DDL column comments
+PartyRegulatoryStatus,transactional_entity,party_regulatory_status,regulatory_status_id,PartyRegulatoryStatus/{regulatory_status_id},[VERIFIED] primary key stated in the DDL column comments
+PartyRelationship,transactional_entity,party_relationship,relationship_id,PartyRelationship/{relationship_id},[VERIFIED] primary key stated in the DDL column comments
+PartyRole,transactional_entity,party_role,party_role_id,PartyRole/{party_role_id},[VERIFIED] primary key stated in the DDL column comments
+Position,transactional_entity,position,position_id,Position/{position_id},[VERIFIED] primary key stated in the DDL column comments
+PositionBreak,transactional_entity,position_break,break_id,PositionBreak/{break_id},[VERIFIED] primary key stated in the DDL column comments
+QuoteEvent,transactional_entity,quote_event,quote_event_id,QuoteEvent/{quote_event_id},[VERIFIED] primary key stated in the DDL column comments
+QuoteRequest,transactional_entity,quote_request,quote_request_id,QuoteRequest/{quote_request_id},[VERIFIED] primary key stated in the DDL column comments
+QuoteResponse,transactional_entity,quote_response,quote_response_id,QuoteResponse/{quote_response_id},[VERIFIED] primary key stated in the DDL column comments
+RefCatEventType,transactional_entity,ref_cat_event_type,cat_event_type_code effective_start_date,RefCatEventType/{cat_event_type_code}/{effective_start_date},[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one
+RefCfiCategory,transactional_entity,ref_cfi_category,cfi_code effective_start_date,RefCfiCategory/{cfi_code}/{effective_start_date},[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one
+RefCountry,transactional_entity,ref_country,country_code effective_start_date,RefCountry/{country_code}/{effective_start_date},[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one
+RefCreditRatingScale,transactional_entity,ref_credit_rating_scale,credit_rating_code effective_start_date,RefCreditRatingScale/{credit_rating_code}/{effective_start_date},[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one
+RefCurrency,transactional_entity,ref_currency,currency_code effective_start_date,RefCurrency/{currency_code}/{effective_start_date},[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one
+RefDayCount,transactional_entity,ref_day_count,day_count_code effective_start_date,RefDayCount/{day_count_code}/{effective_start_date},[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one
+RefEntityLegalForm,transactional_entity,ref_entity_legal_form,elf_code effective_start_date,RefEntityLegalForm/{elf_code}/{effective_start_date},[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one
+RefHandlingInstruction,transactional_entity,ref_handling_instruction,handling_instruction_code effective_start_date,RefHandlingInstruction/{handling_instruction_code}/{effective_start_date},[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one
+RefInstrumentType,transactional_entity,ref_instrument_type,instrument_type_code effective_start_date,RefInstrumentType/{instrument_type_code}/{effective_start_date},[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one
+RefMic,transactional_entity,ref_mic,mic_code effective_start_date,RefMic/{mic_code}/{effective_start_date},[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one
+RefOrderType,transactional_entity,ref_order_type,order_type_code effective_start_date,RefOrderType/{order_type_code}/{effective_start_date},[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one
+RefPartyRole,transactional_entity,ref_party_role,party_role_code effective_start_date,RefPartyRole/{party_role_code}/{effective_start_date},[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one
+RefRegulator,transactional_entity,ref_regulator,regulator_code effective_start_date,RefRegulator/{regulator_code}/{effective_start_date},[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one
+RefSettlementVenue,transactional_entity,ref_settlement_venue,settlement_venue_code effective_start_date,RefSettlementVenue/{settlement_venue_code}/{effective_start_date},[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one
+RefTaxJurisdiction,transactional_entity,ref_tax_jurisdiction,tax_jurisdiction_code effective_start_date,RefTaxJurisdiction/{tax_jurisdiction_code}/{effective_start_date},[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one
+RefTimeInForce,transactional_entity,ref_time_in_force,tif_code effective_start_date,RefTimeInForce/{tif_code}/{effective_start_date},[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one
+RegulatoryHold,transactional_entity,regulatory_hold,hold_id,RegulatoryHold/{hold_id},[VERIFIED] primary key stated in the DDL column comments
+RegulatoryReport,transactional_entity,regulatory_report,report_id,RegulatoryReport/{report_id},[VERIFIED] primary key stated in the DDL column comments
+RepoTransaction,transactional_entity,repo_transaction,repo_id,RepoTransaction/{repo_id},[VERIFIED] primary key stated in the DDL column comments
+ReportingSubmission,transactional_entity,reporting_submission,submission_id,ReportingSubmission/{submission_id},[VERIFIED] primary key stated in the DDL column comments
+RequestForExecution,transactional_entity,request_for_execution,rfe_id,RequestForExecution/{rfe_id},[VERIFIED] primary key stated in the DDL column comments
+SecuritiesLoan,transactional_entity,securities_loan,loan_id,SecuritiesLoan/{loan_id},[VERIFIED] primary key stated in the DDL column comments
+SettlementInstruction,transactional_entity,settlement_instruction,settlement_id,SettlementInstruction/{settlement_id},[VERIFIED] primary key stated in the DDL column comments
+SettlementObligation,transactional_entity,settlement_obligation,obligation_id,SettlementObligation/{obligation_id},[VERIFIED] primary key stated in the DDL column comments
+StructuredProduct,transactional_entity,structured_product,structured_product_id,StructuredProduct/{structured_product_id},[VERIFIED] primary key stated in the DDL column comments
+TradeConfirmation,transactional_entity,trade_confirmation,confirmation_id,TradeConfirmation/{confirmation_id},[VERIFIED] primary key stated in the DDL column comments
+Venue,transactional_entity,venue,venue_id,Venue/{venue_id},[VERIFIED] primary key stated in the DDL column comments
+VenueAssetClass,transactional_entity,venue_asset_class,venue_id asset_class effective_date,VenueAssetClass/{venue_id}/{asset_class}/{effective_date},[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one
+VenueConnectivity,transactional_entity,venue_connectivity,connectivity_id,VenueConnectivity/{connectivity_id},[VERIFIED] primary key stated in the DDL column comments
+VenueTradingSession,transactional_entity,venue_trading_session,session_id,VenueTradingSession/{session_id},[VERIFIED] primary key stated in the DDL column comments
+CaisCustomer,hub_concept,hub_cais_customer,cais_customer_hk,CaisCustomer/{cais_customer_hk},"[VERIFIED] the hash key of hub_cais_customer, its first column and its declared primary key"
+CaisFdid,hub_concept,hub_cais_fdid,cais_fdid_hk,CaisFdid/{cais_fdid_hk},"[VERIFIED] the hash key of hub_cais_fdid, its first column and its declared primary key"
+CaisLargeTrader,hub_concept,hub_cais_large_trader,cais_large_trader_hk,CaisLargeTrader/{cais_large_trader_hk},"[VERIFIED] the hash key of hub_cais_large_trader, its first column and its declared primary key"
+MultilegLeg,hub_concept,hub_multileg_leg,multileg_leg_hk,MultilegLeg/{multileg_leg_hk},"[VERIFIED] the hash key of hub_multileg_leg, its first column and its declared primary key"
+MultilegOrder,hub_concept,hub_multileg_order,multileg_order_hk,MultilegOrder/{multileg_order_hk},"[VERIFIED] the hash key of hub_multileg_order, its first column and its declared primary key"
+OptionInstrument,hub_concept,hub_option_instrument,option_instrument_hk,OptionInstrument/{option_instrument_hk},"[VERIFIED] the hash key of hub_option_instrument, its first column and its declared primary key"
+OptionOrder,hub_concept,hub_option_order,option_order_hk,OptionOrder/{option_order_hk},"[VERIFIED] the hash key of hub_option_order, its first column and its declared primary key"
+LinkCaisFdidCustomer,hub_link,link_cais_fdid_customer,cais_fdid_customer_hk,LinkCaisFdidCustomer/{cais_fdid_customer_hk},"[VERIFIED] the hash key of link_cais_fdid_customer, its first column and its declared primary key"
+LinkCaisFdidLargeTrader,hub_link,link_cais_fdid_large_trader,cais_fdid_lt_hk,LinkCaisFdidLargeTrader/{cais_fdid_lt_hk},"[VERIFIED] the hash key of link_cais_fdid_large_trader, its first column and its declared primary key"
+LinkCaisSubmission,hub_link,link_cais_submission,cais_submission_hk,LinkCaisSubmission/{cais_submission_hk},"[VERIFIED] the hash key of link_cais_submission, its first column and its declared primary key"
+LinkMultilegChildOrder,hub_link,link_multileg_child_order,multileg_child_order_hk,LinkMultilegChildOrder/{multileg_child_order_hk},"[VERIFIED] the hash key of link_multileg_child_order, its first column and its declared primary key"
+LinkMultilegEvent,hub_link,link_multileg_event,multileg_event_hk,LinkMultilegEvent/{multileg_event_hk},"[VERIFIED] the hash key of link_multileg_event, its first column and its declared primary key"
+LinkMultilegOrderLeg,hub_link,link_multileg_order_leg,multileg_order_leg_hk,LinkMultilegOrderLeg/{multileg_order_leg_hk},"[VERIFIED] the hash key of link_multileg_order_leg, its first column and its declared primary key"
+LinkMultilegQuote,hub_link,link_multileg_quote,multileg_quote_hk,LinkMultilegQuote/{multileg_quote_hk},"[VERIFIED] the hash key of link_multileg_quote, its first column and its declared primary key"
+LinkOptionChildOrder,hub_link,link_option_child_order,option_child_order_hk,LinkOptionChildOrder/{option_child_order_hk},"[VERIFIED] the hash key of link_option_child_order, its first column and its declared primary key"
+LinkOptionEvent,hub_link,link_option_event,option_event_hk,LinkOptionEvent/{option_event_hk},"[VERIFIED] the hash key of link_option_event, its first column and its declared primary key"

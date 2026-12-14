@@ -1,0 +1,10 @@
+order_type_code,cat_order_type,order_type_quote,reading,cat_handling_instruction,handling_quote,note
+MARKET,MKT,order_type_values,states,,,The dictionary describes MKT as Market.
+LIMIT,LMT,order_type_values,states,,,The dictionary describes LMT as Limit.
+STOP,MKT,stop,states,STOP,stop,Table 14 gives the order type and the handling instruction of a stop order.
+STOP_LIMIT,LMT,stop_limit,states,STOP,stop_limit,Table 14 gives the order type and the handling instruction of a stop limit order.
+MARKET_ON_CLOSE,MKT,moc,implies,MOC,moc,"The passage has the order execute at the closing price, with no limit."
+LIMIT_ON_CLOSE,LMT,loc,implies,LOC,loc,The passage has the order execute only within the limit specified.
+MARKET_WITH_LEFTOVER_LIMIT,MKT,mtl,implies,MTL,mtl,The passage says the order is sent in as a market order.
+PEGGED,,,,PEG,peg,"The passage speaks of a limit price set by a formula, but does not say which order type is reported."
+ALGO,,,,ALG,alg,The passage defines the handling instruction only.

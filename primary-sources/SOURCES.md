@@ -42,7 +42,7 @@ When FINRA publishes a new spec version:
 
 ## Published code lists
 
-Five published files are extracted into CSVs here by `scripts/extract_code_lists.py`. The
+Five published files are extracted into seven CSVs here by `scripts/extract_code_lists.py`. The
 published files are not kept in the repository. `code_list_pins.json` pins each by URL and SHA-256,
 and records the row count and checksum of the CSV extracted from it.
 
@@ -52,6 +52,8 @@ and records the row count and checksum of the CSV extracted from it.
 | `fpml_day_count_fraction.csv` | FpML coding scheme `day-count-fraction` | 2-3 | 13 codes. Descriptions are not extracted. |
 | `fix44_code_sets.csv` | FIX Trading Community, Orchestra file for FIX 4.4 (EP311), Apache-2.0 | FIX.4.4_EP311 | 28 codes of tags 21, 40 and 59 with their symbolic names |
 | `fix42_code_sets.csv` | FIX Trading Community, Orchestra file for FIX 4.2 (EP310), Apache-2.0 | FIX.4.2_EP310 | 29 codes of the same tags, with the version each was added in |
+| `fix_field_names.csv` | the same FIX Latest file | FIX.Latest_EP313 | tag number and name of all 6,205 fields, with the version each was added in. Descriptions are not extracted. |
+| `fix42_field_names.csv` | the same FIX 4.2 file | FIX.4.2_EP310 | tag number and name of all 405 fields |
 | `fixlatest_code_sets.csv` | FIX Trading Community, Orchestra file for FIX Latest (EP313), Apache-2.0 | FIX.Latest_EP313 | 43 codes of the same tags, with the version each was added in, the extension pack that added it, and the version it was deprecated in |
 
 To repeat or check an extraction, download the file from the `source_url` in `code_list_pins.json`

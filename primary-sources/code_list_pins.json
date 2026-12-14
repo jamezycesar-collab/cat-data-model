@@ -83,5 +83,39 @@
       "rows": 43,
       "sha256": "9cd953ea0ba168e6feb46f402856aa9de419f92848499ca0b56270c7c03d4825"
     }
+  },
+  "fix_field_names": {
+    "title": "FIX Latest field names (tag number and name of every field)",
+    "publisher": "FIX Trading Community (FIX Protocol Ltd.), Orchestra repository file for FIX.Latest, EP313",
+    "version": "FIX.Latest_EP313",
+    "licence": "Apache-2.0",
+    "source_page": "https://github.com/FIXTradingCommunity/orchestrations",
+    "source_url": "https://raw.githubusercontent.com/FIXTradingCommunity/orchestrations/ed111f1bd84b/FIX%20Standard/OrchestraFIXLatest.xml",
+    "source_filename": "OrchestraFIXLatest.xml",
+    "source_sha256": "accfbd4c50c54cd517d6fcb74ac9dd8fb52a80b6d3359451a7f897cfab641638",
+    "retrieved": "2026-12-14",
+    "extracted_columns": "Tag number and name of every field, with the version the file says the field was added in. Descriptions are not extracted.",
+    "csv": "primary-sources/fix_field_names.csv",
+    "extract": {
+      "rows": 6205,
+      "sha256": "11fb997cad159757b543c56509e320829140b4585b0a33854d7b442428bc8a33"
+    }
+  },
+  "fix42_field_names": {
+    "title": "FIX 4.2 field names (tag number and name of every field)",
+    "publisher": "FIX Trading Community (FIX Protocol Ltd.), Orchestra repository file for FIX.4.2, EP310",
+    "version": "FIX.4.2_EP310",
+    "licence": "Apache-2.0",
+    "source_page": "https://github.com/FIXTradingCommunity/orchestrations",
+    "source_url": "https://raw.githubusercontent.com/FIXTradingCommunity/orchestrations/ed111f1bd84b/FIX%20Standard/OrchestraFIX42.xml",
+    "source_filename": "OrchestraFIX42.xml",
+    "source_sha256": "a64db207c0510eb98b7e4950a055abeb9acb372ce0e847695428bfee2e499091",
+    "retrieved": "2026-12-14",
+    "extracted_columns": "Tag number and name of every field, with the version the file says the field was added in. Descriptions are not extracted.",
+    "csv": "primary-sources/fix42_field_names.csv",
+    "extract": {
+      "rows": 405,
+      "sha256": "82e4079e72744ce80c2774fe218e1ce61a9f6381325bd5bac1936e507acac027"
+    }
   }
 }
