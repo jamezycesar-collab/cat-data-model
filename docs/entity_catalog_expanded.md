@@ -158,7 +158,7 @@
 
 | Entity | Source Authority | Rows (approx) | Primary Key |
 |---|---|---:|---|
-| `ref_cat_event_type` | FINRA CAT v4.1.0r9 | 50 | `(cat_event_type_code, effective_start_date)` |
+| `ref_cat_event_type` | FINRA CAT IM v4.1.0r15 | 99 | `(cat_event_type_code, effective_start_date)` |
 | `ref_mic` | ISO 10383 | ~3,000 | `(mic_code, effective_start_date)` |
 | `ref_country` | ISO 3166-1 | ~249 | `(country_code, effective_start_date)` |
 | `ref_currency` | ISO 4217 | ~180 | `(currency_code, effective_start_date)` |

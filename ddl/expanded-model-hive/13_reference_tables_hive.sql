@@ -39,20 +39,20 @@
 
 -- ----------------------------------------------------------------------------
 -- Entity 1 of 16: ref_cat_event_type
--- FINRA CAT 99-event taxonomy (CAT IM v4.1.0r15) (v4.1.0r9)
+-- FINRA CAT 99-event taxonomy (CAT IM v4.1.0r15)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS ref_cat_event_type (
  cat_event_type_code STRING NOT NULL COMMENT 'CAT event code (e.g. MEIR, MOIR, MENO, MEOT, MEQS, MEPA)',
  cat_event_type_name STRING NOT NULL COMMENT 'Human-readable event name',
  cat_event_type_description STRING COMMENT 'Full description of the CAT event and triggering conditions',
- category STRING COMMENT 'Event category: ORDER_REQUEST, ORDER, ROUTING, MODIFICATION, EXECUTION, ALLOCATION, QUOTE, COMBINED_ORDER, REPRESENTATIVE_ORDER, MANUAL',
+ category STRING COMMENT 'Event category as in primary-sources/cat_im_event_types.csv: EQUITY_ORDER, EQUITY_QUOTE, EQUITY_EXECUTION, EQUITY_ALLOCATION, SIMPLE_OPTION, SIMPLE_OPTION_QUOTE, SIMPLE_OPTION_EXECUTION, SIMPLE_OPTION_ALLOCATION, MULTILEG_OPTION, MULTILEG_OPTION_QUOTE',
  lifecycle_stage STRING COMMENT 'PRE_TRADE, ORDER, EXECUTION, POST_TRADE',
- phase STRING COMMENT 'CAT phase: 2a, 2b, 2c, 2d, 2e',
+ phase STRING COMMENT 'Lifecycle phase as in primary-sources/cat_im_event_types.csv: ORDER, CHILD_ORDER, ROUTING, INTERNAL_ROUTE, MODIFICATION, QUOTE, EXECUTION, FULFILLMENT, POST_TRADE, LIFECYCLE',
  effective_start_date DATE NOT NULL COMMENT 'Effective start date (SCD2)',
  effective_end_date DATE NOT NULL DEFAULT DATE'9999-12-31' COMMENT 'Effective end date (SCD2)',
  is_active BOOLEAN NOT NULL COMMENT 'Active flag',
  source_authority STRING NOT NULL DEFAULT 'FINRA_CAT' COMMENT 'Authority publishing this code',
- source_version STRING COMMENT 'Version of source specification (e.g. v4.1.0r9)',
+ source_version STRING COMMENT 'Version of source specification (e.g. v4.1.0r15)',
  last_updated_date DATE COMMENT 'Last update from source',
  record_source STRING NOT NULL COMMENT 'Source system lineage identifier',
  load_date TIMESTAMP NOT NULL DEFAULT current_timestamp COMMENT 'Load date into this table',
@@ -63,7 +63,7 @@ STORED AS PARQUET
 COMMENT 'FINRA CAT 99-event taxonomy (CAT IM v4.1.0r15) reference - all CAT event codes - source of truth: primary-sources/cat_im_event_types.csv (MEIR, MOIR, MENO, MONO, MEOA, MEOC, MEOT (Trade) and MEOTS (Trade Supplement), MEOTS, MEOF, MEQR, MEQS, MEPA, MEAA, MOOT, Section 5.2 multi-leg events, etc.); enforces cat_event_type enum in order_event, execution, allocation, quote_event, order_request'
 PARTITIONED BY (effective_start_date)
 TBLPROPERTIES (
- 'description' = 'CAT event type reference - 50 events',
+ 'description' = 'CAT event type reference - 99 events',
  'parquet.compression' = 'ZSTD',
  'subject_area' = 'reference',
  'source_lineage' = ' section Reference Tables - ref_cat_event_type'

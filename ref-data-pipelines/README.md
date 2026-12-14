@@ -27,9 +27,10 @@ ref-data-pipelines/
 │ ├── pipeline_config.json DLT pipeline definitions
 │ ├── source_registry.json Per-table source authority + refresh cadence
 │ └── validation_rules.json Per-table DQ thresholds
-├── ingestion/ 6 DLT pipelines grouped by source authority
+├── ingestion/ 7 DLT pipelines grouped by source authority
 │ ├── dlt_ref_iso_codes.py ISO 3166, 4217, 10383, 10962, 20275
-│ ├── dlt_ref_cat_taxonomy.py FINRA CAT Tech Specs v4.1.0r9 (50 events)
+│ ├── dlt_ref_cat_taxonomy.py FINRA CAT IM Tech Specs v4.1.0r15 (99 events)
+│ ├── dlt_ref_cais_taxonomy.py FINRA CAIS Tech Specs v2.2.0r4 enumerations
 │ ├── dlt_ref_fix_enums.py FIX tags 21, 40, 59
 │ ├── dlt_ref_isda_conventions.py ISDA 2006/2021 day-count
 │ ├── dlt_ref_industry.py CSDs, regulators, rating scales, tax
@@ -45,7 +46,7 @@ ref-data-pipelines/
 
 | Table | Rows | Source Authority | Cadence | Pipeline |
 |---|---:|---|---|---|
-| `ref_cat_event_type` | 50 | FINRA CAT Tech Specs v4.1.0r9 | Per-release | `dlt_ref_cat_taxonomy.py` |
+| `ref_cat_event_type` | 99 | FINRA CAT IM Tech Specs v4.1.0r15 | Per-release | `dlt_ref_cat_taxonomy.py` |
 | `ref_mic` | ~3,000 | ISO 10383 | Monthly (1st business day) | `dlt_ref_iso_codes.py` |
 | `ref_country` | ~250 | ISO 3166-1 | Quarterly | `dlt_ref_iso_codes.py` |
 | `ref_currency` | ~180 | ISO 4217 | Quarterly | `dlt_ref_iso_codes.py` |
@@ -100,6 +101,10 @@ Per-table rules (from `configs/validation_rules.json`):
 - `ref_cat_event_type.cat_event_type_code` - matches `^[A-Z]{3,10}$`
 - `ref_credit_rating_scale.rating_agency` - `IN ('SP','MOODYS','FITCH','DBRS','JCR','R_AND_I','SCOPE','KROLL')`
 
+`dlt_ref_cais_taxonomy.py` also loads `ref_cais_enumeration` (53 rows, FINRA CAIS
+Tech Specs v2.2.0r4, from `primary-sources/cais_enumerations.csv`). It is not one
+of the 16 tables above and has no DDL in `ddl/`.
+
 ## Orchestration
 
 Two Databricks DLT pipelines defined in `configs/pipeline_config.json`:
@@ -107,7 +112,7 @@ Two Databricks DLT pipelines defined in `configs/pipeline_config.json`:
 | Pipeline | Schedule | Purpose |
 |---|---|---|
 | `ref_ingest_monthly` | Cron `0 0 6 1 * ?` (1st of month, 06:00 ET) | ISO refresh + GLEIF |
-| `ref_ingest_adhoc` | Manual trigger | CAT/FIX/ISDA version releases, rating-agency refresh |
+| `ref_ingest_adhoc` | Manual trigger | CAT/CAIS/FIX/ISDA version releases, rating-agency refresh |
 
 All pipelines target `gold` database (same as dims/facts) to keep ref
 tables visible to downstream joins without cross-catalog overhead.

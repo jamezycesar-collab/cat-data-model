@@ -31,7 +31,8 @@ SOURCE_CSV = "primary-sources/cat_im_event_types.csv"
 
 
 def _load_rows():
-    csv_path = Path(__file__).resolve().parents[1] / SOURCE_CSV
+    # parents[2] is the repo root: ingestion/ -> ref-data-pipelines/ -> root.
+    csv_path = Path(__file__).resolve().parents[2] / SOURCE_CSV
     if not csv_path.exists():
         raise FileNotFoundError(
             f"Required source file not found: {csv_path}. "
