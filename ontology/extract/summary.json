@@ -91,9 +91,9 @@
     "constraint_comments_without_an_owner": []
   },
   "enumerations": {
-    "check_constrained_columns": 33,
-    "check_values": 249,
-    "check_constrained_columns_on_transactional_entities": 1,
+    "check_constrained_columns": 32,
+    "check_values": 245,
+    "check_constrained_columns_on_transactional_entities": 0,
     "reference_entities": [
       "ref_cat_event_type",
       "ref_cfi_category",

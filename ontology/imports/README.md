@@ -19,14 +19,15 @@ fails if a file differs from it.
 | `external/www.omg.org/spec/Commons/` | OMG Commons Ontology Library modules that FIBO imports | 21 |
 | `external/www.omg.org/spec/LCC/` | OMG Languages, Countries and Codes modules that FIBO imports | 8 |
 | `external/www.omg.org/spec/MVF/` | OMG Multiple Vocabulary Facility | 1 |
-| `manifest.json` | Generated index: ontology IRI, version IRI, path, SHA-256, triple count, imports | 186 entries |
+| `external/www.w3.org/2009/08/skos-reference/` | W3C SKOS, OWL 1 DL sub-set; imported by the CAT taxonomy module | 1 |
+| `manifest.json` | Generated index: ontology IRI, version IRI, path, SHA-256, triple count, imports | 187 entries |
 
-The set is closed: every `owl:imports` in any of the 186 ontologies resolves to
+The set is closed: every `owl:imports` in any of the 187 ontologies resolves to
 another file in this directory.
 
 ## Provenance
 
-Retrieved 2026-11-28.
+Retrieved 2026-11-28, except where a row says otherwise.
 
 | Source | Release | Retrieved from | Licence |
 |--------|---------|----------------|---------|
@@ -34,10 +35,17 @@ Retrieved 2026-11-28.
 | OMG Commons | Version IRIs dated 20221101, 20230801, 20240801, 20250801 (per file, see `manifest.json`) | each ontology's own IRI under `https://www.omg.org/spec/Commons/` | MIT |
 | OMG LCC | Version IRIs dated 20211101 | each ontology's own IRI under `https://www.omg.org/spec/LCC/` | MIT |
 | OMG MVF | Version IRI dated 20251101 | `https://www.omg.org/spec/MVF/MultipleVocabularyFacility/` | MIT |
+| W3C SKOS, OWL 1 DL sub-set | Version IRI `http://www.w3.org/TR/skos-reference/skos-owl1-dl.rdf` (SKOS Reference, 18 August 2009); retrieved 2026-12-14 | `https://www.w3.org/2009/08/skos-reference/skos-owl1-dl.rdf` (SHA-256 `6c40895054df0c6584833effc801e1cddc57a04347b617a38efa590ca78a1733`) | W3C Document License |
 
-The licence and copyright holders are stated inside every file (`dcterms:license`
-and `cmns-av:copyright`); those statements are redistributed unmodified. See
-`THIRD_PARTY_LICENSES.md` at the repository root.
+For FIBO and the OMG libraries, the licence and copyright holders are stated inside
+every file (`dcterms:license` and `cmns-av:copyright`); those statements are
+redistributed unmodified. The SKOS file carries no licence statement; its terms and
+copyright notice are recorded in `NOTICE` and `THIRD_PARTY_LICENSES.md` at the
+repository root.
+
+SKOS is vendored as W3C's OWL 1 DL sub-set, not the full schema. The full schema
+(`skos.rdf`) is outside the OWL 2 DL profile: it uses `rdf:List` as a class and
+annotation properties it does not declare. The sub-set is inside the profile.
 
 Only the production release is vendored. FIBO's development release (which adds
 provisional and informative ontologies) is not.
@@ -99,7 +107,10 @@ read it unchanged.
    `https://spec.edmcouncil.org/fibo/ontology/master/<release>/`, extract its
    `fibo/ontology/master/<release>/` folder to `fibo/<release>/`, and delete the
    previous release folder.
-2. Remove `external/` so the OMG modules are re-fetched at their current versions.
+2. Remove `external/www.omg.org/` so the OMG modules are re-fetched at their current
+   versions. Leave `external/www.w3.org/`: the SKOS file was added by hand, because
+   its ontology IRI is an `http:` address and `fetch-missing` only follows `https:`.
+   To refresh it, download the URL in the table above and compare the checksum.
 3. Fetch whatever FIBO imports that is not in the archive, and rebuild the manifest:
 
    ```bash

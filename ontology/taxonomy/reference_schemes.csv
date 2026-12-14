@@ -1,0 +1,17 @@
+entity,values,vendored_ontology,value_classes,note
+ref_cat_event_type,primary_source,,,Values come from primary-sources/cat_im_event_types.csv.
+ref_country,vendored_ontology,https://www.omg.org/spec/LCC/Countries/ISO3166-1-CountryCodes/,https://www.omg.org/spec/LCC/Countries/CountryRepresentation/Alpha2Code,ISO 3166-1. The pipeline loads the codes at run time; the repository holds no copy of its own.
+ref_currency,vendored_ontology,https://spec.edmcouncil.org/fibo/ontology/FND/Accounting/ISO4217-CurrencyCodes/,https://spec.edmcouncil.org/fibo/ontology/FND/Accounting/CurrencyAmount/CurrencyIdentifier,ISO 4217. The pipeline loads the codes at run time; the repository holds no copy of its own.
+ref_mic,vendored_ontology,https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/MarketsIndividuals/,https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/Markets/OperatingLevelMarketIdentifier https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/Markets/MarketSegmentLevelMarketIdentifier,ISO 10383. The pipeline loads the codes at run time; the repository holds no copy of its own.
+ref_cfi_category,not_pinned,,,ISO 10962. No copy of the code list is in the repository; FIBO vendors the equity part only.
+ref_entity_legal_form,not_pinned,,,ISO 20275. No copy of the code list is in the repository.
+ref_credit_rating_scale,not_pinned,,,The pipeline reads a file that is not in the repository.
+ref_regulator,not_pinned,,,The pipeline reads a file that is not in the repository.
+ref_settlement_venue,not_pinned,,,The pipeline reads a file that is not in the repository.
+ref_tax_jurisdiction,not_pinned,,,The pipeline reads a file that is not in the repository.
+ref_day_count,not_pinned,,,Rows are typed into ref-data-pipelines/ingestion/dlt_ref_isda_conventions.py with no pinned source.
+ref_handling_instruction,not_pinned,,,FIX tag 21. Rows are typed into ref-data-pipelines/ingestion/dlt_ref_fix_enums.py with no pinned source.
+ref_order_type,not_pinned,,,FIX tag 40. Rows are typed into ref-data-pipelines/ingestion/dlt_ref_fix_enums.py with no pinned source.
+ref_time_in_force,not_pinned,,,FIX tag 59. Rows are typed into ref-data-pipelines/ingestion/dlt_ref_fix_enums.py with no pinned source.
+ref_instrument_type,not_pinned,,,Internal taxonomy. Rows are typed into ref-data-pipelines/ingestion/dlt_ref_firm_taxonomy.py with no pinned source.
+ref_party_role,not_pinned,,,Internal taxonomy. Rows are typed into ref-data-pipelines/ingestion/dlt_ref_firm_taxonomy.py with no pinned source.

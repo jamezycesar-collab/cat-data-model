@@ -17,6 +17,10 @@ RewriteEngine on
 RewriteCond %{HTTP_ACCEPT} text/turtle
 RewriteRule ^$ https://jamezycesar-collab.github.io/cat-data-model/ontology/cat-core.ttl [R=303,L]
 
+# Code lists: the taxonomy module, and every scheme, concept and collection in it
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^(taxonomy|code|collection)(/.*)?$ https://jamezycesar-collab.github.io/cat-data-model/ontology/cat-taxonomy.ttl [R=303,L]
+
 # Shapes
 RewriteRule ^shapes/?$ https://jamezycesar-collab.github.io/cat-data-model/shapes/cat-core-shapes.ttl [R=303,L]
 

@@ -1,0 +1,215 @@
+"""
+Tests for scripts/build_taxonomy.py (the P2 taxonomy generator).
+
+They read the generated SKOS module back with rdflib and check it against the
+sources it was built from: the pinned CAT and CAIS code lists, the CHECK
+constraints in the extract, and the hand-written reference-scheme table.
+
+Run: python3 scripts/test_build_taxonomy.py
+"""
+import collections
+import csv
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import build_taxonomy as bt  # noqa: E402
+import vendor_imports  # noqa: E402
+
+REPO = Path(__file__).resolve().parents[1]
+SKOS = "http://www.w3.org/2004/02/skos/core#"
+_cache = {}
+
+
+def _graph():
+    if "g" not in _cache:
+        import rdflib
+        g = rdflib.Graph()
+        g.parse(REPO / bt.TTL, format="turtle")
+        _cache["g"] = g
+    return _cache["g"]
+
+
+def _skos(name):
+    from rdflib import URIRef
+    return URIRef(SKOS + name)
+
+
+def _concepts_of(scheme_id):
+    from rdflib import URIRef
+    g, scheme = _graph(), URIRef(bt.CODE + scheme_id)
+    return {str(next(g.objects(c, _skos("notation")))): c for c in g.subjects(_skos("inScheme"), scheme)}
+
+
+def _rows(rel):
+    return list(csv.DictReader(open(REPO / rel, encoding="utf-8", newline="")))
+
+
+def test_committed_taxonomy_is_current():
+    problems, rendered = bt.render()
+    assert problems == [], problems
+    for rel, content in rendered.items():
+        path = REPO / rel
+        assert path.exists(), f"{rel} is missing; run python3 scripts/build_taxonomy.py"
+        assert path.read_text(encoding="utf-8") == content, f"{rel} is stale; run python3 scripts/build_taxonomy.py"
+
+
+def test_module_header_imports_only_skos():
+    from rdflib import OWL, RDF, URIRef
+    g, module = _graph(), URIRef(bt.MODULE)
+    assert (module, RDF.type, OWL.Ontology) in g
+    assert [str(o) for o in g.objects(module, OWL.versionIRI)] == [bt.VERSION]
+    assert [str(o) for o in g.objects(module, OWL.imports)] == [bt.SKOS_IRI]
+    manifest = vendor_imports.load_manifest(str(REPO / "ontology" / "imports"))
+    assert vendor_imports.norm(bt.SKOS_IRI) in vendor_imports.lookup_table(manifest), "SKOS must be vendored"
+
+
+def test_cat_event_types_are_exactly_the_pinned_codes_in_their_own_case():
+    events = _rows(bt.EVENTS)
+    concepts = _concepts_of("cat_event_type")
+    assert sorted(concepts) == sorted(e["message_type"] for e in events)
+    pins = json.loads((REPO / bt.SPEC_PINS).read_text())
+    assert len(concepts) == pins["cat_im_spec"]["expected_event_count"]
+    g = _graph()
+    for e in events:
+        node = concepts[e["message_type"]]
+        # CAT event codes are case-sensitive: the IRI and the notation carry the code unchanged.
+        assert str(node) == bt.CODE + "cat_event_type/" + e["message_type"], node
+        assert str(next(g.objects(node, _skos("prefLabel")))) == e["event_name"]
+        assert str(next(g.objects(node, _skos("definition")))) == e["description"]
+    assert "MENO" in concepts and "meno" not in concepts
+
+
+def test_cais_schemes_match_the_pinned_enumerations():
+    by_field = collections.defaultdict(set)
+    for row in _rows(bt.CAIS):
+        by_field[row["enum_field"]].add(row["enum_value"])
+    for field, values in by_field.items():
+        assert set(_concepts_of("cais_" + field)) == values, field
+    # A value with a slash keeps its notation and is escaped in the IRI.
+    node = _concepts_of("cais_accountType")["DVP/RVP"]
+    assert str(node) == bt.CODE + "cais_accountType/DVP%2FRVP", node
+
+
+def test_every_concept_has_one_notation_label_and_scheme():
+    from rdflib import RDF
+    g = _graph()
+    concepts = set(g.subjects(RDF.type, _skos("Concept")))
+    assert concepts, "no concepts"
+    seen = collections.Counter()
+    for c in concepts:
+        for prop in ("notation", "prefLabel", "inScheme", "topConceptOf"):
+            assert len(list(g.objects(c, _skos(prop)))) == 1, (c, prop)
+        scheme, notation = next(g.objects(c, _skos("inScheme"))), str(next(g.objects(c, _skos("notation"))))
+        assert (scheme, RDF.type, _skos("ConceptScheme")) in g, c
+        assert str(c) == str(scheme) + "/" + bt.local(notation), c
+        seen[(scheme, notation)] += 1
+    assert max(seen.values()) == 1, "a notation is repeated within a scheme"
+
+
+def test_scheme_status_decides_whether_values_are_modelled():
+    from rdflib import URIRef
+    g = _graph()
+    rows = _rows("ontology/taxonomy/schemes.csv")
+    assert {r["values_status"] for r in rows} <= set(bt.STATUSES)
+    manifest = vendor_imports.lookup_table(vendor_imports.load_manifest(str(REPO / "ontology" / "imports")))
+    for r in rows:
+        scheme = URIRef(r["iri"])
+        count = len(set(g.subjects(_skos("inScheme"), scheme)))
+        assert count == int(r["concepts"]), r["scheme"]
+        if r["values_status"] in ("vendored_ontology", "not_pinned"):
+            assert count == 0, f"{r['scheme']}: values without a pinned source must not be modelled"
+        else:
+            assert count > 0, r["scheme"]
+        held = [str(o) for o in g.objects(scheme, URIRef(bt.BASE + "valuesHeldIn"))]
+        if r["values_status"] == "vendored_ontology":
+            assert held == [r["values_held_in"]] and vendor_imports.norm(held[0]) in manifest, r["scheme"]
+            assert int(r["individuals_in_vendored_file"]) > 0 and (REPO / r["vendored_file"]).exists(), r
+        else:
+            assert held == [], r["scheme"]
+
+
+def test_every_reference_entity_has_exactly_one_scheme():
+    reference = sorted(e["entity"] for e in _rows(bt.ENTITIES) if e["entity"].startswith("ref_"))
+    schemes = _rows("ontology/taxonomy/schemes.csv")
+    assert sorted(r["reference_entity"] for r in schemes if r["reference_entity"]) == reference
+
+
+def test_cat_events_are_grouped_once_by_category_and_once_by_phase():
+    from rdflib import URIRef
+    g = _graph()
+    events = _rows(bt.EVENTS)
+    for column, kind in (("category", "cat_event_category"), ("phase", "cat_event_phase")):
+        membership = collections.Counter()
+        for value in {e[column] for e in events}:
+            collection = URIRef(f"{bt.COLLECTION}{kind}/{bt.local(value)}")
+            members = {str(m).rsplit("/", 1)[-1] for m in g.objects(collection, _skos("member"))}
+            assert members == {e["message_type"] for e in events if e[column] == value}, (column, value)
+            membership.update(members)
+        assert set(membership.values()) == {1} and len(membership) == len(events), column
+
+
+def test_allowed_values_collections_match_the_check_constraints():
+    from rdflib import RDF, URIRef
+    g = _graph()
+    allowed = collections.defaultdict(set)
+    for row in _rows(bt.ENUMERATIONS):
+        allowed[(row["table"], row["column"])].add(row["value"])
+    collections_ = [c for c in g.subjects(RDF.type, _skos("Collection")) if "/allowed_values/" in str(c)]
+    assert len(collections_) == len(allowed)
+    for (table, column), values in allowed.items():
+        collection = URIRef(f"{bt.COLLECTION}allowed_values/{bt.local(table + '.' + column)}")
+        members = list(g.objects(collection, _skos("member")))
+        assert {str(next(g.objects(m, _skos("notation")))) for m in members} == values, (table, column)
+        assert len({next(g.objects(m, _skos("inScheme"))) for m in members}) == 1, "one column draws on one scheme"
+
+
+def test_a_check_described_only_in_a_comment_gets_no_scheme():
+    # risk_framework's list is written in a column comment, not declared as a constraint.
+    assert "risk_framework" not in {r["scheme"] for r in _rows("ontology/taxonomy/schemes.csv")}
+
+
+def test_escaping_helpers():
+    assert bt.local("DVP/RVP") == "DVP%2FRVP" and bt.local("MENO") == "MENO" and bt.local("a.b_c-d") == "a.b_c-d"
+    assert bt.lit('say "hi"\\now', "en") == '"say \\"hi\\"\\\\now"@en'
+    assert bt.lit("line one\nline two") == '"line one\\nline two"'
+
+
+def test_reference_scheme_table_is_checked():
+    real = bt.read_csv
+
+    def with_config(change):
+        def fake(rel):
+            rows = real(rel)
+            return change(rows) if rel == bt.CONFIG else rows
+        bt.read_csv = fake
+        try:
+            return bt.build()[0]
+        finally:
+            bt.read_csv = real
+
+    problems = with_config(lambda rows: rows[1:])
+    assert any("ref_cat_event_type is not listed" in p for p in problems), problems
+    problems = with_config(lambda rows: rows + [dict(rows[-1], entity="ref_made_up")])
+    assert any("ref_made_up is not a reference entity in the DDL" in p for p in problems), problems
+    problems = with_config(lambda rows: [dict(r, values="guessed") if r["entity"] == "ref_regulator" else r for r in rows])
+    assert any("ref_regulator: values 'guessed' is not one of" in p for p in problems), problems
+    problems = with_config(lambda rows: [dict(r, vendored_ontology="https://example.org/not-vendored/")
+                                         if r["entity"] == "ref_country" else r for r in rows])
+    assert any("ref_country" in p and "is not a vendored ontology" in p for p in problems), problems
+
+
+if __name__ == "__main__":
+    tests = [v for k, v in globals().items() if k.startswith("test_") and callable(v)]
+    failed = 0
+    for t in tests:
+        try:
+            t()
+            print(f"  PASS  {t.__name__}")
+        except AssertionError as e:
+            failed += 1
+            print(f"  FAIL  {t.__name__}: {e}")
+    print()
+    print(f"{len(tests) - failed}/{len(tests)} tests passed")
+    sys.exit(1 if failed else 0)

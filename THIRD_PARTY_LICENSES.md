@@ -28,8 +28,8 @@ Inclusion here is an acknowledgement of contribution and does not imply endorsem
 | Platform and tooling | 4 |
 | Data modeling methodologies | 4 |
 | Public regulatory frameworks | 5 |
-| Redistributed ontologies | 4 |
-| **Total distinct attributions** | **28** |
+| Redistributed ontologies | 5 |
+| **Total distinct attributions** | **29** |
 
 ---
 
@@ -229,7 +229,7 @@ No platform source is redistributed by this repository. The following are noted 
 
 Unlike everything above, the works in this section **are redistributed** inside this repository, unmodified, under `ontology/imports/`. They are vendored so the ontology validator can reason over imported axioms without network access. Every file carries its own licence and copyright statement (`dcterms:license`, `cmns-av:copyright`), which is redistributed intact. `ontology/imports/README.md` records the source URL, release and archive checksum; `ontology/imports/manifest.json` records a SHA-256 per file.
 
-All four are licensed under the MIT License (https://opensource.org/licenses/MIT), which is compatible with redistribution inside an Apache-2.0 work provided the copyright and permission notices are retained.
+FIBO and the three OMG libraries (6.1 to 6.4) are licensed under the MIT License (https://opensource.org/licenses/MIT), which is compatible with redistribution inside an Apache-2.0 work provided the copyright and permission notices are retained. SKOS (6.5) is redistributed under the W3C Document License, which permits copying and distributing the document unmodified with a link to the original and its copyright notice; it does not permit modified copies, so the file must stay exactly as W3C serves it.
 
 ### 6.1 Financial Industry Business Ontology (FIBO)
 
@@ -264,6 +264,16 @@ All four are licensed under the MIT License (https://opensource.org/licenses/MIT
 - **License**: MIT
 - **Location**: `ontology/imports/external/www.omg.org/spec/MVF/`
 
+### 6.5 SKOS Simple Knowledge Organization System (W3C)
+
+- **Copyright holder**: World Wide Web Consortium. Notice in the SKOS Reference: "Copyright © 2009 W3C® (MIT, ERCIM, Keio), All Rights Reserved. W3C liability, trademark and document use rules apply."
+- **Work**: SKOS RDF Schema - OWL 1 DL Sub-set, an informative appendix of the SKOS Reference (W3C Recommendation, 18 August 2009). One file.
+- **Original document**: https://www.w3.org/TR/skos-reference/
+- **Source**: https://www.w3.org/2009/08/skos-reference/skos-owl1-dl.rdf
+- **License**: W3C Document License, https://www.w3.org/copyright/document-license-2023/ (read 2026-12-14). The file itself carries no licence statement.
+- **Location**: `ontology/imports/external/www.w3.org/2009/08/skos-reference/`
+- **Note**: the full SKOS schema (`skos.rdf`) is outside the OWL 2 DL profile; this sub-set is inside it, which is why it is the one vendored.
+
 ---
 
 ## 7. Status Summary
@@ -293,5 +303,6 @@ All four are licensed under the MIT License (https://opensource.org/licenses/MIT
 | OMG Commons | **Yes**, unmodified, `ontology/imports/external/` | MIT; notices retained in each file |
 | OMG LCC | **Yes**, unmodified, `ontology/imports/external/` | MIT; notices retained in each file |
 | OMG MVF | **Yes**, unmodified, `ontology/imports/external/` | MIT; notices retained in each file |
+| W3C SKOS (OWL 1 DL sub-set) | **Yes**, unmodified, `ontology/imports/external/` | W3C Document License; link and copyright notice in `NOTICE` and section 6.5 |
 
 Implementers assume responsibility for verifying that their use of this repository complies with the then-current terms of each third-party copyright holder.

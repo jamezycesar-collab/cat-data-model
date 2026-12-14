@@ -72,6 +72,12 @@ jobs:
       - name: Fail if the P0 extract is stale
         run: python scripts/extract_model.py --check
 
+      - name: P2 taxonomy self-tests
+        run: python scripts/test_build_taxonomy.py
+
+      - name: Fail if the P2 taxonomy files are stale
+        run: python scripts/build_taxonomy.py --check
+
       - name: P1 alignment self-tests
         run: python scripts/test_align_concepts.py
 
