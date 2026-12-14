@@ -20,5 +20,10 @@ __pycache__/
 # Node
 node_modules/
 
+# Local push and cleanup scripts (per-tier PR helpers; not part of the repo)
+push_*.sh
+push.sh
+cleanup_stale_branches.sh
+
 # Pinned external tools downloaded by scripts/fetch_tools.py
 .tools/

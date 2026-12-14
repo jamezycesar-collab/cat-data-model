@@ -8,7 +8,7 @@ The v2.0.0 push of `cat-pretrade-data-model` shipped a reference table that clai
 - The shipped reference table contained **49** rows, of which:
   - **25 codes are real** and appear in the spec
   - **24 codes are fabricated** and appear nowhere in any version of the spec
-- The shipped model has **0 of 25** multi-leg event codes — the entire family is absent.
+- The shipped model has **0 of 25** multi-leg event codes; the entire family is absent.
 - Effective coverage of the real spec: **25.3%**.
 
 This document traces the failure modes, identifies the systemic conditions that allowed them, and pins the controls that prevent recurrence.
@@ -38,7 +38,7 @@ This document traces the failure modes, identifies the systemic conditions that 
 | `MORE` | "Options Route Event" | Not in spec. Option route is `MOOR`. |
 | `MORR` | "Options Route Rejected" | Not in spec. |
 
-In one case (`MEQS`) the code is real but the description we attached to it ("Quote Sent in response to RFQ") is wrong — in the spec it is "Quote Status," reported when a quote's status changes (Section 4.10.8).
+In one case (`MEQS`) the code is real but the description we attached to it ("Quote Sent in response to RFQ") is wrong; in the spec it is "Quote Status," reported when a quote's status changes (Section 4.10.8).
 
 ## The five failure modes
 
@@ -66,7 +66,7 @@ The wiki then cited those audit files as authoritative ("authoritative per-event
 
 ### 4. Hedge-tag camouflage
 
-Several places in the wiki and reference data carried `[VERIFIED]` or `[INFERRED]` tags. These signal "I checked this" but were applied without an underlying check. The presence of the tag made the claim look harder than it was, which is worse than no tag at all — readers (including the next AI run) treat it as already-verified.
+Several places in the wiki and reference data carried `[VERIFIED]` or `[INFERRED]` tags. These signal "I checked this" but were applied without an underlying check. The presence of the tag made the claim look harder than it was, which is worse than no tag at all; readers (including the next AI run) treat it as already-verified.
 
 ### 5. Mixing two specs
 
@@ -151,9 +151,9 @@ A Tier 1 cleanup pass on April 29, 2026 revealed a sixth failure mode beyond the
 
 Many of the DLT pipeline files in `dlt-pipelines/` and `ref-data-pipelines/ingestion/` are **syntactically invalid Python**. Examples from `HEAD`:
 
-- `dlt-pipelines/dim_pipelines/dlt_dim_trader.py:23` — `def v_trader_cdc:` (missing parentheses; Python parser rejects this)
-- `dlt-pipelines/fact_pipelines/dlt_fact_cat_quotes.py:24` — `def v_quotes_curated:` (same)
-- `dlt-pipelines/dim_pipelines/dlt_dim_event_type.py` (now rewritten) — `def dim_event_type:` and bare `from F.lit("4.3")` chains that don't compile
+- `dlt-pipelines/dim_pipelines/dlt_dim_trader.py:23`: `def v_trader_cdc:` (missing parentheses; Python parser rejects this)
+- `dlt-pipelines/fact_pipelines/dlt_fact_cat_quotes.py:24`: `def v_quotes_curated:` (same)
+- `dlt-pipelines/dim_pipelines/dlt_dim_event_type.py` (now rewritten): `def dim_event_type:` and bare `from F.lit("4.3")` chains that don't compile
 
 These files cannot run on Databricks DLT or any Python interpreter. They look like Databricks DLT notebooks because they use `@dlt.table`, `@dlt.view`, `spark.readStream.table()`, etc., but the syntax does not parse. The `lambda` keyword for `apply_changes` callbacks is missing, function definitions lack parentheses, and import statements are malformed.
 

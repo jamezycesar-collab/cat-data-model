@@ -79,7 +79,7 @@ For those, manual review by someone who has read the relevant spec sections is r
 
 ## When the validator is wrong
 
-If the validator flags a real spec code as fabricated, that is a bug in the validator (most likely a regex issue) — fix the validator. If it flags a known-noise code (an exchange identifier that happens to start with `ME`), add it to `ignored_codes` in `spec_pins.json` with a comment explaining why.
+If the validator flags a real spec code as fabricated, that is a bug in the validator (most likely a regex issue); fix the validator. If it flags a known-noise code (an exchange identifier that happens to start with `ME`), add it to `ignored_codes` in `spec_pins.json` with a comment explaining why.
 
 Do not silence warnings without a paper trail.
 

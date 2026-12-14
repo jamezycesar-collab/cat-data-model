@@ -58,7 +58,7 @@ If any precondition fails, the submission is rejected and the flow does not star
    1. Insert into `hub_cais_fdid` if the SHA-256 of `(catReporterCRD, firmDesignatedID)` is new.
    2. Insert into `sat_cais_fdid_state` with all the FDID attributes from the submission. `load_dts = submission.load_dts`, `load_end_dts = NULL` (current).
    3. For each `addressList[]` entry, insert into `sat_cais_fdid_address` keyed on `(cais_fdid_hk, addr_type)`.
-   4. For each `fdidCustomerList[]` entry, ensure the Customer exists in `hub_cais_customer` (it must — a Customer Record with the matching `customerRecordID` must be in the same file or a prior accepted submission per Section 5.1.3.1 rule 1).
+   4. For each `fdidCustomerList[]` entry, ensure the Customer exists in `hub_cais_customer` (it must; a Customer Record with the matching `customerRecordID` must be in the same file or a prior accepted submission per Section 5.1.3.1 rule 1).
    5. Insert into `link_cais_fdid_customer` with `customer_role`, `role_start_date = submission.eventTimestamp` (or the explicit `roleStartDate` if provided), `role_end_date = NULL`.
    6. For each `largeTraderList[]` entry, insert into `hub_cais_large_trader` if new, then `link_cais_fdid_large_trader` with `ltid_effective_date` and `ltid_end_date = NULL`.
 3. After all FDIDs are processed, snapshot to `fact_cais_fdid` with `as_of_date = submission.file_generation_date`.
@@ -143,7 +143,7 @@ If any precondition fails, the submission is rejected and the flow does not star
    - Present in the current submission file (Section 5.1.3.1 rule 15)
 2. Validate the replacing FDID exists or is in the file. If not, reject the submission and write `fact_cais_inconsistency` with `inconsistency_code = 'REPLACING_FDID_NOT_FOUND'`.
 3. End the original FDID per Flow 3, with `fdid_end_reason = 'REPLACED'`.
-4. Insert a `link_cais_replacement` row (or, if no such link table is needed for traceability, store the `replaced_by_fdid` value on the closed `sat_cais_fdid_state` row — currently the satellite carries this column).
+4. Insert a `link_cais_replacement` row (or, if no such link table is needed for traceability, store the `replaced_by_fdid` value on the closed `sat_cais_fdid_state` row; currently the satellite carries this column).
 5. The replacing FDID's flow is independent: if it's new, run Flow 1; if it's already active, run Flow 2.
 
 **Cascading associations**: All Customer and LTID associations on the original FDID are ended (Flow 3 cascade rules). Reporters are responsible for re-establishing the same associations on the replacing FDID via a NEW or UPDATE submission of that FDID.
@@ -233,7 +233,7 @@ If any precondition fails, the submission is rejected and the flow does not star
 
 **Sequence**:
 
-1. The submission references the prior `errorROEID` from the CAT feedback file. The error tracking lives in an `errors` table (not yet in the model — see Backlog below).
+1. The submission references the prior `errorROEID` from the CAT feedback file. The error tracking lives in an `errors` table (not yet in the model; see Backlog below).
 2. `link_cais_submission.submission_action = 'REPAIR'`.
 3. Otherwise identical to Flow 2.
 
@@ -266,7 +266,7 @@ If any precondition fails, the submission is rejected and the flow does not star
 3. Reporter submits a corrective `UPDATE` or `FIRM_CORRECTION` (Flow 2 or 7) that resolves the inconsistency.
 4. CAT's next inconsistency-feedback file omits the resolved inconsistency. The reconciliation job updates `fact_cais_inconsistency` with `resolved_dts = current_date()` and `resolution_submission_sk = the corrective submission's sk`.
 
-**Open inconsistencies past the deadline (Section 6.4.3)** result in escalation to the firm's compliance team. The model supports this via a view `vw_cais_overdue_inconsistencies` (not yet built — see Backlog).
+**Open inconsistencies past the deadline (Section 6.4.3)** result in escalation to the firm's compliance team. The model supports this via a view `vw_cais_overdue_inconsistencies` (not yet built; see Backlog).
 
 ---
 
@@ -287,7 +287,7 @@ If any precondition fails, the submission is rejected and the flow does not star
 1. The Transformed Identifiers File contains the new TID for an existing `customerRecordID`. The CAIS Data File for the same submission contains the Customer Record with `correctingCustomerRecordID` populated pointing to the prior Customer Record (Section 3.2 rule on replacement linkage).
 2. `link_cais_submission.submission_action = 'REPLACEMENT'`.
 3. The prior Customer Record's `sat_cais_customer_state` current row is closed.
-4. A new Customer Record is created with the new TID (in the paired TID file, not in any of the in-scope tables here — TID values are intentionally segregated for PII reasons).
+4. A new Customer Record is created with the new TID (in the paired TID file, not in any of the in-scope tables here; TID values are intentionally segregated for PII reasons).
 5. `link_cais_fdid_customer` rows referencing the prior `customerRecordID` are NOT auto-migrated. The reporter must explicitly resubmit the FDID Records that reference the Customer with the new `customerRecordID` per Section 3.2's caution about implicit-end behaviour.
 
 ---
