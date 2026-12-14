@@ -9,6 +9,9 @@ File inventory for the expanded CAT data model. Organized by directory.
 - `NOTICE` - third-party attribution notices
 - `THIRD_PARTY_LICENSES.md` - external-source attribution
 - `MANIFEST.md` - this file
+- `CLAUDE.md` - guidance for Claude Code sessions working in this repo
+- `README_SETUP.md` - setup notes for the ontology tooling (push gate, validator, vendored imports, reasoners)
+- `requirements-ontology.txt` - pinned Python dependencies for the ontology scripts
 - `.gitignore`
 
 ## ddl/
@@ -56,7 +59,7 @@ Split-by-subject-area DDL (easier to review) lives under:
 - `README.md`
 - `config/pipeline_config.json`
 - `dim_pipelines/` - 8 dimension pipelines
-- `fact_pipelines/` - 4 fact pipelines
+- `fact_pipelines/` - 10 fact pipelines (CAT equity, option, multi-leg, CAIS) plus one deprecated marker file
 - `tests/` - SCD2 invariants, fact quality gates, referential-integrity checks
 
 ## ref-data-pipelines/ - reference-data ingestion
@@ -65,7 +68,8 @@ Split-by-subject-area DDL (easier to review) lives under:
 - `configs/pipeline_config.json`
 - `configs/source_registry.json`
 - `configs/validation_rules.json`
-- `ingestion/dlt_ref_cat_taxonomy.py` - FINRA CAT 50-event taxonomy
+- `ingestion/dlt_ref_cat_taxonomy.py` - FINRA CAT IM event taxonomy, loaded from `primary-sources/cat_im_event_types.csv`
+- `ingestion/dlt_ref_cais_taxonomy.py` - FINRA CAIS enumerations, loaded from `primary-sources/cais_enumerations.csv`
 - `ingestion/dlt_ref_iso_codes.py` - ISO 3166-1 / 4217 / 10383
 - `ingestion/dlt_ref_isda_conventions.py` - ISDA day-count conventions
 - `ingestion/dlt_ref_fix_enums.py` - FIX tag 40/59/21 enums
@@ -104,3 +108,32 @@ Split-by-subject-area DDL (easier to review) lives under:
 - `entity_reconciliation.csv` - per-entity reconciliation between docs and DDL
 - `attribute_reconciliation.csv` - per-attribute reconciliation
 - `naming_violations.csv` - naming-convention check output
+
+## ontology/ - CAT ontology (OWL 2 DL, SHACL)
+
+- `ontology/cat-core.ttl` - seed module of the CAT Trade Lifecycle Ontology (base IRI `https://w3id.org/cat-tlc/`)
+- `shapes/cat-core-shapes.ttl` - SHACL shapes for the seed module
+- `validation/sample_data/` - one valid and three invalid SHACL fixtures
+- `extract/` - P0 inventory generated from the DDL and docs: the 90 concepts in scope, entities, attributes, relationships, enumerations, hub-concept attributes and links, all tables, summary and report
+- `imports/fibo/2026Q3/` - FIBO 2026Q3 production release, vendored unmodified (156 ontologies)
+- `imports/external/www.omg.org/spec/` - the OMG Commons, LCC and MVF ontologies FIBO imports (30 ontologies)
+- `imports/manifest.json` - IRI, version IRI and SHA-256 of every vendored ontology
+- `imports/known_issues.json` - defects of the vendored files that the validator reports but does not fail on
+- `imports/README.md` - provenance, known issues and how to refresh
+- `w3id/` - draft registration of the base IRI at w3id.org
+
+## scripts/ - ontology tooling
+
+- `validate_ontology.py` - validator run by the push gate and CI: syntax, imports, OWL 2 DL profile, reasoners, SHACL
+- `extract_model.py` - P0 extractor: writes `ontology/extract/` from the DDL, docs and primary sources
+- `vendor_imports.py` - index, check and fetch the vendored ontologies
+- `fetch_tools.py` - download the checksum-pinned ROBOT jar and, on request, Konclude into `.tools/`
+- `benchmark_reasoners.py` - time ELK, HermiT and Konclude on the whole vendored set
+- `test_validate_ontology.py`, `test_vendor_imports.py`, `test_extract_model.py` - self-tests for the validator, the vendoring tool and the extractor
+
+## .claude/ and .github/workflows/
+
+- `.claude/settings.json`, `.claude/hooks/gate_push.py` - Claude Code hook that blocks `git push` when ontology validation fails
+- `.github/workflows/validate-taxonomy.yml` - the eight guardrail validators
+- `.github/workflows/ontology-ci.yml` - ontology validation in strict mode, with the tool self-tests
+- `.github/workflows/reasoner-benchmark.yml` - reasoner timing run (not a gate)

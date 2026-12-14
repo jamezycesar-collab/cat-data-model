@@ -14,6 +14,135 @@ All notable changes to the data model are documented here. The format is based o
 
 - `.gitignore`: added patterns for the local `push_*.sh` and `cleanup_stale_branches.sh` per-tier helper scripts so they no longer show as untracked in `git status`.
 
+## [Unreleased] - ref_cat_event_type pipeline matches the DDL and keeps history
+
+### Fixed
+
+- `ref-data-pipelines/ingestion/dlt_ref_cat_taxonomy.py` wrote `ref_cat_event_type` with columns `event_code`, `event_name`, `section`, `description`, `source_spec` and `source_spec_version`. The DDL in all four dialects, and the rules in `ref-data-pipelines/configs/validation_rules.json`, use `cat_event_type_code`, `cat_event_type_name`, `cat_event_type_description`, `lifecycle_stage`, the effective-date pair, `is_active`, `source_authority`, `source_version`, `last_updated_date`, `record_source` and `load_date`. The pipeline now writes the DDL's columns. The only DDL columns it does not write are the generated `_created_at` and `_updated_at`.
+
+### Added
+
+- SCD type 2 history across spec versions. A new dataset, `ref_cat_event_type_history`, takes each pinned spec as one snapshot through `dlt.apply_changes_from_snapshot`, versioned by the spec's effective date. `ref_cat_event_type` is now built from it: a code changed or dropped by a later spec keeps its old row with `is_active = FALSE` and an `effective_end_date` one day before the new spec takes effect, so a `BETWEEN effective_start_date AND effective_end_date` join returns one row per code.
+
+### Changed
+
+- The effective date comes from `guardrails/spec_pins.json`. The pipeline refuses to run if its `CAT_SPEC_VERSION` constant disagrees with the pin.
+- `source_version`, `last_updated_date` and `record_source` are not tracked for history, so a new spec that leaves an event unchanged does not open a new row for it. They show the spec version that introduced the row.
+- `lifecycle_stage` is written as NULL: the primary-source CSV has no such attribute, and reference data is extracted, not authored.
+- The spec section number is no longer written to this table, because the DDL has no column for it. It remains in `dim_event_type.section_number`.
+- Quality gates: each snapshot is checked in Python against the common not-null rules and the `ref_cat_event_type` hard-fail rules from `validation_rules.json` before it reaches DLT, because DLT does not support expectations on an apply-changes target. Duplicate event codes in the CSV are rejected. The published table carries the not-null and date-window rules as `@dlt.expect_all_or_fail`.
+- `ref-data-pipelines/manual-procedures/02_cat_taxonomy_version_upgrade.md` and `ref-data-pipelines/README.md` describe the history behaviour and warn against a full refresh.
+
+### Verification
+
+- Run locally on a Spark session with a stubbed `dlt` module. Checked: the snapshot function offers the pinned spec once and then returns nothing; a bad category and a NULL name are both rejected; the published columns equal the DDL's in all six files that define the table, apart from the two generated columns; and, for a synthetic second spec version that drops one code, renames one and adds one, the published table holds 101 rows with 99 active and returns exactly one row per code for dates before and after the change.
+- The SCD2 step itself was emulated in the test, not run. `dlt.apply_changes_from_snapshot` has not been exercised on Databricks, including the assumption that DLT writes the snapshot version into `__START_AT` and `__END_AT`.
+
+### Known limit
+
+- A full refresh rebuilds history from the pinned spec alone, because the repository holds only the current spec's CSV. Earlier versions would be lost.
+
+## [Unreleased] - Entity catalog and relationship matrix match the DDL
+
+### Changed
+
+- `docs/entity_catalog_expanded.md`, sections 1 (Party) and 2 (Instrument): 14 rows named entities that no `CREATE TABLE` statement defines in any dialect, and 14 entities that the DDL does define were not listed. The 14 rows are replaced by the 14 DDL entities. For the new rows the primary key is the one stated in the DDL's column comments, the type is `Subtype` where the table comment says "inheritance subtype", and `-` marks a cell the DDL does not state. Each section still lists 14 entities and the total is still 83.
+- `docs/entity_catalog_expanded.md`: new closing section listing the 14 replaced names and the keys the catalog gave them.
+- `docs/relationship_matrix.csv`: 60 rows added, one for each foreign key that a column comment in `ddl/CAT_PreTrade_DDL_DeltaLake.sql` states as `FK to <entity>.<column>` and that the matrix did not have. Cardinality is `1:1` where the column is the entity's whole primary key and `N:1` otherwise, which is the rule the existing rows already follow; the description is the DDL column comment. The file now has 161 rows.
+
+### Removed
+
+- `docs/relationship_matrix.csv`: 28 rows whose source entity or source column does not exist in the DDL. 20 used the 14 entity names above; 8 named a column the entity does not have (`party_relationship.parent_party_id` and `.child_party_id`, `account.party_id`, `instrument_leg.parent_instrument_id` and `.underlying_instrument_id`, `order_event.party_role_id` and `.account_id`, `order_leg.instrument_leg_id`).
+
+- `ontology/extract/`: regenerated from the corrected documents. The catalog and the DDL now list the same 83 entities, and stated foreign keys that do not resolve fall from 29 to 1. `ontology/extract/README.md` records items 2 and 3 of the P0 gate accordingly.
+
+### Not changed
+
+- No DDL, reference data or pipeline is changed. Nine foreign keys that the DDL states without naming the target column (for example `FK to ref_mic`) are not added to the matrix, because it needs a target column.
+- `README.md` still says "about 93 entities"; the DDL and the catalog both give 83.
+
+## [Unreleased] - Ontology P0: extract of the data model
+
+### Added
+
+- `scripts/extract_model.py`: reads the DDL, the entity catalog, the relationship matrix and the primary-source CSVs, and writes the inventory the ontology is built from to `ontology/extract/` (the 90 concepts in scope, entities, attributes, relationships, enumerations, hub-concept attributes and links, every table, a summary and a report). `--check` fails when the committed files are stale.
+- `ontology/extract/`: the generated inventory, plus a hand-written `README.md` with the decisions needed before the next phase.
+- `scripts/test_extract_model.py` (15 tests).
+- `.github/workflows/ontology-ci.yml`: runs the extractor tests and the staleness check, and now also runs when `docs/`, `primary-sources/`, `guardrails/` or `README.md` change, because the extract reads them.
+
+### Changed
+
+- `CLAUDE.md` decisions log: the ontology scope is 90 concepts, the 83 transactional entities plus seven multi-leg, option and CAIS concepts that exist only as Data Vault hubs. This replaces "93 entities".
+
+### Found, not changed
+
+- The DDL defines 83 transactional entities in all four dialects with identical column sets; `README.md` says "about 93".
+- `docs/entity_catalog_expanded.md` and `docs/relationship_matrix.csv` use the same 14 entity names that are not in the DDL, and the catalog omits 14 entities that are.
+- 29 of the 199 stated foreign keys do not resolve to an existing entity and attribute.
+
+## [Unreleased] - Ontology tooling: validation gate, vendored FIBO, seed ontology
+
+### Added
+
+- `ontology/ontology/cat-core.ttl`: seed module of the CAT Trade Lifecycle Ontology at base IRI `https://w3id.org/cat-tlc/`. Declares `Party`, `LegalEntity` and `NaturalPerson` with three attributes, each extracted from `ddl/CAT_PreTrade_DDL_DeltaLake.sql` and cited with `dcterms:source`. `Party` and `LegalEntity` are aligned to OMG Commons; the alignment is marked for confirmation.
+- `ontology/shapes/cat-core-shapes.ttl` and `ontology/validation/sample_data/`: two SHACL shapes restating NOT NULL and length rules from the DDL, with one valid fixture and three invalid fixtures.
+- `ontology/imports/`: the complete FIBO 2026Q3 production release (156 ontologies) and the 30 OMG Commons, LCC and MVF ontologies it imports, vendored unmodified with a SHA-256 manifest. Every import in the set resolves locally.
+- `scripts/validate_ontology.py`: validator run by the push gate and by CI. Checks Turtle syntax, that every import resolves to a vendored file with a matching checksum, the OWL 2 DL profile, consistency and unsatisfiable classes (ELK, then HermiT within a time budget; if HermiT cannot finish, HermiT on the schema axioms and Konclude on everything), and SHACL (shapes well-formed, valid fixtures conform, invalid fixtures rejected).
+- `scripts/vendor_imports.py`, `scripts/fetch_tools.py`, `scripts/benchmark_reasoners.py`: manage the vendored ontologies, download the checksum-pinned ROBOT jar and, on request, Konclude, and time the reasoners on the whole vendored set.
+- `scripts/test_validate_ontology.py` (39 tests) and `scripts/test_vendor_imports.py` (11 tests).
+- `.github/workflows/ontology-ci.yml` and `.github/workflows/reasoner-benchmark.yml`.
+- `ontology/imports/README.md`, "Known issues in the vendored release": four unsatisfiable classes in FIBO 2026Q3 (`USFinancialServicesEntities`), confirmed by HermiT and Konclude with an 11-axiom explanation and reported upstream as [edmcouncil/fibo#2264](https://github.com/edmcouncil/fibo/issues/2264), and a Konclude 0.7.0 crash on `xsd:dateTimeStamp`. Neither affects the CAT ontology's current import closure.
+- `ontology/imports/known_issues.json`: the four FIBO classes above, which the validator reports but does not fail on. Any other unsatisfiable class still fails.
+- `.claude/` push-gate hook, `CLAUDE.md`, `README_SETUP.md`, `requirements-ontology.txt`, and `ontology/w3id/` (draft registration for the base IRI).
+
+### Changed
+
+- `NOTICE` and `THIRD_PARTY_LICENSES.md`: record FIBO and the OMG Commons, LCC and MVF ontologies as redistributed works under the MIT License. These are the first third-party files redistributed in this repository.
+- `.gitignore`: ignore `.tools/`, where the pinned ROBOT jar is downloaded.
+- `MANIFEST.md`: list the ontology files, the scripts, the push-gate hook and the workflows.
+- `CLAUDE.md`: record the ontology scope (93 entities) and target platforms (Databricks and Microsoft Fabric) in the decisions log.
+
+## [Unreleased] - Pipeline and reference-data config cleanup
+
+### Changed
+
+- `dlt-pipelines/config/pipeline_config.json`: `gold_fact_pipeline` no longer lists the deprecated `dlt_fact_cat_customer_records` notebook, which refuses to run. It now lists the three simple-option fact notebooks and the three CAIS fact notebooks alongside the three CAT equity ones. `dlt_fact_multileg_option_events` is left out because it reads Silver tables with `dlt.read(...)` and cannot resolve them inside this pipeline.
+- `ref-data-pipelines/configs/pipeline_config.json`: `ref_ingest_adhoc` now includes `dlt_ref_cais_taxonomy`.
+- `ref-data-pipelines/configs/source_registry.json`: the `ref_cat_event_type` entry now points to CAT IM v4.1.0r15, `primary-sources/cat_im_event_types.csv` and a row count of 99, with the source URL from `guardrails/spec_pins.json`. The `next_known_release` field (2026-Q3, already past and not traceable to a source) is removed. A `ref_cais_enumeration` entry is added (CAIS v2.2.0r4, 53 rows). Registry version 1.1.0.
+- `ref-data-pipelines/configs/validation_rules.json`: the `ref_cat_event_type` category and phase lists are now the distinct values in `primary-sources/cat_im_event_types.csv`, and the row-count rule expects 99. Rules for `ref_cais_enumeration` are added, with the field list taken from `primary-sources/cais_enumerations.csv`. Version 1.1.0.
+- The `category` and `phase` column comments on `ref_cat_event_type` in all six DDL files now list the same CSV values. No columns or constraints changed.
+- `dlt-pipelines/README.md`, `ref-data-pipelines/README.md` and `CLAUDE.md` updated to match.
+
+### Fixed
+
+- `dlt_ref_cat_taxonomy.py` and `dlt_ref_cais_taxonomy.py` resolved the primary-source CSV one directory too high (`parents[1]`, which is `ref-data-pipelines/`), left over from when the files sat one level up. They now use `parents[2]`, the repo root, as `dlt_dim_event_type.py` already does.
+
+### Not changed
+
+- The column mismatch between the `ref_cat_event_type` DLT output and its DDL, the multi-leg fact notebook, and the `seed_file` paths for the non-FINRA tables in `source_registry.json`. All are listed under "Known open issues" in `CLAUDE.md`.
+
+## [Unreleased] - Documentation drift cleanup
+
+### Changed
+
+- Stale path references corrected. `reference-data/` is now `ref-data-pipelines/` in `guardrails/VERIFICATION_PROTOCOL.md`, the `guardrails/pre-commit` trigger paths, the `validate_event_taxonomy.py` docstring and the deprecated `dlt_fact_cat_customer_records.py` docstring. `output/...` paths are now `ddl/...` or `diagrams/...` in `dlt-pipelines/README.md`, `ddl/fabric-migration-notes.md` and `diagrams/README.md`. The protocol now says the wiki is a separate repository and lists the three files that hold the `CAT_SPEC_VERSION` constant.
+- Stale taxonomy counts and versions corrected from "50 events, v4.1.0r9" to the pinned spec (99 events, CAT IM v4.1.0r15, count taken from `primary-sources/cat_im_event_types.csv`) in `NOTICE`, `THIRD_PARTY_LICENSES.md`, `MANIFEST.md`, `ref-data-pipelines/README.md`, `diagrams/README.md`, `docs/entity_catalog_expanded.md`, `ddl/gold/05_etl_silver_to_gold.md`, and the `ref_cat_event_type` comments and `description` table property in all six DDL files that define it. No columns or constraints changed.
+- `dlt-pipelines/README.md` and `MANIFEST.md` now list the fact pipelines actually in `fact_pipelines/`, and the README states that `config/pipeline_config.json` still deploys only the original four.
+- `reference/CAT_PreTrade_Schema_Summary.txt`: section 7 now points to the primary-source CSV and the coverage status doc; section 9 points to the guardrail validators.
+- `CLAUDE.md`: the "Known drift in the docs" section is replaced by a list of the configuration files that are still stale.
+
+### Removed
+
+- `reference/CAT_PreTrade_Schema_Summary.txt` section 7 listed three event codes (MEAM, MOAM, MECF) that are not in `primary-sources/cat_im_event_types.csv`, and sections 7 and 9 cited `audit/validate_entity_matrix.csv` and `audit/validate_report.md`, which are not in the repository. All removed.
+
+### Fixed
+
+- `dlt-pipelines/tests/test_dim_scd2_invariants.py` asserted that `dim_event_type` seeds exactly 50 rows; `dlt_dim_event_type.py` seeds 99. The test now expects 99.
+
+### Not changed
+
+- `dlt-pipelines/config/pipeline_config.json`, `ref-data-pipelines/configs/source_registry.json` and `ref-data-pipelines/configs/validation_rules.json` still describe the earlier taxonomy. They are configuration, not documentation, and need a separate change.
+
 ## [Unreleased] - Tier 18.4: mapping CSV row-reference polish
 
 ### Changed

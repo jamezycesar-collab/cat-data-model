@@ -18,7 +18,8 @@ limitations under the License.
 # Silver to Gold DLT Pipelines
 
 Delta Live Tables (DLT) pipelines that transform the Silver Data Vault 2.0
-layer into the Gold star schema documented in `output/gold/`.
+layer into the Gold star schema documented in `ddl/gold/`, with the option, multi-leg and CAIS Gold tables in
+`ddl/option/`, `ddl/multileg/` and `ddl/cais/`.
 
 ## Contents
 
@@ -36,11 +37,18 @@ dlt-pipelines/
 │ ├── dlt_dim_account.py
 │ ├── dlt_dim_desk.py
 │ └── dlt_dim_trader.py
-├── fact_pipelines/ Event-grain facts (append-only merge)
+├── fact_pipelines/ Event-grain and snapshot facts
 │ ├── dlt_fact_cat_order_events.py
 │ ├── dlt_fact_cat_allocations.py
 │ ├── dlt_fact_cat_quotes.py
-│ └── dlt_fact_cat_customer_records.py
+│ ├── dlt_fact_option_order_events.py
+│ ├── dlt_fact_option_executions.py
+│ ├── dlt_fact_option_allocations.py
+│ ├── dlt_fact_multileg_option_events.py
+│ ├── dlt_fact_cais_fdid.py
+│ ├── dlt_fact_cais_customer.py
+│ ├── dlt_fact_cais_submission.py
+│ └── dlt_fact_cat_customer_records.py DEPRECATED marker; raises on import
 └── tests/ PyTest / chispa unit + integrity suites
  ├── test_dim_scd2_invariants.py
  ├── test_fact_quality_gates.py
@@ -69,7 +77,22 @@ Two DLT pipelines are defined:
 | Pipeline | Purpose | Trigger | Edition | Channel |
 |----------|---------|---------|---------|---------|
 | `gold_dim_pipeline` | SCD2 merge of 6 dims + seed of 2 static dims | Nightly 02:00 ET | Advanced | Current |
-| `gold_fact_pipeline` | Append-only merge of 4 facts | Every 15 min intraday | Advanced | Current |
+| `gold_fact_pipeline` | Append-only merge of the facts listed in the config | Every 15 min intraday | Advanced | Current |
+
+`gold_fact_pipeline` in `config/pipeline_config.json` lists nine notebooks:
+the three CAT equity facts, the three simple-option facts and the three CAIS
+facts. Two files in `fact_pipelines/` are left out on purpose:
+
+- `dlt_fact_cat_customer_records.py` is a deprecation marker that refuses to run.
+- `dlt_fact_multileg_option_events.py` reads its Silver inputs with
+  `dlt.read(...)`, which only resolves datasets defined in the same pipeline.
+  The Silver multi-leg tables are not DLT datasets here, so the notebook needs
+  a code change before it can join a pipeline.
+
+The CAIS facts are snapshot-grain but run on the same 15-minute trigger as the
+event facts, as the earlier customer-records notebook did. Give them their own
+pipeline if a daily schedule is wanted. None of this has been deployed or run
+from this repository.
 
 `Advanced` edition is required for expectations (`@dlt.expect_all_or_fail`),
 change data capture (`dlt.apply_changes`), and CDF consumption.

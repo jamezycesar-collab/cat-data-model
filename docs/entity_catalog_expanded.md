@@ -27,6 +27,11 @@
 
 ---
 
+> Sections 1 and 2 were corrected on 2026-12-14 to list the entities that
+> `ddl/CAT_PreTrade_DDL_DeltaLake.sql` defines. For the rows added then, the primary key is the one
+> the DDL's column comments state, the type is `Subtype` where the table comment says so, and `-`
+> marks a cell the DDL does not state. The names those rows replaced are listed at the end.
+
 ## 1. Party Model (14 entities)
 
 | Entity | Type | Status | Primary Key |
@@ -40,30 +45,30 @@
 | `party_address` | Detail | Existing | `address_id` |
 | `party_contact` | Detail | Existing | `contact_id` |
 | `account` | Subtype | Enhanced | `account_id` |
-| `beneficial_owner` | New | New | `beneficial_owner_id` |
-| `ownership_structure` | New | New | `ownership_id` |
-| `control_relationship` | New | New | `control_rel_id` |
 | `desk` | New | New | `desk_id` |
-| `information_barrier` | New | New | `barrier_id` |
+| `party_classification` | - | - | `classification_id` |
+| `party_regulatory_status` | - | - | `regulatory_status_id` |
+| `party_credit_rating` | - | - | `rating_id` |
+| `beneficial_ownership` | - | - | `ownership_id` |
 
 ## 2. Instrument Model (14 entities)
 
 | Entity | Type | Status | Primary Key |
 |---|---|---|---|
 | `instrument` | Supertype | Enhanced | `instrument_id` |
-| `equity_instrument` | Subtype | Existing | `instrument_id` (FK) |
-| `debt_instrument` | Subtype | Enhanced | `instrument_id` (FK) |
-| `derivative_instrument` | Subtype | Enhanced | `instrument_id` (FK) |
-| `fund_instrument` | Subtype | New | `instrument_id` (FK) |
 | `instrument_identifier` | Lookup | Existing | `identifier_id` |
 | `instrument_classification` | Mapping | Existing | `classification_id` |
 | `instrument_leg` | Detail | New | `leg_id` |
-| `instrument_relationship` | Linkage | New | `relationship_id` |
-| `underlying_reference` | New | New | `underlying_ref_id` |
-| `corporate_action` | New | New | `ca_id` |
-| `option_contract_details` | Subtype | New | `option_id` |
-| `future_contract_details` | Subtype | New | `future_id` |
-| `swap_contract_details` | Subtype | New | `swap_id` |
+| `equity_attributes` | Subtype | - | `instrument_id` (FK) |
+| `option_attributes` | Subtype | - | `instrument_id` (FK) |
+| `fixed_income_attributes` | Subtype | - | `instrument_id` (FK) |
+| `digital_asset_attributes` | Subtype | - | `instrument_id` (FK) |
+| `derivative_contract` | - | - | `derivative_id` |
+| `structured_product` | - | - | `structured_product_id` |
+| `instrument_underlying` | - | - | `underlying_linkage_id` |
+| `instrument_listing` | - | - | `listing_id` |
+| `corporate_action_linkage` | - | - | `action_id` |
+| `instrument_risk_classification` | - | - | `risk_classification_id` |
 
 ## 3. Venue Model (4 entities)
 
@@ -158,7 +163,7 @@
 
 | Entity | Source Authority | Rows (approx) | Primary Key |
 |---|---|---:|---|
-| `ref_cat_event_type` | FINRA CAT v4.1.0r9 | 50 | `(cat_event_type_code, effective_start_date)` |
+| `ref_cat_event_type` | FINRA CAT IM v4.1.0r15 | 99 | `(cat_event_type_code, effective_start_date)` |
 | `ref_mic` | ISO 10383 | ~3,000 | `(mic_code, effective_start_date)` |
 | `ref_country` | ISO 3166-1 | ~249 | `(country_code, effective_start_date)` |
 | `ref_currency` | ISO 4217 | ~180 | `(currency_code, effective_start_date)` |
@@ -176,3 +181,27 @@
 | `ref_tax_jurisdiction` | OECD / IRS | ~200 | `(tax_jurisdiction_code, effective_start_date)` |
 
 ---
+
+---
+
+## Names in earlier versions of this catalog that are not in the DDL
+
+These were listed in sections 1 and 2 until 2026-12-14. No `CREATE TABLE` statement defines them in any
+dialect, so they are not entities of the model. They are kept here as a record of what the catalog said.
+
+| Name | Section | Key it listed |
+|---|---|---|
+| `beneficial_owner` | 1. Party Model | `beneficial_owner_id` |
+| `ownership_structure` | 1. Party Model | `ownership_id` |
+| `control_relationship` | 1. Party Model | `control_rel_id` |
+| `information_barrier` | 1. Party Model | `barrier_id` |
+| `equity_instrument` | 2. Instrument Model | `instrument_id` (FK) |
+| `debt_instrument` | 2. Instrument Model | `instrument_id` (FK) |
+| `derivative_instrument` | 2. Instrument Model | `instrument_id` (FK) |
+| `fund_instrument` | 2. Instrument Model | `instrument_id` (FK) |
+| `instrument_relationship` | 2. Instrument Model | `relationship_id` |
+| `underlying_reference` | 2. Instrument Model | `underlying_ref_id` |
+| `corporate_action` | 2. Instrument Model | `ca_id` |
+| `option_contract_details` | 2. Instrument Model | `option_id` |
+| `future_contract_details` | 2. Instrument Model | `future_id` |
+| `swap_contract_details` | 2. Instrument Model | `swap_id` |

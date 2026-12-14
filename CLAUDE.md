@@ -1,0 +1,148 @@
+# CLAUDE.md
+
+Guidance for Claude Code when working in this repository.
+
+## What this is
+
+A data model for the U.S. broker-dealer trade lifecycle, aligned to SEC Rule 613 and FINRA CAT reporting (the Industry Member and CAIS technical specifications). It ships DDL in four dialects, Delta Live Tables pipelines, reference-data ingestion, diagrams, and a validator suite that checks everything against the pinned spec PDFs.
+
+A formal ontology of the model (OWL 2 DL, SKOS, SHACL) is being built under `ontology/`; see "Ontology build" below.
+
+Pinned spec versions, hashes and expected counts live in `guardrails/spec_pins.json`. Read versions and counts from there or from validator output; do not copy them from this file or from memory.
+
+## Read before changing reference data, DDL or regulatory claims
+
+1. `guardrails/VERIFICATION_PROTOCOL.md` — the four rules. Mandatory.
+2. `guardrails/README.md` — what each validator checks and how the allowlists work.
+3. `docs/ROOT_CAUSE_AUDIT.md` — why the rules exist: an earlier version of this repo contained fabricated CAT event codes.
+
+## Stack
+
+- SQL DDL in four dialects: Databricks Delta Lake, Apache Hive, Microsoft Fabric Lakehouse, Microsoft Fabric Warehouse (T-SQL)
+- Medallion layering: Data Vault 2.0 Silver (`ddl/dv2/`), star-schema Gold (`ddl/gold/`)
+- Python 3.11 in CI: validators in `guardrails/` (only dependency: `pypdf`), PySpark / Delta Live Tables notebooks in `dlt-pipelines/` and `ref-data-pipelines/`
+- Mermaid and draw.io diagrams
+
+## Commands
+
+Run from the repo root.
+
+```bash
+pip install -r requirements.txt
+
+# All eight validators (the same set CI runs)
+for v in event_taxonomy no_fabrications python_syntax field_specifications \
+         diagrams check_constraints cross_dialect_parity event_coverage; do
+  python3 "guardrails/validate_$v.py" || break
+done
+
+python3 guardrails/validate_event_taxonomy.py --strict   # as CI runs it
+python3 guardrails/test__ddl_parser.py                   # parser regression tests
+
+ln -sf ../../guardrails/pre-commit .git/hooks/pre-commit # install the pre-commit hook
+
+# Ontology (needs Java 11 or later; see README_SETUP.md)
+pip install -r requirements-ontology.txt
+python3 scripts/fetch_tools.py                # pinned ROBOT jar into .tools/
+python3 scripts/vendor_imports.py check       # vendored ontologies match their manifest
+python3 scripts/test_validate_ontology.py     # validator self-tests
+python3 scripts/validate_ontology.py --strict # as CI runs it
+python3 scripts/extract_model.py              # regenerate ontology/extract/ after a DDL or docs change
+python3 scripts/extract_model.py --check      # as CI runs it
+```
+
+Each validator exits 0 on PASS. PASS-with-warning lines are intended: they list allowlisted gaps still open.
+
+`dlt-pipelines/tests/` needs PySpark and a Spark session and is not run in CI. The DLT pipelines deploy to Databricks (`databricks bundle deploy`); nothing here runs them locally. There is no DDL execution step in CI, so parse or run changed DDL on the target dialect where you can, and say so when you could not.
+
+CI is `.github/workflows/validate-taxonomy.yml`: the eight validators on every pull request and on push to `main`. `.github/workflows/ontology-ci.yml` runs the ontology checks on pull requests and feature-branch pushes that touch `ontology/`, `ddl/` or `scripts/`.
+
+## Layout
+
+| Path | Role |
+|---|---|
+| `primary-sources/` | Pinned spec PDFs and the CSVs extracted from them. The source of truth. |
+| `guardrails/` | Validators, `_ddl_parser.py`, `spec_pins.json`, allowlist CSVs (`known_*.csv`), pre-commit hook |
+| `ddl/CAT_PreTrade_DDL_*.sql` | Full transactional model, one file per dialect |
+| `ddl/expanded-model/`, `ddl/expanded-model-hive/` | The same model split by subject area (Delta and Hive) |
+| `ddl/dv2/` | Data Vault 2.0 Silver: hubs, links, satellites, PIT, bridge, business vault |
+| `ddl/gold/` | Dimensions, facts, views, `06_cat_field_mapping.csv` (Gold column to CAT field), submission generator |
+| `ddl/equity/`, `ddl/option/`, `ddl/multileg/`, `ddl/cais/` | Per-product Silver and Gold, in each dialect |
+| `dlt-pipelines/` | Silver-to-Gold DLT notebooks (`dim_pipelines/`, `fact_pipelines/`) and tests |
+| `ref-data-pipelines/` | Ingestion for ISO, FIX, ISDA and CAT/CAIS taxonomies; manual refresh procedures |
+| `diagrams/` | Mermaid (`full_model_er.mmd` is the entry point) and draw.io |
+| `docs/` | Entity catalog, state machines, event coverage status, audit, branch-protection runbook |
+| `audit/`, `reference/` | Reconciliation CSVs; business dictionary and schema summary |
+| `ontology/` | The CAT ontology (`ontology/`), SHACL shapes (`shapes/`), fixtures (`validation/sample_data/`), vendored FIBO and OMG ontologies (`imports/`), generated P0 inventory (`extract/`) |
+| `scripts/` | Ontology validator, vendoring and tool-fetch scripts, reasoner benchmark, and their tests |
+| `MANIFEST.md`, `CHANGELOG.md` | File inventory; per-change history |
+
+## Rules to keep
+
+Verification (from `guardrails/VERIFICATION_PROTOCOL.md`):
+
+- **Primary source or no claim.** Every statement about CAT, CAIS, Rule 613 or FINRA rules cites the pinned document version and section. Search snippets, blog posts, model recall and earlier versions of this repo are not sources.
+- **Reference data is extracted, not authored.** Never invent or guess an event code, enum value, message type or field name. If it cannot be traced to a table or section in a pinned PDF, it does not go in.
+- **Validators must pass** before a commit that touches `primary-sources/`, `ddl/`, `diagrams/` or `guardrails/`.
+- **Counts come from the validator or the CSV**, never typed by hand.
+- Tag claims in deliverables as `[VERIFIED]`, `[INFERRED]` or `[SPECULATION]`. Use `[VERIFIED]` only when the citation is in the same change.
+- Do not edit a validator or an allowlist to make a failure go away. Allowlist entries need a finding ID and a reason, and a CHANGELOG mention. If a validator is wrong, fix the validator and say so.
+- A spec upgrade follows the protocol's workflow: new PDF, new hash and count in `spec_pins.json`, re-extract the CSV section by section, update `CHANGELOG.md` and all version references.
+
+DDL:
+
+- A table's column set must match across every dialect it appears in (`validate_cross_dialect_parity.py`). Change all dialect files together; intended divergences go in `guardrails/known_parity_gaps.csv`.
+- `CHECK (col IN (...))` values must resolve to a primary-source CSV.
+- Every row in `ddl/gold/06_cat_field_mapping.csv` must point to a real table and column; every entity in a Mermaid diagram must have a `CREATE TABLE`.
+- Gold rows carry `firm_roe_id` and `dv2_source_hk` (lineage back to Silver). Dimensions are SCD2.
+- Follow the existing file header block (File, Purpose, Grain, ...) and numbered file names within each directory.
+
+Housekeeping:
+
+- Python and Markdown files under the pipelines carry the Apache-2.0 SPDX header.
+- Update `CHANGELOG.md` (Keep a Changelog format) for any model, DDL, pipeline or guardrail change, and `MANIFEST.md` when files are added or removed.
+- Commit messages use a `type(scope): summary` prefix, for example `docs(changelog): ...`.
+- Changes go through pull requests using `.github/PULL_REQUEST_TEMPLATE.md`, including its Verification and Self-audit checklists. `.github/CODEOWNERS` covers the source-of-truth paths.
+
+## Ontology build (`ontology/`)
+
+How to work:
+
+- Drive ontology work with the `cat-ontology-builder` skill and honor its phase gates (P0 Extract → P1 Align → P2 Taxonomy → P3 Ontology → P4 Constraints → P5 Mapping → P6 Generators → P7 Validate+Ship). Load specialist skills per phase: `fin-standards-alignment`, `relational-to-ontology`, `shacl-dq-generator`, `ontology-validate`.
+- If the repo isn't yet at 93 entities, run `cat-pretrade-refactor` first: the ontology extracts from the expanded DDL, DV2 and enumerations it produces.
+
+Rules, in addition to the verification rules above:
+
+- Extract entities, attributes, enum values and CAT event codes from the repo's source files, never from memory. Reconcile counts to source before modeling.
+- Verify every external IRI (FIBO, FINOS CDM, ISO 20022) against the live spec before writing it. No guessed IRIs.
+- Label external-standard claims `[VERIFIED]` (source URL), `[INFERRED]` or `[SPECULATION]`.
+- Do not treat your own earlier output as evidence for later claims.
+- Never overwrite source files; all generated artifacts go under `ontology/`.
+- CAT event codes are case-sensitive (MENO, not meno).
+- Position is Gold-layer only, never in Silver DV2.
+- Vendored ontologies under `ontology/imports/` are never edited; refresh them as `ontology/imports/README.md` describes.
+
+Decisions log (fill in during P0, then keep):
+
+- Ontology base IRI: `https://w3id.org/cat-tlc/` (decided 2026-11-28). The w3id redirect is not registered yet: w3id requires the redirect target to be live first, so register it once the ontology is on `main` and published (see `ontology/w3id/README.md`).
+- Scope: 90 concepts (decided 2026-12-14): the 83 transactional entities in the DDL plus the seven multi-leg, option and CAIS business concepts that exist only as Data Vault hubs. This replaces the earlier "93 entities", which no source file lists. `ontology/extract/scope.csv` is the list.
+- Target platform: both Databricks and Microsoft Fabric (decided 2026-12-14).
+
+Standards anchors (re-verify at build time; specs evolve):
+
+- FIBO: https://spec.edmcouncil.org/fibo (OWL 2 DL; align Party, Instrument, Agreement)
+- FINOS CDM: https://cdm.finos.org (Rosetta DSL, not OWL: map, never `owl:imports`)
+- CAT IM Tech Specs: https://www.catnmsplan.com/specifications
+
+Quality gate (enforced): a PreToolUse hook blocks `git push` when `scripts/validate_ontology.py` fails (syntax, unvendored imports, OWL 2 DL profile, inconsistency, unsatisfiable classes, SHACL non-conformance). CI re-runs the same check in strict mode and verifies that generated DQ, lineage and glossary files aren't stale. Push to a feature branch and open a PR; never push to `main`.
+
+## Known open issues
+
+The pipeline and reference-data configs were brought in line with the pinned specs, but nothing under `dlt-pipelines/` or `ref-data-pipelines/` has been deployed or run from this repo, and no code reads the JSON configs. Known gaps:
+
+- Several pipeline and test files have lost the `()` on calls, for example `StringType` for `StringType()`, `F.current_date` for `F.current_date()` and `df.count` for `df.count()`. They pass `validate_python_syntax.py` but would fail when run. Seen in the five reference pipelines other than the two FINRA ones and in the three files under `dlt-pipelines/tests/`; other notebooks were not checked line by line.
+- `dlt_ref_cat_taxonomy.py` keeps SCD2 history in `ref_cat_event_type_history` through `dlt.apply_changes_from_snapshot`. That step has only been emulated locally, never run on Databricks. A full refresh would lose earlier spec versions, since the repo holds only the current spec's CSV. The pipeline sets `lifecycle_stage` to NULL because the primary source has no such attribute, and does not carry the spec section number, for which the DDL has no column.
+- The Mermaid diagrams show `ref_cat_event_type` with column names (`cat_event_code`, `event_phase`, `active_flag`) that differ from the DDL.
+- `dlt_fact_multileg_option_events.py` is not in `dlt-pipelines/config/pipeline_config.json`; it reads Silver tables with `dlt.read(...)` and needs a code change first.
+- In `ref-data-pipelines/configs/source_registry.json`, the `seed_file` entries for tables other than the two FINRA ones point to `ingestion/seeds/*.csv`, which is not in the tree; those pipelines hold their seed rows inline.
+- There is no DLT pipeline for `fact_cais_inconsistency` and no DDL for `ref_cais_enumeration`.

@@ -26,7 +26,7 @@
 -- 1. fact_cat_order_events - Order lifecycle events
 -- Covers CAT events: MEIR, MOIR, MENO, MEOA, MEOM, MEOR, MEOC, MEOE,
 -- MECO, MLCO, MOCO, MEOT (Trade) and MEOTS (Trade Supplement), MEOTS, MEOF, MEOJ,
--- and all manual/options counterparts (~40 of 50 CAT events)
+-- and all manual/options counterparts
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS fact_cat_order_events (order_event_fact_sk BIGINT NOT NULL COMMENT 'Monotonically increasing surrogate',
  event_date DATE NOT NULL COMMENT 'Partition key - CAT activity date',

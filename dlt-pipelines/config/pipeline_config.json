@@ -79,7 +79,12 @@
  { "notebook": { "path": "/dlt-pipelines/fact_pipelines/dlt_fact_cat_order_events" } },
  { "notebook": { "path": "/dlt-pipelines/fact_pipelines/dlt_fact_cat_allocations" } },
  { "notebook": { "path": "/dlt-pipelines/fact_pipelines/dlt_fact_cat_quotes" } },
- { "notebook": { "path": "/dlt-pipelines/fact_pipelines/dlt_fact_cat_customer_records" } }
+ { "notebook": { "path": "/dlt-pipelines/fact_pipelines/dlt_fact_option_order_events" } },
+ { "notebook": { "path": "/dlt-pipelines/fact_pipelines/dlt_fact_option_executions" } },
+ { "notebook": { "path": "/dlt-pipelines/fact_pipelines/dlt_fact_option_allocations" } },
+ { "notebook": { "path": "/dlt-pipelines/fact_pipelines/dlt_fact_cais_fdid" } },
+ { "notebook": { "path": "/dlt-pipelines/fact_pipelines/dlt_fact_cais_customer" } },
+ { "notebook": { "path": "/dlt-pipelines/fact_pipelines/dlt_fact_cais_submission" } }
  ],
  "configuration": {
  "silver_database": "silver",

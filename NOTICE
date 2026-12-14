@@ -24,7 +24,7 @@ does not imply endorsement.
     Used under fair-use for regulatory compliance implementation by registered
     broker-dealers. See https://www.catnmsplan.com/specifications.
     No FINRA CAT source code is redistributed; only the event code taxonomy
-    (50 event codes, v4.1.0r9) is seeded for submission generation.
+    (99 event codes, v4.1.0r15) is seeded for submission generation.
 
   U.S. Securities and Exchange Commission (SEC) Rule 613
     17 CFR 242.613 - public law of the United States, not copyrighted.
@@ -148,6 +148,27 @@ does not imply endorsement.
   BCBS 239 Principles for Effective Risk Data Aggregation and Risk Reporting
     Copyright Bank for International Settlements.
     Column-level lineage implemented per BCBS 239 Principle 2.
+
+
+--------------------------------------------------------------------------------
+  Redistributed Ontologies (vendored unmodified under ontology/imports/)
+--------------------------------------------------------------------------------
+
+  Financial Industry Business Ontology (FIBO), production release 2026Q3
+    Copyright EDM Association dba EDM Council, Inc.; Object Management Group,
+    Inc.; and contributors as stated in each file.
+    Licensed under the MIT License. Redistributed unmodified under
+    ontology/imports/fibo/2026Q3/.
+
+  OMG Commons Ontology Library (Commons)
+  OMG Languages, Countries and Codes (LCC)
+  OMG Multiple Vocabulary Facility (MVF)
+    Copyright Object Management Group, Inc. and contributors as stated in each
+    file. Licensed under the MIT License. The modules imported by FIBO 2026Q3
+    are redistributed unmodified under ontology/imports/external/.
+
+  Each vendored file carries its own licence and copyright statement. See
+  ontology/imports/README.md for source URLs, releases and checksums.
 
 
 ================================================================================

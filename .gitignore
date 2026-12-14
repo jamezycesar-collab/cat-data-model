@@ -24,3 +24,6 @@ node_modules/
 push_*.sh
 push.sh
 cleanup_stale_branches.sh
+
+# Pinned external tools downloaded by scripts/fetch_tools.py
+.tools/

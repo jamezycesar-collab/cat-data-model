@@ -34,7 +34,7 @@ Silver hubs/links/sats ──► Silver PIT/Bridge ──► Gold Dim Loader ─
 Load order (enforced in Databricks Workflow DAG):
 
 1. `dim_date` - static seed (run once on setup; refresh annually for trading calendar)
-2. `dim_event_type` - static seed (50 CAT events; refresh only on CAT tech spec upgrade)
+2. `dim_event_type` - static seed (99 CAT events from `primary-sources/cat_im_event_types.csv`; refresh only on CAT tech spec upgrade)
 3. `dim_party`, `dim_instrument`, `dim_venue`, `dim_account`, `dim_desk`, `dim_trader` - nightly SCD2 merge
 4. `fact_cat_order_events`, `fact_cat_allocations`, `fact_cat_quotes` - intraday append
 5. `fact_cat_customer_records` - daily snapshot at 18:00 ET

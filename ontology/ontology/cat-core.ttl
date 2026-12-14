@@ -1,0 +1,75 @@
+# CAT Trade Lifecycle Ontology - core module (seed).
+#
+# This is a deliberately small seed: the Party supertype and its two subtypes,
+# with three attributes. It exists so the validation gate guards real content
+# from the first commit. The full build (P0 Extract onward) extends it.
+#
+# Every class and property is extracted from ddl/CAT_PreTrade_DDL_DeltaLake.sql
+# (dcterms:source names the table or column). External IRIs were checked against
+# the pinned copies under ontology/imports/ and are marked [VERIFIED]; the choice
+# of alignment target is marked [INFERRED] until P1 Align confirms it.
+
+@prefix cat:      <https://w3id.org/cat-tlc/> .
+@prefix cmns-org: <https://www.omg.org/spec/Commons/Organizations/> .
+@prefix cmns-pts: <https://www.omg.org/spec/Commons/PartiesAndSituations/> .
+@prefix dcterms:  <http://purl.org/dc/terms/> .
+@prefix owl:      <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:     <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:     <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:      <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/cat-tlc/>
+    a owl:Ontology ;
+    owl:versionIRI <https://w3id.org/cat-tlc/0.1.0/> ;
+    rdfs:label "CAT Trade Lifecycle Ontology - core (seed)"@en ;
+    dcterms:license "https://www.apache.org/licenses/LICENSE-2.0"^^xsd:anyURI ;
+    owl:imports
+        <https://www.omg.org/spec/Commons/Organizations/> ,
+        <https://www.omg.org/spec/Commons/PartiesAndSituations/> .
+
+cat:Party
+    a owl:Class ;
+    rdfs:subClassOf cmns-pts:Party ;
+    rdfs:label "party"@en ;
+    skos:definition "legal entity or natural person recorded as a party; the supertype of every party record"@en ;
+    dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table party (party_type: LEGAL_ENTITY, NATURAL_PERSON)" ;
+    skos:editorialNote "[VERIFIED] cmns-pts:Party exists in Commons PartiesAndSituations 20250801 (vendored), defined as 'person or organization'. [INFERRED] alignment, pending P1 Align."@en .
+
+cat:LegalEntity
+    a owl:Class ;
+    rdfs:subClassOf cat:Party , cmns-org:LegalEntity ;
+    rdfs:label "legal entity"@en ;
+    skos:definition "party that is a legal entity, such as a corporation, partnership, LLC, LP, trust, fund, government body or SPV"@en ;
+    dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table legal_entity (1:1 subtype of party; entity_type)" ;
+    skos:editorialNote "[VERIFIED] cmns-org:LegalEntity exists in Commons Organizations 20250801 (vendored). [INFERRED] alignment, pending P1 Align: the DDL entity_type values TRUST and GOVERNMENT need checking against the Commons definition."@en .
+
+cat:NaturalPerson
+    a owl:Class ;
+    rdfs:subClassOf cat:Party ;
+    rdfs:label "natural person"@en ;
+    skos:definition "party that is a natural person"@en ;
+    dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table natural_person (1:1 subtype of party)" .
+
+cat:partyId
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:Party ;
+    rdfs:range xsd:string ;
+    rdfs:label "party identifier"@en ;
+    skos:definition "UUID v4 primary key of the party supertype"@en ;
+    dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: party.party_id STRING NOT NULL" .
+
+cat:entityName
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LegalEntity ;
+    rdfs:range xsd:string ;
+    rdfs:label "entity name"@en ;
+    skos:definition "legal entity name as registered at the incorporation authority"@en ;
+    dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: legal_entity.entity_name STRING NOT NULL" .
+
+cat:lei
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LegalEntity ;
+    rdfs:range xsd:string ;
+    rdfs:label "LEI"@en ;
+    skos:definition "Legal Entity Identifier (ISO 17442): 20-character globally unique code issued by a Local Operating Unit"@en ;
+    dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: legal_entity.lei STRING" .

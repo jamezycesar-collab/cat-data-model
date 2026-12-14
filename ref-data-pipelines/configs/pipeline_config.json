@@ -46,6 +46,7 @@
  "storage": "abfss://onelake@cat-prod.dfs.fabric.microsoft.com/ref/adhoc",
  "libraries": [
  {"notebook": {"path": "/Repos/ref-data-pipelines/ingestion/dlt_ref_cat_taxonomy"}},
+ {"notebook": {"path": "/Repos/ref-data-pipelines/ingestion/dlt_ref_cais_taxonomy"}},
  {"notebook": {"path": "/Repos/ref-data-pipelines/ingestion/dlt_ref_fix_enums"}},
  {"notebook": {"path": "/Repos/ref-data-pipelines/ingestion/dlt_ref_isda_conventions"}},
  {"notebook": {"path": "/Repos/ref-data-pipelines/ingestion/dlt_ref_firm_taxonomy"}}
