@@ -1,4 +1,4 @@
-# SHACL shapes for the core (seed) module. Each constraint restates a rule that
+# SHACL shapes for the core module (hand-written starter set; P4 generates the full set). Each constraint restates a rule that
 # is already in ddl/CAT_PreTrade_DDL_DeltaLake.sql; nothing here is invented.
 
 @prefix cat:    <https://w3id.org/cat-tlc/> .
@@ -10,7 +10,7 @@ cat-sh:PartyShape
     a sh:NodeShape ;
     sh:targetClass cat:Party ;
     sh:property [
-        sh:path cat:partyId ;
+        sh:path cat:Party.partyId ;
         sh:datatype xsd:string ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
@@ -21,13 +21,13 @@ cat-sh:LegalEntityShape
     a sh:NodeShape ;
     sh:targetClass cat:LegalEntity ;
     sh:property [
-        sh:path cat:entityName ;
+        sh:path cat:LegalEntity.entityName ;
         sh:datatype xsd:string ;
         sh:minCount 1 ;
         sh:message "A legal entity has an entity name (legal_entity.entity_name is NOT NULL)." ;
     ] ;
     sh:property [
-        sh:path cat:lei ;
+        sh:path cat:LegalEntity.lei ;
         sh:datatype xsd:string ;
         sh:maxCount 1 ;
         sh:minLength 20 ;

@@ -3,4 +3,4 @@
 
 # Must be rejected: a legal entity with no entity name.
 ex:bad1 a cat:LegalEntity ;
-    cat:partyId "00000000-0000-4000-8000-000000000011" .
+    cat:Party.partyId "00000000-0000-4000-8000-000000000011" .
