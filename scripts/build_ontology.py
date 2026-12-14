@@ -63,7 +63,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 BASE = "https://w3id.org/cat-tlc/"
-VERSION = BASE + "0.3.0/"
+VERSION = BASE + "0.3.1/"
 TAXONOMY = BASE + "taxonomy/"
 TTL = os.path.join("ontology", "ontology", "cat-core.ttl")
 OUT_DIR = os.path.join("ontology", "core")
@@ -72,6 +72,7 @@ ENTITIES = os.path.join("ontology", "extract", "entities.csv")
 ATTRIBUTES = os.path.join("ontology", "extract", "attributes.csv")
 RELATIONSHIPS = os.path.join("ontology", "extract", "relationships.csv")
 HUB_ATTRIBUTES = os.path.join("ontology", "extract", "hub_concept_attributes.csv")
+HUB_REFERENCES = os.path.join("ontology", "extract", "hub_concept_references.csv")
 HUB_LINKS = os.path.join("ontology", "extract", "hub_concept_links.csv")
 HUB_LINK_REFERENCES = os.path.join("ontology", "extract", "hub_link_references.csv")
 HUB_LINK_ATTRIBUTES = os.path.join("ontology", "extract", "hub_link_attributes.csv")
@@ -263,6 +264,15 @@ def build():
             seen[key] = add("datatype", h["concept"], h["attribute"], h["data_type"], h["nullable"], h["comment"], source)
         if not seen[key]["scheme"]:
             code_from_check(seen[key], h["source_table"], h["attribute"])
+
+    # A foreign key one hub declares to another: the leg of a multi-leg order names its order.
+    for r in read_csv(HUB_REFERENCES):
+        if r["target_kind"] == "none":
+            continue
+        add("object", r["concept"], r["column"], "STRING", r["nullable"],
+            f"The {words(r['target_concept'])} this {words(r['concept'])} belongs to, through the hash key of "
+            f"{r['references_hub']}. The DDL declares the foreign key ({r['constraint']}).",
+            f"{r['source_file']}: {r['source_table']}.{r['column']} (line {r['line']})", r["target_concept"])
 
     link_targets = collections.Counter()
     for r in read_csv(HUB_LINK_REFERENCES):

@@ -33,7 +33,7 @@ cat:standardValue
 cat:valuesStatus
     a owl:AnnotationProperty ;
     rdfs:label "values status"@en ;
-    skos:definition "where the values of a concept scheme come from: primary_source, pipeline_seed, check_constraint, vendored_ontology or not_pinned"@en .
+    skos:definition "where the values of a concept scheme come from: primary_source, pipeline_seed, check_constraint, vendored_ontology, ddl_comment or not_pinned"@en .
 
 cat:valuesHeldIn
     a owl:AnnotationProperty ;
@@ -26806,16 +26806,312 @@ cat:valuesHeldIn
 <https://w3id.org/cat-tlc/code/regulator>
     a owl:NamedIndividual , skos:ConceptScheme ;
     skos:prefLabel "Values of ref_regulator"@en ;
-    cat:valuesStatus "not_pinned" ;
-    dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table ref_regulator" ;
-    skos:editorialNote "No values are modelled: no source for them is pinned in the repository. The pipeline reads a file that is not in the repository."@en .
+    cat:valuesStatus "ddl_comment" ;
+    dcterms:source "DDL comments of table ref_regulator, regulatory_hold.regulator_code, quoted in ontology/taxonomy/comment_values.csv" ;
+    skos:editorialNote "[VERIFIED] 21 codes are named in the DDL comments of table ref_regulator, regulatory_hold.regulator_code. [INFERRED] They are codes of ref_regulator. The list is not complete. The pipeline reads regulators.csv from storage outside the repository. The entity catalog gives about 30 rows."@en .
+
+<https://w3id.org/cat-tlc/code/regulator/SEC>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:notation "SEC" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_regulator and of regulatory_hold.regulator_code."@en ;
+    skos:prefLabel "SEC" .
+
+<https://w3id.org/cat-tlc/code/regulator/FINRA>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:notation "FINRA" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_regulator and of regulatory_hold.regulator_code."@en ;
+    skos:prefLabel "FINRA" .
+
+<https://w3id.org/cat-tlc/code/regulator/CFTC>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:notation "CFTC" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_regulator and of regulatory_hold.regulator_code."@en ;
+    skos:prefLabel "CFTC" .
+
+<https://w3id.org/cat-tlc/code/regulator/OCC>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:notation "OCC" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_regulator."@en ;
+    skos:prefLabel "OCC" .
+
+<https://w3id.org/cat-tlc/code/regulator/ESMA>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:notation "ESMA" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_regulator and of regulatory_hold.regulator_code."@en ;
+    skos:prefLabel "ESMA" .
+
+<https://w3id.org/cat-tlc/code/regulator/FCA>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:notation "FCA" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_regulator and of regulatory_hold.regulator_code."@en ;
+    skos:prefLabel "FCA" .
+
+<https://w3id.org/cat-tlc/code/regulator/BaFin>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:notation "BaFin" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_regulator."@en ;
+    skos:prefLabel "BaFin" .
+
+<https://w3id.org/cat-tlc/code/regulator/AMF>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:notation "AMF" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_regulator."@en ;
+    skos:prefLabel "AMF" .
+
+<https://w3id.org/cat-tlc/code/regulator/MAS>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:notation "MAS" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_regulator."@en ;
+    skos:prefLabel "MAS" .
+
+<https://w3id.org/cat-tlc/code/regulator/HKMA>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:notation "HKMA" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_regulator."@en ;
+    skos:prefLabel "HKMA" .
+
+<https://w3id.org/cat-tlc/code/regulator/JFSA>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:notation "JFSA" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_regulator."@en ;
+    skos:prefLabel "JFSA" .
+
+<https://w3id.org/cat-tlc/code/regulator/ASIC>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:notation "ASIC" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_regulator."@en ;
+    skos:prefLabel "ASIC" .
+
+<https://w3id.org/cat-tlc/code/regulator/OSC>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:notation "OSC" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_regulator."@en ;
+    skos:prefLabel "OSC" .
+
+<https://w3id.org/cat-tlc/code/regulator/CSA>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:notation "CSA" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_regulator."@en ;
+    skos:prefLabel "CSA" .
+
+<https://w3id.org/cat-tlc/code/regulator/CNMV>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:notation "CNMV" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_regulator."@en ;
+    skos:prefLabel "CNMV" .
+
+<https://w3id.org/cat-tlc/code/regulator/Consob>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:notation "Consob" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_regulator."@en ;
+    skos:prefLabel "Consob" .
+
+<https://w3id.org/cat-tlc/code/regulator/AFM>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:notation "AFM" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_regulator."@en ;
+    skos:prefLabel "AFM" .
+
+<https://w3id.org/cat-tlc/code/regulator/DOJ>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:notation "DOJ" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of regulatory_hold.regulator_code."@en ;
+    skos:prefLabel "DOJ" .
+
+<https://w3id.org/cat-tlc/code/regulator/OFAC>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:notation "OFAC" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of regulatory_hold.regulator_code."@en ;
+    skos:prefLabel "OFAC" .
+
+<https://w3id.org/cat-tlc/code/regulator/IRS>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:notation "IRS" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of regulatory_hold.regulator_code."@en ;
+    skos:prefLabel "IRS" .
+
+<https://w3id.org/cat-tlc/code/regulator/HMRC>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/regulator> ;
+    skos:notation "HMRC" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of regulatory_hold.regulator_code."@en ;
+    skos:prefLabel "HMRC" .
 
 <https://w3id.org/cat-tlc/code/settlement_venue>
     a owl:NamedIndividual , skos:ConceptScheme ;
     skos:prefLabel "Values of ref_settlement_venue"@en ;
-    cat:valuesStatus "not_pinned" ;
-    dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table ref_settlement_venue" ;
-    skos:editorialNote "No values are modelled: no source for them is pinned in the repository. The pipeline reads a file that is not in the repository."@en .
+    cat:valuesStatus "ddl_comment" ;
+    dcterms:source "DDL comments of table ref_settlement_venue, table ref_settlement_venue, quoted in ontology/taxonomy/comment_values.csv" ;
+    skos:editorialNote "[VERIFIED] 16 codes are named in the DDL comments of table ref_settlement_venue, table ref_settlement_venue. [INFERRED] They are codes of ref_settlement_venue. The list is not complete. The pipeline reads settlement_venues.csv from storage outside the repository. The entity catalog gives about 30 rows."@en .
+
+<https://w3id.org/cat-tlc/code/settlement_venue/DTCC>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:notation "DTCC" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_settlement_venue."@en ;
+    skos:prefLabel "DTCC" .
+
+<https://w3id.org/cat-tlc/code/settlement_venue/EUROCLEAR>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:notation "EUROCLEAR" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_settlement_venue."@en ;
+    skos:prefLabel "EUROCLEAR" .
+
+<https://w3id.org/cat-tlc/code/settlement_venue/CLEARSTREAM>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:notation "CLEARSTREAM" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_settlement_venue."@en ;
+    skos:prefLabel "CLEARSTREAM" .
+
+<https://w3id.org/cat-tlc/code/settlement_venue/FED_RESERVE>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:notation "FED_RESERVE" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_settlement_venue."@en ;
+    skos:prefLabel "FED_RESERVE" .
+
+<https://w3id.org/cat-tlc/code/settlement_venue/CDS_CANADA>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:notation "CDS_CANADA" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_settlement_venue."@en ;
+    skos:prefLabel "CDS_CANADA" .
+
+<https://w3id.org/cat-tlc/code/settlement_venue/JASDEC>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:notation "JASDEC" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_settlement_venue."@en ;
+    skos:prefLabel "JASDEC" .
+
+<https://w3id.org/cat-tlc/code/settlement_venue/HKSCC>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:notation "HKSCC" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_settlement_venue."@en ;
+    skos:prefLabel "HKSCC" .
+
+<https://w3id.org/cat-tlc/code/settlement_venue/KSEI>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:notation "KSEI" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_settlement_venue."@en ;
+    skos:prefLabel "KSEI" .
+
+<https://w3id.org/cat-tlc/code/settlement_venue/NSDL>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:notation "NSDL" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_settlement_venue."@en ;
+    skos:prefLabel "NSDL" .
+
+<https://w3id.org/cat-tlc/code/settlement_venue/ESES>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:notation "ESES" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_settlement_venue."@en ;
+    skos:prefLabel "ESES" .
+
+<https://w3id.org/cat-tlc/code/settlement_venue/NSCC>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:notation "NSCC" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_settlement_venue."@en ;
+    skos:prefLabel "NSCC" .
+
+<https://w3id.org/cat-tlc/code/settlement_venue/OCC>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:notation "OCC" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_settlement_venue."@en ;
+    skos:prefLabel "OCC" .
+
+<https://w3id.org/cat-tlc/code/settlement_venue/ICE_CLEAR>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:notation "ICE_CLEAR" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_settlement_venue."@en ;
+    skos:prefLabel "ICE_CLEAR" .
+
+<https://w3id.org/cat-tlc/code/settlement_venue/LCH>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:notation "LCH" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_settlement_venue."@en ;
+    skos:prefLabel "LCH" .
+
+<https://w3id.org/cat-tlc/code/settlement_venue/CME_CLEARING>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:notation "CME_CLEARING" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_settlement_venue."@en ;
+    skos:prefLabel "CME_CLEARING" .
+
+<https://w3id.org/cat-tlc/code/settlement_venue/FICC>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/settlement_venue> ;
+    skos:notation "FICC" ;
+    skos:editorialNote "[VERIFIED] Named in the DDL comment of table ref_settlement_venue."@en ;
+    skos:prefLabel "FICC" .
 
 <https://w3id.org/cat-tlc/code/tax_jurisdiction>
     a owl:NamedIndividual , skos:ConceptScheme ;

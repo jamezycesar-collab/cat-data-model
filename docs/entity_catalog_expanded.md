@@ -75,7 +75,7 @@
 | Entity | Type | Status | Primary Key |
 |---|---|---|---|
 | `venue` | Core | Enhanced | `venue_id` |
-| `venue_asset_class` | Mapping | Existing | - |
+| `venue_asset_class` | Mapping | Existing | `(venue_id, asset_class, effective_date)` |
 | `venue_trading_session` | Detail | New | `session_id` |
 | `venue_connectivity` | New | New | `connectivity_id` |
 

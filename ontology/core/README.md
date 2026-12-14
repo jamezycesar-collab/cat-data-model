@@ -34,6 +34,9 @@ re-run `extract_model.py`), `ontology/alignment/concept_alignment.csv`,
   its own, such as a customer's role and its dates. Each link is a class: its key columns that name a
   hub become object properties to that concept, and its own columns become datatype properties.
   `LinkOptionChildOrder` keeps the parent and the child order apart as two properties.
+- **A hub may refer to another hub.** Where a hub declares a foreign key to another hub, that key
+  column becomes an object property of the concept. There is one: a leg of a multi-leg order names
+  its order (`MultilegLeg.multilegOrderHk`). The other hash-key columns of a hub are left out.
 - **Parents.** A P1 subclass match becomes `rdfs:subClassOf`. A close match is recorded with the
   annotation `cat:closeMatchClass` and creates no parent. A foreign key that is an entity's whole
   primary key (a subtype table) becomes `rdfs:subClassOf` between two CAT classes.

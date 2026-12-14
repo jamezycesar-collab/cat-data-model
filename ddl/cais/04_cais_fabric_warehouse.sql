@@ -35,7 +35,7 @@ CREATE TABLE silver.hub_cais_customer (
 
 CREATE TABLE silver.hub_cais_large_trader (
     cais_large_trader_hk          VARCHAR(64) NOT NULL,
-    large_trader_id               VARCHAR(13) NOT NULL,
+    large_trader_id               VARCHAR(13) NOT NULL, -- business key: one row per LTID or ULTID
     large_trader_type             VARCHAR(8)  NOT NULL,
     load_dts                      DATETIME2(7) NOT NULL,
     record_source                 VARCHAR(64) NOT NULL,

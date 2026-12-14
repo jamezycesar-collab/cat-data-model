@@ -1434,7 +1434,7 @@ ex:RegulatoryHold-1
     cat:RegulatoryHold.holdStartDate "2026-01-02"^^xsd:date ;
     cat:RegulatoryHold.holdEndDate "2026-01-02"^^xsd:date ;
     cat:RegulatoryHold.holdReason "RegulatoryHold-1 hold_reason" ;
-    cat:RegulatoryHold.regulatorCode "RegulatoryHold-1 regulator_code" ;
+    cat:RegulatoryHold.regulatorCode "AFM" ;
     cat:RegulatoryHold.caseNumber "RegulatoryHold-1 case_number" ;
     cat:RegulatoryHold.holdStatus "RegulatoryHold-1 hold_status" ;
     cat:RegulatoryHold.releasedDate "2026-01-02"^^xsd:date ;
@@ -1562,7 +1562,7 @@ ex:SettlementInstruction-1
     cat:SettlementInstruction.allocationId ex:Allocation-1 ;
     cat:SettlementInstruction.clearingId ex:ClearingRecord-1 ;
     cat:SettlementInstruction.settlementType "SettlementInstruction-1 settlement_type" ;
-    cat:SettlementInstruction.settlementVenue "SettlementInstruction-1 settlement_venue" ;
+    cat:SettlementInstruction.settlementVenue "CDS_CANADA" ;
     cat:SettlementInstruction.settlementCurrency "AED" ;
     cat:SettlementInstruction.settlementAmount "1.5"^^xsd:decimal ;
     cat:SettlementInstruction.accruedInterest "1.5"^^xsd:decimal ;
@@ -1756,7 +1756,8 @@ ex:MultilegLeg-1
     cat:MultilegLeg.legPrice "1.5"^^xsd:decimal ;
     cat:MultilegLeg.legOpenClose "MultilegLeg-1 leg_open_close" ;
     cat:MultilegLeg.legRatio "1.5"^^xsd:decimal ;
-    cat:MultilegLeg.legStatus "MultilegLeg-1 leg_status" .
+    cat:MultilegLeg.legStatus "MultilegLeg-1 leg_status" ;
+    cat:MultilegLeg.multilegOrderHk ex:MultilegOrder-1 .
 
 ex:MultilegOrder-1
     a cat:MultilegOrder ;

@@ -178,9 +178,14 @@ def test_a_link_read_from_a_comment_is_only_a_warning():
     # The snapshot lists are read from the vendored files, not typed in.
     assert len(model["lists"]["codes.currency"]["values"]) == 163 and "USD" in model["lists"]["codes.currency"]["values"]
     assert "US" in model["lists"]["codes.country"]["values"] and "XNYS" in model["lists"]["codes.mic"]["values"]
-    # A list with no values in the repository checks nothing, and says so.
+    # A list with no values in the repository checks nothing.
     empty = [v for v in model["lists"].values() if not v["values"]]
-    assert empty and not any(s["list"] and s["list"]["id"] == v["id"] for v in empty for s in model["properties"])
+    assert not any(s["list"] and s["list"]["id"] == v["id"] for v in empty for s in model["properties"])
+    # A list read from DDL comments is checked, as a warning.
+    by_name = {s["name"]: s for s in model["properties"]}
+    assert by_name["RegulatoryHold.regulatorCode"]["list"]["id"] == "codes.regulator"
+    assert by_name["SettlementInstruction.settlementVenue"]["list"]["id"] == "codes.settlement_venue"
+    assert "DOJ" in model["lists"]["codes.regulator"]["values"] and len(model["lists"]["codes.settlement_venue"]["values"]) == 16
 
 
 def test_keys_follow_the_stated_primary_keys():
@@ -195,12 +200,22 @@ def test_keys_follow_the_stated_primary_keys():
             assert key["severity"] == "Violation" and all(s["min"] == 1 for s in key["properties"]), e["entity"]
         else:
             assert key["reason"], e["entity"]
-    assert not keys["VenueAssetClass"]["properties"], "no primary key is stated for venue_asset_class"
+    # The entity catalog states this key; the DDL column comments do not.
+    assert [s["column"] for s in keys["VenueAssetClass"]["properties"]] == ["venue_id", "asset_class", "effective_date"]
+    assert bs.CATALOG in keys["VenueAssetClass"]["evidence"] and (REPO / bs.CATALOG).exists()
     assert not keys["LegalEntity"]["properties"] and "Party" in keys["LegalEntity"]["reason"]
     assert [s["column"] for s in keys["RefCurrency"]["properties"]] == ["currency_code", "effective_start_date"]
     # A hub's business key is read from a comment: a warning, and only where the comment states one.
     assert keys["CaisFdid"]["severity"] == "Warning" and len(keys["CaisFdid"]["properties"]) == 2
-    assert not keys["CaisLargeTrader"]["properties"] and not keys["MultilegLeg"]["properties"]
+    assert [s["column"] for s in keys["CaisLargeTrader"]["properties"]] == ["large_trader_id"]
+    assert [s["column"] for s in keys["CaisCustomer"]["properties"]] == \
+        ["cais_customer_bk_recordid", "cais_customer_bk_catreportercrd"]
+    # The leg's key is its parent order, which is a reference, and its sequence number.
+    assert [(s["column"], s["kind"]) for s in keys["MultilegLeg"]["properties"]] == \
+        [("multileg_order_hk", "object"), ("leg_seq", "datatype")]
+    assert "hub_multileg_leg.multileg_leg_hk" in keys["MultilegLeg"]["evidence"]
+    hubs = [k for k in model["keys"] if classes[k["class"]]["kind"] == "hub_concept"]
+    assert len(hubs) == 7 and all(k["properties"] and k["severity"] == "Warning" for k in hubs), "every hub has a key"
     assert all(not k["properties"] for k in model["keys"] if classes[k["class"]]["kind"] == "hub_link")
 
 
@@ -224,6 +239,14 @@ def test_hand_written_tables_must_quote_the_ddl():
     assert any("neither a minimum nor a maximum" in p for p in problems), problems
     problems = _with_table(bs.HUB_KEYS, lambda rows: [dict(rows[0], key_columns="no_such_column")] + rows[1:])
     assert any("every key column must be a NOT NULL column of the hub table" in p for p in problems), problems
+    # A key may quote the `--` comment that follows one column of the hub instead of the table comment.
+    def bad_inline_quote(rows):
+        return [dict(r, quote="words that are not there") if r["concept"] == "multileg_leg" else r for r in rows]
+    problems = _with_table(bs.HUB_KEYS, bad_inline_quote)
+    assert any("quoted words are not in the DDL comment on hub_multileg_leg.multileg_leg_hk" in p for p in problems), problems
+    problems = _with_table(bs.HUB_KEYS, lambda rows: [dict(r, quote_column="no_such_column")
+                                                      if r["concept"] == "multileg_leg" else r for r in rows])
+    assert any("no_such_column is not a column of the hub table" in p for p in problems), problems
     problems = _with_table(bs.HUB_KEYS, lambda rows: rows + [dict(rows[0], concept="party")])
     assert any("party is not a hub concept" in p for p in problems), problems
 
@@ -355,6 +378,48 @@ def test_a_hub_business_key_read_from_a_comment_is_a_warning():
     results = [r for r in _validate(data) if r[1] == "SPARQLConstraintComponent"]
     assert {r[2] for r in results} == {str(first), str(second)} and all(r[0] == "Warning" for r in results), results
     assert key["severity"] == "Warning"
+
+
+def test_two_legs_of_one_order_may_not_share_a_sequence_number():
+    from rdflib import Literal, URIRef
+    from rdflib.namespace import RDF, XSD
+    model = _model()
+    key = next(k for k in model["keys"] if k["class"] == "MultilegLeg")
+    order, seq = (URIRef(s["iri"]) for s in key["properties"])
+    first, second = URIRef(bs.EXAMPLE + "MultilegLeg-1"), URIRef(bs.EXAMPLE + "MultilegLeg-2")
+
+    def with_second(sequence):
+        data = _fixture("valid_required_properties_only.ttl")
+        data.add((second, RDF.type, URIRef(bs.BASE + "MultilegLeg")))
+        data.add((second, order, data.value(first, order)))
+        data.add((second, seq, sequence))
+        return _validate(data)
+
+    assert with_second(Literal(2, datatype=XSD.integer)) == [], "a second leg of the same order"
+    results = with_second(_fixture("valid_required_properties_only.ttl").value(first, seq))
+    assert {r[2] for r in results} == {str(first), str(second)}, results
+    assert all((r[0], r[1]) == ("Warning", "SPARQLConstraintComponent") for r in results), results
+
+
+def test_a_venue_asset_class_row_is_unique_per_venue_class_and_date():
+    from rdflib import Literal, URIRef
+    from rdflib.namespace import RDF, XSD
+    model = _model()
+    key = next(k for k in model["keys"] if k["class"] == "VenueAssetClass")
+    venue, asset_class, effective = (URIRef(s["iri"]) for s in key["properties"])
+    first, second = URIRef(bs.EXAMPLE + "VenueAssetClass-1"), URIRef(bs.EXAMPLE + "VenueAssetClass-2")
+
+    def with_second(date):
+        data = _fixture("valid_required_properties_only.ttl")
+        for p, o in list(data.predicate_objects(first)):
+            if p != effective:
+                data.add((second, p, o))
+        data.add((second, effective, date))
+        return [r for r in _validate(data) if r[1] == "SPARQLConstraintComponent"]
+
+    assert with_second(Literal("2027-06-30", datatype=XSD.date)) == [], "a later version of the row"
+    results = with_second(_fixture("valid_required_properties_only.ttl").value(first, effective))
+    assert {r[2] for r in results} == {str(first), str(second)} and all(r[0] == "Violation" for r in results), results
 
 
 def test_codes_are_case_sensitive():

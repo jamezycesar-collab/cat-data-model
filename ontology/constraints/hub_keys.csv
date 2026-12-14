@@ -1,5 +1,8 @@
-concept,key_columns,quote,note
-cais_fdid,cais_fdid_bk_catreportercrd cais_fdid_bk_firmdesignatedid,"Business key is (catReporterCRD, firmDesignatedID)",The two columns of the hub named after the parts of the key.
-multileg_order,multileg_order_bk_orderid multileg_order_bk_keydate multileg_order_bk_imid,"Business key is (orderID, orderKeyDate, CATReporterIMID)",The three columns of the hub named after the parts of the key.
-option_order,option_order_bk_orderid option_order_bk_keydate option_order_bk_imid,"BK = (orderID, orderKeyDate, CATReporterIMID)",The three columns of the hub named after the parts of the key.
-option_instrument,option_id_bk,keyed on the OSI Symbol,The hub has one business column; an inline DDL comment calls it the OSI Symbol.
+concept,key_columns,quote_column,quote,note
+cais_fdid,cais_fdid_bk_catreportercrd cais_fdid_bk_firmdesignatedid,,"Business key is (catReporterCRD, firmDesignatedID)",The two columns of the hub named after the parts of the key.
+cais_customer,cais_customer_bk_recordid cais_customer_bk_catreportercrd,cais_customer_bk_recordid,"customerRecordID, unique per CAT Reporter CRD",The record ID column and the CAT Reporter CRD column of the hub.
+cais_large_trader,large_trader_id,,Business key is large_trader_id,Decided by the model owner on 2026-12-14 and written into the hub's DDL comment.
+multileg_order,multileg_order_bk_orderid multileg_order_bk_keydate multileg_order_bk_imid,,"Business key is (orderID, orderKeyDate, CATReporterIMID)",The three columns of the hub named after the parts of the key.
+multileg_leg,multileg_order_hk leg_seq,multileg_leg_hk,SHA-256(multileg_order_hk || leg_seq),The comment says what the hub's hash key is built from: the parent order and the leg's sequence number.
+option_order,option_order_bk_orderid option_order_bk_keydate option_order_bk_imid,,"BK = (orderID, orderKeyDate, CATReporterIMID)",The three columns of the hub named after the parts of the key.
+option_instrument,option_id_bk,,keyed on the OSI Symbol,The hub has one business column; an inline DDL comment calls it the OSI Symbol.

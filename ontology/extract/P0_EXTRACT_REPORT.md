@@ -16,7 +16,7 @@ the model, and the other files as statements about it.
 | Entities the entity catalog lists that are not in the DDL | 0 |
 | Entities whose columns differ between dialects | 0 |
 | Entities whose split file differs from the canonical file | 0 |
-| Entities with no primary key stated anywhere | 1 |
+| Entities with no primary key stated anywhere | 0 |
 | Entities whose key differs between column comments and catalog | 0 |
 | Catalog keys naming an attribute the entity does not have | 0 |
 | Stated foreign keys that do not resolve | 1 |
@@ -39,6 +39,7 @@ Concepts taken from hubs:
 
 Their hubs and satellites carry 83 business attributes (load metadata and hash keys
 excluded). The same files define 9 links; 8 of them reference at least one of these concepts.
+Foreign keys a hub declares to another hub (`hub_concept_references.csv`): 1.
 
 The links name a hub in 22 of their key columns, and the links and their satellites carry
 46 business attributes of their own.
@@ -124,14 +125,13 @@ catalog, or both.
 | Status | Entities |
 |---|---:|
 | agree | 66 |
-| catalog_only | 16 |
-| none_stated | 1 |
+| catalog_only | 17 |
 
 Column comments and catalog name different keys:
 - none
 
 No key stated anywhere:
-- `venue_asset_class`
+- none
 
 Catalog rows with a missing cell (their key column cannot be read):
 - none

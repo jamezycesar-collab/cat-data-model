@@ -17,6 +17,7 @@ source files, never typed in by hand:
   ontology/extract/hub_concept_attributes.csv   columns of those hubs and of
                                       the satellites attached to them
   ontology/extract/hub_concept_links.csv        the links that connect them
+  ontology/extract/hub_concept_references.csv   foreign keys a hub declares to another hub
   ontology/extract/hub_link_references.csv      which hub each key column of a link names
   ontology/extract/hub_link_attributes.csv      columns of each link and of its satellites
   ontology/extract/summary.json       counts and reconciliation results
@@ -71,6 +72,8 @@ _COLUMN_END = re.compile(
 _QUOTED = r"'((?:[^']|'')*)'"
 _FK_IN_COMMENT = re.compile(r"\bFK to (\w+)(?:\.(\w+))?")
 _PK_IN_COMMENT = re.compile(r"\bprimary key\b|\bPK\b", re.I)
+_FK_DECLARED = re.compile(
+    r"\bCONSTRAINT\s+(\w+)\s+FOREIGN\s+KEY\s*\((\w+)\)\s*REFERENCES\s+(?:\w+\.)?(\w+)\s*\((\w+)\)", re.I)
 _FK_CONSTRAINT_LINE = re.compile(
     r"--.*?CONSTRAINT\s+(\w+)\s+FOREIGN\s+KEY\s*\((\w+)\)\s*REFERENCES\s+(\w+)\s*\((\w+)\)", re.I)
 # Columns every Data Vault structure carries; they describe the load, not the business concept.
@@ -203,6 +206,19 @@ def parse_column(item):
     }
 
 
+def inline_comment(text, start):
+    """The `-- ...` comment that ends the line of `text` holding position `start`, or ''."""
+    end = text.find("\n", start)
+    line = text[start:len(text) if end == -1 else end]
+    quoted = False
+    for i, ch in enumerate(line):
+        if ch == "'":
+            quoted = not quoted
+        elif not quoted and line.startswith("--", i):
+            return line[i + 2:].strip()
+    return ""
+
+
 def parse_tables(rel):
     """Every CREATE TABLE in one file: name, line, columns, table comment, properties, CHECK lists."""
     text = read(rel)
@@ -215,6 +231,7 @@ def parse_tables(rel):
             if col:
                 lead = len(item) - len(item.lstrip())
                 col["line"] = text.count("\n", 0, body_start + offset + lead) + 1
+                col["inline_comment"] = inline_comment(text, body_start + offset + lead)
                 columns.append(col)
         tail_end = find_unquoted(text, ";", body_end)
         tail = text[body_end:len(text) if tail_end == -1 else tail_end]
@@ -231,6 +248,12 @@ def parse_tables(rel):
             "partitioned_by": [c.strip().split()[0].lower() for c in partition.group(1).split(",") if c.strip()]
             if partition else [],
             "checks": extract_check_constraints(blank_check_text_in_literals(clean)),
+            # Foreign keys declared as constraints. `clean` has no comments, so a commented-out
+            # CONSTRAINT line is not one of them.
+            "foreign_keys": [{"constraint": m.group(1).lower(), "column": m.group(2).lower(),
+                              "target_table": m.group(3).lower(), "target_column": m.group(4).lower(),
+                              "line": text.count("\n", 0, body_start + m.start()) + 1}
+                             for m in _FK_DECLARED.finditer(clean)],
         })
     return tables
 
@@ -440,6 +463,7 @@ def extract():
                     "nullable": "yes" if col["nullable"] else "no",
                     "technical": "yes" if col["name"] in _DV2_TECHNICAL or col["name"].endswith("_hk") else "no",
                     "source_file": t["file"], "line": col["line"], "comment": col["comment"],
+                    "inline_comment": col["inline_comment"],
                 })
         scope_rows.append({"concept": concept, "kind": "hub_concept", "source_table": hub,
                            "area": concept_hubs[hub]["file"].split("/")[1],
@@ -447,6 +471,25 @@ def extract():
                            "source_file": concept_hubs[hub]["file"], "line": concept_hubs[hub]["line"],
                            "description": concept_hubs[hub]["comment"]})
     scope_rows.sort(key=lambda r: (r["kind"] != "transactional_entity", r["concept"]))
+
+    # A hub may declare a foreign key to another hub (a leg names its parent order). The hash-key
+    # column is left out as an attribute, so the declared constraint is the only record of it.
+    hub_reference_rows = []
+    for hub in sorted(concept_hubs):
+        t = concept_hubs[hub]
+        columns = {c["name"]: c for c in t["columns"]}
+        for fk in t["foreign_keys"]:
+            target = fk["target_table"]
+            if target == hub or target not in all_hubs or fk["column"] not in columns:
+                continue
+            bare = target[len("hub_"):]
+            kind = "hub_concept" if target in concept_hubs else "transactional_entity" if bare in canonical else "none"
+            hub_reference_rows.append({
+                "concept": hub[len("hub_"):], "source_table": hub, "column": fk["column"],
+                "nullable": "yes" if columns[fk["column"]]["nullable"] else "no",
+                "references_hub": target, "target_kind": kind, "target_concept": bare if kind != "none" else "",
+                "constraint": fk["constraint"], "source_file": t["file"], "line": fk["line"],
+            })
 
     hub_link_rows, hub_link_reference_rows, hub_link_attribute_rows = [], [], []
     for n, t in sorted(product.items()):
@@ -533,6 +576,7 @@ def extract():
             "transactional_entities": sum(r["kind"] == "transactional_entity" for r in scope_rows),
             "hub_concepts": sorted(r["concept"] for r in scope_rows if r["kind"] == "hub_concept"),
             "hub_concept_attributes": sum(r["technical"] == "no" for r in hub_attribute_rows),
+            "hub_concept_references": len(hub_reference_rows),
             "hub_concept_links": len(hub_link_rows),
             "links_referencing_a_hub_concept": sum(r["references_a_hub_concept"] == "yes" for r in hub_link_rows),
             "link_references": len(hub_link_reference_rows),
@@ -619,6 +663,7 @@ def extract():
         "tables.csv": table_rows, "entities.csv": entity_rows, "attributes.csv": attribute_rows,
         "relationships.csv": relationship_rows, "enumerations.csv": enumeration_rows,
         "scope.csv": scope_rows, "hub_concept_attributes.csv": hub_attribute_rows,
+        "hub_concept_references.csv": hub_reference_rows,
         "hub_concept_links.csv": hub_link_rows, "hub_link_references.csv": hub_link_reference_rows,
         "hub_link_attributes.csv": hub_link_attribute_rows,
     }, summary
@@ -676,6 +721,7 @@ def report(s):
         "Concepts taken from hubs:", bullets(s["scope"]["hub_concepts"]), "",
         f"Their hubs and satellites carry {s['scope']['hub_concept_attributes']} business attributes (load metadata and hash keys",
         f"excluded). The same files define {s['scope']['hub_concept_links']} links; {s['scope']['links_referencing_a_hub_concept']} of them reference at least one of these concepts.",
+        f"Foreign keys a hub declares to another hub (`hub_concept_references.csv`): {s['scope']['hub_concept_references']}.",
         "",
         f"The links name a hub in {s['scope']['link_references']} of their key columns, and the links and their satellites carry",
         f"{s['scope']['link_attributes']} business attributes of their own.",

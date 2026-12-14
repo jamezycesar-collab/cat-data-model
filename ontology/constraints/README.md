@@ -8,7 +8,7 @@ the DDL declares. Nothing is invented and nothing is read from a column name.
 
 | File | Written by | What it holds |
 |---|---|---|
-| `../shapes/cat-core-shapes.ttl` | `scripts/build_shapes.py` | 99 node shapes, 1,498 property shapes, 80 key shapes, 19 value lists |
+| `../shapes/cat-core-shapes.ttl` | `scripts/build_shapes.py` | 99 node shapes, 1,499 property shapes, 84 key shapes, 23 value lists |
 | `property_shapes.csv` | `scripts/build_shapes.py` | one row per property shape: type, counts, bounds, value list, source line |
 | `keys.csv` | `scripts/build_shapes.py` | one row per class: its key and the evidence, or why it has none |
 | `value_lists.csv` | `scripts/build_shapes.py` | one row per list of allowed values: size, severity, source |
@@ -16,12 +16,12 @@ the DDL declares. Nothing is invented and nothing is read from a column name.
 | `P4_CONSTRAINTS_REPORT.md` | `scripts/build_shapes.py` | counts, lists, keys, what is not expressed |
 | `../validation/sample_data/*.ttl` | `scripts/build_shapes.py` | 11 generated fixtures |
 | `format_constraints.csv` | hand | lengths that a DDL comment states, each with the words quoted |
-| `hub_keys.csv` | hand | business keys that a hub's DDL comment states, each with the words quoted |
+| `hub_keys.csv` | hand | business keys that a hub's DDL states, in the table's comment or in the `--` comment on one of its columns, each with the words quoted |
 
 ```bash
 python3 scripts/build_shapes.py            # regenerate the shapes, reports and fixtures
 python3 scripts/build_shapes.py --check    # what CI runs: fail if anything is stale
-python3 scripts/test_build_shapes.py       # 21 tests
+python3 scripts/test_build_shapes.py       # 23 tests
 python3 scripts/validate_ontology.py       # runs every fixture against the shapes
 ```
 
@@ -42,7 +42,7 @@ The severity follows the strength of the evidence.
 | One value | a column holds one value per row | `sh:maxCount 1`, except on an ARRAY column |
 | Reference | a stated foreign key, or a link's key column | `sh:class` |
 | Allowed values | a `CHECK` constraint | `sh:in` |
-| Unique key | a stated primary key | a SPARQL constraint |
+| Unique key | a primary key stated in the DDL column comments or in the entity catalog | a SPARQL constraint |
 
 **Warning: a DDL comment says it, so the constraint is an inference.**
 
@@ -51,6 +51,10 @@ The severity follows the strength of the evidence.
 | Code of a list | a comment naming the list, reviewed in `ontology/core/code_column_links.csv` | `sh:in`, through `sh:node` |
 | Length | a comment stating it, quoted in `format_constraints.csv` | `sh:minLength`, `sh:maxLength` |
 | Unique business key | a hub comment stating it, quoted in `hub_keys.csv` | a SPARQL constraint |
+
+A hub's key may include a reference. A leg of a multi-leg order is identified by its order and its
+sequence number, and the order is an object property (`MultilegLeg.multilegOrderHk`), built from the
+foreign key the hub declares.
 
 A code outside its list is a warning for a second reason. The country, currency and market lists are
 snapshots held in the vendored ontologies, while the pipelines load the current lists at run time, so
@@ -75,9 +79,9 @@ A record of a subclass is held to its parent's shape as well: a `LegalEntity` mu
   nothing at all, an invalid one to raise a violation, and a warning fixture to raise a warning and
   no violation. The tests then check the exact constraint, record and property of each result.
 - **Bulk tests.** Four tests break every constraint of one kind at once and compare the violations
-  with the list of shapes: every required column removed (751 shapes), every value given a wrong
-  type (1,313), every single-valued column given a second value (1,410), every reference pointed at
-  a stranger (185). A shape that enforced nothing would be found.
+  with the list of shapes: every required column removed (752 shapes), every value given a wrong
+  type (1,313), every single-valued column given a second value (1,411), every reference pointed at
+  a stranger (186). A shape that enforced nothing would be found.
 - **No RDFS inference.** The validator does not apply it. With RDFS inference an `rdfs:range` would
   make whatever a property points at a member of the expected class, and no reference to the wrong
   class could ever fail. SHACL's own handling of subclasses is all the shapes need.
@@ -88,8 +92,9 @@ A record of a subclass is held to its parent's shape as well: a `LegalEntity` mu
   after, which SHACL Core cannot state.
 - A foreign key to a reference table is checked as a reference to a record of that class, not
   against the list's values.
-- A column tied to a list that has no values in the repository (`regulator`, `settlement_venue`) is
-  not checked.
+- Completeness of the `regulator` and `settlement_venue` lists. Their values are the codes that DDL
+  comments name (21 and 16), not the full lists, which the pipelines read from files outside the
+  repository. A code outside them is a warning, as for every list read from a comment.
 - Formats other than the three lengths in `format_constraints.csv`. A format is added only where a
   DDL comment states it in words that can be quoted.
 
@@ -100,10 +105,17 @@ Written by hand on 2026-12-14.
 1. **Severity follows the evidence.** What the DDL declares is a violation; what a comment says is a
    warning. If a comment-based rule should be enforced, the cleanest way is to declare it in the DDL
    (a `CHECK`, or a foreign key to the reference table), after which the generator promotes it.
-2. **Nineteen classes have no key.** Six are subtypes covered by their parent's key, and nine are
-   link classes, whose key is a hash the ontology leaves out. Four need an owner:
-   `venue_asset_class` has no primary key stated anywhere, and the hubs `cais_customer`,
-   `cais_large_trader` and `multileg_leg` have no business key stated in their DDL comment.
+2. **Keys. Closed on 2026-12-14.** Fifteen classes have no key of their own, by design: six are
+   subtypes covered by their parent's key, and nine are link classes, whose key is a hash the
+   ontology leaves out. The four that needed an owner now have one:
+   - `venue_asset_class`: `(venue_id, asset_class, effective_date)`, decided by the owner and
+     written into the entity catalog and the table's DDL comment. A violation, like every catalog key.
+   - `cais_large_trader`: `large_trader_id`, decided by the owner and written into the hub's DDL
+     comment.
+   - `cais_customer`: the record ID and the CAT Reporter CRD. The `--` comment on the record ID
+     column already said "unique per CAT Reporter CRD"; the extractor now keeps such comments.
+   - `multileg_leg`: the parent order and `leg_seq`. The `--` comment on the hash key already said
+     what it is built from.
 3. **Known mismatches will surface as warnings.** For example the comment on
    `order_event.order_type` lists `MKT` and `LMT`, while the list the pipeline loads has `MARKET`
    and `LIMIT`. Data that follows the comment will be warned about until one of the two is corrected.
@@ -111,4 +123,4 @@ Written by hand on 2026-12-14.
    alpha-2" in their comment; `party_address.country_code` only says it is checked against
    `ref_country`, and is held to the same list.
 5. **The validator takes about 50 seconds** on a laptop, up from about 25, because it now runs 11
-   fixtures against 1,498 property shapes. The push gate allows 300 seconds.
+   fixtures against 1,499 property shapes. The push gate allows 300 seconds.

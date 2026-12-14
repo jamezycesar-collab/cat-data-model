@@ -18,7 +18,8 @@ python3 scripts/test_extract_model.py     # parser and consistency tests
 | `enumerations.csv` | value in a `CHECK (column IN (...))` list | every DDL file |
 | `tables.csv` | `CREATE TABLE` statement | every DDL file (transactional, Data Vault Silver, Gold) |
 | `scope.csv` | concept the ontology models | `entities.csv`, plus the hubs in `ddl/cais/`, `ddl/multileg/` and `ddl/option/` that have no transactional entity |
-| `hub_concept_attributes.csv` | column of such a hub or of a satellite attached to it | the `*_silver_delta.sql` files in those folders |
+| `hub_concept_attributes.csv` | column of such a hub or of a satellite attached to it, with the `--` comment that follows it | the `*_silver_delta.sql` files in those folders |
+| `hub_concept_references.csv` | foreign key one hub declares to another | the same files; a declared `CONSTRAINT ... FOREIGN KEY`, never a commented-out one |
 | `hub_concept_links.csv` | link in those files | the same files; hubs are matched by hash-key column |
 | `hub_link_references.csv` | key column of a link that names a hub | the same files; says which concept or entity the hub stands for |
 | `hub_link_attributes.csv` | column of a link or of a satellite attached to it | the same files |
@@ -77,7 +78,8 @@ relationship matrix were corrected. The counts are the report's.
    as unverified.
 4. **Primary keys. Decided 2026-12-14.** No two sources disagree about a key. The catalog key for
    `venue_asset_class` named an attribute the entity does not have, and the DDL states no key for
-   it, so the catalog now shows `-` and the ontology declares no key for that entity until an
-   owner supplies one. Every other entity has a key stated in the DDL, the catalog or both.
+   it, so the catalog showed `-` until an owner supplied one. The owner did on 2026-12-14:
+   `(venue_id, asset_class, effective_date)`, now in the catalog and in the table's DDL comment.
+   Every other entity has a key stated in the DDL, the catalog or both.
 
 All four items are settled; P1 Align can start.

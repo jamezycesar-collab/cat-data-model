@@ -5,6 +5,7 @@ The code lists of the model as SKOS concept schemes.
 | File | Written by | Content |
 |---|---|---|
 | `reference_schemes.csv` | hand | for each reference entity, where its values come from |
+| `comment_values.csv` | hand | the DDL comments that name codes of a list whose own file is not in the repository, each quoted word for word |
 | `../ontology/cat-taxonomy.ttl` | `scripts/build_taxonomy.py` | the SKOS module: schemes, concepts and collections |
 | `schemes.csv` | `scripts/build_taxonomy.py` | one row per scheme: status, number of concepts, source |
 | `check_columns.csv` | `scripts/build_taxonomy.py` | one row per `CHECK`-constrained column: its scheme and the collection of values it allows |
@@ -27,10 +28,17 @@ pinned in this repository. Reference data is extracted, not authored.
 | `pipeline_seed` | every row the reference pipeline loads is a concept, read from the pipeline's code | instrument type and party role (the firm's own lists); order type, time in force, handling instruction and day count (the firm's codes for outside standards) |
 | `check_constraint` | every value is a concept, read from a `CHECK (column IN (...))` the DDL declares | columns the guardrail validator does not map to a primary source |
 | `vendored_ontology` | no concept is written; the scheme names the vendored ontology that already holds the values as individuals | country, currency, MIC |
-| `not_pinned` | no concept is written; the scheme is declared and empty | CFI category, credit rating scale, regulator, settlement venue, tax jurisdiction |
+| `ddl_comment` | each code a DDL comment names is a concept; the list is known to be incomplete | regulator (21 codes), settlement venue (16) |
+| `not_pinned` | no concept is written; the scheme is declared and empty | CFI category, credit rating scale, tax jurisdiction |
 
-To move a list out of `not_pinned`, commit its source under `primary-sources/` with a checksum, then
-change its row in `reference_schemes.csv`.
+To move a list out of `not_pinned` or `ddl_comment`, commit its source under `primary-sources/` with
+a checksum, then change its row in `reference_schemes.csv`.
+
+A `ddl_comment` list is a stopgap. The pipeline loads `ref_regulator` and `ref_settlement_venue` from
+seed files held outside the repository, and the entity catalog gives each about 30 rows. Until those
+files are committed, the list holds the codes the DDL itself names: the generator checks that every
+quote in `comment_values.csv` is in the comment it is said to be in. The values are `[VERIFIED]` as
+named in the DDL and `[INFERRED]` as codes of the list, and P4 checks them as a warning.
 
 ## Pipeline rows and outside standards
 
@@ -77,10 +85,11 @@ MIC are linked by an annotation (`cat:valuesHeldIn`) to the vendored ontology th
 
 Written by hand on 2026-12-14. The items raised at the gate, and how each stands.
 
-1. **Empty schemes. Closed as far as sources exist.** Seven of the twelve now have values. Five
-   remain empty and are recorded as such: CFI category (ISO 10962 is a priced standard with no free
-   code list), and credit rating scale, regulator, settlement venue and tax jurisdiction, whose
-   pipelines read files that are in no repository. Each fills when an owner commits its list.
+1. **Empty schemes. Closed as far as sources exist.** Seven of the twelve have their full values.
+   Regulator and settlement venue hold the codes the DDL comments name (21 and 16 of about 30 each),
+   as a stopgap. Three remain empty and are recorded as such: CFI category (ISO 10962 is a priced
+   standard with no free code list), and credit rating scale and tax jurisdiction, whose pipelines
+   read files that are in no repository. Each fills when an owner commits its list.
 2. **The vendored country, currency and MIC lists are snapshots. Closed by decision.** They are the
    lists as published in LCC and FIBO 2026Q3. The pipelines load current ISO lists at run time, so a
    row may carry a code the snapshot lacks. P4 therefore reports such a code as a warning and does
