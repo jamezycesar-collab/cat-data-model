@@ -10261,7 +10261,7 @@ cat:lastUpdatedDate
     rdfs:domain cat:RefOrderType ;
     rdfs:range xsd:string ;
     rdfs:label "fix tag 40 value"@en ;
-    skos:definition "FIX 4.4 tag 40 enum value (1=Market, 2=Limit, 3=Stop, 4=StopLimit, etc.)"@en ;
+    skos:definition "FIX tag 40 enum value (1=Market, 2=Limit, 3=Stop, 4=StopLimit, etc.); source_version gives the FIX version that has the value"@en ;
     cat:sqlType "STRING" ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: ref_order_type.fix_tag_40_value (line 3376)" .
 

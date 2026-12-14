@@ -1150,7 +1150,7 @@ ref_order_type,1,order_type_code,STRING,no,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLak
 ref_order_type,2,order_type_name,STRING,no,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,3373,Order type name
 ref_order_type,3,order_type_description,STRING,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,3374,Full description
 ref_order_type,4,category,STRING,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,3375,"SIMPLE, CONDITIONAL, PEGGED, ALGO, DISCRETIONARY"
-ref_order_type,5,fix_tag_40_value,STRING,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,3376,"FIX 4.4 tag 40 enum value (1=Market, 2=Limit, 3=Stop, 4=StopLimit, etc.)"
+ref_order_type,5,fix_tag_40_value,STRING,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,3376,"FIX tag 40 enum value (1=Market, 2=Limit, 3=Stop, 4=StopLimit, etc.); source_version gives the FIX version that has the value"
 ref_order_type,6,requires_price,BOOLEAN,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,3377,Requires a price field
 ref_order_type,7,requires_stop_price,BOOLEAN,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,3378,Requires a stop price
 ref_order_type,8,is_algo_order,BOOLEAN,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,3379,Algorithmic order flag

@@ -10,6 +10,9 @@ authored: nothing in the CSVs comes from anywhere but those files.
   iso20275_elf_codes.csv        one row per ISO 20275 entity legal form code
   fpml_day_count_fraction.csv   one row per FpML day-count-fraction code
   fix44_code_sets.csv           one row per FIX 4.4 code of tags 21, 40 and 59
+  fix42_code_sets.csv           the same for FIX 4.2, with the version each code was added in
+  fixlatest_code_sets.csv       the same for FIX Latest, with the versions each code was added
+                                and deprecated in
 
 Usage:
   python3 scripts/extract_code_lists.py --sources DIR   extract from the pinned files in DIR
@@ -82,7 +85,24 @@ def extract_fix(data):
     return to_csv(["tag", "field", "value", "name"], rows)
 
 
-EXTRACTORS = {"iso20275_elf": extract_elf, "fpml_day_count_fraction": extract_fpml, "fix44_code_sets": extract_fix}
+def extract_fix_history(data):
+    """As extract_fix, with what the file says about when each code was added and deprecated."""
+    root = ET.fromstring(data)
+    ns = root.tag.split("}")[0] + "}"
+    fields = {f.attrib["id"]: f.attrib for f in root.iter(ns + "field")}
+    code_sets = {c.attrib["name"]: c for c in root.iter(ns + "codeSet")}
+    rows = []
+    for tag in FIX_TAGS:
+        field = fields[tag]
+        for code in code_sets[field["type"]].iter(ns + "code"):
+            a = code.attrib
+            rows.append([tag, field["name"], a["value"], a["name"], a.get("added", ""), a.get("addedEP", ""),
+                         a.get("deprecated", "")])
+    return to_csv(["tag", "field", "value", "name", "added", "added_ep", "deprecated"], rows)
+
+
+EXTRACTORS = {"iso20275_elf": extract_elf, "fpml_day_count_fraction": extract_fpml, "fix44_code_sets": extract_fix,
+              "fix42_code_sets": extract_fix_history, "fixlatest_code_sets": extract_fix_history}
 
 
 def main(argv=None):

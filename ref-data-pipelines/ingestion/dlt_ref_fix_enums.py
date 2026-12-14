@@ -35,32 +35,35 @@ def _audit(df, authority: str, subpath: str):
 # 1. ref_order_type - FIX tag 40 OrdType
 # ===========================================================================
 ORDER_TYPES = [
- # (code, name, description, category, fix_value, requires_price, requires_stop, is_algo)
- ("MARKET", "Market", "Buy/sell at best available price", "SIMPLE", "1", False, False, False),
- ("LIMIT", "Limit", "Buy at or below / sell at or above a specified limit", "SIMPLE", "2", True, False, False),
- ("STOP", "Stop", "Becomes a market order when stop trigger is hit", "CONDITIONAL", "3", False, True, False),
- ("STOP_LIMIT", "Stop Limit", "Becomes a limit order when stop trigger is hit", "CONDITIONAL", "4", True, True, False),
- ("MARKET_ON_CLOSE", "Market On Close", "Executes at closing-auction price", "SIMPLE", "5", False, False, False),
- ("WITH_OR_WITHOUT", "With or Without", "Limit order executable with or without quote", "CONDITIONAL", "6", True, False, False),
- ("LIMIT_OR_BETTER", "Limit or Better", "Limit order with permission to improve", "SIMPLE", "7", True, False, False),
- ("LIMIT_WITH_OR_WITHOUT", "Limit With or Without", "Limit OR executable w/o a quote", "CONDITIONAL", "8", True, False, False),
- ("ON_BASIS", "On Basis", "Tied to the basis market", "CONDITIONAL", "9", True, False, False),
- ("ON_CLOSE", "On Close", "Execute at close", "SIMPLE", "A", False, False, False),
- ("LIMIT_ON_CLOSE", "Limit On Close", "Limit at closing auction", "SIMPLE", "B", True, False, False),
- ("FOREX_MARKET", "Forex Market", "FX market order", "SIMPLE", "C", False, False, False),
- ("PREVIOUSLY_QUOTED", "Previously Quoted", "Execute against previously quoted price", "PEGGED", "D", True, False, False),
- ("PREVIOUSLY_INDICATED", "Previously Indicated", "Execute against previously indicated IOI", "PEGGED", "E", True, False, False),
- ("FOREX_LIMIT", "Forex Limit", "FX limit order", "SIMPLE", "F", True, False, False),
- ("FOREX_SWAP", "Forex Swap", "FX swap", "SIMPLE", "G", True, False, False),
- ("FOREX_PREVIOUSLY_QUOTED", "Forex Previously Quoted", "FX previously quoted", "PEGGED", "H", True, False, False),
- ("FUNARI", "Funari", "Japanese GTC-with-market-on-close conversion", "CONDITIONAL", "I", True, False, False),
- ("MARKET_IF_TOUCHED", "Market If Touched", "Becomes market when touched", "CONDITIONAL", "J", False, True, False),
- ("MARKET_WITH_LEFTOVER_LIMIT", "Market with Leftover as Limit","Market for what can fill, rest becomes limit", "CONDITIONAL", "K", True, False, False),
- ("PREVIOUS_FUND_VALUATION", "Previous Fund Valuation", "Fund trade at previous NAV", "SIMPLE", "L", True, False, False),
- ("NEXT_FUND_VALUATION", "Next Fund Valuation", "Fund trade at next NAV", "SIMPLE", "M", True, False, False),
- ("PEGGED", "Pegged", "Peg to best bid / offer", "PEGGED", "P", False, False, False),
- ("COUNTER_ORDER_SELECTION", "Counter Order Selection", "Counter order selection", "DISCRETIONARY", "Q", True, False, False),
- ("ALGO", "Algo (firm-defined)", "Parent algorithmic order (VWAP, TWAP, IS, etc.)", "ALGO", "Z", True, False, True),
+ # (code, name, description, category, fix_value, requires_price, requires_stop, is_algo, fix_version)
+ # fix_version is the pinned FIX code set that has the tag 40 value: FIX 4.4 where it has it, otherwise FIX 4.2
+ # or FIX Latest (primary-sources/fix42_code_sets.csv, fix44_code_sets.csv, fixlatest_code_sets.csv). None
+ # means no pinned FIX version has the value: it is the firm's own.
+ ("MARKET", "Market", "Buy/sell at best available price", "SIMPLE", "1", False, False, False, "FIX 4.4"),
+ ("LIMIT", "Limit", "Buy at or below / sell at or above a specified limit", "SIMPLE", "2", True, False, False, "FIX 4.4"),
+ ("STOP", "Stop", "Becomes a market order when stop trigger is hit", "CONDITIONAL", "3", False, True, False, "FIX 4.4"),
+ ("STOP_LIMIT", "Stop Limit", "Becomes a limit order when stop trigger is hit", "CONDITIONAL", "4", True, True, False, "FIX 4.4"),
+ ("MARKET_ON_CLOSE", "Market On Close", "Executes at closing-auction price", "SIMPLE", "5", False, False, False, "FIX 4.2"),
+ ("WITH_OR_WITHOUT", "With or Without", "Limit order executable with or without quote", "CONDITIONAL", "6", True, False, False, "FIX 4.4"),
+ ("LIMIT_OR_BETTER", "Limit or Better", "Limit order with permission to improve", "SIMPLE", "7", True, False, False, "FIX 4.4"),
+ ("LIMIT_WITH_OR_WITHOUT", "Limit With or Without", "Limit OR executable w/o a quote", "CONDITIONAL", "8", True, False, False, "FIX 4.4"),
+ ("ON_BASIS", "On Basis", "Tied to the basis market", "CONDITIONAL", "9", True, False, False, "FIX 4.4"),
+ ("ON_CLOSE", "On Close", "Execute at close", "SIMPLE", "A", False, False, False, "FIX 4.2"),
+ ("LIMIT_ON_CLOSE", "Limit On Close", "Limit at closing auction", "SIMPLE", "B", True, False, False, "FIX 4.2"),
+ ("FOREX_MARKET", "Forex Market", "FX market order", "SIMPLE", "C", False, False, False, "FIX 4.2"),
+ ("PREVIOUSLY_QUOTED", "Previously Quoted", "Execute against previously quoted price", "PEGGED", "D", True, False, False, "FIX 4.4"),
+ ("PREVIOUSLY_INDICATED", "Previously Indicated", "Execute against previously indicated IOI", "PEGGED", "E", True, False, False, "FIX 4.4"),
+ ("FOREX_LIMIT", "Forex Limit", "FX limit order", "SIMPLE", "F", True, False, False, "FIX 4.2"),
+ ("FOREX_SWAP", "Forex Swap", "FX swap", "SIMPLE", "G", True, False, False, "FIX 4.4"),
+ ("FOREX_PREVIOUSLY_QUOTED", "Forex Previously Quoted", "FX previously quoted", "PEGGED", "H", True, False, False, "FIX 4.2"),
+ ("FUNARI", "Funari", "Japanese GTC-with-market-on-close conversion", "CONDITIONAL", "I", True, False, False, "FIX 4.4"),
+ ("MARKET_IF_TOUCHED", "Market If Touched", "Becomes market when touched", "CONDITIONAL", "J", False, True, False, "FIX 4.4"),
+ ("MARKET_WITH_LEFTOVER_LIMIT", "Market with Leftover as Limit","Market for what can fill, rest becomes limit", "CONDITIONAL", "K", True, False, False, "FIX 4.4"),
+ ("PREVIOUS_FUND_VALUATION", "Previous Fund Valuation", "Fund trade at previous NAV", "SIMPLE", "L", True, False, False, "FIX 4.4"),
+ ("NEXT_FUND_VALUATION", "Next Fund Valuation", "Fund trade at next NAV", "SIMPLE", "M", True, False, False, "FIX 4.4"),
+ ("PEGGED", "Pegged", "Peg to best bid / offer", "PEGGED", "P", False, False, False, "FIX 4.4"),
+ ("COUNTER_ORDER_SELECTION", "Counter Order Selection", "Counter order selection", "DISCRETIONARY", "Q", True, False, False, "FIX Latest"),
+ ("ALGO", "Algo (firm-defined)", "Parent algorithmic order (VWAP, TWAP, IS, etc.)", "ALGO", "Z", True, False, True, None),
 ]
 
 ORDER_TYPE_SCHEMA = StructType([
@@ -72,13 +75,15 @@ ORDER_TYPE_SCHEMA = StructType([
  StructField("requires_price", BooleanType, True),
  StructField("requires_stop_price", BooleanType, True),
  StructField("is_algo_order", BooleanType, True),
+ StructField("fix_version", StringType, True),
 ])
 
 @dlt.view(name="v_order_type_seed")
 def v_order_type_seed():
  df = spark.createDataFrame(ORDER_TYPES, schema=ORDER_TYPE_SCHEMA)
  return (
- df.transform(lambda d: _audit(d, "FIX_PROTOCOL", "tag40")).withColumn("row_hash",
+ # source_version is the FIX version of each row's own tag 40 value, not one version for the whole table.
+ df.transform(lambda d: _audit(d, "FIX_PROTOCOL", "tag40")).withColumn("source_version", F.col("fix_version")).drop("fix_version").withColumn("row_hash",
  F.sha2(F.concat_ws("|",
  F.col("order_type_code"),
  F.col("order_type_name"),

@@ -3252,7 +3252,7 @@ CREATE TABLE IF NOT EXISTS ref_order_type (
  order_type_name STRING NOT NULL COMMENT 'Order type name',
  order_type_description STRING COMMENT 'Full description',
  category STRING COMMENT 'SIMPLE, CONDITIONAL, PEGGED, ALGO, DISCRETIONARY',
- fix_tag_40_value STRING COMMENT 'FIX 4.4 tag 40 enum value (1=Market, 2=Limit, 3=Stop, 4=StopLimit, etc.)',
+ fix_tag_40_value STRING COMMENT 'FIX tag 40 enum value (1=Market, 2=Limit, 3=Stop, 4=StopLimit, etc.); source_version gives the FIX version that has the value',
  requires_price BOOLEAN COMMENT 'Requires a price field',
  requires_stop_price BOOLEAN COMMENT 'Requires a stop price',
  is_algo_order BOOLEAN COMMENT 'Algorithmic order flag',

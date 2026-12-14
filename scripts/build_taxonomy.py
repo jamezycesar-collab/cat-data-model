@@ -82,6 +82,9 @@ COMMENT_VALUES = os.path.join(OUT_DIR, "comment_values.csv")
 ATTRIBUTES = os.path.join("ontology", "extract", "attributes.csv")
 CODE_LIST_PINS = "primary-sources/code_list_pins.json"
 FIX_CODES = "primary-sources/fix44_code_sets.csv"
+# Other pinned FIX versions, looked at when a value is not in FIX 4.4. The label is what a pipeline
+# row carries as the version of its value.
+FIX_OTHER = (("FIX 4.2", "primary-sources/fix42_code_sets.csv"), ("FIX Latest", "primary-sources/fixlatest_code_sets.csv"))
 FPML_DAY_COUNT = "primary-sources/fpml_day_count_fraction.csv"
 
 
@@ -117,6 +120,21 @@ def seed_rows(rel, variable):
         if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", None) == variable:
             return [ast.literal_eval(element) for element in node.value.elts], node.lineno
     raise ValueError(f"{rel}: no list named {variable}")
+
+
+def fix_elsewhere(tag, value):
+    """Where a FIX value that FIX 4.4 lacks is found: (version label or None, name, what the files say of it)."""
+    found, said = None, []
+    for label, rel in FIX_OTHER:
+        row = next((r for r in read_csv(rel) if r["tag"] == tag and r["value"] == value), None)
+        if row is None:
+            continue
+        found = found or (label, row["name"])
+        if label == "FIX Latest" and row["deprecated"]:
+            said.append(f"FIX Latest marks it deprecated since {row['deprecated']}")
+        if label == "FIX Latest" and row["added_ep"]:
+            said.append(f"FIX Latest gives it as added in {row['added']} by extension pack {row['added_ep']}")
+    return (found[0], found[1], said) if found else (None, "", said)
 
 
 def standard_values(list_id):
@@ -312,7 +330,9 @@ def build():
             codes = [r[0] for r in rows]
             if len(set(codes)) != len(codes):
                 problems.append(f"{rel}: duplicate codes in {variable}")
-            concepts, missing, blank = [], [], []
+            concepts, missing, blank, elsewhere = [], [], [], []
+            fix_tag = row["standard_list"].split(":")[1] if row["standard_list"].startswith("fix44:") else None
+            version_at = int(row["standard_version_position"]) if row["standard_version_position"] else None
             standard, described = (standard_values(row["standard_list"]) if row["standard_list"] else ({}, ""))
             position = int(row["standard_position"]) if row["standard_position"] else None
             for r in rows:
@@ -328,9 +348,23 @@ def build():
                         named = f" ({standard[value]})" if standard[value] else ""
                         concept["note"] = f"[VERIFIED] The standard value '{value}'{named} is in {described}."
                     else:
-                        concept["note"] = (f"The pipeline gives this code the standard value '{value}', "
-                                           f"which is not in {described}.")
-                        missing.append(f"{r[0]} = '{value}'")
+                        version, named, said = fix_elsewhere(fix_tag, value) if fix_tag else (None, "", [])
+                        if version:
+                            concept["note"] = (f"[VERIFIED] The standard value '{value}' ({named}) is in the pinned "
+                                               f"{version} code set for tag {fix_tag}. It is not in {described}."
+                                               + "".join(f" {s}." for s in said))
+                            elsewhere.append(f"{r[0]} = '{value}' ({version})")
+                        else:
+                            concept["note"] = (f"The pipeline gives this code the standard value '{value}', "
+                                               f"which is not in {described}"
+                                               + (", nor in the pinned FIX 4.2 or FIX Latest code set." if fix_tag else "."))
+                            missing.append(f"{r[0]} = '{value}'")
+                    if version_at is not None:
+                        # The row says which FIX version has its value; the pinned files must agree.
+                        expected = ("FIX 4.4" if value in standard else fix_elsewhere(fix_tag, value)[0]) if value else None
+                        if r[version_at] != expected:
+                            problems.append(f"{rel}: {r[0]}: the row gives the version of '{value}' as {r[version_at]}, "
+                                            f"but the pinned code sets say {expected}")
                 concepts.append(concept)
             note = (f"[VERIFIED] {len(rows)} rows read from the list {variable} in {rel} (line {line}), which is what "
                     f"the reference pipeline loads into {name}. ")
@@ -338,14 +372,17 @@ def build():
                 note += row["note"]
             else:
                 given = len(rows) - len(blank)
-                note += (f"{given - len(missing)} of the {given} standard values the rows carry are in {described}"
-                         + (f"; these are not: {', '.join(missing)}." if missing else ".")
+                note += (f"{given - len(missing) - len(elsewhere)} of the {given} standard values the rows carry are in "
+                         f"{described}"
+                         + (f"; {len(elsewhere)} are in another pinned FIX version: {', '.join(elsewhere)}" if elsewhere else "")
+                         + (f"; these are in none: {', '.join(missing)}." if missing else ".")
                          + (f" {len(blank)} rows carry none, because the standard has no equivalent: {', '.join(blank)}."
                             if blank else ""))
             schemes[scheme_id] = {
                 "id": scheme_id, "label": f"Values of {name}", "status": "pipeline_seed", "entity": name,
                 "source": f"{rel}: {variable} (line {line}; file SHA-256 {sha256(rel)})", "note": note,
                 "concepts": concepts, "standard": described, "standard_missing": missing, "standard_blank": blank,
+                "standard_elsewhere": elsewhere,
             }
             continue
         if values == "ddl_comment":
@@ -537,13 +574,14 @@ def report(schemes, collections_):
             lines += [f"| `{s['id']}` | {len(s['concepts'])} | {s['source']} |" for s in rows]
     lines += ["", "## Standard values checked against the pinned standards", "",
               "Some pipeline rows carry a value of an outside standard. Each is checked against the pinned copy.", "",
-              "| Scheme | Checked against | Rows | In the standard | No equivalent in the standard | Not in the standard |",
-              "|---|---|---:|---:|---|---|"]
+              "| Scheme | Checked against | Rows | In the standard | In another pinned version | No equivalent in the standard "
+              "| In no pinned version |", "|---|---|---:|---:|---|---|---|"]
     for s in schemes:
         if s.get("standard"):
-            missing, blank = s["standard_missing"], s["standard_blank"]
+            missing, blank, elsewhere = s["standard_missing"], s["standard_blank"], s["standard_elsewhere"]
             lines.append(f"| `{s['id']}` | {s['standard']} | {len(s['concepts'])} | "
-                         f"{len(s['concepts']) - len(missing) - len(blank)} | "
+                         f"{len(s['concepts']) - len(missing) - len(blank) - len(elsewhere)} | "
+                         + (", ".join(f"`{e}`" for e in elsewhere) or "none") + " | "
                          + (", ".join(f"`{b}`" for b in blank) or "none") + " | "
                          + (", ".join(f"`{m}`" for m in missing) or "none") + " |")
     lines += ["", "## Values each CHECK-constrained column allows", "",

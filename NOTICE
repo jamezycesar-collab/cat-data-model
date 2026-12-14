@@ -167,13 +167,14 @@ does not imply endorsement.
     file. Licensed under the MIT License. The modules imported by FIBO 2026Q3
     are redistributed unmodified under ontology/imports/external/.
 
-  FIX 4.4 code sets for tags 21, 40 and 59 (values and symbolic names)
-    Extracted to primary-sources/fix44_code_sets.csv from the FIX Trading
-    Community's Orchestra repository file for FIX 4.4 (EP311),
-    https://github.com/FIXTradingCommunity/orchestrations.
+  FIX code sets for tags 21, 40 and 59 (values and symbolic names)
+    Extracted to primary-sources/fix44_code_sets.csv, fix42_code_sets.csv
+    and fixlatest_code_sets.csv from the FIX Trading Community's Orchestra
+    repository files for FIX 4.4 (EP311), FIX 4.2 (EP310) and FIX Latest
+    (EP313), https://github.com/FIXTradingCommunity/orchestrations.
     Copyright (c) FIX Protocol Ltd. All Rights Reserved. Licensed under the
-    Apache License, Version 2.0. Only the 28 codes of those three tags are
-    extracted; the file itself is not redistributed.
+    Apache License, Version 2.0. Only the codes of those three tags are
+    extracted (28, 29 and 43); the files themselves are not redistributed.
 
   FINOS Common Domain Model (CDM), version 7.13.0
     Developed by the Common Domain Model working group at FINOS, the Fintech
