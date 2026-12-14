@@ -1,0 +1,36 @@
+# SHACL shapes for the core (seed) module. Each constraint restates a rule that
+# is already in ddl/CAT_PreTrade_DDL_DeltaLake.sql; nothing here is invented.
+
+@prefix cat:    <https://w3id.org/cat-tlc/> .
+@prefix cat-sh: <https://w3id.org/cat-tlc/shapes/> .
+@prefix sh:     <http://www.w3.org/ns/shacl#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+
+cat-sh:PartyShape
+    a sh:NodeShape ;
+    sh:targetClass cat:Party ;
+    sh:property [
+        sh:path cat:partyId ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A party has exactly one party identifier (party.party_id is the NOT NULL primary key)." ;
+    ] .
+
+cat-sh:LegalEntityShape
+    a sh:NodeShape ;
+    sh:targetClass cat:LegalEntity ;
+    sh:property [
+        sh:path cat:entityName ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:message "A legal entity has an entity name (legal_entity.entity_name is NOT NULL)." ;
+    ] ;
+    sh:property [
+        sh:path cat:lei ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:minLength 20 ;
+        sh:maxLength 20 ;
+        sh:message "An LEI, when present, is a single 20-character code (legal_entity.lei: ISO 17442, 20 characters)." ;
+    ] .

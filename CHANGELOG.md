@@ -30,6 +30,66 @@ All notable changes to the data model are documented here. The format is based o
 
 - A full refresh rebuilds history from the pinned spec alone, because the repository holds only the current spec's CSV. Earlier versions would be lost.
 
+## [Unreleased] - Entity catalog and relationship matrix match the DDL
+
+### Changed
+
+- `docs/entity_catalog_expanded.md`, sections 1 (Party) and 2 (Instrument): 14 rows named entities that no `CREATE TABLE` statement defines in any dialect, and 14 entities that the DDL does define were not listed. The 14 rows are replaced by the 14 DDL entities. For the new rows the primary key is the one stated in the DDL's column comments, the type is `Subtype` where the table comment says "inheritance subtype", and `-` marks a cell the DDL does not state. Each section still lists 14 entities and the total is still 83.
+- `docs/entity_catalog_expanded.md`: new closing section listing the 14 replaced names and the keys the catalog gave them.
+- `docs/relationship_matrix.csv`: 60 rows added, one for each foreign key that a column comment in `ddl/CAT_PreTrade_DDL_DeltaLake.sql` states as `FK to <entity>.<column>` and that the matrix did not have. Cardinality is `1:1` where the column is the entity's whole primary key and `N:1` otherwise, which is the rule the existing rows already follow; the description is the DDL column comment. The file now has 161 rows.
+
+### Removed
+
+- `docs/relationship_matrix.csv`: 28 rows whose source entity or source column does not exist in the DDL. 20 used the 14 entity names above; 8 named a column the entity does not have (`party_relationship.parent_party_id` and `.child_party_id`, `account.party_id`, `instrument_leg.parent_instrument_id` and `.underlying_instrument_id`, `order_event.party_role_id` and `.account_id`, `order_leg.instrument_leg_id`).
+
+- `ontology/extract/`: regenerated from the corrected documents. The catalog and the DDL now list the same 83 entities, and stated foreign keys that do not resolve fall from 29 to 1. `ontology/extract/README.md` records items 2 and 3 of the P0 gate accordingly.
+
+### Not changed
+
+- No DDL, reference data or pipeline is changed. Nine foreign keys that the DDL states without naming the target column (for example `FK to ref_mic`) are not added to the matrix, because it needs a target column.
+- `README.md` still says "about 93 entities"; the DDL and the catalog both give 83.
+
+## [Unreleased] - Ontology P0: extract of the data model
+
+### Added
+
+- `scripts/extract_model.py`: reads the DDL, the entity catalog, the relationship matrix and the primary-source CSVs, and writes the inventory the ontology is built from to `ontology/extract/` (the 90 concepts in scope, entities, attributes, relationships, enumerations, hub-concept attributes and links, every table, a summary and a report). `--check` fails when the committed files are stale.
+- `ontology/extract/`: the generated inventory, plus a hand-written `README.md` with the decisions needed before the next phase.
+- `scripts/test_extract_model.py` (15 tests).
+- `.github/workflows/ontology-ci.yml`: runs the extractor tests and the staleness check, and now also runs when `docs/`, `primary-sources/`, `guardrails/` or `README.md` change, because the extract reads them.
+
+### Changed
+
+- `CLAUDE.md` decisions log: the ontology scope is 90 concepts, the 83 transactional entities plus seven multi-leg, option and CAIS concepts that exist only as Data Vault hubs. This replaces "93 entities".
+
+### Found, not changed
+
+- The DDL defines 83 transactional entities in all four dialects with identical column sets; `README.md` says "about 93".
+- `docs/entity_catalog_expanded.md` and `docs/relationship_matrix.csv` use the same 14 entity names that are not in the DDL, and the catalog omits 14 entities that are.
+- 29 of the 199 stated foreign keys do not resolve to an existing entity and attribute.
+
+## [Unreleased] - Ontology tooling: validation gate, vendored FIBO, seed ontology
+
+### Added
+
+- `ontology/ontology/cat-core.ttl`: seed module of the CAT Trade Lifecycle Ontology at base IRI `https://w3id.org/cat-tlc/`. Declares `Party`, `LegalEntity` and `NaturalPerson` with three attributes, each extracted from `ddl/CAT_PreTrade_DDL_DeltaLake.sql` and cited with `dcterms:source`. `Party` and `LegalEntity` are aligned to OMG Commons; the alignment is marked for confirmation.
+- `ontology/shapes/cat-core-shapes.ttl` and `ontology/validation/sample_data/`: two SHACL shapes restating NOT NULL and length rules from the DDL, with one valid fixture and three invalid fixtures.
+- `ontology/imports/`: the complete FIBO 2026Q3 production release (156 ontologies) and the 30 OMG Commons, LCC and MVF ontologies it imports, vendored unmodified with a SHA-256 manifest. Every import in the set resolves locally.
+- `scripts/validate_ontology.py`: validator run by the push gate and by CI. Checks Turtle syntax, that every import resolves to a vendored file with a matching checksum, the OWL 2 DL profile, consistency and unsatisfiable classes (ELK, then HermiT within a time budget; if HermiT cannot finish, HermiT on the schema axioms and Konclude on everything), and SHACL (shapes well-formed, valid fixtures conform, invalid fixtures rejected).
+- `scripts/vendor_imports.py`, `scripts/fetch_tools.py`, `scripts/benchmark_reasoners.py`: manage the vendored ontologies, download the checksum-pinned ROBOT jar and, on request, Konclude, and time the reasoners on the whole vendored set.
+- `scripts/test_validate_ontology.py` (39 tests) and `scripts/test_vendor_imports.py` (11 tests).
+- `.github/workflows/ontology-ci.yml` and `.github/workflows/reasoner-benchmark.yml`.
+- `ontology/imports/README.md`, "Known issues in the vendored release": four unsatisfiable classes in FIBO 2026Q3 (`USFinancialServicesEntities`), confirmed by HermiT and Konclude with an 11-axiom explanation and reported upstream as [edmcouncil/fibo#2264](https://github.com/edmcouncil/fibo/issues/2264), and a Konclude 0.7.0 crash on `xsd:dateTimeStamp`. Neither affects the CAT ontology's current import closure.
+- `ontology/imports/known_issues.json`: the four FIBO classes above, which the validator reports but does not fail on. Any other unsatisfiable class still fails.
+- `.claude/` push-gate hook, `CLAUDE.md`, `README_SETUP.md`, `requirements-ontology.txt`, and `ontology/w3id/` (draft registration for the base IRI).
+
+### Changed
+
+- `NOTICE` and `THIRD_PARTY_LICENSES.md`: record FIBO and the OMG Commons, LCC and MVF ontologies as redistributed works under the MIT License. These are the first third-party files redistributed in this repository.
+- `.gitignore`: ignore `.tools/`, where the pinned ROBOT jar is downloaded.
+- `MANIFEST.md`: list the ontology files, the scripts, the push-gate hook and the workflows.
+- `CLAUDE.md`: record the ontology scope (93 entities) and target platforms (Databricks and Microsoft Fabric) in the decisions log.
+
 ## [Unreleased] - Pipeline and reference-data config cleanup
 
 ### Changed

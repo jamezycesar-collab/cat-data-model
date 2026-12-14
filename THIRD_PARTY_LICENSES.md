@@ -28,7 +28,8 @@ Inclusion here is an acknowledgement of contribution and does not imply endorsem
 | Platform and tooling | 4 |
 | Data modeling methodologies | 4 |
 | Public regulatory frameworks | 5 |
-| **Total distinct attributions** | **24** |
+| Redistributed ontologies | 4 |
+| **Total distinct attributions** | **28** |
 
 ---
 
@@ -224,7 +225,48 @@ No platform source is redistributed by this repository. The following are noted 
 
 ---
 
-## 6. Status Summary
+## 6. Redistributed Ontologies
+
+Unlike everything above, the works in this section **are redistributed** inside this repository, unmodified, under `ontology/imports/`. They are vendored so the ontology validator can reason over imported axioms without network access. Every file carries its own licence and copyright statement (`dcterms:license`, `cmns-av:copyright`), which is redistributed intact. `ontology/imports/README.md` records the source URL, release and archive checksum; `ontology/imports/manifest.json` records a SHA-256 per file.
+
+All four are licensed under the MIT License (https://opensource.org/licenses/MIT), which is compatible with redistribution inside an Apache-2.0 work provided the copyright and permission notices are retained.
+
+### 6.1 Financial Industry Business Ontology (FIBO)
+
+- **Copyright holder**: EDM Association dba EDM Council, Inc.; Object Management Group, Inc.; and contributors as stated in each file
+- **Work**: FIBO production release 2026Q3 (156 ontologies), published 2026-10-20
+- **Source**: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/prod.ttl.zip
+- **License**: MIT
+- **Location**: `ontology/imports/fibo/2026Q3/`
+
+### 6.2 OMG Commons Ontology Library (Commons)
+
+- **Copyright holder**: Object Management Group, Inc. and contributors as stated in each file
+- **Work**: 21 Commons modules imported by FIBO 2026Q3 (version IRIs dated 20221101 through 20250801)
+- **Source**: https://www.omg.org/spec/Commons/
+- **License**: MIT
+- **Location**: `ontology/imports/external/www.omg.org/spec/Commons/`
+
+### 6.3 OMG Languages, Countries and Codes (LCC)
+
+- **Copyright holder**: Object Management Group, Inc. and contributors as stated in each file
+- **Work**: 8 LCC modules imported by FIBO 2026Q3 (version IRIs dated 20211101)
+- **Source**: https://www.omg.org/spec/LCC/
+- **License**: MIT
+- **Location**: `ontology/imports/external/www.omg.org/spec/LCC/`
+- **Note**: these modules contain OMG's OWL representation of ISO 3166-1 country codes and ISO 3166-2 subdivision codes for CA, GB, MX and US. They are OMG publications, not ISO-published files; Section 2 continues to apply to the ISO seed data used by the reference-data pipelines.
+
+### 6.4 OMG Multiple Vocabulary Facility (MVF)
+
+- **Copyright holder**: Object Management Group, Inc. and contributors as stated in the file
+- **Work**: MultipleVocabularyFacility ontology (version IRI dated 20251101)
+- **Source**: https://www.omg.org/spec/MVF/MultipleVocabularyFacility/
+- **License**: MIT
+- **Location**: `ontology/imports/external/www.omg.org/spec/MVF/`
+
+---
+
+## 7. Status Summary
 
 | Source | Direct redistribution of text/source | Compliance mechanism |
 |--------|--------------------------------------|----------------------|
@@ -247,5 +289,9 @@ No platform source is redistributed by this repository. The following are noted 
 | Microsoft Fabric | No | Managed service |
 | Data Vault 2.0 | No | Methodology reference |
 | Kimball dimensional | No | Methodology reference |
+| FIBO 2026Q3 | **Yes**, unmodified, `ontology/imports/fibo/` | MIT; notices retained in each file |
+| OMG Commons | **Yes**, unmodified, `ontology/imports/external/` | MIT; notices retained in each file |
+| OMG LCC | **Yes**, unmodified, `ontology/imports/external/` | MIT; notices retained in each file |
+| OMG MVF | **Yes**, unmodified, `ontology/imports/external/` | MIT; notices retained in each file |
 
 Implementers assume responsibility for verifying that their use of this repository complies with the then-current terms of each third-party copyright holder.

@@ -1,0 +1,6 @@
+@prefix cat: <https://w3id.org/cat-tlc/> .
+@prefix ex:  <https://example.org/cat-sample/> .
+
+# Must be rejected: a natural person with no party identifier. The party rule
+# applies only because cat:NaturalPerson is a subclass of cat:Party in the ontology.
+ex:bad3 a cat:NaturalPerson .

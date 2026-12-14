@@ -1,0 +1,15 @@
+@prefix cat: <https://w3id.org/cat-tlc/> .
+@prefix ex:  <https://example.org/cat-sample/> .
+
+# Conforming parties: one legal entity with an LEI, one without, one natural person.
+ex:le1 a cat:LegalEntity ;
+    cat:partyId "00000000-0000-4000-8000-000000000001" ;
+    cat:entityName "Example Broker-Dealer LLC" ;
+    cat:lei "TESTLEI0000000000001" .
+
+ex:le2 a cat:LegalEntity ;
+    cat:partyId "00000000-0000-4000-8000-000000000002" ;
+    cat:entityName "Example Fund LP" .
+
+ex:np1 a cat:NaturalPerson ;
+    cat:partyId "00000000-0000-4000-8000-000000000003" .

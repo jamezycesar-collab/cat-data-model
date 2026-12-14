@@ -6,6 +6,8 @@ Guidance for Claude Code when working in this repository.
 
 A data model for the U.S. broker-dealer trade lifecycle, aligned to SEC Rule 613 and FINRA CAT reporting (the Industry Member and CAIS technical specifications). It ships DDL in four dialects, Delta Live Tables pipelines, reference-data ingestion, diagrams, and a validator suite that checks everything against the pinned spec PDFs.
 
+A formal ontology of the model (OWL 2 DL, SKOS, SHACL) is being built under `ontology/`; see "Ontology build" below.
+
 Pinned spec versions, hashes and expected counts live in `guardrails/spec_pins.json`. Read versions and counts from there or from validator output; do not copy them from this file or from memory.
 
 ## Read before changing reference data, DDL or regulatory claims
@@ -38,13 +40,22 @@ python3 guardrails/validate_event_taxonomy.py --strict   # as CI runs it
 python3 guardrails/test__ddl_parser.py                   # parser regression tests
 
 ln -sf ../../guardrails/pre-commit .git/hooks/pre-commit # install the pre-commit hook
+
+# Ontology (needs Java 11 or later; see README_SETUP.md)
+pip install -r requirements-ontology.txt
+python3 scripts/fetch_tools.py                # pinned ROBOT jar into .tools/
+python3 scripts/vendor_imports.py check       # vendored ontologies match their manifest
+python3 scripts/test_validate_ontology.py     # validator self-tests
+python3 scripts/validate_ontology.py --strict # as CI runs it
+python3 scripts/extract_model.py              # regenerate ontology/extract/ after a DDL or docs change
+python3 scripts/extract_model.py --check      # as CI runs it
 ```
 
 Each validator exits 0 on PASS. PASS-with-warning lines are intended: they list allowlisted gaps still open.
 
 `dlt-pipelines/tests/` needs PySpark and a Spark session and is not run in CI. The DLT pipelines deploy to Databricks (`databricks bundle deploy`); nothing here runs them locally. There is no DDL execution step in CI, so parse or run changed DDL on the target dialect where you can, and say so when you could not.
 
-CI is `.github/workflows/validate-taxonomy.yml`: the eight validators on every pull request and on push to `main`.
+CI is `.github/workflows/validate-taxonomy.yml`: the eight validators on every pull request and on push to `main`. `.github/workflows/ontology-ci.yml` runs the ontology checks on pull requests and feature-branch pushes that touch `ontology/`, `ddl/` or `scripts/`.
 
 ## Layout
 
@@ -62,6 +73,8 @@ CI is `.github/workflows/validate-taxonomy.yml`: the eight validators on every p
 | `diagrams/` | Mermaid (`full_model_er.mmd` is the entry point) and draw.io |
 | `docs/` | Entity catalog, state machines, event coverage status, audit, branch-protection runbook |
 | `audit/`, `reference/` | Reconciliation CSVs; business dictionary and schema summary |
+| `ontology/` | The CAT ontology (`ontology/`), SHACL shapes (`shapes/`), fixtures (`validation/sample_data/`), vendored FIBO and OMG ontologies (`imports/`), generated P0 inventory (`extract/`) |
+| `scripts/` | Ontology validator, vendoring and tool-fetch scripts, reasoner benchmark, and their tests |
 | `MANIFEST.md`, `CHANGELOG.md` | File inventory; per-change history |
 
 ## Rules to keep
@@ -90,6 +103,38 @@ Housekeeping:
 - Update `CHANGELOG.md` (Keep a Changelog format) for any model, DDL, pipeline or guardrail change, and `MANIFEST.md` when files are added or removed.
 - Commit messages use a `type(scope): summary` prefix, for example `docs(changelog): ...`.
 - Changes go through pull requests using `.github/PULL_REQUEST_TEMPLATE.md`, including its Verification and Self-audit checklists. `.github/CODEOWNERS` covers the source-of-truth paths.
+
+## Ontology build (`ontology/`)
+
+How to work:
+
+- Drive ontology work with the `cat-ontology-builder` skill and honor its phase gates (P0 Extract → P1 Align → P2 Taxonomy → P3 Ontology → P4 Constraints → P5 Mapping → P6 Generators → P7 Validate+Ship). Load specialist skills per phase: `fin-standards-alignment`, `relational-to-ontology`, `shacl-dq-generator`, `ontology-validate`.
+- If the repo isn't yet at 93 entities, run `cat-pretrade-refactor` first: the ontology extracts from the expanded DDL, DV2 and enumerations it produces.
+
+Rules, in addition to the verification rules above:
+
+- Extract entities, attributes, enum values and CAT event codes from the repo's source files, never from memory. Reconcile counts to source before modeling.
+- Verify every external IRI (FIBO, FINOS CDM, ISO 20022) against the live spec before writing it. No guessed IRIs.
+- Label external-standard claims `[VERIFIED]` (source URL), `[INFERRED]` or `[SPECULATION]`.
+- Do not treat your own earlier output as evidence for later claims.
+- Never overwrite source files; all generated artifacts go under `ontology/`.
+- CAT event codes are case-sensitive (MENO, not meno).
+- Position is Gold-layer only, never in Silver DV2.
+- Vendored ontologies under `ontology/imports/` are never edited; refresh them as `ontology/imports/README.md` describes.
+
+Decisions log (fill in during P0, then keep):
+
+- Ontology base IRI: `https://w3id.org/cat-tlc/` (decided 2026-11-28). The w3id redirect is not registered yet: w3id requires the redirect target to be live first, so register it once the ontology is on `main` and published (see `ontology/w3id/README.md`).
+- Scope: 90 concepts (decided 2026-12-14): the 83 transactional entities in the DDL plus the seven multi-leg, option and CAIS business concepts that exist only as Data Vault hubs. This replaces the earlier "93 entities", which no source file lists. `ontology/extract/scope.csv` is the list.
+- Target platform: both Databricks and Microsoft Fabric (decided 2026-12-14).
+
+Standards anchors (re-verify at build time; specs evolve):
+
+- FIBO: https://spec.edmcouncil.org/fibo (OWL 2 DL; align Party, Instrument, Agreement)
+- FINOS CDM: https://cdm.finos.org (Rosetta DSL, not OWL: map, never `owl:imports`)
+- CAT IM Tech Specs: https://www.catnmsplan.com/specifications
+
+Quality gate (enforced): a PreToolUse hook blocks `git push` when `scripts/validate_ontology.py` fails (syntax, unvendored imports, OWL 2 DL profile, inconsistency, unsatisfiable classes, SHACL non-conformance). CI re-runs the same check in strict mode and verifies that generated DQ, lineage and glossary files aren't stale. Push to a feature branch and open a PR; never push to `main`.
 
 ## Known open issues
 
