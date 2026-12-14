@@ -2,7 +2,7 @@
 
 A data model for the U.S. broker-dealer trade lifecycle, aligned to SEC Rule 613 / FINRA CAT reporting (both Industry Member Tech Specs and CAIS Tech Specs). DDL ships in four dialects: Azure Databricks (Delta), Apache Hive, and Microsoft Fabric (Lakehouse + Warehouse, T-SQL).
 
-The model carries about 93 entities across thirteen subject areas covering Party, Instrument, Venue, Agreement, Pre-Trade, Order Request, Order Stage, Execution, Allocation, Post-Trade, Position, Operations/Regulatory, Multi-Leg Option Order, and CAIS. Reference tables enforce most enumerations via CHECK and FOREIGN KEY constraints. See `docs/entity_catalog_expanded.md` for the full list.
+The transactional model has 83 entities across thirteen subject areas: Party, Instrument, Venue, Agreement, Pre-Trade, Order Request, Order Stage, Execution, Allocation, Post-Trade, Position, Operations/Regulatory, and Reference. Simple options, multi-leg option orders and CAIS are modelled as Data Vault and Gold structures, which add seven business concepts that have no transactional entity. Most enumerations are held in the reference tables; foreign keys are stated in column comments and are not enforced as constraints. See `docs/entity_catalog_expanded.md` for the entity list and `ontology/extract/P0_EXTRACT_REPORT.md` for the counts, which are generated from the DDL.
 
 ## Spec coverage
 

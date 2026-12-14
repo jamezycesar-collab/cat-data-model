@@ -28,7 +28,7 @@
     "in_split_files": 83,
     "in_entity_catalog": 83,
     "entity_catalog_stated_total": 83,
-    "readme_stated_total": 93,
+    "readme_stated_total": 83,
     "in_ddl_not_in_catalog": [],
     "in_catalog_not_in_ddl": [],
     "by_subject_area": {
@@ -66,14 +66,15 @@
   "primary_keys": {
     "status": {
       "agree": 66,
-      "catalog_only": 17
+      "catalog_only": 16,
+      "none_stated": 1
     },
     "differ": [],
-    "none_stated": [],
+    "none_stated": [
+      "venue_asset_class"
+    ],
     "catalog_rows_missing_cells": [],
-    "catalog_keys_naming_missing_attributes": [
-      "venue_asset_class.venue_asset_class_id"
-    ]
+    "catalog_keys_naming_missing_attributes": []
   },
   "relationships": {
     "total": 171,

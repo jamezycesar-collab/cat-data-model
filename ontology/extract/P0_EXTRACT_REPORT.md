@@ -11,14 +11,14 @@ the model, and the other files as statements about it.
 
 | Check | Count |
 |---|---:|
-| Entities: README total minus DDL count | 10 |
+| Entities: README total minus DDL count | 0 |
 | Entities in the DDL that the entity catalog does not list | 0 |
 | Entities the entity catalog lists that are not in the DDL | 0 |
 | Entities whose columns differ between dialects | 0 |
 | Entities whose split file differs from the canonical file | 0 |
-| Entities with no primary key stated anywhere | 0 |
+| Entities with no primary key stated anywhere | 1 |
 | Entities whose key differs between column comments and catalog | 0 |
-| Catalog keys naming an attribute the entity does not have | 1 |
+| Catalog keys naming an attribute the entity does not have | 0 |
 | Stated foreign keys that do not resolve | 1 |
 | CAT event codes: CSV rows minus pinned expected count | 0 |
 | Silver or Gold tables named for Position | 0 |
@@ -60,7 +60,7 @@ The transactional model has **83 entities**, counted as `CREATE TABLE` statement
 | `ddl/expanded-model/NN_*.sql` (split by subject area) | 83 |
 | `docs/entity_catalog_expanded.md`, entities listed | 83 |
 | `docs/entity_catalog_expanded.md`, stated total | 83 |
-| `README.md`, stated total ("about N entities") | 93 |
+| `README.md`, stated total | 83 |
 
 In the DDL but not in the entity catalog:
 - none
@@ -118,19 +118,20 @@ catalog, or both.
 | Status | Entities |
 |---|---:|
 | agree | 66 |
-| catalog_only | 17 |
+| catalog_only | 16 |
+| none_stated | 1 |
 
 Column comments and catalog name different keys:
 - none
 
 No key stated anywhere:
-- none
+- `venue_asset_class`
 
 Catalog rows with a missing cell (their key column cannot be read):
 - none
 
 Catalog keys that name an attribute the entity does not have:
-- `venue_asset_class.venue_asset_class_id`
+- none
 
 ## 4. Relationships
 

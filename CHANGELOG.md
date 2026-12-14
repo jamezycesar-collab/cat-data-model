@@ -2,6 +2,16 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Ontology decisions before P1 Align
+
+### Changed
+
+- `CLAUDE.md`, ontology section: the phases are run with scripts under `scripts/`, not with the skills named in earlier versions, which are not installed. The decisions log records four decisions made on 2026-12-14: P1 aligns to FIBO and the OMG Commons ontologies first, with FINOS CDM and ISO 20022 in a second pass; the format of a P1 result; relationships are built from foreign keys that the DDL states and that resolve; and an entity with no stated key that exists gets no key until an owner supplies one.
+- `README.md`: the model is described as 83 transactional entities in thirteen subject areas, plus seven business concepts that exist only as Data Vault and Gold structures. It said "about 93 entities" and listed Multi-Leg and CAIS as subject areas.
+- `docs/entity_catalog_expanded.md`: the primary key cell for `venue_asset_class` is `-`. It named `venue_asset_class_id`, a column that entity does not have, and the DDL states no key for it.
+- `scripts/extract_model.py`: reads the entity count from the README's new wording, and reports "not stated" when the README gives none.
+- `ontology/extract/`: regenerated. The README and the DDL now agree on 83 entities, and `venue_asset_class` is listed as the one entity with no key stated anywhere. `ontology/extract/README.md` marks all four P0 gate items as settled.
+
 ## [Unreleased] - Post-audit housekeeping: docs cleanup and .gitignore
 
 ### Changed
@@ -49,12 +59,11 @@ All notable changes to the data model are documented here. The format is based o
 - `docs/entity_catalog_expanded.md`, sections 1 (Party) and 2 (Instrument): 14 rows named entities that no `CREATE TABLE` statement defines in any dialect, and 14 entities that the DDL does define were not listed. The 14 rows are replaced by the 14 DDL entities. For the new rows the primary key is the one stated in the DDL's column comments, the type is `Subtype` where the table comment says "inheritance subtype", and `-` marks a cell the DDL does not state. Each section still lists 14 entities and the total is still 83.
 - `docs/entity_catalog_expanded.md`: new closing section listing the 14 replaced names and the keys the catalog gave them.
 - `docs/relationship_matrix.csv`: 60 rows added, one for each foreign key that a column comment in `ddl/CAT_PreTrade_DDL_DeltaLake.sql` states as `FK to <entity>.<column>` and that the matrix did not have. Cardinality is `1:1` where the column is the entity's whole primary key and `N:1` otherwise, which is the rule the existing rows already follow; the description is the DDL column comment. The file now has 161 rows.
+- `ontology/extract/`: regenerated from the corrected documents. The catalog and the DDL now list the same 83 entities, and stated foreign keys that do not resolve fall from 29 to 1. `ontology/extract/README.md` records items 2 and 3 of the P0 gate accordingly.
 
 ### Removed
 
 - `docs/relationship_matrix.csv`: 28 rows whose source entity or source column does not exist in the DDL. 20 used the 14 entity names above; 8 named a column the entity does not have (`party_relationship.parent_party_id` and `.child_party_id`, `account.party_id`, `instrument_leg.parent_instrument_id` and `.underlying_instrument_id`, `order_event.party_role_id` and `.account_id`, `order_leg.instrument_leg_id`).
-
-- `ontology/extract/`: regenerated from the corrected documents. The catalog and the DDL now list the same 83 entities, and stated foreign keys that do not resolve fall from 29 to 1. `ontology/extract/README.md` records items 2 and 3 of the P0 gate accordingly.
 
 ### Not changed
 
