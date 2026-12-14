@@ -37,7 +37,6 @@ derivative_contract,day_count,ref_day_count,,,column_comment,yes,yes,
 derivative_contract,instrument_id,instrument,instrument_id,N:1,column_comment+constraint_comment+relationship_matrix,yes,yes,FK to instrument.instrument_id - 1:1 OTC derivative subtype
 derivative_contract,isda_master_agreement_id,agreement,agreement_id,N:1,column_comment+constraint_comment+relationship_matrix,yes,yes,FK to agreement.agreement_id for governing ISDA Master; enforces netting set membership
 derivative_contract,underlying_instrument_id,instrument,instrument_id,N:1,column_comment+constraint_comment+relationship_matrix,yes,yes,"FK to instrument.instrument_id - underlying (self-reference via instrument); null for rates products, populated for equity/credit/commodity derivatives"
-desk,legal_entity_id,legal_entity,party_id,N:1,relationship_matrix,yes,yes,Desk belongs to entity
 desk,legal_entity_id,party,party_id,N:1,column_comment+relationship_matrix,yes,yes,FK to party.party_id (for the legal_entity subtype) - booking entity for the desk
 desk,parent_desk_id,desk,desk_id,N:1,column_comment+relationship_matrix,yes,yes,Self-referential desk hierarchy
 digital_asset_attributes,instrument_id,instrument,instrument_id,1:1,column_comment+constraint_comment+relationship_matrix,yes,yes,FK to instrument.instrument_id - PK of 1:1 subtype

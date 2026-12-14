@@ -1,0 +1,48 @@
+entity,attribute,decision,scheme,evidence,quote,note
+account,base_currency,link,currency,column_comment,ISO 4217,
+agreement_netting_set,eligible_currencies,no_link,,column_comment,comma-separated ISO 4217,"The column holds several codes in one value, not one code."
+allocation,cat_event_type,link,cat_event_type,reference_comment,"cat_event_type enum in order_event, execution, allocation, quote_event, order_request",
+collateral_agreement,eligible_currencies,no_link,,column_comment,comma-separated ISO 4217,"The column holds several codes in one value, not one code."
+collateral_haircut,currency,link,currency,column_comment,ISO 4217,
+derivative_contract,notional_currency,link,currency,column_comment,ISO 4217,
+execution,cat_event_type,link,cat_event_type,reference_comment,"cat_event_type enum in order_event, execution, allocation, quote_event, order_request",
+execution,last_market,link,mic,column_comment,ISO 10383 MIC code,The comment of ref_mic also says it enforces last_market.
+execution,settlement_currency,link,currency,column_comment,ISO 4217,
+execution_leg,settlement_currency,link,currency,column_comment,ISO 4217,
+indication_of_interest,currency,link,currency,column_comment,ISO 4217,
+instrument,country_of_risk,link,country,column_comment,ISO 3166-1 alpha-2,
+instrument,instrument_type,link,instrument_type,reference_comment,instrument.instrument_type,
+instrument,notional_currency,link,currency,column_comment,ISO 4217,
+instrument,primary_currency,link,currency,column_comment,ISO 4217,
+instrument_leg,currency,link,currency,column_comment,ISO 4217,
+instrument_listing,trading_currency,link,currency,column_comment,ISO 4217,
+legal_entity,entity_legal_form,link,entity_legal_form,column_comment,ISO 20275 Entity Legal Form (ELF) code,
+legal_entity,incorporation_country,link,country,column_comment,ISO 3166-1 alpha-2,
+margin_call,call_currency,link,currency,column_comment,ISO 4217,
+natural_person,citizenship_country,link,country,column_comment,ISO 3166-1 alpha-2,
+natural_person,nationality,link,country,column_comment,ISO 3166-1 alpha-2,
+natural_person,tax_residency_country,link,country,column_comment,ISO 3166-1 alpha-2,
+order_event,cat_event_type,link,cat_event_type,reference_comment,"cat_event_type enum in order_event, execution, allocation, quote_event, order_request",
+order_event,handling_instructions,no_link,,column_comment,pipe-delimited,CAT handlingInstructions held as free text with several values; the comment itself calls it distinct from the FIX tag 21 column.
+order_event,order_handling_instruction,link,handling_instruction,column_comment,FIX tag 21 OrderHandlingInstructions,The comment of ref_handling_instruction also says it enforces order_event.order_handling_instruction.
+order_event,order_type,link,order_type,reference_comment,order_event.order_type,"The column's own comment lists MKT, LMT, STP and others, which are not the codes the reference pipeline loads (MARKET, LIMIT, STOP)."
+order_event,time_in_force,link,time_in_force,reference_comment,order_event.time_in_force,
+order_leg,settlement_currency,link,currency,column_comment,ISO 4217,
+order_request,cat_event_type,link,cat_event_type,reference_comment,"cat_event_type enum in order_event, execution, allocation, quote_event, order_request",
+party,domicile_country,link,country,column_comment,ISO 3166-1 alpha-2,
+party,tax_residency,link,country,column_comment,ISO 3166-1 alpha-2,
+party_address,country_code,link,country,column_comment,FK-enforceable against ref_country,The comment names the reference table but is not worded as a stated foreign key.
+party_identifier,id_country,link,country,column_comment,ISO 3166-1 alpha-2,
+party_regulatory_status,jurisdiction,link,country,column_comment,ISO 3166-1 alpha-2,
+position,currency,link,currency,column_comment,ISO 4217,
+quote_event,cat_event_type,link,cat_event_type,reference_comment,"cat_event_type enum in order_event, execution, allocation, quote_event, order_request",
+quote_event,currency,link,currency,column_comment,ISO 4217,
+quote_request,currency,link,currency,column_comment,ISO 4217,
+regulatory_hold,regulator_code,link,regulator,reference_comment,regulatory_hold.regulator_code,
+repo_transaction,cash_currency,link,currency,column_comment,ISO 4217,
+request_for_execution,currency,link,currency,column_comment,ISO 4217,
+securities_loan,collateral_currency,link,currency,column_comment,ISO 4217,
+settlement_instruction,settlement_currency,link,currency,column_comment,ISO 4217,
+settlement_instruction,settlement_venue,link,settlement_venue,reference_comment,settlement_instruction.settlement_venue,
+settlement_obligation,settlement_currency,link,currency,column_comment,ISO 4217,
+venue,country,link,country,column_comment,ISO 3166-1 alpha-2,

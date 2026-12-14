@@ -43,22 +43,15 @@ unsatisfiable class.
 Judgement: which class is the target, and whether the match is subclass or close. The rationale column
 gives the reason for each row. These are labelled `[INFERRED]`.
 
-## P1 gate: for review before P2
+## P1 gate
 
-Written by hand on 2026-12-14 from the report generated that day.
+Written by hand on 2026-12-14. The items raised at the gate, and how each stands.
 
-1. **The 35 subclass matches.** These are the ones with consequences, because each becomes an axiom.
-   The less obvious ones: the three order event entities as `Occurrence`; `audit_trail_event`,
-   `clock_sync_audit` and `clearing_record` as `Record`; `party_relationship` as `Situation`;
-   `settlement_obligation` as `LegalObligation`; `agreement` as `Contract` rather than the narrower
-   `MasterAgreement`; and `corporate_action_linkage` as `CorporateAction`.
-2. **The 20 concepts with no match.** FIBO has no class for an order, so orders, their legs, their
-   FIX code lists, and allocations have no parent. Most of the rest are operational records. They get
-   classes of their own in P3. The second alignment pass, against FINOS CDM and ISO 20022, is where
-   orders are most likely to find a match.
-3. **The cost of the imports.** The subclass targets sit in 21 ontologies, which import 94 of the 186
-   vendored ontologies. On that closure HermiT does not finish within the local budget, so a push would
-   wait out the budget before falling back to the schema-only run. Options for P3: accept that; lower
-   the local budget; or import fewer modules by declaring some FIBO parents without importing them.
-4. **Standards not yet covered.** FINOS CDM and ISO 20022 are not vendored, so nothing here is
-   aligned to them.
+1. **The 35 subclass matches. Accepted** as parents on 2026-12-14. They are asserted in the core
+   module and tested with the full FIBO import on every pull request.
+2. **The 20 concepts with no match. Accepted** as classes with no FIBO or Commons parent.
+3. **The cost of the imports. Closed.** The core module names its parents by IRI and does not import
+   them, so local validation is fast; CI validates with everything imported.
+4. **Standards not yet covered. Closed.** FINOS CDM and ISO 20022 are aligned in `second_pass/`: a
+   crosswalk of all 90 concepts to CDM 7.13.0 and to the ISO 20022 e-Repository of 2026-09-04, with
+   each target checked against an index of the pinned release.
