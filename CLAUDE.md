@@ -123,8 +123,8 @@ Rules, in addition to the verification rules above:
 Decisions log (fill in during P0, then keep):
 
 - Ontology base IRI: `https://w3id.org/cat-tlc/` (decided 2026-11-28). The w3id redirect is not registered yet: w3id requires the redirect target to be live first, so register it once the ontology is on `main` and published (see `ontology/w3id/README.md`).
-- Scope: <74 | 93>
-- Target platform: <Databricks | Fabric | both>
+- Scope: 93 entities (decided 2026-12-14).
+- Target platform: both Databricks and Microsoft Fabric (decided 2026-12-14).
 
 Standards anchors (re-verify at build time; specs evolve):
 

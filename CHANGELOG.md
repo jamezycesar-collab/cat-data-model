@@ -21,6 +21,8 @@ All notable changes to the data model are documented here. The format is based o
 
 - `NOTICE` and `THIRD_PARTY_LICENSES.md`: record FIBO and the OMG Commons, LCC and MVF ontologies as redistributed works under the MIT License. These are the first third-party files redistributed in this repository.
 - `.gitignore`: ignore `.tools/`, where the pinned ROBOT jar is downloaded.
+- `MANIFEST.md`: list the ontology files, the scripts, the push-gate hook and the workflows.
+- `CLAUDE.md`: record the ontology scope (93 entities) and target platforms (Databricks and Microsoft Fabric) in the decisions log.
 
 ## [Unreleased] - Pipeline and reference-data config cleanup
 
