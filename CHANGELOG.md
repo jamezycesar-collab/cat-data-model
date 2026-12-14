@@ -2,6 +2,23 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Entity catalog and relationship matrix match the DDL
+
+### Changed
+
+- `docs/entity_catalog_expanded.md`, sections 1 (Party) and 2 (Instrument): 14 rows named entities that no `CREATE TABLE` statement defines in any dialect, and 14 entities that the DDL does define were not listed. The 14 rows are replaced by the 14 DDL entities. For the new rows the primary key is the one stated in the DDL's column comments, the type is `Subtype` where the table comment says "inheritance subtype", and `-` marks a cell the DDL does not state. Each section still lists 14 entities and the total is still 83.
+- `docs/entity_catalog_expanded.md`: new closing section listing the 14 replaced names and the keys the catalog gave them.
+- `docs/relationship_matrix.csv`: 60 rows added, one for each foreign key that a column comment in `ddl/CAT_PreTrade_DDL_DeltaLake.sql` states as `FK to <entity>.<column>` and that the matrix did not have. Cardinality is `1:1` where the column is the entity's whole primary key and `N:1` otherwise, which is the rule the existing rows already follow; the description is the DDL column comment. The file now has 161 rows.
+
+### Removed
+
+- `docs/relationship_matrix.csv`: 28 rows whose source entity or source column does not exist in the DDL. 20 used the 14 entity names above; 8 named a column the entity does not have (`party_relationship.parent_party_id` and `.child_party_id`, `account.party_id`, `instrument_leg.parent_instrument_id` and `.underlying_instrument_id`, `order_event.party_role_id` and `.account_id`, `order_leg.instrument_leg_id`).
+
+### Not changed
+
+- No DDL, reference data or pipeline is changed. Nine foreign keys that the DDL states without naming the target column (for example `FK to ref_mic`) are not added to the matrix, because it needs a target column.
+- `README.md` still says "about 93 entities"; the DDL and the catalog both give 83.
+
 ## [Unreleased] - Pipeline and reference-data config cleanup
 
 ### Changed
