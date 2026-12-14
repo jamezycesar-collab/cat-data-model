@@ -52,6 +52,8 @@ python3 scripts/extract_model.py --check      # as CI runs it
 python3 scripts/align_concepts.py             # check ontology/alignment/concept_alignment.csv and regenerate
 python3 scripts/align_concepts.py --probe     # test the subclass matches with the reasoner
 python3 scripts/build_taxonomy.py             # regenerate ontology/ontology/cat-taxonomy.ttl and ontology/taxonomy/
+python3 scripts/build_ontology.py             # regenerate ontology/ontology/cat-core.ttl and ontology/core/
+python3 scripts/build_ontology.py --probe     # validate it with the full FIBO and Commons imports
 ```
 
 Each validator exits 0 on PASS. PASS-with-warning lines are intended: they list allowlisted gaps still open.
@@ -76,7 +78,7 @@ CI is `.github/workflows/validate-taxonomy.yml`: the eight validators on every p
 | `diagrams/` | Mermaid (`full_model_er.mmd` is the entry point) and draw.io |
 | `docs/` | Entity catalog, state machines, event coverage status, audit, branch-protection runbook |
 | `audit/`, `reference/` | Reconciliation CSVs; business dictionary and schema summary |
-| `ontology/` | The CAT ontology (`ontology/`), SHACL shapes (`shapes/`), fixtures (`validation/sample_data/`), vendored FIBO and OMG ontologies (`imports/`), generated P0 inventory (`extract/`), P1 alignment to FIBO and Commons (`alignment/`), P2 code lists (`taxonomy/`) |
+| `ontology/` | The CAT ontology (`ontology/`), SHACL shapes (`shapes/`), fixtures (`validation/sample_data/`), vendored FIBO and OMG ontologies (`imports/`), generated P0 inventory (`extract/`), P1 alignment to FIBO and Commons (`alignment/`), P2 code lists (`taxonomy/`), P3 class and property lists (`core/`) |
 | `scripts/` | Ontology validator, vendoring and tool-fetch scripts, reasoner benchmark, and their tests |
 | `MANIFEST.md`, `CHANGELOG.md` | File inventory; per-change history |
 
@@ -111,7 +113,7 @@ Housekeeping:
 
 How to work:
 
-- Work through the phase gates in order, and stop at each gate for the decisions it raises: P0 Extract → P1 Align → P2 Taxonomy → P3 Ontology → P4 Constraints → P5 Mapping → P6 Generators → P7 Validate+Ship. P0 is done; its output is `ontology/extract/`. P1's output is `ontology/alignment/`, and its gate is in `ontology/alignment/README.md`. P2's output is `ontology/ontology/cat-taxonomy.ttl` and `ontology/taxonomy/`, and its gate is in `ontology/taxonomy/README.md`.
+- Work through the phase gates in order, and stop at each gate for the decisions it raises: P0 Extract → P1 Align → P2 Taxonomy → P3 Ontology → P4 Constraints → P5 Mapping → P6 Generators → P7 Validate+Ship. P0 is done; its output is `ontology/extract/`. P1's output is `ontology/alignment/`, and its gate is in `ontology/alignment/README.md`. P2's output is `ontology/ontology/cat-taxonomy.ttl` and `ontology/taxonomy/`, and its gate is in `ontology/taxonomy/README.md`. P3's output is `ontology/ontology/cat-core.ttl` and `ontology/core/`, and its gate is in `ontology/core/README.md`. Both `.ttl` modules are generated: never edit them by hand.
 - Each phase is run with a script under `scripts/` that writes under `ontology/`, with tests and a CI check. Earlier versions of this file named skills to drive the phases (`cat-ontology-builder`, `fin-standards-alignment`, `relational-to-ontology`, `shacl-dq-generator`, `ontology-validate`); they are not installed, and the work does not depend on them.
 - The model is read from the DDL by `scripts/extract_model.py`. Re-run it after any change to the DDL, the entity catalog or the relationship matrix.
 
@@ -135,6 +137,11 @@ Decisions log (fill in during P0, then keep):
 - P1 result format (decided 2026-12-14): one row per concept in scope, giving the FIBO or Commons class, the kind of match (subclass, close match or no match), the evidence, and a `[VERIFIED]` or `[INFERRED]` label. The 16 reference entities are code lists: P1 aligns them to FIBO's code-list patterns, and P2 Taxonomy models them in detail.
 - Code lists for P2 Taxonomy (decided 2026-12-14): a code list gets its values modelled only where a source for them is pinned in the repository. CAT event types and CAIS enumerations are modelled in full from `primary-sources/`. Country, currency and MIC point at the FIBO and LCC individuals already vendored, by IRI and without importing those files. Every other reference entity gets a scheme with no values until a source is pinned. Value lists enforced by a `CHECK` constraint are included; lists that appear only in column comments are not.
 - Concept IRIs (decided 2026-12-14): `https://w3id.org/cat-tlc/code/<scheme>/<code>`, with the code in its original case and anything outside the unreserved characters percent-encoded. Collections are under `https://w3id.org/cat-tlc/collection/`. CAT event types are grouped into collections by the category and phase columns of the CSV; those groupings are the repository's own, not the specification's.
+- P1 gate (decided 2026-12-14): the 35 subclass matches are accepted as parents, and the 20 unmatched concepts get classes with no FIBO or Commons parent.
+- FIBO in the core module (decided 2026-12-14): parents are named by IRI and declared, not imported, so the local push gate stays fast. CI validates the module with every parent ontology imported in full (`build_ontology.py --probe`).
+- Columns (decided 2026-12-14): audit columns (names starting with `_`) are left out; a foreign key the DDL states becomes an object property; every other column becomes a datatype property of its own table, named `<Class>.<column in camelCase>`. Names are converted mechanically from the DDL and nothing is renamed.
+- Shared properties (decided 2026-12-14): properties are per table. Eight validity and lineage column names get a shared parent property, and a column is attached only when its DDL comment is word for word the common one.
+- OWL and SHACL (decided 2026-12-14): OWL states what things are. `NOT NULL`, keys, allowed values, and the type of DATE columns (`xsd:date` is outside OWL 2 DL) are SHACL, in P4.
 - Relationships (decided 2026-12-14): object properties are built from the foreign keys that the DDL states and that resolve to an existing entity and attribute. A foreign key stated only in `docs/relationship_matrix.csv` is carried as unverified.
 - Primary keys (decided 2026-12-14): where neither the DDL nor the entity catalog states a key that exists, the catalog shows `-` and the ontology declares no key for that entity until an owner supplies one. Today that is `venue_asset_class` only.
 

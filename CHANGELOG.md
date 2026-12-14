@@ -2,6 +2,35 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Ontology P3: the core module, generated
+
+### Added
+
+- `scripts/build_ontology.py`: generates `ontology/ontology/cat-core.ttl` from the P0 extract, the P1 alignment and the P2 schemes: 90 classes, 1,267 datatype properties, 163 object properties and 8 shared parent properties. `--check` fails when the committed files are stale; `--probe` validates the module together with all 21 FIBO and Commons parent ontologies imported in full.
+- `ontology/core/`: the generated class list, property list, report and list of columns that look coded but state no reference table, plus a hand-written `README.md` with the rules and the five items for review before P4.
+- `scripts/test_build_ontology.py` (12 tests): the module is read back and checked rule by rule against the extract, the alignment and the schemes.
+- `.github/workflows/ontology-ci.yml`: runs the tests, the staleness check and the full-import probe.
+
+### Changed
+
+- `ontology/ontology/cat-core.ttl` is now generated. It replaces the hand-written seed of three classes, and its version IRI is `https://w3id.org/cat-tlc/0.2.0/`.
+- The core module no longer imports any FIBO or Commons ontology. The 29 parent classes are named by IRI and declared. Local validation reasons over the module and the taxonomy in a few seconds.
+- Property names are per table: `cat:partyId`, `cat:entityName` and `cat:lei` are now `cat:Party.partyId`, `cat:LegalEntity.entityName` and `cat:LegalEntity.lei`. The starter shapes and the four fixtures use the new names.
+- `.github/workflows/ontology-ci.yml`: the P1 alignment probe step is replaced by the P3 probe, which asserts the same parents and also the properties.
+- `CLAUDE.md` decisions log: the P1 gate decisions and the P3 modelling rules.
+
+### Verification
+
+- The module is within the OWL 2 DL profile and consistent under ELK and HermiT on its own.
+- With all 21 parent ontologies imported (95 vendored ontologies in the closure), ELK, HermiT on the schema axioms and Konclude find it consistent with no unsatisfiable class. Konclude was run locally in an emulated Linux container; CI runs it natively.
+
+### Not modelled
+
+- The nine Data Vault links between the hub concepts.
+- 62 columns whose comments name a standard such as ISO 4217 but state no foreign key: they are plain values, listed in `ontology/core/code_column_candidates.csv`.
+- 211 datatype properties have no `rdfs:range`: 207 DATE columns, because `xsd:date` is outside the OWL 2 datatype map, and 4 ARRAY columns.
+- `NOT NULL`, keys and allowed values, which are SHACL and belong to P4.
+
 ## [Unreleased] - Ontology P2: code lists as SKOS concept schemes
 
 ### Added

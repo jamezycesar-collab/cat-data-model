@@ -1,0 +1,63 @@
+entity,attribute,phrase_in_comment,candidate_scheme,status,comment
+account,base_currency,ISO 4217,currency,[SPECULATION] not stated by the DDL,ISO 4217 base currency of account (NEW in SKILL but DEFAULT retained)
+agreement_netting_set,eligible_currencies,ISO 4217,currency,[SPECULATION] not stated by the DDL,Currencies eligible for netting (NULL = all; comma-separated ISO 4217)
+collateral_agreement,eligible_currencies,ISO 4217,currency,[SPECULATION] not stated by the DDL,Eligible currencies for cash collateral (comma-separated ISO 4217)
+collateral_haircut,currency,ISO 4217,currency,[SPECULATION] not stated by the DDL,ISO 4217 code - NULL means all currencies
+derivative_contract,notional_currency,ISO 4217,currency,[SPECULATION] not stated by the DDL,ISO 4217 currency of notional_amount
+execution,last_market,ISO 10383,mic,[SPECULATION] not stated by the DDL,ISO 10383 MIC code of execution venue (FIX tag 30 LastMkt)
+execution,settlement_currency,ISO 4217,currency,[SPECULATION] not stated by the DDL,ISO 4217 settlement currency
+execution_leg,settlement_currency,ISO 4217,currency,[SPECULATION] not stated by the DDL,ISO 4217 settlement currency for this leg
+indication_of_interest,currency,ISO 4217,currency,[SPECULATION] not stated by the DDL,ISO 4217 currency code
+instrument,primary_currency,ISO 4217,currency,[SPECULATION] not stated by the DDL,ISO 4217 primary trading currency
+instrument,notional_currency,ISO 4217,currency,[SPECULATION] not stated by the DDL,"NEW - ISO 4217 currency for notional amount (may differ from trading currency for cross-currency swaps, FX forwards)"
+instrument,country_of_risk,ISO 3166,country,[SPECULATION] not stated by the DDL,ISO 3166-1 alpha-2 country code for credit/political risk
+instrument_leg,currency,ISO 4217,currency,[SPECULATION] not stated by the DDL,ISO 4217 leg currency (may differ across legs for cross-currency swaps)
+instrument_listing,trading_currency,ISO 4217,currency,[SPECULATION] not stated by the DDL,ISO 4217 trading currency on this venue
+legal_entity,entity_legal_form,ISO 20275,entity_legal_form,[SPECULATION] not stated by the DDL,"NEW - ISO 20275 Entity Legal Form (ELF) code; granular legal form (~3000 codes covering all jurisdictions, e.g., XTIQ=US Corporation, 8888=Other)"
+legal_entity,incorporation_country,ISO 3166,country,[SPECULATION] not stated by the DDL,ISO 3166-1 alpha-2 country code of incorporation
+margin_call,call_currency,ISO 4217,currency,[SPECULATION] not stated by the DDL,ISO 4217 currency code
+natural_person,nationality,ISO 3166,country,[SPECULATION] not stated by the DDL,"NEW - ISO 3166-1 alpha-2 nationality code; MiFID II National ID construction (e.g., concatenated with passport number per MiFIR RTS 22)"
+natural_person,citizenship_country,ISO 3166,country,[SPECULATION] not stated by the DDL,ISO 3166-1 alpha-2 country of citizenship (may be multiple; see party_identifier for additional)
+natural_person,tax_residency_country,ISO 3166,country,[SPECULATION] not stated by the DDL,ISO 3166-1 alpha-2 primary tax residency (CRS/FATCA); may differ from citizenship
+order_event,handling_instructions,FIX tag 21,handling_instruction,[SPECULATION] not stated by the DDL,"ENHANCED - CAT handlingInstructions (FIX tag 21): ALG, DIR, DMA, RAO, CMPX; also pipe-delimited: DNR, AON, NH, ISO, DIR, STP, PNP, ADD"
+order_event,order_handling_instruction,FIX tag 21,handling_instruction,[SPECULATION] not stated by the DDL,NEW - FIX tag 21 OrderHandlingInstructions (distinct from legacy handling_instructions free-text)
+order_leg,settlement_currency,ISO 4217,currency,[SPECULATION] not stated by the DDL,ISO 4217 settlement currency for this leg (may differ in FX legs)
+party,domicile_country,ISO 3166,country,[SPECULATION] not stated by the DDL,NEW - ISO 3166-1 alpha-2 country of legal domicile (regulatory residence); used for Basel BCBS 239 reporting and cross-border gating
+party,tax_residency,ISO 3166,country,[SPECULATION] not stated by the DDL,NEW - ISO 3166-1 alpha-2 primary tax residency country (FATCA/CRS residency); may differ from domicile and citizenship
+party_address,country_code,ISO 3166,country,[SPECULATION] not stated by the DDL,"ISO 3166-1 alpha-2 (e.g., US, GB, JP) - FK-enforceable against ref_country"
+party_identifier,id_country,ISO 3166,country,[SPECULATION] not stated by the DDL,NEW - ISO 3166-1 alpha-2 country of issuance (jurisdiction of the identifier)
+party_regulatory_status,jurisdiction,ISO 3166,country,[SPECULATION] not stated by the DDL,ISO 3166-1 alpha-2 jurisdiction of registration
+position,currency,ISO 4217,currency,[SPECULATION] not stated by the DDL,ISO 4217 position currency
+quote_event,currency,ISO 4217,currency,[SPECULATION] not stated by the DDL,ISO 4217 currency code of bid/ask prices
+quote_request,currency,ISO 4217,currency,[SPECULATION] not stated by the DDL,ISO 4217 currency code (for fixed income / FX RFQs)
+ref_cfi_category,cfi_code,ISO 10962,cfi_category,[SPECULATION] not stated by the DDL,ISO 10962 CFI code (6 chars)
+ref_cfi_category,source_version,ISO 10962,cfi_category,[SPECULATION] not stated by the DDL,ISO 10962 version
+ref_country,country_code,ISO 3166,country,[SPECULATION] not stated by the DDL,ISO 3166-1 alpha-2 code (2 chars)
+ref_country,alpha_3_code,ISO 3166,country,[SPECULATION] not stated by the DDL,ISO 3166-1 alpha-3 code (3 chars)
+ref_country,numeric_code,ISO 3166,country,[SPECULATION] not stated by the DDL,ISO 3166-1 numeric code (3 digits)
+ref_country,primary_currency,ISO 4217,currency,[SPECULATION] not stated by the DDL,ISO 4217 primary currency
+ref_country,source_version,ISO 3166,country,[SPECULATION] not stated by the DDL,ISO 3166 version
+ref_currency,currency_code,ISO 4217,currency,[SPECULATION] not stated by the DDL,ISO 4217 currency code (3 chars)
+ref_currency,numeric_code,ISO 4217,currency,[SPECULATION] not stated by the DDL,ISO 4217 numeric code (3 digits)
+ref_currency,country_code,ISO 3166,country,[SPECULATION] not stated by the DDL,ISO 3166 code of issuing country
+ref_currency,source_version,ISO 4217,currency,[SPECULATION] not stated by the DDL,ISO 4217 version
+ref_entity_legal_form,elf_code,ISO 20275,entity_legal_form,[SPECULATION] not stated by the DDL,ISO 20275 ELF code (4 chars)
+ref_entity_legal_form,country_code,ISO 3166,country,[SPECULATION] not stated by the DDL,ISO 3166-1 country of jurisdiction
+ref_entity_legal_form,source_version,ISO 20275,entity_legal_form,[SPECULATION] not stated by the DDL,ISO 20275 version
+ref_handling_instruction,fix_tag_21_value,FIX tag 21,handling_instruction,[SPECULATION] not stated by the DDL,"FIX tag 21 enum value (1=Automated_Private_NoBroker, 2=Automated_Public_BrokerIntervention, 3=Manual)"
+ref_instrument_type,cfi_category_prefix,ISO 10962,cfi_category,[SPECULATION] not stated by the DDL,Top-level ISO 10962 CFI prefix (E/D/R/O/F/S/H/I/J/K/L/M)
+ref_instrument_type,source_authority,ISO 10962,cfi_category,[SPECULATION] not stated by the DDL,Internal instrument taxonomy (aligned with ISO 10962)
+ref_mic,mic_code,ISO 10383,mic,[SPECULATION] not stated by the DDL,ISO 10383 MIC code (4 chars)
+ref_mic,country_code,ISO 3166,country,[SPECULATION] not stated by the DDL,ISO 3166-1 alpha-2 country code
+ref_mic,source_version,ISO 10383,mic,[SPECULATION] not stated by the DDL,ISO 10383 version (year-month)
+ref_regulator,country_code,ISO 3166,country,[SPECULATION] not stated by the DDL,ISO 3166 country code
+ref_settlement_venue,country_code,ISO 3166,country,[SPECULATION] not stated by the DDL,ISO 3166 country code
+ref_tax_jurisdiction,country_code,ISO 3166,country,[SPECULATION] not stated by the DDL,ISO 3166 country code
+ref_tax_jurisdiction,subdivision_code,ISO 3166,country,[SPECULATION] not stated by the DDL,ISO 3166-2 subdivision code (state/province)
+ref_time_in_force,fix_tag_59_value,FIX tag 59,time_in_force,[SPECULATION] not stated by the DDL,"FIX tag 59 enum value (0=Day, 1=GTC, 2=AtOpen, 3=IOC, 4=FOK, 5=GTX, 6=GTD, 7=AtClose)"
+repo_transaction,cash_currency,ISO 4217,currency,[SPECULATION] not stated by the DDL,ISO 4217 currency of cash leg
+request_for_execution,currency,ISO 4217,currency,[SPECULATION] not stated by the DDL,ISO 4217 currency code
+securities_loan,collateral_currency,ISO 4217,currency,[SPECULATION] not stated by the DDL,ISO 4217 currency of cash collateral (NULL for non-cash)
+settlement_instruction,settlement_currency,ISO 4217,currency,[SPECULATION] not stated by the DDL,ISO 4217 settlement currency
+settlement_obligation,settlement_currency,ISO 4217,currency,[SPECULATION] not stated by the DDL,ISO 4217 currency
+venue,country,ISO 3166,country,[SPECULATION] not stated by the DDL,NEW - ISO 3166-1 alpha-2 country of venue; drives regulator assignment and reporting regime
