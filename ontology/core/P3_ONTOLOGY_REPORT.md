@@ -135,13 +135,4 @@ Columns reviewed and deliberately not tied to a code list:
 Each reference table's comment says which columns it enforces. These statements point at a table and column
 that do not exist, so they support no link:
 
-- ref_cfi_category says it enforces instrument.cfi_code
-- ref_country says it enforces party.country_of_incorporation
-- ref_country says it enforces address.country_code
-- ref_country says it enforces tax_jurisdiction.country_code
-- ref_credit_rating_scale says it enforces party.credit_rating
-- ref_credit_rating_scale says it enforces instrument.credit_rating
-- ref_entity_legal_form says it enforces party.legal_form_elf_code
-- ref_order_type says it enforces order_request.requested_order_type
-- ref_regulator says it enforces regulatory_report.regulator_code
-- ref_tax_jurisdiction says it enforces party.tax_jurisdiction_code
+- none

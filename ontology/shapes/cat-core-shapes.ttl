@@ -5821,7 +5821,7 @@ cat-sh:OrderEvent.orderType-codes
     sh:node cat-sh:codes.order_type ;
     sh:severity sh:Warning ;
     sh:message "The value is not one of the 25 codes of https://w3id.org/cat-tlc/code/order_type, the list a DDL comment ties order_event.order_type to."@en ;
-    sh:description "[VERIFIED] The DDL comment of ref_order_type says: 'order_event.order_type'. [INFERRED] The column takes its values from this code list. The column's own comment lists MKT, LMT, STP and others, which are not the codes the reference pipeline loads (MARKET, LIMIT, STOP)."@en .
+    sh:description "[VERIFIED] The DDL comment of ref_order_type says: 'order_event.order_type'. [INFERRED] The column takes its values from this code list. The column's own comment names the same list and gives its codes."@en .
 
 cat-sh:OrderEvent.price
     a sh:PropertyShape ;

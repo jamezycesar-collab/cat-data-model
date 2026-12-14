@@ -142,6 +142,17 @@ def test_standard_values_are_checked_against_the_pinned_standard():
     assert value not in fix40
     assert "not in the pinned FIX 4.4 code set" in str(next(g.objects(algo, note)))
     assert "[VERIFIED]" not in str(next(g.objects(algo, note)))
+    # A row may say the standard has no equivalent: no value is written, and the note says so.
+    day_counts = _concepts_of("day_count")
+    assert str(next(g.objects(day_counts["ACT_365_L"], standard_value))) == "ACT/365L"
+    assert str(next(g.objects(day_counts["ACT_365_L"], note))).startswith("[VERIFIED]")
+    without = [code for code, c in day_counts.items() if not list(g.objects(c, standard_value))]
+    assert sorted(without) == ["30U_360", "ACT_365_25", "NL_365", "SIMPLE"], without
+    for code in without:
+        text = str(next(g.objects(day_counts[code], note)))
+        assert "gives this code no value" in text and "[VERIFIED]" not in text, text
+    assert all("is not in" not in str(next(g.objects(c, note))) for c in day_counts.values()), \
+        "every FpML code the day-count rows carry is in the pinned scheme"
     # Internal taxonomies have no outside standard and carry no standard value.
     assert list(g.objects(_concepts_of("party_role")["CUSTOMER"], standard_value)) == []
 

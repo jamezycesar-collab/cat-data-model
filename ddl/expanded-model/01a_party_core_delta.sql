@@ -85,7 +85,7 @@ CREATE TABLE IF NOT EXISTS legal_entity (
  _updated_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit'
 )
 USING DELTA
-COMMENT 'Legal entity subtype (ISO 20022 LegalEntity) - enhanced with ISO 20275 entity_legal_form, fiscal_year_end for Pillar 3, and gsib_indicator for G-SIB surcharge identification'
+COMMENT 'Legal entity subtype (ISO 20022 Organisation) - enhanced with ISO 20275 entity_legal_form, fiscal_year_end for Pillar 3, and gsib_indicator for G-SIB surcharge identification'
 PARTITIONED BY (incorporation_country)
 TBLPROPERTIES (
  'delta.autoOptimize.optimizeWrite' = 'true',
@@ -162,7 +162,7 @@ CREATE TABLE IF NOT EXISTS party_role (
  _updated_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit'
 )
 USING DELTA
-COMMENT 'Party role assignments (ISO 20022 PartyRole) - polymorphic role-to-party mapping enhanced with FIX tag 528 role_capacity and desk linkage for MAR surveillance and information-barrier enforcement'
+COMMENT 'Party role assignments (ISO 20022 Role) - polymorphic role-to-party mapping enhanced with FIX tag 528 role_capacity and desk linkage for MAR surveillance and information-barrier enforcement'
 PARTITIONED BY (role_type)
 TBLPROPERTIES (
  'delta.autoOptimize.optimizeWrite' = 'true',

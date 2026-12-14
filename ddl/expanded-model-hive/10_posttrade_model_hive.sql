@@ -117,7 +117,7 @@ CREATE TABLE IF NOT EXISTS settlement_instruction (
  allocation_id STRING NOT NULL COMMENT 'FK to allocation.allocation_id',
  clearing_id STRING COMMENT 'FK to clearing_record.clearing_id (NULL for bilateral OTC settlements)',
  settlement_type STRING NOT NULL COMMENT 'DVP (Delivery vs Payment), FOP (Free of Payment), DAP (Delivery against Payment), RVP (Receive vs Payment), RFP (Receive Free of Payment)',
- settlement_venue STRING NOT NULL COMMENT 'DTCC, EUROCLEAR, CLEARSTREAM, FED, CDS (Canada), JASDEC (Japan), HKSCC (HK)',
+ settlement_venue STRING NOT NULL COMMENT 'Settlement venue code of ref_settlement_venue: DTCC, EUROCLEAR, CLEARSTREAM, FED_RESERVE, CDS_CANADA, JASDEC, HKSCC',
  settlement_currency STRING NOT NULL COMMENT 'ISO 4217 settlement currency',
  settlement_amount DECIMAL(18,2) NOT NULL COMMENT 'Principal amount to settle',
  accrued_interest DECIMAL(18,4) COMMENT 'Accrued interest component (fixed income)',

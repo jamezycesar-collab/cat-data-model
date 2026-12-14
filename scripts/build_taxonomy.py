@@ -312,7 +312,7 @@ def build():
             codes = [r[0] for r in rows]
             if len(set(codes)) != len(codes):
                 problems.append(f"{rel}: duplicate codes in {variable}")
-            concepts, missing = [], []
+            concepts, missing, blank = [], [], []
             standard, described = (standard_values(row["standard_list"]) if row["standard_list"] else ({}, ""))
             position = int(row["standard_position"]) if row["standard_position"] else None
             for r in rows:
@@ -320,7 +320,11 @@ def build():
                 if position is not None:
                     value = r[position] or ""
                     concept["standard_value"] = value
-                    if value in standard:
+                    if not value:
+                        # The pipeline says the standard has no value for this code.
+                        concept["note"] = f"The pipeline gives this code no value of {described}."
+                        blank.append(r[0])
+                    elif value in standard:
                         named = f" ({standard[value]})" if standard[value] else ""
                         concept["note"] = f"[VERIFIED] The standard value '{value}'{named} is in {described}."
                     else:
@@ -333,12 +337,15 @@ def build():
             if position is None:
                 note += row["note"]
             else:
-                note += (f"{len(rows) - len(missing)} of the {len(rows)} standard values are in {described}"
-                         + (f"; these are not: {', '.join(missing)}." if missing else "."))
+                given = len(rows) - len(blank)
+                note += (f"{given - len(missing)} of the {given} standard values the rows carry are in {described}"
+                         + (f"; these are not: {', '.join(missing)}." if missing else ".")
+                         + (f" {len(blank)} rows carry none, because the standard has no equivalent: {', '.join(blank)}."
+                            if blank else ""))
             schemes[scheme_id] = {
                 "id": scheme_id, "label": f"Values of {name}", "status": "pipeline_seed", "entity": name,
                 "source": f"{rel}: {variable} (line {line}; file SHA-256 {sha256(rel)})", "note": note,
-                "concepts": concepts, "standard": described, "standard_missing": missing,
+                "concepts": concepts, "standard": described, "standard_missing": missing, "standard_blank": blank,
             }
             continue
         if values == "ddl_comment":
@@ -530,11 +537,14 @@ def report(schemes, collections_):
             lines += [f"| `{s['id']}` | {len(s['concepts'])} | {s['source']} |" for s in rows]
     lines += ["", "## Standard values checked against the pinned standards", "",
               "Some pipeline rows carry a value of an outside standard. Each is checked against the pinned copy.", "",
-              "| Scheme | Checked against | Rows | In the standard | Not in the standard |", "|---|---|---:|---:|---|"]
+              "| Scheme | Checked against | Rows | In the standard | No equivalent in the standard | Not in the standard |",
+              "|---|---|---:|---:|---|---|"]
     for s in schemes:
         if s.get("standard"):
-            missing = s["standard_missing"]
-            lines.append(f"| `{s['id']}` | {s['standard']} | {len(s['concepts'])} | {len(s['concepts']) - len(missing)} | "
+            missing, blank = s["standard_missing"], s["standard_blank"]
+            lines.append(f"| `{s['id']}` | {s['standard']} | {len(s['concepts'])} | "
+                         f"{len(s['concepts']) - len(missing) - len(blank)} | "
+                         + (", ".join(f"`{b}`" for b in blank) or "none") + " | "
                          + (", ".join(f"`{m}`" for m in missing) or "none") + " |")
     lines += ["", "## Values each CHECK-constrained column allows", "",
               "| Column | Scheme | Values allowed | Values in the scheme |", "|---|---|---:|---:|"]

@@ -137,7 +137,7 @@ CREATE TABLE IF NOT EXISTS ref_country (
  _updated_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit'
 )
 USING DELTA
-COMMENT 'ISO 3166-1 country codes - alpha-2, alpha-3, numeric; enforces party.country_of_incorporation, address.country_code, tax_jurisdiction.country_code, and all country references; includes sanctions/AML compliance flags'
+COMMENT 'ISO 3166-1 country codes - alpha-2, alpha-3, numeric; enforces legal_entity.incorporation_country, party_address.country_code, ref_tax_jurisdiction.country_code, and all country references; includes sanctions/AML compliance flags'
 PARTITIONED BY (effective_start_date)
 TBLPROPERTIES (
  'delta.autoOptimize.optimizeWrite' = 'true',
@@ -221,7 +221,7 @@ CREATE TABLE IF NOT EXISTS ref_cfi_category (
  _updated_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit'
 )
 USING DELTA
-COMMENT 'ISO 10962 CFI (Classification of Financial Instruments) codes - 6-character codes classifying every instrument by category, group, and 4 attributes; enforces instrument.cfi_code across all equity/debt/derivative/fund instruments'
+COMMENT 'ISO 10962 CFI (Classification of Financial Instruments) codes - 6-character codes classifying every instrument by category, group, and 4 attributes; enforces instrument_classification.cfi_code across all equity/debt/derivative/fund instruments'
 PARTITIONED BY (effective_start_date)
 TBLPROPERTIES (
  'delta.autoOptimize.optimizeWrite' = 'true',
@@ -262,7 +262,7 @@ CREATE TABLE IF NOT EXISTS ref_entity_legal_form (
  _updated_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit'
 )
 USING DELTA
-COMMENT 'ISO 20275 Entity Legal Forms - LLC, Corp, GmbH, SARL, PLC, LP, Trust, etc.; maintained by GLEIF; enforces party.legal_form_elf_code across all legal entities'
+COMMENT 'ISO 20275 Entity Legal Forms - LLC, Corp, GmbH, SARL, PLC, LP, Trust, etc.; maintained by GLEIF; enforces legal_entity.entity_legal_form across all legal entities'
 PARTITIONED BY (effective_start_date)
 TBLPROPERTIES (
  'delta.autoOptimize.optimizeWrite' = 'true',
@@ -302,7 +302,7 @@ CREATE TABLE IF NOT EXISTS ref_order_type (
  _updated_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit'
 )
 USING DELTA
-COMMENT 'FIX tag 40 OrdType enumeration - MARKET, LIMIT, STOP, STOP_LIMIT, MARKET_ON_CLOSE, LIMIT_ON_CLOSE, WITH_OR_WITHOUT, PEGGED, PREVIOUSLY_QUOTED, PREVIOUSLY_INDICATED, FUNARI, MARKET_IF_TOUCHED, NEXT_FUND_VALUATION_POINT, etc.; enforces order_event.order_type and order_request.requested_order_type'
+COMMENT 'FIX tag 40 OrdType enumeration - MARKET, LIMIT, STOP, STOP_LIMIT, MARKET_ON_CLOSE, LIMIT_ON_CLOSE, WITH_OR_WITHOUT, PEGGED, PREVIOUSLY_QUOTED, PREVIOUSLY_INDICATED, FUNARI, MARKET_IF_TOUCHED, NEXT_FUND_VALUATION_POINT, etc.; enforces order_event.order_type'
 PARTITIONED BY (effective_start_date)
 TBLPROPERTIES (
  'delta.autoOptimize.optimizeWrite' = 'true',
@@ -589,7 +589,7 @@ CREATE TABLE IF NOT EXISTS ref_regulator (
  _updated_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit'
 )
 USING DELTA
-COMMENT 'Regulator reference - SEC, FINRA, CFTC, OCC, ESMA, FCA, BaFin, AMF, MAS, HKMA, JFSA, ASIC, OSC, CSA, CNMV, Consob, AFM; enforces regulatory_report.regulator_code and regulatory_hold.regulator_code'
+COMMENT 'Regulator reference - SEC, FINRA, CFTC, OCC, ESMA, FCA, BaFin, AMF, MAS, HKMA, JFSA, ASIC, OSC, CSA, CNMV, Consob, AFM; enforces party_regulatory_status.regulator_code and regulatory_hold.regulator_code'
 PARTITIONED BY (effective_start_date)
 TBLPROPERTIES (
  'delta.autoOptimize.optimizeWrite' = 'true',
@@ -631,7 +631,7 @@ CREATE TABLE IF NOT EXISTS ref_credit_rating_scale (
  _updated_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit'
 )
 USING DELTA
-COMMENT 'Credit rating scales - S&P (AAA/AA+/AA/AA-/A+/A/A-/BBB+/BBB/BBB-/BB+/BB/BB-/B+/B/B-/CCC+/CCC/CCC-/CC/C/D), Moody''s (Aaa/Aa1/Aa2/Aa3/A1/A2/A3/Baa1/Baa2/Baa3/Ba1/Ba2/Ba3/B1/B2/B3/Caa1/Caa2/Caa3/Ca/C), Fitch, DBRS; enforces party.credit_rating and instrument.credit_rating references; includes Basel risk weights'
+COMMENT 'Credit rating scales - S&P (AAA/AA+/AA/AA-/A+/A/A-/BBB+/BBB/BBB-/BB+/BB/BB-/B+/B/B-/CCC+/CCC/CCC-/CC/C/D), Moody''s (Aaa/Aa1/Aa2/Aa3/A1/A2/A3/Baa1/Baa2/Baa3/Ba1/Ba2/Ba3/B1/B2/B3/Caa1/Caa2/Caa3/Ca/C), Fitch, DBRS; enforces party_credit_rating.rating and fixed_income_attributes.credit_rating references; includes Basel risk weights'
 PARTITIONED BY (effective_start_date)
 TBLPROPERTIES (
  'delta.autoOptimize.optimizeWrite' = 'true',
@@ -676,7 +676,7 @@ CREATE TABLE IF NOT EXISTS ref_tax_jurisdiction (
  _updated_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit'
 )
 USING DELTA
-COMMENT 'Tax jurisdiction reference - US federal+state, UK, Canadian federal+provincial, EU member states, LatAm, APAC; includes default and treaty withholding rates, FATCA/CRS participation; enforces party.tax_jurisdiction_code'
+COMMENT 'Tax jurisdiction reference - US federal+state, UK, Canadian federal+provincial, EU member states, LatAm, APAC; includes default and treaty withholding rates, FATCA/CRS participation; no column of the transactional model refers to it yet'
 PARTITIONED BY (effective_start_date)
 TBLPROPERTIES (
  'delta.autoOptimize.optimizeWrite' = 'true',

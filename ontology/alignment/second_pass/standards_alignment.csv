@@ -60,7 +60,7 @@ instrument_risk_classification,iso20022,none,,No business component describes a 
 instrument_underlying,cdm,close,Underlier,The underlying financial product that will be physically or cash settled.
 instrument_underlying,iso20022,close,ComponentSecurity,"A security which forms a component of another security, for example an underlying."
 legal_entity,cdm,close,LegalEntity,"A legal entity, with a name and an optional identifier such as the LEI."
-legal_entity,iso20022,close,Organisation,An organised structure set up for a purpose. The DDL names an ISO 20022 component LegalEntity; the dictionary has no business component of that name.
+legal_entity,iso20022,close,Organisation,The DDL names this component. An organised structure set up for a purpose. The DDL named LegalEntity until 2026-12-14; the dictionary has no business component of that name.
 margin_call,cdm,close,MarginCallIssuance,A margin call issued under a legal agreement such as a credit support document.
 margin_call,iso20022,close,MarginCall,The calculation and the resulting margin and independent amount needed to cover one party's exposure to another.
 natural_person,cdm,close,NaturalPerson,The attributes specific to a natural person.
@@ -94,7 +94,7 @@ party_regulatory_status,iso20022,none,,No business component describes a regulat
 party_relationship,cdm,none,,No CDM type describes a relationship between two parties.
 party_relationship,iso20022,related,OrganisationHierarchy,The structure of a company. The entity also holds control and authorisation relationships between any two parties.
 party_role,cdm,close,PartyRole,"The role a party has in relation to an execution, contract or other legal agreement."
-party_role,iso20022,close,Role,The role of a party in an activity. The DDL names an ISO 20022 component PartyRole; the dictionary has the code set PartyRoleCode but no business component of that name.
+party_role,iso20022,close,Role,The DDL names this component. The role of a party in an activity. The DDL named PartyRole until 2026-12-14; the dictionary has the code set PartyRoleCode but no business component of that name.
 position,cdm,close,Position,How much of a product is held; the atomic element of a portfolio.
 position,iso20022,close,SecuritiesBalance,"The net position in one security within a securities account, with its long or short side. The component Position describes the net value of trades inside a clearing or settlement system instead."
 position_break,cdm,none,,No CDM type describes a reconciliation break.
