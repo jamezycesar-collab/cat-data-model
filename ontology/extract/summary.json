@@ -12,6 +12,7 @@
       "option_order"
     ],
     "hub_concept_attributes": 83,
+    "hub_concept_references": 1,
     "hub_concept_links": 9,
     "links_referencing_a_hub_concept": 8,
     "link_references": 22,
@@ -69,13 +70,10 @@
   "primary_keys": {
     "status": {
       "agree": 66,
-      "catalog_only": 16,
-      "none_stated": 1
+      "catalog_only": 17
     },
     "differ": [],
-    "none_stated": [
-      "venue_asset_class"
-    ],
+    "none_stated": [],
     "catalog_rows_missing_cells": [],
     "catalog_keys_naming_missing_attributes": []
   },

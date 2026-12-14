@@ -37,7 +37,7 @@ COMMENT 'DV2 Hub: CAIS Customer (Fabric Lakehouse). PII held in paired TID file.
 
 CREATE TABLE IF NOT EXISTS silver.hub_cais_large_trader (
     cais_large_trader_hk           STRING NOT NULL,
-    large_trader_id                STRING NOT NULL,
+    large_trader_id                STRING NOT NULL,      -- business key: one row per LTID or ULTID
     large_trader_type              STRING NOT NULL,
     load_dts                       TIMESTAMP NOT NULL,
     record_source                  STRING NOT NULL,

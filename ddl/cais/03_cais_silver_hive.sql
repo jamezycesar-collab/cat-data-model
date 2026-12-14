@@ -30,7 +30,7 @@ STORED AS PARQUET;
 
 CREATE TABLE IF NOT EXISTS silver.hub_cais_large_trader (
     cais_large_trader_hk        STRING,
-    large_trader_id             STRING,
+    large_trader_id             STRING COMMENT 'Business key: one row per LTID or ULTID',
     large_trader_type           STRING COMMENT 'CHECK in (LTID, ULTID)',
     load_dts                    TIMESTAMP,
     record_source               STRING,

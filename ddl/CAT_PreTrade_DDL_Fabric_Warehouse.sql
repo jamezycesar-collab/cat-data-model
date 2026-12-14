@@ -1289,7 +1289,7 @@ WITH (
 -- Entity 2 of 4: venue_asset_class - UNCHANGED PER 
 -- Retained from source DDL
 -- ----------------------------------------------------------------------------
--- venue_asset_class: Venue asset class support matrix - which asset classes trade on which venue and via what protocol (retained unchanged per)
+-- venue_asset_class: Venue asset class support matrix - which asset classes trade on which venue and via what protocol (retained unchanged per). Primary key: (venue_id, asset_class, effective_date)
 CREATE TABLE IF NOT EXISTS venue_asset_class (
  venue_id NVARCHAR(MAX) NOT NULL /* FK to venue.venue_id */,
  asset_class NVARCHAR(MAX) NOT NULL /* Asset class supported: EQUITY, OPTION, FIXED_INCOME, FX, COMMODITY, DIGITAL_ASSET, DERIVATIVE */,

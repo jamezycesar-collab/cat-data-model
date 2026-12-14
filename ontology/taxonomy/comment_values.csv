@@ -1,0 +1,5 @@
+entity,table,column,quote,note
+ref_regulator,ref_regulator,,"SEC, FINRA, CFTC, OCC, ESMA, FCA, BaFin, AMF, MAS, HKMA, JFSA, ASIC, OSC, CSA, CNMV, Consob, AFM",The reference table's own comment.
+ref_regulator,regulatory_hold,regulator_code,"SEC, FINRA, DOJ, CFTC, OFAC, IRS, HMRC, ESMA, FCA","The column is checked against ref_regulator, and its comment names four issuers the table comment does not: DOJ, OFAC, IRS, HMRC."
+ref_settlement_venue,ref_settlement_venue,,"DTCC, EUROCLEAR, CLEARSTREAM, FED_RESERVE, CDS_CANADA, JASDEC, HKSCC, KSEI, NSDL, ESES",The reference table's own comment: central securities depositories.
+ref_settlement_venue,ref_settlement_venue,,"NSCC, OCC, ICE_CLEAR, LCH, CME_CLEARING, FICC",The reference table's own comment: central counterparties.

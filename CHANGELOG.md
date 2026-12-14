@@ -2,6 +2,35 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Ontology: keys and lists closed before P5
+
+### Added
+
+- Every class that needed a key has one. The shapes go from 80 key shapes to 84:
+  - `venue_asset_class` is keyed on `(venue_id, asset_class, effective_date)`, by the owner's decision of 2026-12-14. A violation, like every key the entity catalog states.
+  - `cais_large_trader` is keyed on `large_trader_id`, by the owner's decision of 2026-12-14. A warning, like every hub business key.
+  - `cais_customer` is keyed on its record ID and CAT Reporter CRD. The `--` comment on the record ID column already said "unique per CAT Reporter CRD".
+  - `multileg_leg` is keyed on its parent order and `leg_seq`. The `--` comment on the hub's hash key already said what it is built from.
+- `scripts/extract_model.py` keeps the `--` comment that follows a hub column (`inline_comment` in `hub_concept_attributes.csv`) and writes `hub_concept_references.csv`: the foreign keys one hub declares to another. There is one, from `hub_multileg_leg` to `hub_multileg_order`.
+- `cat-core.ttl` (version 0.3.1) has one more object property, `MultilegLeg.multilegOrderHk`, built from that declared foreign key: 186 object properties.
+- The `regulator` and `settlement_venue` code lists have values: the 21 and 16 codes that DDL comments name. A new status, `ddl_comment`, and a hand-written table, `ontology/taxonomy/comment_values.csv`, in which every quote is checked against the comment it is said to be in. The taxonomy has 3,906 concepts. Both lists are checked as warnings: `regulatory_hold.regulator_code` and `settlement_instruction.settlement_venue` are no longer unchecked.
+- `ontology/constraints/hub_keys.csv` has a `quote_column` column: a key may quote the comment on one column of the hub instead of the table comment.
+- Tests: 19 for the extract (2 more), 17 for the taxonomy (1 more), 18 for the core module (1 more), 23 for the shapes (2 more).
+
+### Changed
+
+- `docs/entity_catalog_expanded.md`: the primary key of `venue_asset_class` is `(venue_id, asset_class, effective_date)`, where it was `-`.
+- DDL comments only, no column or type changed. The `venue_asset_class` table comment states the primary key, in all four dialect files and both split files. The `hub_cais_large_trader` comment states the business key in `ddl/cais/01_cais_silver_delta.sql`; the Hive, Fabric Lakehouse and Fabric Warehouse files say the same in a comment on `large_trader_id`.
+- The evidence for a key read from the entity catalog names the right file, `docs/entity_catalog_expanded.md`.
+
+### Corrected
+
+- The P4 entry below gives 19 lists of allowed values. The shapes file held 21. It now holds 23.
+
+### Still open
+
+- The regulator and settlement venue lists are incomplete: the entity catalog gives each about 30 rows. They fill when `regulators.csv` and `settlement_venues.csv`, which the pipeline reads from storage outside the repository, are committed. The same holds for the three lists that are still empty: CFI category, credit rating scale and tax jurisdiction.
+
 ## [Unreleased] - Ontology P4: constraints (SHACL shapes)
 
 ### Added

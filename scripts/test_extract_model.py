@@ -96,6 +96,31 @@ def test_foreign_key_and_primary_key_patterns():
     assert not em._PK_IN_COMMENT.search("Pickup location"), "PK must match as a whole word"
 
 
+def test_inline_comments_and_declared_foreign_keys_are_kept():
+    rendered, summary = em.render()
+    load = lambda name: list(csv.DictReader(io.StringIO(rendered[name])))  # noqa: E731
+    said = {(a["source_table"], a["attribute"]): a["inline_comment"] for a in load("hub_concept_attributes.csv")}
+    # The `--` comment that follows a hub column is kept: it is where two hubs state their key.
+    assert said[("hub_multileg_leg", "multileg_leg_hk")] == "SHA-256(multileg_order_hk || leg_seq)"
+    assert said[("hub_cais_customer", "cais_customer_bk_recordid")] == "customerRecordID, unique per CAT Reporter CRD"
+    assert said[("hub_cais_customer", "cais_customer_bk_catreportercrd")] == ""
+    # A foreign key one hub declares to another is a reference. A satellite's key to its own hub is not.
+    references = load("hub_concept_references.csv")
+    assert [(r["concept"], r["column"], r["target_concept"], r["nullable"]) for r in references] == \
+        [("multileg_leg", "multileg_order_hk", "multileg_order", "no")]
+    assert summary["scope"]["hub_concept_references"] == len(references)
+
+
+def test_inline_comment_reads_only_a_real_comment():
+    line = " leg_seq INT NOT NULL COMMENT 'a -- b', -- 1..N within the parent order\n next_col STRING -- other"
+    assert em.inline_comment(line, 0) == "1..N within the parent order"
+    assert em.inline_comment(" status STRING COMMENT 'ACTIVE -- or not',\n", 0) == ""
+    # A commented-out constraint is not a declared foreign key.
+    assert em._FK_DECLARED.findall(em.blank_comments(
+        "-- CONSTRAINT fk_a FOREIGN KEY (a_hk) REFERENCES silver.hub_a (a_hk)\n"
+        "CONSTRAINT fk_b FOREIGN KEY (b_hk)\n REFERENCES silver.hub_b (b_hk)")) == [("fk_b", "b_hk", "hub_b", "b_hk")]
+
+
 def test_structure_classification():
     assert em.structure_of("party", "ddl/CAT_PreTrade_DDL_DeltaLake.sql") == ("entity", "transactional")
     assert em.structure_of("ref_mic", "ddl/expanded-model/13_reference_tables_delta.sql") == \

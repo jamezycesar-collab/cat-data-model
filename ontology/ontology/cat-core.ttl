@@ -15,7 +15,7 @@
 
 <https://w3id.org/cat-tlc/>
     a owl:Ontology ;
-    owl:versionIRI <https://w3id.org/cat-tlc/0.3.0/> ;
+    owl:versionIRI <https://w3id.org/cat-tlc/0.3.1/> ;
     rdfs:label "CAT Trade Lifecycle Ontology - core"@en ;
     dcterms:license "https://www.apache.org/licenses/LICENSE-2.0"^^xsd:anyURI ;
     owl:imports <https://w3id.org/cat-tlc/taxonomy/> .
@@ -816,7 +816,7 @@ cat:Venue
 cat:VenueAssetClass
     a owl:Class ;
     rdfs:label "venue asset class"@en ;
-    skos:definition "Venue asset class support matrix - which asset classes trade on which venue and via what protocol (retained unchanged per)"@en ;
+    skos:definition "Venue asset class support matrix - which asset classes trade on which venue and via what protocol (retained unchanged per). Primary key: (venue_id, asset_class, effective_date)"@en ;
     skos:editorialNote "[INFERRED] No FIBO or OMG Commons class was matched. A support matrix of which asset classes trade on which venue by which protocol. FIBO's AssetClass is the classifier referred to, not this record."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table venue_asset_class (line 1221)" .
 
@@ -859,7 +859,7 @@ cat:CaisFdid
 cat:CaisLargeTrader
     a owl:Class ;
     rdfs:label "cais large trader"@en ;
-    skos:definition "DV2 Hub: CAIS large trader IDs (per SEC Rule 13h-1)."@en ;
+    skos:definition "DV2 Hub: CAIS large trader IDs (per SEC Rule 13h-1). Business key is large_trader_id: one row per LTID or ULTID."@en ;
     cat:closeMatchClass <https://www.omg.org/spec/Commons/Identifiers/Identifier> ;
     cat:cdmBroadMatch "cdm.base.staticdata.party.PartyIdentifier" ;
     cat:iso20022BroadMatch "PartyIdentificationInformation" ;
@@ -13890,6 +13890,15 @@ cat:lastUpdatedDate
     rdfs:label "rfq id"@en ;
     cat:sqlType "STRING" ;
     dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.rfq_id (line 114)" .
+
+<https://w3id.org/cat-tlc/MultilegLeg.multilegOrderHk>
+    a owl:ObjectProperty ;
+    rdfs:domain cat:MultilegLeg ;
+    rdfs:range cat:MultilegOrder ;
+    rdfs:label "multileg order hk"@en ;
+    skos:definition "The multileg order this multileg leg belongs to, through the hash key of hub_multileg_order. The DDL declares the foreign key (fk_hub_multileg_leg_order)."@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: hub_multileg_leg.multileg_order_hk (line 51)" .
 
 <https://w3id.org/cat-tlc/LinkCaisFdidCustomer.caisFdidHk>
     a owl:ObjectProperty ;

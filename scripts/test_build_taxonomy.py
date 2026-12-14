@@ -184,6 +184,46 @@ def test_scheme_status_decides_whether_values_are_modelled():
             assert held == [], r["scheme"]
 
 
+def test_values_named_in_ddl_comments_are_quoted_word_for_word():
+    from rdflib import URIRef
+    g = _graph()
+    quotes = _rows(bt.COMMENT_VALUES)
+    by_entity = collections.defaultdict(list)
+    for q in quotes:
+        by_entity[q["entity"]].append(q)
+    schemes = {r["reference_entity"]: r for r in _rows("ontology/taxonomy/schemes.csv")}
+    for entity, rows in by_entity.items():
+        assert schemes[entity]["values_status"] == "ddl_comment", entity
+        named = {v.strip() for q in rows for v in q["quote"].split(",")}
+        assert set(_concepts_of(entity[len("ref_"):])) == named, entity
+        note = str(next(g.objects(URIRef(schemes[entity]["iri"]), _skos("editorialNote"))))
+        assert "[INFERRED]" in note and "not complete" in note, note
+    # The regulator list is the table's own comment plus the four issuers the hold column names.
+    regulators = set(_concepts_of("regulator"))
+    assert len(regulators) == 21 and {"SEC", "BaFin", "DOJ", "OFAC"} <= regulators
+    assert len(_concepts_of("settlement_venue")) == 16
+
+    real = bt.read_csv
+
+    def with_quotes(change):
+        bt.read_csv = lambda rel: change(real(rel)) if rel == bt.COMMENT_VALUES else real(rel)
+        try:
+            return bt.build()[0]
+        finally:
+            bt.read_csv = real
+
+    problems = with_quotes(lambda rows: [dict(rows[0], quote="SEC, FINRA, MADE_UP")] + rows[1:])
+    assert any("the quoted words are not in the DDL comment of table ref_regulator" in p for p in problems), problems
+    problems = with_quotes(lambda rows: [dict(rows[0], column="no_such_column")] + rows[1:])
+    assert any("ref_regulator.no_such_column is not in the extract" in p for p in problems), problems
+    problems = with_quotes(lambda rows: [dict(rows[0], quote="Regulator reference - SEC")] + rows[1:])
+    assert any("not a comma-separated list of codes" in p for p in problems), problems
+    problems = with_quotes(lambda rows: rows + [dict(rows[0], entity="ref_currency")])
+    assert any("ref_currency is not a list with values 'ddl_comment'" in p for p in problems), problems
+    problems = with_quotes(lambda rows: [r for r in rows if r["entity"] != "ref_settlement_venue"])
+    assert any("ref_settlement_venue: no quoted DDL comment" in p for p in problems), problems
+
+
 def test_every_reference_entity_has_exactly_one_scheme():
     reference = sorted(e["entity"] for e in _rows(bt.ENTITIES) if e["entity"].startswith("ref_"))
     schemes = _rows("ontology/taxonomy/schemes.csv")
@@ -249,6 +289,8 @@ def test_reference_scheme_table_is_checked():
     assert any("ref_made_up is not a reference entity in the DDL" in p for p in problems), problems
     problems = with_config(lambda rows: [dict(r, values="guessed") if r["entity"] == "ref_regulator" else r for r in rows])
     assert any("ref_regulator: values 'guessed' is not one of" in p for p in problems), problems
+    problems = with_config(lambda rows: [dict(r, values="not_pinned") if r["entity"] == "ref_regulator" else r for r in rows])
+    assert any("ref_regulator is not a list with values 'ddl_comment'" in p for p in problems), problems
     problems = with_config(lambda rows: [dict(r, vendored_ontology="https://example.org/not-vendored/")
                                          if r["entity"] == "ref_country" else r for r in rows])
     assert any("ref_country" in p and "is not a vendored ontology" in p for p in problems), problems

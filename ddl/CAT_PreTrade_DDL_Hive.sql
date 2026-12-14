@@ -1152,7 +1152,7 @@ CREATE TABLE IF NOT EXISTS venue_asset_class (
  _updated_at TIMESTAMP COMMENT 'CDF audit'
 )
 STORED AS PARQUET
-COMMENT 'Venue asset class support matrix - which asset classes trade on which venue and via what protocol (retained unchanged per)'
+COMMENT 'Venue asset class support matrix - which asset classes trade on which venue and via what protocol (retained unchanged per). Primary key: (venue_id, asset_class, effective_date)'
 PARTITIONED BY (asset_class)
 TBLPROPERTIES (
  'description' = 'Asset classes traded on each venue',

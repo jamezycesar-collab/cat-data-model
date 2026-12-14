@@ -49,6 +49,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import sys
 from urllib.parse import quote
 
@@ -74,8 +75,11 @@ SPEC_PINS = "guardrails/spec_pins.json"
 ENUMERATIONS = os.path.join("ontology", "extract", "enumerations.csv")
 ENTITIES = os.path.join("ontology", "extract", "entities.csv")
 IMPORTS = os.path.join("ontology", "imports")
-STATUSES = ("primary_source", "pipeline_seed", "check_constraint", "vendored_ontology", "not_pinned")
-CONFIG_VALUES = ("primary_source", "pipeline_seed", "vendored_ontology", "not_pinned")
+STATUSES = ("primary_source", "pipeline_seed", "check_constraint", "vendored_ontology", "ddl_comment", "not_pinned")
+CONFIG_VALUES = ("primary_source", "pipeline_seed", "vendored_ontology", "ddl_comment", "not_pinned")
+# Hand-written: the DDL comments that name the codes of a list whose own file is not in the repository.
+COMMENT_VALUES = os.path.join(OUT_DIR, "comment_values.csv")
+ATTRIBUTES = os.path.join("ontology", "extract", "attributes.csv")
 CODE_LIST_PINS = "primary-sources/code_list_pins.json"
 FIX_CODES = "primary-sources/fix44_code_sets.csv"
 FPML_DAY_COUNT = "primary-sources/fpml_day_count_fraction.csv"
@@ -253,6 +257,13 @@ def build():
     # --- reference entities ---
     reference = sorted(e["entity"] for e in read_csv(ENTITIES) if e["entity"].startswith("ref_"))
     config = read_csv(CONFIG)
+    table_comment = {e["entity"]: e["description"] for e in read_csv(ENTITIES)}
+    column_comment = {(a["entity"], a["attribute"]): a["comment"] for a in read_csv(ATTRIBUTES)}
+    quoted = collections.defaultdict(list)
+    for q in read_csv(COMMENT_VALUES):
+        quoted[q["entity"]].append(q)
+    for name in sorted(set(quoted) - {c["entity"] for c in config if c["values"] == "ddl_comment"}):
+        problems.append(f"{COMMENT_VALUES}: {name} is not a list with values 'ddl_comment' in {CONFIG}")
     listed = [c["entity"] for c in config]
     for name in sorted(set(reference) - set(listed)):
         problems.append(f"{CONFIG}: reference entity {name} is not listed")
@@ -330,6 +341,37 @@ def build():
                 "concepts": concepts, "standard": described, "standard_missing": missing,
             }
             continue
+        if values == "ddl_comment":
+            # The list's own file is not in the repository, but DDL comments name some of its codes.
+            # Each quote must be in the comment it is said to be in, word for word.
+            concepts, places = {}, []
+            for q in quoted.get(name, []):
+                where = f"{q['table']}.{q['column']}" if q["column"] else f"table {q['table']}"
+                said = column_comment.get((q["table"], q["column"])) if q["column"] else table_comment.get(q["table"])
+                codes = [v.strip() for v in q["quote"].split(",")]
+                if said is None:
+                    problems.append(f"{COMMENT_VALUES}: {name}: {where} is not in the extract")
+                elif not q["quote"] or q["quote"] not in said:
+                    problems.append(f"{COMMENT_VALUES}: {name}: the quoted words are not in the DDL comment of {where}")
+                elif not all(re.fullmatch(r"[A-Za-z0-9_]+", v) for v in codes):
+                    problems.append(f"{COMMENT_VALUES}: {name}: the quote from {where} is not a comma-separated list of codes")
+                else:
+                    places.append(where)
+                    for v in codes:
+                        concepts.setdefault(v, []).append(where)
+            if not concepts:
+                problems.append(f"{CONFIG}: {name}: no quoted DDL comment in {COMMENT_VALUES} gives it a value")
+                continue
+            schemes[scheme_id] = {
+                "id": scheme_id, "label": f"Values of {name}", "status": "ddl_comment", "entity": name,
+                "source": "DDL comments of " + ", ".join(places) + f", quoted in {COMMENT_VALUES}",
+                "note": f"[VERIFIED] {len(concepts)} codes are named in the DDL comments of {', '.join(places)}. "
+                        f"[INFERRED] They are codes of {name}. The list is not complete. {row['note']}",
+                "concepts": [{"notation": v, "label": v, "label_lang": None, "definition": "", "section": "",
+                              "note": f"[VERIFIED] Named in the DDL comment of {' and of '.join(where)}."}
+                             for v, where in concepts.items()],
+            }
+            continue
         scheme = {"id": scheme_id, "label": f"Values of {name}", "status": values, "entity": name,
                   "source": f"ddl/CAT_PreTrade_DDL_DeltaLake.sql: table {name}", "concepts": [],
                   "held_in": "", "held_count": 0, "held_file": ""}
@@ -391,7 +433,7 @@ def turtle(schemes, collections_):
         "    a owl:AnnotationProperty ;",
         '    rdfs:label "values status"@en ;',
         '    skos:definition "where the values of a concept scheme come from: primary_source, pipeline_seed, '
-        'check_constraint, vendored_ontology or not_pinned"@en .',
+        'check_constraint, vendored_ontology, ddl_comment or not_pinned"@en .',
         "",
         "cat:valuesHeldIn",
         "    a owl:AnnotationProperty ;",
@@ -459,7 +501,9 @@ def report(schemes, collections_):
     wording = {"primary_source": "Values from a pinned primary source",
                "pipeline_seed": "Values from the rows the reference pipeline loads",
                "check_constraint": "Values from CHECK constraints only",
-               "vendored_ontology": "Values held in a vendored ontology", "not_pinned": "No values: no pinned source"}
+               "vendored_ontology": "Values held in a vendored ontology",
+               "ddl_comment": "Some values, named in DDL comments (the list's own file is not in the repository)",
+               "not_pinned": "No values: no pinned source"}
     lines = [
         "# P2 Taxonomy report", "",
         "Generated by `scripts/build_taxonomy.py`. Do not edit by hand; re-run the script.", "",

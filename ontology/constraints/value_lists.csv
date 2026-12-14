@@ -8,8 +8,8 @@ codes.entity_legal_form,3599,Warning,https://w3id.org/cat-tlc/code/entity_legal_
 codes.order_type,25,Warning,https://w3id.org/cat-tlc/code/order_type,1,[VERIFIED] 25 notations of https://w3id.org/cat-tlc/code/order_type in ontology/ontology/cat-taxonomy.ttl
 codes.time_in_force,8,Warning,https://w3id.org/cat-tlc/code/time_in_force,1,[VERIFIED] 8 notations of https://w3id.org/cat-tlc/code/time_in_force in ontology/ontology/cat-taxonomy.ttl
 codes.handling_instruction,3,Warning,https://w3id.org/cat-tlc/code/handling_instruction,1,[VERIFIED] 3 notations of https://w3id.org/cat-tlc/code/handling_instruction in ontology/ontology/cat-taxonomy.ttl
-codes.regulator,0,,https://w3id.org/cat-tlc/code/regulator,0,"The list has no values in the repository, so nothing is checked."
-codes.settlement_venue,0,,https://w3id.org/cat-tlc/code/settlement_venue,0,"The list has no values in the repository, so nothing is checked."
+codes.regulator,21,Warning,https://w3id.org/cat-tlc/code/regulator,1,[VERIFIED] 21 notations of https://w3id.org/cat-tlc/code/regulator in ontology/ontology/cat-taxonomy.ttl
+codes.settlement_venue,16,Warning,https://w3id.org/cat-tlc/code/settlement_venue,1,[VERIFIED] 16 notations of https://w3id.org/cat-tlc/code/settlement_venue in ontology/ontology/cat-taxonomy.ttl
 allowed.hub_cais_customer.customer_type,2,Violation,https://w3id.org/cat-tlc/code/cais_customerType,1,[VERIFIED] the CHECK constraint on hub_cais_customer.customer_type
 allowed.sat_cais_customer_address.addr_type,4,Violation,https://w3id.org/cat-tlc/code/cais_addrType,1,[VERIFIED] the CHECK constraint on sat_cais_customer_address.addr_type
 allowed.sat_cais_fdid_address.addr_type,4,Violation,https://w3id.org/cat-tlc/code/cais_addrType,1,[VERIFIED] the CHECK constraint on sat_cais_fdid_address.addr_type

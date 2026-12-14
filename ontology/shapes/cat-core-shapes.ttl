@@ -60,6 +60,16 @@ cat-sh:codes.handling_instruction
     rdfs:comment "[VERIFIED] 3 notations of https://w3id.org/cat-tlc/code/handling_instruction in ontology/ontology/cat-taxonomy.ttl"@en ;
     sh:in ( "AUTOMATED_PRIVATE" "AUTOMATED_PUBLIC" "MANUAL" ) .
 
+cat-sh:codes.regulator
+    a sh:NodeShape ;
+    rdfs:comment "[VERIFIED] 21 notations of https://w3id.org/cat-tlc/code/regulator in ontology/ontology/cat-taxonomy.ttl"@en ;
+    sh:in ( "AFM" "AMF" "ASIC" "BaFin" "CFTC" "CNMV" "CSA" "Consob" "DOJ" "ESMA" "FCA" "FINRA" "HKMA" "HMRC" "IRS" "JFSA" "MAS" "OCC" "OFAC" "OSC" "SEC" ) .
+
+cat-sh:codes.settlement_venue
+    a sh:NodeShape ;
+    rdfs:comment "[VERIFIED] 16 notations of https://w3id.org/cat-tlc/code/settlement_venue in ontology/ontology/cat-taxonomy.ttl"@en ;
+    sh:in ( "CDS_CANADA" "CLEARSTREAM" "CME_CLEARING" "DTCC" "ESES" "EUROCLEAR" "FED_RESERVE" "FICC" "HKSCC" "ICE_CLEAR" "JASDEC" "KSEI" "LCH" "NSCC" "NSDL" "OCC" ) .
+
 cat-sh:allowed.hub_cais_customer.customer_type
     a sh:NodeShape ;
     rdfs:comment "[VERIFIED] the CHECK constraint on hub_cais_customer.customer_type"@en ;
@@ -9103,7 +9113,7 @@ cat-sh:RefCatEventTypeKeyShape
     a sh:NodeShape ;
     sh:targetClass cat:RefCatEventType ;
     sh:severity sh:Violation ;
-    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one"@en ;
+    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one"@en ;
     sh:sparql cat-sh:RefCatEventType-key .
 
 cat-sh:RefCatEventType-key
@@ -9269,7 +9279,7 @@ cat-sh:RefCfiCategoryKeyShape
     a sh:NodeShape ;
     sh:targetClass cat:RefCfiCategory ;
     sh:severity sh:Violation ;
-    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one"@en ;
+    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one"@en ;
     sh:sparql cat-sh:RefCfiCategory-key .
 
 cat-sh:RefCfiCategory-key
@@ -9467,7 +9477,7 @@ cat-sh:RefCountryKeyShape
     a sh:NodeShape ;
     sh:targetClass cat:RefCountry ;
     sh:severity sh:Violation ;
-    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one"@en ;
+    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one"@en ;
     sh:sparql cat-sh:RefCountry-key .
 
 cat-sh:RefCountry-key
@@ -9649,7 +9659,7 @@ cat-sh:RefCreditRatingScaleKeyShape
     a sh:NodeShape ;
     sh:targetClass cat:RefCreditRatingScale ;
     sh:severity sh:Violation ;
-    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one"@en ;
+    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one"@en ;
     sh:sparql cat-sh:RefCreditRatingScale-key .
 
 cat-sh:RefCreditRatingScale-key
@@ -9833,7 +9843,7 @@ cat-sh:RefCurrencyKeyShape
     a sh:NodeShape ;
     sh:targetClass cat:RefCurrency ;
     sh:severity sh:Violation ;
-    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one"@en ;
+    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one"@en ;
     sh:sparql cat-sh:RefCurrency-key .
 
 cat-sh:RefCurrency-key
@@ -9999,7 +10009,7 @@ cat-sh:RefDayCountKeyShape
     a sh:NodeShape ;
     sh:targetClass cat:RefDayCount ;
     sh:severity sh:Violation ;
-    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one"@en ;
+    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one"@en ;
     sh:sparql cat-sh:RefDayCount-key .
 
 cat-sh:RefDayCount-key
@@ -10165,7 +10175,7 @@ cat-sh:RefEntityLegalFormKeyShape
     a sh:NodeShape ;
     sh:targetClass cat:RefEntityLegalForm ;
     sh:severity sh:Violation ;
-    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one"@en ;
+    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one"@en ;
     sh:sparql cat-sh:RefEntityLegalForm-key .
 
 cat-sh:RefEntityLegalForm-key
@@ -10315,7 +10325,7 @@ cat-sh:RefHandlingInstructionKeyShape
     a sh:NodeShape ;
     sh:targetClass cat:RefHandlingInstruction ;
     sh:severity sh:Violation ;
-    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one"@en ;
+    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one"@en ;
     sh:sparql cat-sh:RefHandlingInstruction-key .
 
 cat-sh:RefHandlingInstruction-key
@@ -10489,7 +10499,7 @@ cat-sh:RefInstrumentTypeKeyShape
     a sh:NodeShape ;
     sh:targetClass cat:RefInstrumentType ;
     sh:severity sh:Violation ;
-    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one"@en ;
+    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one"@en ;
     sh:sparql cat-sh:RefInstrumentType-key .
 
 cat-sh:RefInstrumentType-key
@@ -10671,7 +10681,7 @@ cat-sh:RefMicKeyShape
     a sh:NodeShape ;
     sh:targetClass cat:RefMic ;
     sh:severity sh:Violation ;
-    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one"@en ;
+    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one"@en ;
     sh:sparql cat-sh:RefMic-key .
 
 cat-sh:RefMic-key
@@ -10829,7 +10839,7 @@ cat-sh:RefOrderTypeKeyShape
     a sh:NodeShape ;
     sh:targetClass cat:RefOrderType ;
     sh:severity sh:Violation ;
-    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one"@en ;
+    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one"@en ;
     sh:sparql cat-sh:RefOrderType-key .
 
 cat-sh:RefOrderType-key
@@ -10995,7 +11005,7 @@ cat-sh:RefPartyRoleKeyShape
     a sh:NodeShape ;
     sh:targetClass cat:RefPartyRole ;
     sh:severity sh:Violation ;
-    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one"@en ;
+    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one"@en ;
     sh:sparql cat-sh:RefPartyRole-key .
 
 cat-sh:RefPartyRole-key
@@ -11161,7 +11171,7 @@ cat-sh:RefRegulatorKeyShape
     a sh:NodeShape ;
     sh:targetClass cat:RefRegulator ;
     sh:severity sh:Violation ;
-    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one"@en ;
+    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one"@en ;
     sh:sparql cat-sh:RefRegulator-key .
 
 cat-sh:RefRegulator-key
@@ -11353,7 +11363,7 @@ cat-sh:RefSettlementVenueKeyShape
     a sh:NodeShape ;
     sh:targetClass cat:RefSettlementVenue ;
     sh:severity sh:Violation ;
-    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one"@en ;
+    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one"@en ;
     sh:sparql cat-sh:RefSettlementVenue-key .
 
 cat-sh:RefSettlementVenue-key
@@ -11555,7 +11565,7 @@ cat-sh:RefTaxJurisdictionKeyShape
     a sh:NodeShape ;
     sh:targetClass cat:RefTaxJurisdiction ;
     sh:severity sh:Violation ;
-    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one"@en ;
+    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one"@en ;
     sh:sparql cat-sh:RefTaxJurisdiction-key .
 
 cat-sh:RefTaxJurisdiction-key
@@ -11705,7 +11715,7 @@ cat-sh:RefTimeInForceKeyShape
     a sh:NodeShape ;
     sh:targetClass cat:RefTimeInForce ;
     sh:severity sh:Violation ;
-    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one"@en ;
+    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one"@en ;
     sh:sparql cat-sh:RefTimeInForce-key .
 
 cat-sh:RefTimeInForce-key
@@ -11737,7 +11747,8 @@ cat-sh:RegulatoryHoldShape
         cat-sh:RegulatoryHold.holdStatus ,
         cat-sh:RegulatoryHold.releasedDate ,
         cat-sh:RegulatoryHold.releasedByPartyRoleId ,
-        cat-sh:RegulatoryHold.recordSource .
+        cat-sh:RegulatoryHold.recordSource ,
+        cat-sh:RegulatoryHold.regulatorCode-codes .
 
 cat-sh:RegulatoryHold.holdId
     a sh:PropertyShape ;
@@ -11824,6 +11835,14 @@ cat-sh:RegulatoryHold.regulatorCode
     sh:datatype xsd:string ;
     sh:maxCount 1 ;
     sh:description "regulatory_hold.regulator_code: STRING, nullable (ddl/CAT_PreTrade_DDL_DeltaLake.sql, line 3033)."@en .
+
+cat-sh:RegulatoryHold.regulatorCode-codes
+    a sh:PropertyShape ;
+    sh:path cat:RegulatoryHold.regulatorCode ;
+    sh:node cat-sh:codes.regulator ;
+    sh:severity sh:Warning ;
+    sh:message "The value is not one of the 21 codes of https://w3id.org/cat-tlc/code/regulator, the list a DDL comment ties regulatory_hold.regulator_code to."@en ;
+    sh:description "[VERIFIED] The DDL comment of ref_regulator says: 'regulatory_hold.regulator_code'. [INFERRED] The column takes its values from this code list."@en .
 
 cat-sh:RegulatoryHold.caseNumber
     a sh:PropertyShape ;
@@ -12955,6 +12974,7 @@ cat-sh:SettlementInstructionShape
         cat-sh:SettlementInstruction.failsPenaltyAmount ,
         cat-sh:SettlementInstruction.eventDate ,
         cat-sh:SettlementInstruction.recordSource ,
+        cat-sh:SettlementInstruction.settlementVenue-codes ,
         cat-sh:SettlementInstruction.settlementCurrency-codes .
 
 cat-sh:SettlementInstruction.settlementId
@@ -12997,6 +13017,14 @@ cat-sh:SettlementInstruction.settlementVenue
     sh:minCount 1 ;
     sh:maxCount 1 ;
     sh:description "settlement_instruction.settlement_venue: STRING, NOT NULL (ddl/CAT_PreTrade_DDL_DeltaLake.sql, line 2689)."@en .
+
+cat-sh:SettlementInstruction.settlementVenue-codes
+    a sh:PropertyShape ;
+    sh:path cat:SettlementInstruction.settlementVenue ;
+    sh:node cat-sh:codes.settlement_venue ;
+    sh:severity sh:Warning ;
+    sh:message "The value is not one of the 16 codes of https://w3id.org/cat-tlc/code/settlement_venue, the list a DDL comment ties settlement_instruction.settlement_venue to."@en ;
+    sh:description "[VERIFIED] The DDL comment of ref_settlement_venue says: 'settlement_instruction.settlement_venue'. [INFERRED] The column takes its values from this code list."@en .
 
 cat-sh:SettlementInstruction.settlementCurrency
     a sh:PropertyShape ;
@@ -13825,6 +13853,26 @@ cat-sh:VenueAssetClass.endDate
     sh:maxCount 1 ;
     sh:description "venue_asset_class.end_date: DATE, NOT NULL (ddl/CAT_PreTrade_DDL_DeltaLake.sql, line 1226)."@en .
 
+cat-sh:VenueAssetClassKeyShape
+    a sh:NodeShape ;
+    sh:targetClass cat:VenueAssetClass ;
+    sh:severity sh:Violation ;
+    rdfs:comment "[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one"@en ;
+    sh:sparql cat-sh:VenueAssetClass-key .
+
+cat-sh:VenueAssetClass-key
+    a sh:SPARQLConstraint ;
+    sh:message "Another record of VenueAssetClass has the same key (venue_id, asset_class, effective_date)."@en ;
+    sh:select """SELECT $this WHERE {
+    $this <https://w3id.org/cat-tlc/VenueAssetClass.venueId> ?k1 .
+    ?other <https://w3id.org/cat-tlc/VenueAssetClass.venueId> ?k1 .
+    $this <https://w3id.org/cat-tlc/VenueAssetClass.assetClass> ?k2 .
+    ?other <https://w3id.org/cat-tlc/VenueAssetClass.assetClass> ?k2 .
+    $this <https://w3id.org/cat-tlc/VenueAssetClass.effectiveDate> ?k3 .
+    ?other <https://w3id.org/cat-tlc/VenueAssetClass.effectiveDate> ?k3 .
+    FILTER (?other != $this)
+}""" .
+
 cat-sh:VenueConnectivityShape
     a sh:NodeShape ;
     sh:targetClass cat:VenueConnectivity ;
@@ -14240,6 +14288,24 @@ cat-sh:CaisCustomer.correctingCustomerRecordId
     sh:datatype xsd:string ;
     sh:description "sat_cais_customer_state.correcting_customer_record_id: STRING, nullable (ddl/cais/01_cais_silver_delta.sql, line 179). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
+cat-sh:CaisCustomerKeyShape
+    a sh:NodeShape ;
+    sh:targetClass cat:CaisCustomer ;
+    sh:severity sh:Warning ;
+    rdfs:comment "[VERIFIED] the DDL comment on hub_cais_customer.cais_customer_bk_recordid says: 'customerRecordID, unique per CAT Reporter CRD'. [INFERRED] the columns that hold it are cais_customer_bk_recordid, cais_customer_bk_catreportercrd."@en ;
+    sh:sparql cat-sh:CaisCustomer-key .
+
+cat-sh:CaisCustomer-key
+    a sh:SPARQLConstraint ;
+    sh:message "Another record of CaisCustomer has the same key (cais_customer_bk_recordid, cais_customer_bk_catreportercrd)."@en ;
+    sh:select """SELECT $this WHERE {
+    $this <https://w3id.org/cat-tlc/CaisCustomer.caisCustomerBkRecordid> ?k1 .
+    ?other <https://w3id.org/cat-tlc/CaisCustomer.caisCustomerBkRecordid> ?k1 .
+    $this <https://w3id.org/cat-tlc/CaisCustomer.caisCustomerBkCatreportercrd> ?k2 .
+    ?other <https://w3id.org/cat-tlc/CaisCustomer.caisCustomerBkCatreportercrd> ?k2 .
+    FILTER (?other != $this)
+}""" .
+
 cat-sh:CaisFdidShape
     a sh:NodeShape ;
     sh:targetClass cat:CaisFdid ;
@@ -14516,6 +14582,22 @@ cat-sh:CaisLargeTrader.largeTraderType-codes
     sh:message "The value is not one of the 2 values the CHECK constraint on hub_cais_large_trader.large_trader_type allows."@en ;
     sh:description "[VERIFIED] the CHECK constraint on hub_cais_large_trader.large_trader_type"@en .
 
+cat-sh:CaisLargeTraderKeyShape
+    a sh:NodeShape ;
+    sh:targetClass cat:CaisLargeTrader ;
+    sh:severity sh:Warning ;
+    rdfs:comment "[VERIFIED] the hub's DDL comment says: 'Business key is large_trader_id'. [INFERRED] the columns that hold it are large_trader_id."@en ;
+    sh:sparql cat-sh:CaisLargeTrader-key .
+
+cat-sh:CaisLargeTrader-key
+    a sh:SPARQLConstraint ;
+    sh:message "Another record of CaisLargeTrader has the same key (large_trader_id)."@en ;
+    sh:select """SELECT $this WHERE {
+    $this <https://w3id.org/cat-tlc/CaisLargeTrader.largeTraderId> ?k1 .
+    ?other <https://w3id.org/cat-tlc/CaisLargeTrader.largeTraderId> ?k1 .
+    FILTER (?other != $this)
+}""" .
+
 cat-sh:MultilegLegShape
     a sh:NodeShape ;
     sh:targetClass cat:MultilegLeg ;
@@ -14524,7 +14606,8 @@ cat-sh:MultilegLegShape
         cat-sh:MultilegLeg.legPrice ,
         cat-sh:MultilegLeg.legOpenClose ,
         cat-sh:MultilegLeg.legRatio ,
-        cat-sh:MultilegLeg.legStatus .
+        cat-sh:MultilegLeg.legStatus ,
+        cat-sh:MultilegLeg.multilegOrderHk .
 
 cat-sh:MultilegLeg.legSeq
     a sh:PropertyShape ;
@@ -14571,6 +14654,33 @@ cat-sh:MultilegLeg.legStatus
     sh:path cat:MultilegLeg.legStatus ;
     sh:datatype xsd:string ;
     sh:description "sat_multileg_leg_state.leg_status: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 178). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:MultilegLeg.multilegOrderHk
+    a sh:PropertyShape ;
+    sh:path cat:MultilegLeg.multilegOrderHk ;
+    sh:class cat:MultilegOrder ;
+    sh:nodeKind sh:IRI ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:description "hub_multileg_leg.multileg_order_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 51)."@en .
+
+cat-sh:MultilegLegKeyShape
+    a sh:NodeShape ;
+    sh:targetClass cat:MultilegLeg ;
+    sh:severity sh:Warning ;
+    rdfs:comment "[VERIFIED] the DDL comment on hub_multileg_leg.multileg_leg_hk says: 'SHA-256(multileg_order_hk || leg_seq)'. [INFERRED] the columns that hold it are multileg_order_hk, leg_seq."@en ;
+    sh:sparql cat-sh:MultilegLeg-key .
+
+cat-sh:MultilegLeg-key
+    a sh:SPARQLConstraint ;
+    sh:message "Another record of MultilegLeg has the same key (multileg_order_hk, leg_seq)."@en ;
+    sh:select """SELECT $this WHERE {
+    $this <https://w3id.org/cat-tlc/MultilegLeg.multilegOrderHk> ?k1 .
+    ?other <https://w3id.org/cat-tlc/MultilegLeg.multilegOrderHk> ?k1 .
+    $this <https://w3id.org/cat-tlc/MultilegLeg.legSeq> ?k2 .
+    ?other <https://w3id.org/cat-tlc/MultilegLeg.legSeq> ?k2 .
+    FILTER (?other != $this)
+}""" .
 
 cat-sh:MultilegOrderShape
     a sh:NodeShape ;

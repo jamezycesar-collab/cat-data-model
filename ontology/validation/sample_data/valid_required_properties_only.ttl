@@ -925,7 +925,7 @@ ex:SettlementInstruction-1
     cat:SettlementInstruction.settlementId "SettlementInstruction-1 settlement_id" ;
     cat:SettlementInstruction.allocationId ex:Allocation-1 ;
     cat:SettlementInstruction.settlementType "SettlementInstruction-1 settlement_type" ;
-    cat:SettlementInstruction.settlementVenue "SettlementInstruction-1 settlement_venue" ;
+    cat:SettlementInstruction.settlementVenue "CDS_CANADA" ;
     cat:SettlementInstruction.settlementCurrency "AED" ;
     cat:SettlementInstruction.settlementAmount "1.5"^^xsd:decimal ;
     cat:SettlementInstruction.settlementDate "2026-01-02"^^xsd:date ;
@@ -1019,7 +1019,8 @@ ex:CaisLargeTrader-1
 
 ex:MultilegLeg-1
     a cat:MultilegLeg ;
-    cat:MultilegLeg.legSeq 1 .
+    cat:MultilegLeg.legSeq 1 ;
+    cat:MultilegLeg.multilegOrderHk ex:MultilegOrder-1 .
 
 ex:MultilegOrder-1
     a cat:MultilegOrder ;

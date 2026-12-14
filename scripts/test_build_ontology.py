@@ -196,9 +196,11 @@ def test_every_business_column_becomes_exactly_one_thing():
             counts["datatype"] += 1
         if types:
             assert list(g.objects(node, RDFS.domain)) == [_cat(bo.pascal(a["entity"]))], key
-    # Every object property is either a stated foreign key of an entity or a link's reference to a hub.
+    # Every object property is a stated foreign key of an entity, a link's reference to a hub,
+    # or a foreign key one hub declares to another.
     link_references = len(_rows(bo.HUB_LINK_REFERENCES))
-    assert counts["object"] + link_references == len(set(g.subjects(RDF.type, OWL.ObjectProperty))), counts
+    hub_references = len(_rows(bo.HUB_REFERENCES))
+    assert counts["object"] + link_references + hub_references == len(set(g.subjects(RDF.type, OWL.ObjectProperty))), counts
     assert sum(counts.values()) == len(_rows(bo.ATTRIBUTES)), counts
 
 
@@ -316,6 +318,20 @@ def test_hub_concepts_get_business_attributes_only():
             assert (node, RDF.type, OWL.DatatypeProperty) not in g, f"{h['attribute']}: load metadata is left out"
         else:
             assert (node, RDF.type, OWL.DatatypeProperty) in g, h["attribute"]
+
+
+def test_a_foreign_key_one_hub_declares_to_another_is_an_object_property():
+    from rdflib import OWL, RDF, RDFS
+    g = _graph()
+    references = _rows(bo.HUB_REFERENCES)
+    assert references, "hub_multileg_leg declares a foreign key to hub_multileg_order"
+    for r in references:
+        node = _u(f"{bo.BASE}{bo.pascal(r['concept'])}.{bo.camel(r['column'])}")
+        assert set(g.objects(node, RDF.type)) == {OWL.ObjectProperty}, r
+        assert list(g.objects(node, RDFS.domain)) == [_cat(bo.pascal(r["concept"]))], r
+        assert list(g.objects(node, RDFS.range)) == [_cat(bo.pascal(r["target_concept"]))], r
+    leg_order = _u(bo.BASE + "MultilegLeg.multilegOrderHk")
+    assert list(g.objects(leg_order, RDFS.range)) == [_cat("MultilegOrder")]
 
 
 def test_shapes_and_fixtures_use_only_terms_the_ontology_declares():

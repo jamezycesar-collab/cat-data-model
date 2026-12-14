@@ -71,6 +71,7 @@ CLASSES = os.path.join("ontology", "core", "classes.csv")
 PROPERTIES = os.path.join("ontology", "core", "properties.csv")
 CODE_COLUMNS = os.path.join("ontology", "core", "code_columns.csv")
 ENTITIES = os.path.join("ontology", "extract", "entities.csv")
+CATALOG = "docs/entity_catalog_expanded.md"
 ATTRIBUTES = os.path.join("ontology", "extract", "attributes.csv")
 SCOPE = os.path.join("ontology", "extract", "scope.csv")
 ENUMERATIONS = os.path.join("ontology", "extract", "enumerations.csv")
@@ -311,6 +312,7 @@ def build():
     entities = {e["entity"]: e for e in read_csv(ENTITIES)}
     scope = {s["concept"]: s for s in read_csv(SCOPE)}
     hub_keys = {h["concept"]: h for h in read_csv(HUB_KEYS)}
+    inline = {(a["concept"], a["attribute"]): a["inline_comment"] for a in read_csv(HUB_ATTRIBUTES) if a["structure"] == "hub"}
     for name, cls in classes.items():
         key = {"class": name, "properties": [], "severity": "", "evidence": "", "reason": ""}
         if cls["kind"] == "transactional_entity":
@@ -323,7 +325,7 @@ def build():
             elif all(found):
                 key.update(properties=found, severity="Violation",
                            evidence="[VERIFIED] primary key stated in the DDL column comments" if e["primary_key_in_column_comments"]
-                           else "[VERIFIED] primary key stated in docs/entity_catalog.csv; the DDL comments do not state one")
+                           else f"[VERIFIED] primary key stated in {CATALOG}; the DDL column comments do not state one")
             elif cls["cat_parents"]:
                 key["reason"] = (f"The primary key ({stated}) is the link to {cls['cat_parents']}. A record of this class "
                                  f"is also a record of {cls['cat_parents']}, and that class's key covers it.")
@@ -336,13 +338,22 @@ def build():
                                  "and its DDL comment states no business key.")
             else:
                 found = [by_column.get((name, c)) for c in h["key_columns"].split()]
-                if h["quote"] not in scope[cls["ddl_name"]]["description"]:
-                    problems.append(f"{HUB_KEYS}: {h['concept']}: the quoted words are not in the hub's DDL comment")
+                hub_table = scope[cls["ddl_name"]]["source_table"]
+                if h["quote_column"]:
+                    # the words are in the `--` comment that follows one column of the hub
+                    said = inline.get((cls["ddl_name"], h["quote_column"]))
+                    where = f"the DDL comment on {hub_table}.{h['quote_column']}"
+                else:
+                    said, where = scope[cls["ddl_name"]]["description"], "the hub's DDL comment"
+                if said is None:
+                    problems.append(f"{HUB_KEYS}: {h['concept']}: {h['quote_column']} is not a column of the hub table")
+                elif not h["quote"] or h["quote"] not in said:
+                    problems.append(f"{HUB_KEYS}: {h['concept']}: the quoted words are not in {where}")
                 elif not all(found) or any(s["structure"] != "hub" or s["min"] != 1 for s in found):
                     problems.append(f"{HUB_KEYS}: {h['concept']}: every key column must be a NOT NULL column of the hub table")
                 else:
                     key.update(properties=found, severity="Warning",
-                               evidence=f"[VERIFIED] the hub's DDL comment says: '{h['quote']}'. "
+                               evidence=f"[VERIFIED] {where} says: '{h['quote']}'. "
                                         f"[INFERRED] the columns that hold it are {h['key_columns'].replace(' ', ', ')}.")
         else:
             key["reason"] = "The link's primary key is its hash key, which the ontology leaves out."

@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS silver.hub_cais_large_trader (
  CONSTRAINT chk_cais_lt_type CHECK (large_trader_type IN ('LTID', 'ULTID'))
 )
 USING DELTA
-COMMENT 'DV2 Hub: CAIS large trader IDs (per SEC Rule 13h-1).';
+COMMENT 'DV2 Hub: CAIS large trader IDs (per SEC Rule 13h-1). Business key is large_trader_id: one row per LTID or ULTID.';
 
 
 CREATE TABLE IF NOT EXISTS silver.link_cais_fdid_customer (
