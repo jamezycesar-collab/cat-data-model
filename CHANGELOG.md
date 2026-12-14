@@ -2,6 +2,36 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Ontology: open gate items closed before P4
+
+### Added
+
+- Data Vault links as relationship classes. `scripts/extract_model.py` now writes `hub_link_references.csv` and `hub_link_attributes.csv`, and `scripts/build_ontology.py` gives each of the nine links a class, an object property for each key column that names a hub (22), and datatype properties for its own columns (46). The core module has 99 classes, 1,313 datatype properties and 185 object properties, and its version IRI is `https://w3id.org/cat-tlc/0.3.0/`.
+- Code lists on columns. 64 properties now name the concept scheme their values come from, each with its evidence: 8 stated foreign keys, 12 `CHECK` constraints (which also name the collection of values the column allows), and 44 read from DDL comments. `ontology/core/code_column_links.csv` is written by hand and quotes the words in the DDL comment that support each of the 44; the generator rejects a quote it cannot find, and fails if a column whose comment names a standard has no decision.
+- `ontology/core/name_overrides.csv`: an owner can rename a class without changing the generator. It is empty; names stay mechanical.
+- Pinned code lists. `scripts/extract_code_lists.py` and `primary-sources/code_list_pins.json` pin three published lists by URL and SHA-256 and extract them: `iso20275_elf_codes.csv` (3,599 ISO 20275 codes, GLEIF list v1.6), `fpml_day_count_fraction.csv` (13 codes, FpML scheme 2-3) and `fix44_code_sets.csv` (28 codes of FIX 4.4 tags 21, 40 and 59). The published files are not redistributed.
+- Seven more code lists have values, taking the taxonomy to 3,869 concepts: entity legal form from the pinned ISO 20275 list; instrument type, party role, order type, time in force, handling instruction and day count from the rows in the reference pipeline's code. Each FIX and FpML value a pipeline row records is checked against the pinned standard and written on the concept as verified or not.
+- Tests: 16 for the ontology generator, 16 for the taxonomy generator, 17 for the extractor.
+
+### Changed
+
+- `docs/relationship_matrix.csv`: removed the row `desk.legal_entity_id` to `legal_entity.party_id`. The DDL comment states that foreign key to `party.party_id`, and the matrix already has that row. No relationship is now stated only in the matrix.
+- `ontology/taxonomy/reference_schemes.csv` has a new status, `pipeline_seed`, and names the source of each list.
+- The gate notes in `ontology/alignment/`, `ontology/taxonomy/` and `ontology/core/` record how each open item was closed. `CLAUDE.md` records the decisions.
+- `THIRD_PARTY_LICENSES.md`, `NOTICE` and `primary-sources/SOURCES.md` record the three code lists.
+- `.github/workflows/ontology-ci.yml` checks the extracted code lists against their recorded checksums.
+
+### Found, not changed
+
+- 8 of the 25 order types in `dlt_ref_fix_enums.py` carry a FIX tag 40 value that is not in the FIX 4.4 code set (`5`, `A`, `B`, `C`, `F`, `H`, `Q`, `Z`), although the DDL describes the column as FIX 4.4.
+- 5 of the 15 day-count rows in `dlt_ref_isda_conventions.py` carry an FpML code that is not in the FpML day-count-fraction scheme (`ACT/365.25`, `30U/360`, `ACT/365.L`, `NL/365`, `SIMPLE`).
+- Ten statements in reference-table comments say the table enforces a column that does not exist, for example `party.country_of_incorporation` and `instrument.cfi_code`. `ontology/core/P3_ONTOLOGY_REPORT.md` lists them.
+- The comment on `order_event.order_type` lists codes (`MKT`, `LMT`, `STP`) that are not the codes the reference pipeline loads (`MARKET`, `LIMIT`, `STOP`).
+
+### Still empty
+
+- Five code lists have no values because no source for them is in any repository: CFI category, credit rating scale, regulator, settlement venue and tax jurisdiction.
+
 ## [Unreleased] - Ontology P3: the core module, generated
 
 ### Added

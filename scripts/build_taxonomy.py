@@ -5,21 +5,30 @@ Generated, never edited by hand:
 
   ontology/ontology/cat-taxonomy.ttl      the SKOS module (schemes, concepts, collections)
   ontology/taxonomy/schemes.csv           one row per scheme: where its values come from
+  ontology/taxonomy/check_columns.csv     one row per CHECK-constrained column: its scheme and collection
   ontology/taxonomy/P2_TAXONOMY_REPORT.md the same, for reading
 
 Where the values come from decides what is modelled:
 
-  primary source     CAT event types and CAIS enumerations. Each value is a
-                     concept, read from the pinned CSVs under primary-sources/.
+  primary source     CAT event types, CAIS enumerations and ISO 20275 entity
+                     legal forms. Each value is a concept, read from the pinned
+                     CSVs under primary-sources/.
+  pipeline seed      Lists whose rows are written in the reference pipeline's
+                     code: the firm's own taxonomies (instrument type, party
+                     role), and its codes for FIX order type, time in force and
+                     handling instruction and for day-count conventions. Each
+                     row is a concept. Where a row carries a value of an
+                     outside standard, that value is checked against the pinned
+                     standard and the result is written on the concept.
   CHECK constraint   A column whose values are enforced by CHECK (col IN (...))
                      and are not from a primary source gets a scheme of its own,
                      read from the DDL.
   vendored ontology  Country, currency and MIC. FIBO and LCC already hold these
                      as individuals, so the scheme points at the vendored
                      ontology and no concept is written here.
-  not pinned         The other reference entities. Their values are typed into
-                     pipeline code or loaded from files that are not in the
-                     repository, so the scheme is declared and left empty.
+  not pinned         The other reference entities. Their values are loaded
+                     from files that are not in the repository, so the scheme is
+                     declared and left empty.
 
 Every enforced CHECK list also becomes a collection naming the concepts that
 one column allows. CAT event types are grouped into collections by the
@@ -33,6 +42,7 @@ Usage:
   python3 scripts/build_taxonomy.py --check    fail if the committed files are stale
 """
 import argparse
+import ast
 import collections
 import csv
 import hashlib
@@ -64,8 +74,11 @@ SPEC_PINS = "guardrails/spec_pins.json"
 ENUMERATIONS = os.path.join("ontology", "extract", "enumerations.csv")
 ENTITIES = os.path.join("ontology", "extract", "entities.csv")
 IMPORTS = os.path.join("ontology", "imports")
-STATUSES = ("primary_source", "check_constraint", "vendored_ontology", "not_pinned")
-CONFIG_VALUES = ("primary_source", "vendored_ontology", "not_pinned")
+STATUSES = ("primary_source", "pipeline_seed", "check_constraint", "vendored_ontology", "not_pinned")
+CONFIG_VALUES = ("primary_source", "pipeline_seed", "vendored_ontology", "not_pinned")
+CODE_LIST_PINS = "primary-sources/code_list_pins.json"
+FIX_CODES = "primary-sources/fix44_code_sets.csv"
+FPML_DAY_COUNT = "primary-sources/fpml_day_count_fraction.csv"
 
 
 def log(msg):
@@ -91,6 +104,26 @@ def lit(text, lang=None):
     """A Turtle string literal."""
     escaped = text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\r", "")
     return f'"{escaped}"' + (f"@{lang}" if lang else "")
+
+
+def seed_rows(rel, variable):
+    """The rows of a module-level list of tuples in a pipeline file, read without running the file."""
+    tree = ast.parse(open(os.path.join(REPO, rel), encoding="utf-8").read())
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", None) == variable:
+            return [ast.literal_eval(element) for element in node.value.elts], node.lineno
+    raise ValueError(f"{rel}: no list named {variable}")
+
+
+def standard_values(list_id):
+    """({value: name}, description) of a pinned outside standard, by the id used in reference_schemes.csv."""
+    if list_id.startswith("fix44:"):
+        tag = list_id.split(":")[1]
+        values = {r["value"]: r["name"] for r in read_csv(FIX_CODES) if r["tag"] == tag}
+        return values, f"the pinned FIX 4.4 code set for tag {tag}"
+    if list_id == "fpml_day_count_fraction":
+        return {r["code"]: "" for r in read_csv(FPML_DAY_COUNT)}, "the pinned FpML day-count-fraction scheme"
+    raise ValueError(f"unknown standard list {list_id}")
 
 
 def count_individuals(ontology_iri, class_iris, problems, who):
@@ -210,6 +243,7 @@ def build():
             problems.append(f"CHECK on {table}.{column} allows {', '.join(missing)}, not in scheme {scheme}")
         collections_.append({
             "iri": f"{COLLECTION}allowed_values/{local(table + '.' + column)}", "scheme": scheme,
+            "table": table, "column": column,
             "label": f"Values allowed in {table}.{column}", "kind": "allowed_values",
             "members": sorted(info["values"] & known),
             "note": f"[VERIFIED] The values the CHECK constraint on {table}.{column} allows, read from "
@@ -233,9 +267,68 @@ def build():
             problems.append(f"{CONFIG}: {name}: values '{values}' is not one of {', '.join(CONFIG_VALUES)}")
             continue
         scheme_id = name[len("ref_"):]
+        if values == "primary_source" and scheme_id in schemes:
+            continue        # CAT event types, built above from the same file
         if values == "primary_source":
-            if scheme_id not in schemes:
-                problems.append(f"{CONFIG}: {name}: no primary-source scheme named {scheme_id}")
+            rel, column = row["source"], row["code_column"]
+            if not rel or not os.path.exists(os.path.join(REPO, rel)):
+                problems.append(f"{CONFIG}: {name}: source {rel or '(none)'} is not in the repository")
+                continue
+            codes = [r[column] for r in read_csv(rel)]
+            if len(set(codes)) != len(codes):
+                problems.append(f"{rel}: duplicate values in {column}")
+            pin = next((p for p in json.loads(open(os.path.join(REPO, CODE_LIST_PINS), encoding="utf-8").read()).values()
+                        if isinstance(p, dict) and p.get("csv") == rel), None)
+            if pin is None:
+                problems.append(f"{CONFIG}: {name}: {rel} has no entry in {CODE_LIST_PINS}")
+                continue
+            origin = f"{pin['title']} version {pin['version']} ({pin['publisher']})"
+            schemes[scheme_id] = {
+                "id": scheme_id, "label": f"Values of {name}", "status": "primary_source", "entity": name,
+                "source": f"{rel} (SHA-256 {sha256(rel)}), extracted from {origin}",
+                "note": f"[VERIFIED] {len(codes)} codes read from {rel}, which is extracted from {origin}. "
+                        f"The published file is pinned by checksum in {CODE_LIST_PINS}. {row['note']}",
+                "concepts": [{"notation": c, "label": c, "label_lang": None, "definition": "", "section": ""} for c in codes],
+            }
+            continue
+        if values == "pipeline_seed":
+            try:
+                rel, variable = row["source"].split(":")
+                rows, line = seed_rows(rel, variable)
+            except (ValueError, OSError, SyntaxError) as e:
+                problems.append(f"{CONFIG}: {name}: cannot read the pipeline rows: {e}")
+                continue
+            codes = [r[0] for r in rows]
+            if len(set(codes)) != len(codes):
+                problems.append(f"{rel}: duplicate codes in {variable}")
+            concepts, missing = [], []
+            standard, described = (standard_values(row["standard_list"]) if row["standard_list"] else ({}, ""))
+            position = int(row["standard_position"]) if row["standard_position"] else None
+            for r in rows:
+                concept = {"notation": r[0], "label": r[1], "label_lang": "en", "definition": r[2] or "", "section": ""}
+                if position is not None:
+                    value = r[position] or ""
+                    concept["standard_value"] = value
+                    if value in standard:
+                        named = f" ({standard[value]})" if standard[value] else ""
+                        concept["note"] = f"[VERIFIED] The standard value '{value}'{named} is in {described}."
+                    else:
+                        concept["note"] = (f"The pipeline gives this code the standard value '{value}', "
+                                           f"which is not in {described}.")
+                        missing.append(f"{r[0]} = '{value}'")
+                concepts.append(concept)
+            note = (f"[VERIFIED] {len(rows)} rows read from the list {variable} in {rel} (line {line}), which is what "
+                    f"the reference pipeline loads into {name}. ")
+            if position is None:
+                note += row["note"]
+            else:
+                note += (f"{len(rows) - len(missing)} of the {len(rows)} standard values are in {described}"
+                         + (f"; these are not: {', '.join(missing)}." if missing else "."))
+            schemes[scheme_id] = {
+                "id": scheme_id, "label": f"Values of {name}", "status": "pipeline_seed", "entity": name,
+                "source": f"{rel}: {variable} (line {line}; file SHA-256 {sha256(rel)})", "note": note,
+                "concepts": concepts, "standard": described, "standard_missing": missing,
+            }
             continue
         scheme = {"id": scheme_id, "label": f"Values of {name}", "status": values, "entity": name,
                   "source": f"ddl/CAT_PreTrade_DDL_DeltaLake.sql: table {name}", "concepts": [],
@@ -288,11 +381,17 @@ def turtle(schemes, collections_):
         '    rdfs:label "specification section"@en ;',
         '    skos:definition "section of the pinned specification in which the concept is defined"@en .',
         "",
+        "cat:standardValue",
+        "    a owl:AnnotationProperty ;",
+        '    rdfs:label "standard value"@en ;',
+        '    skos:definition "value of an outside standard that the reference pipeline records for this code, '
+        'such as a FIX tag value"@en .',
+        "",
         "cat:valuesStatus",
         "    a owl:AnnotationProperty ;",
         '    rdfs:label "values status"@en ;',
-        '    skos:definition "where the values of a concept scheme come from: primary_source, check_constraint, '
-        'vendored_ontology or not_pinned"@en .',
+        '    skos:definition "where the values of a concept scheme come from: primary_source, pipeline_seed, '
+        'check_constraint, vendored_ontology or not_pinned"@en .',
         "",
         "cat:valuesHeldIn",
         "    a owl:AnnotationProperty ;",
@@ -316,6 +415,10 @@ def turtle(schemes, collections_):
                 out.append(f"    cat:specSection {lit(c['section'])} ;")
             if c["definition"]:
                 out.append(f"    skos:definition {lit(c['definition'], 'en')} ;")
+            if c.get("standard_value"):
+                out.append(f"    cat:standardValue {lit(c['standard_value'])} ;")
+            if c.get("note"):
+                out.append(f"    skos:editorialNote {lit(c['note'], 'en')} ;")
             out.append(f"    skos:prefLabel {lit(c['label'], c['label_lang'])} .")
     for col in collections_:
         out += ["", f"<{col['iri']}>", "    a owl:NamedIndividual , skos:Collection ;",
@@ -333,6 +436,12 @@ def scheme_rows(schemes, collections_):
              "vendored_file": s.get("held_file", ""), "source": s["source"]} for s in schemes]
 
 
+def check_column_rows(collections_):
+    return [{"table": c["table"], "column": c["column"], "scheme": c["scheme"], "scheme_iri": CODE + local(c["scheme"]),
+             "collection_iri": c["iri"], "values_allowed": len(c["members"])}
+            for c in collections_ if c["kind"] == "allowed_values"]
+
+
 def to_csv(rows):
     out = io.StringIO()
     writer = csv.DictWriter(out, fieldnames=list(rows[0]), lineterminator="\n")
@@ -347,7 +456,9 @@ def report(schemes, collections_):
     for s in schemes:
         concepts[s["status"]] += len(s["concepts"])
     kinds = collections.Counter(c["kind"] for c in collections_)
-    wording = {"primary_source": "Values from a pinned primary source", "check_constraint": "Values from CHECK constraints only",
+    wording = {"primary_source": "Values from a pinned primary source",
+               "pipeline_seed": "Values from the rows the reference pipeline loads",
+               "check_constraint": "Values from CHECK constraints only",
                "vendored_ontology": "Values held in a vendored ontology", "not_pinned": "No values: no pinned source"}
     lines = [
         "# P2 Taxonomy report", "",
@@ -373,6 +484,14 @@ def report(schemes, collections_):
         else:
             lines += ["| Scheme | Concepts | Source |", "|---|---:|---|"]
             lines += [f"| `{s['id']}` | {len(s['concepts'])} | {s['source']} |" for s in rows]
+    lines += ["", "## Standard values checked against the pinned standards", "",
+              "Some pipeline rows carry a value of an outside standard. Each is checked against the pinned copy.", "",
+              "| Scheme | Checked against | Rows | In the standard | Not in the standard |", "|---|---|---:|---:|---|"]
+    for s in schemes:
+        if s.get("standard"):
+            missing = s["standard_missing"]
+            lines.append(f"| `{s['id']}` | {s['standard']} | {len(s['concepts'])} | {len(s['concepts']) - len(missing)} | "
+                         + (", ".join(f"`{m}`" for m in missing) or "none") + " |")
     lines += ["", "## Values each CHECK-constrained column allows", "",
               "| Column | Scheme | Values allowed | Values in the scheme |", "|---|---|---:|---:|"]
     size = {s["id"]: len(s["concepts"]) for s in schemes}
@@ -387,6 +506,7 @@ def render():
         return problems, {}
     return [], {TTL: turtle(schemes, collections_),
                 os.path.join(OUT_DIR, "schemes.csv"): to_csv(scheme_rows(schemes, collections_)),
+                os.path.join(OUT_DIR, "check_columns.csv"): to_csv(check_column_rows(collections_)),
                 os.path.join(OUT_DIR, "P2_TAXONOMY_REPORT.md"): report(schemes, collections_)}
 
 

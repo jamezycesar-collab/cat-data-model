@@ -62,16 +62,61 @@ def test_naming_is_mechanical():
     assert (_cat("EquityAttributes"), RDF.type, OWL.Class) in _graph()
 
 
-def test_one_class_per_concept_in_scope():
+def test_one_class_per_concept_in_scope_and_per_link():
     from rdflib import OWL, RDF, RDFS
     g = _graph()
-    scope = _rows(bo.SCOPE)
+    names = [s["concept"] for s in _rows(bo.SCOPE)] + [link["link"] for link in _rows(bo.HUB_LINKS)]
     cat_classes = {str(c) for c in g.subjects(RDF.type, OWL.Class) if str(c).startswith(bo.BASE)}
-    assert cat_classes == {bo.BASE + bo.pascal(s["concept"]) for s in scope}
-    for s in scope:
-        node = _cat(bo.pascal(s["concept"]))
-        assert len(list(g.objects(node, RDFS.label))) == 1, s["concept"]
-        assert len(list(g.objects(node, _u("http://purl.org/dc/terms/source")))) == 1, s["concept"]
+    assert cat_classes == {bo.BASE + bo.pascal(n) for n in names}
+    for n in names:
+        node = _cat(bo.pascal(n))
+        assert len(list(g.objects(node, RDFS.label))) == 1, n
+        assert len(list(g.objects(node, _u("http://purl.org/dc/terms/source")))) == 1, n
+
+
+def test_links_are_relationship_classes_with_their_own_columns():
+    from rdflib import OWL, RDF, RDFS
+    g = _graph()
+    for r in _rows(bo.HUB_LINK_REFERENCES):
+        node = _u(f"{bo.BASE}{bo.pascal(r['link'])}.{bo.camel(r['column'])}")
+        assert (node, RDF.type, OWL.ObjectProperty) in g, r
+        assert list(g.objects(node, RDFS.domain)) == [_cat(bo.pascal(r["link"]))], r
+        assert list(g.objects(node, RDFS.range)) == [_cat(bo.pascal(r["target_concept"]))], r
+    # A link from an order to itself keeps both ends apart: parent and child.
+    child = bo.BASE + "LinkOptionChildOrder."
+    assert (_u(child + "parentOptionOrderHk"), RDFS.range, _cat("OptionOrder")) in g
+    assert (_u(child + "childOptionOrderHk"), RDFS.range, _cat("OptionOrder")) in g
+    for h in _rows(bo.HUB_LINK_ATTRIBUTES):
+        node = _u(f"{bo.BASE}{bo.pascal(h['link'])}.{bo.camel(h['attribute'])}")
+        if h["technical"] == "yes":
+            assert (node, RDF.type, OWL.DatatypeProperty) not in g, h["attribute"]
+        else:
+            assert (node, RDF.type, OWL.DatatypeProperty) in g, h["attribute"]
+    # The CAIS customer link carries the customer's role, which a plain relationship could not hold.
+    assert (_u(bo.BASE + "LinkCaisFdidCustomer.customerRole"), RDF.type, OWL.DatatypeProperty) in g
+
+
+def test_a_name_override_replaces_the_mechanical_name():
+    real = bo.read_csv
+
+    def fake(rel):
+        if rel == bo.NAME_OVERRIDES:
+            return [{"ddl_name": "equity_attributes", "class_name": "Equity", "reason": "owner decision"}]
+        return real(rel)
+    bo.read_csv = fake
+    try:
+        problems, classes, properties, _, _, _ = bo.build()
+        assert problems == [], problems
+        assert bo.BASE + "Equity" in {c["iri"] for c in classes}
+        assert bo.BASE + "EquityAttributes" not in {c["iri"] for c in classes}
+        assert any(p["iri"].startswith(bo.BASE + "Equity.") for p in properties)
+        bo.read_csv = lambda rel: ([{"ddl_name": "no_such_table", "class_name": "X", "reason": "r"}]
+                                   if rel == bo.NAME_OVERRIDES else real(rel))
+        assert any("no_such_table is not a concept or link" in p for p in bo.build()[0])
+    finally:
+        bo.read_csv = real
+        bo.build()      # restore the names the committed files use
+    assert _rows(bo.NAME_OVERRIDES) == [], "no override is in force; the committed names are mechanical"
 
 
 def test_parents_follow_the_p1_alignment():
@@ -128,7 +173,9 @@ def test_every_business_column_becomes_exactly_one_thing():
             counts["datatype"] += 1
         if types:
             assert list(g.objects(node, RDFS.domain)) == [_cat(bo.pascal(a["entity"]))], key
-    assert counts["object"] == len(set(g.subjects(RDF.type, OWL.ObjectProperty))), counts
+    # Every object property is either a stated foreign key of an entity or a link's reference to a hub.
+    link_references = len(_rows(bo.HUB_LINK_REFERENCES))
+    assert counts["object"] + link_references == len(set(g.subjects(RDF.type, OWL.ObjectProperty))), counts
     assert sum(counts.values()) == len(_rows(bo.ATTRIBUTES)), counts
 
 
@@ -176,26 +223,65 @@ def test_shared_parents_take_only_columns_with_the_identical_comment():
         assert list(g.objects(node, RDFS.subPropertyOf)) == [], entity
 
 
-def test_foreign_keys_to_reference_entities_name_their_code_list():
+def test_code_lists_are_named_only_with_recorded_evidence():
     import rdflib
     g = _graph()
     taxonomy = rdflib.Graph()
     taxonomy.parse(REPO / "ontology" / "ontology" / "cat-taxonomy.ttl", format="turtle")
     schemes = {s["reference_entity"]: s["iri"] for s in _rows(bo.SCHEMES) if s["reference_entity"]}
-    linked = 0
+    coded = {r["property"]: r for r in _rows("ontology/core/code_columns.csv")}
+    assert {r["evidence"] for r in coded.values()} == {"foreign_key", "check_constraint", "column_comment", "reference_comment"}
     for p in _rows("ontology/core/properties.csv"):
         listed = [str(o) for o in g.objects(_u(p["iri"]), _cat("codeList"))]
-        if p["kind"] == "object" and p["range"].startswith("Ref"):
-            entity = next(e for e in schemes if bo.pascal(e) == p["range"])
-            assert listed == [schemes[entity]], p["property"]
+        if p["property"] in coded:
+            row = coded[p["property"]]
+            assert listed == [row["code_list"]], p["property"]
             assert (_u(listed[0]), rdflib.RDF.type, _u(SKOS + "ConceptScheme")) in taxonomy, p["property"]
-            linked += 1
+            assert row["note"].startswith("[VERIFIED]"), p["property"]
+            if row["evidence"] == "foreign_key":
+                entity = next(e for e in schemes if bo.pascal(e) == p["range"])
+                assert listed == [schemes[entity]], p["property"]
+            if row["evidence"] in ("column_comment", "reference_comment"):
+                assert "[INFERRED]" in row["note"], "a link read from a comment is a judgement and must say so"
         else:
-            assert listed == [], p["property"]
-    assert linked > 0
+            assert listed == [], f"{p['property']}: a code list with no recorded evidence"
     # Every reference entity's class names its scheme too.
     for entity, iri in schemes.items():
         assert [str(o) for o in g.objects(_cat(bo.pascal(entity)), _cat("codeList"))] == [iri], entity
+
+
+def test_check_constrained_columns_name_the_values_they_allow():
+    g = _graph()
+    check = {(c["table"], c["column"]): c for c in _rows(bo.CHECK_COLUMNS)}
+    found = 0
+    for rows, owner in ((_rows(bo.HUB_ATTRIBUTES), "concept"), (_rows(bo.HUB_LINK_ATTRIBUTES), "link")):
+        for h in rows:
+            c = check.get((h["source_table"], h["attribute"]))
+            if c is None or h["technical"] == "yes":
+                continue
+            node = _u(f"{bo.BASE}{bo.pascal(h[owner])}.{bo.camel(h['attribute'])}")
+            assert [str(o) for o in g.objects(node, _cat("codeList"))] == [c["scheme_iri"]], h
+            assert c["collection_iri"] in [str(o) for o in g.objects(node, _cat("allowedValues"))], h
+            found += 1
+    assert found >= 12, found
+
+
+def test_hand_written_code_links_must_quote_the_ddl():
+    real = bo.read_csv
+
+    def problems_with(change):
+        bo.read_csv = lambda rel: change(real(rel)) if rel == bo.CODE_LINKS else real(rel)
+        try:
+            return bo.build()[0]
+        finally:
+            bo.read_csv = real
+
+    first = lambda rows, **kw: [dict(rows[0], **kw)] + rows[1:]  # noqa: E731
+    assert any("the quote is not in the DDL comment" in p for p in problems_with(lambda r: first(r, quote="words the DDL never says")))
+    assert any("is not a concept scheme" in p for p in problems_with(lambda r: first(r, scheme="made_up")))
+    assert any("not a business column of the model" in p for p in problems_with(lambda r: first(r, attribute="no_such_column")))
+    # A column whose comment names a standard cannot be skipped silently.
+    assert any("has no decision for it" in p for p in problems_with(lambda r: [x for x in r if x["decision"] != "no_link"]))
 
 
 def test_hub_concepts_get_business_attributes_only():
@@ -229,13 +315,13 @@ def test_shapes_and_fixtures_use_only_terms_the_ontology_declares():
     assert cat_terms <= declared, sorted(cat_terms - declared)
 
 
-def test_code_column_candidates_are_not_asserted():
+def test_columns_holding_several_codes_are_not_tied_to_a_code_list():
     g = _graph()
-    candidates = _rows("ontology/core/code_column_candidates.csv")
-    assert candidates and all(c["status"].startswith("[SPECULATION]") for c in candidates)
-    for c in candidates:
-        node = _u(f"{bo.BASE}{bo.pascal(c['entity'])}.{bo.camel(c['attribute'])}")
-        assert list(g.objects(node, _cat("codeList"))) == [], f"{c['entity']}.{c['attribute']}"
+    rejected = [r for r in _rows(bo.CODE_LINKS) if r["decision"] == "no_link"]
+    assert rejected and all(r["note"].strip() for r in rejected)
+    for r in rejected:
+        node = _u(f"{bo.BASE}{bo.pascal(r['entity'])}.{bo.camel(r['attribute'])}")
+        assert list(g.objects(node, _cat("codeList"))) == [], f"{r['entity']}.{r['attribute']}"
 
 
 if __name__ == "__main__":

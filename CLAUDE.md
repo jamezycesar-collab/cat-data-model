@@ -54,6 +54,7 @@ python3 scripts/align_concepts.py --probe     # test the subclass matches with t
 python3 scripts/build_taxonomy.py             # regenerate ontology/ontology/cat-taxonomy.ttl and ontology/taxonomy/
 python3 scripts/build_ontology.py             # regenerate ontology/ontology/cat-core.ttl and ontology/core/
 python3 scripts/build_ontology.py --probe     # validate it with the full FIBO and Commons imports
+python3 scripts/extract_code_lists.py --check # extracted code lists match their recorded checksums
 ```
 
 Each validator exits 0 on PASS. PASS-with-warning lines are intended: they list allowlisted gaps still open.
@@ -142,6 +143,12 @@ Decisions log (fill in during P0, then keep):
 - Columns (decided 2026-12-14): audit columns (names starting with `_`) are left out; a foreign key the DDL states becomes an object property; every other column becomes a datatype property of its own table, named `<Class>.<column in camelCase>`. Names are converted mechanically from the DDL and nothing is renamed.
 - Shared properties (decided 2026-12-14): properties are per table. Eight validity and lineage column names get a shared parent property, and a column is attached only when its DDL comment is word for word the common one.
 - OWL and SHACL (decided 2026-12-14): OWL states what things are. `NOT NULL`, keys, allowed values, and the type of DATE columns (`xsd:date` is outside OWL 2 DL) are SHACL, in P4.
+- Data Vault links (decided 2026-12-14): each link between hub concepts is a relationship class, with object properties to the concepts it connects and datatype properties for its own columns.
+- Code lists on columns (decided 2026-12-14): a property names its code list only with recorded evidence: a stated foreign key, a `CHECK` constraint, or a row of `ontology/core/code_column_links.csv` quoting the DDL comment that supports it. Links read from comments are labelled `[INFERRED]`.
+- Class names (decided 2026-12-14): names stay mechanical. An owner can rename a class through `ontology/core/name_overrides.csv`, with a reason.
+- Pinned code lists (decided 2026-12-14): published lists are extracted into `primary-sources/` by `scripts/extract_code_lists.py` and pinned by URL and SHA-256 in `primary-sources/code_list_pins.json`; the published files are not redistributed. The firm's own lists are read from the reference pipeline's code. A pipeline row's FIX or FpML value is checked against the pinned standard and marked verified or not.
+- Snapshot lists (decided 2026-12-14): country, currency and MIC are checked against the vendored snapshot as a warning, never a rejection, because the pipelines load current lists at run time.
+- w3id registration (decided 2026-12-14): deferred to P7 Ship.
 - Relationships (decided 2026-12-14): object properties are built from the foreign keys that the DDL states and that resolve to an existing entity and attribute. A foreign key stated only in `docs/relationship_matrix.csv` is carried as unverified.
 - Primary keys (decided 2026-12-14): where neither the DDL nor the entity catalog states a key that exists, the catalog shows `-` and the ontology declares no key for that entity until an owner supplies one. Today that is `venue_asset_class` only.
 

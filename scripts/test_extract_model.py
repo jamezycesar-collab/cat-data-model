@@ -159,6 +159,27 @@ def test_scope_is_entities_plus_hub_only_concepts():
         assert {a["structure"] for a in own} <= {"hub", "satellite"}, r
 
 
+def test_link_references_and_attributes_are_extracted():
+    rendered, summary = em.render()
+    load = lambda name: list(csv.DictReader(io.StringIO(rendered[name])))  # noqa: E731
+    references, attributes = load("hub_link_references.csv"), load("hub_link_attributes.csv")
+    by_link = {}
+    for r in references:
+        by_link.setdefault(r["link"], []).append((r["column"], r["references_hub"], r["target_concept"]))
+    # Both ends of a self-referencing link are kept, each under its own column.
+    assert by_link["link_option_child_order"] == [("parent_option_order_hk", "hub_option_order", "option_order"),
+                                                  ("child_option_order_hk", "hub_option_order", "option_order")]
+    # A core hub resolves to the transactional entity of the same name.
+    assert ("venue_hk", "hub_venue", "venue") in by_link["link_multileg_event"]
+    assert all(r["target_kind"] in ("hub_concept", "transactional_entity", "none") for r in references)
+    assert summary["scope"]["link_references"] == len(references)
+    own = {(a["link"], a["attribute"]) for a in attributes if a["technical"] == "no"}
+    assert ("link_cais_fdid_customer", "customer_role") in own
+    assert ("link_cais_fdid_customer", "cais_fdid_hk") not in own, "hash keys are technical"
+    # A satellite hung on a link contributes its columns to that link.
+    assert any(a["structure"] == "satellite" and a["link"] == "link_option_event" for a in attributes)
+
+
 def test_a_link_names_the_hub_with_the_longest_matching_key():
     # multileg_order_hk must be read as hub_multileg_order, never as hub_order.
     rendered, _ = em.render()

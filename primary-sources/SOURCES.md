@@ -39,3 +39,28 @@ When FINRA publishes a new spec version:
 5. Run `guardrails/validate_event_taxonomy.py` and resolve any drift.
 6. Update the version reference in `README.md`, the wiki, and `dlt_ref_cat_taxonomy.py`.
 7. Record the change in `CHANGELOG.md` with the spec version, date, and a summary of added/removed/renamed codes.
+
+## Published code lists
+
+Three published code lists are extracted into CSVs here by `scripts/extract_code_lists.py`. The
+published files are not kept in the repository. `code_list_pins.json` pins each by URL and SHA-256,
+and records the row count and checksum of the CSV extracted from it.
+
+| File | Extracted from | Version | Contents |
+|------|----------------|---------|----------|
+| `iso20275_elf_codes.csv` | GLEIF, ISO 20275 Entity Legal Forms Code List | 1.6, published 2026-02-19 | 3,599 ELF codes with country code, subdivision code and status. Names are not extracted. |
+| `fpml_day_count_fraction.csv` | FpML coding scheme `day-count-fraction` | 2-3 | 13 codes. Descriptions are not extracted. |
+| `fix44_code_sets.csv` | FIX Trading Community, Orchestra file for FIX 4.4 (EP311), Apache-2.0 | FIX.4.4_EP311 | 28 codes of tags 21, 40 and 59 with their symbolic names |
+
+To repeat or check an extraction, download the file from the `source_url` in `code_list_pins.json`
+into a folder and run:
+
+```bash
+python3 scripts/extract_code_lists.py --sources <folder>
+```
+
+The script refuses a file whose SHA-256 differs from its pin. `--check`, which CI runs, verifies the
+committed CSVs against the checksums recorded at extraction and needs no download.
+
+These lists are used to give the ISO 20275 code list its values and to check the FIX and FpML
+values that the reference pipelines record; see `ontology/taxonomy/README.md`.

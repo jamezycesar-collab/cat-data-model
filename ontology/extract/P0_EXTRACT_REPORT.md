@@ -40,6 +40,12 @@ Concepts taken from hubs:
 Their hubs and satellites carry 83 business attributes (load metadata and hash keys
 excluded). The same files define 9 links; 8 of them reference at least one of these concepts.
 
+The links name a hub in 22 of their key columns, and the links and their satellites carry
+46 business attributes of their own.
+
+Link key columns that name a hub with no concept or entity in scope:
+- none
+
 Satellites whose first column matches no hub or link:
 - none
 
@@ -135,15 +141,14 @@ Catalog keys that name an attribute the entity does not have:
 
 ## 4. Relationships
 
-**171 distinct foreign keys** are stated. The DDL declares none as an enforced constraint.
-`docs/relationship_matrix.csv` has 161 rows.
+**170 distinct foreign keys** are stated. The DDL declares none as an enforced constraint.
+`docs/relationship_matrix.csv` has 160 rows.
 
 | Stated in | Foreign keys |
 |---|---:|
 | column_comment | 10 |
 | column_comment+constraint_comment+relationship_matrix | 17 |
 | column_comment+relationship_matrix | 143 |
-| relationship_matrix | 1 |
 
 Stated foreign keys that point at an entity or attribute that does not exist:
 - `venue_trading_session.holiday_schedule_id -> holiday. (column_comment; source yes, target no_such_entity)`

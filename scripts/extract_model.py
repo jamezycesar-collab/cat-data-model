@@ -17,6 +17,8 @@ source files, never typed in by hand:
   ontology/extract/hub_concept_attributes.csv   columns of those hubs and of
                                       the satellites attached to them
   ontology/extract/hub_concept_links.csv        the links that connect them
+  ontology/extract/hub_link_references.csv      which hub each key column of a link names
+  ontology/extract/hub_link_attributes.csv      columns of each link and of its satellites
   ontology/extract/summary.json       counts and reconciliation results
   ontology/extract/P0_EXTRACT_REPORT.md   the same, for reading
 
@@ -446,11 +448,31 @@ def extract():
                            "description": concept_hubs[hub]["comment"]})
     scope_rows.sort(key=lambda r: (r["kind"] != "transactional_entity", r["concept"]))
 
-    hub_link_rows = []
+    hub_link_rows, hub_link_reference_rows, hub_link_attribute_rows = [], [], []
     for n, t in sorted(product.items()):
         if not n.startswith("link_"):
             continue
         names = [c["name"] for c in t["columns"]]
+        for col in t["columns"][1:]:
+            matches = [h for h, key in hub_key.items() if col["name"] == key or col["name"].endswith("_" + key)]
+            if not matches:
+                continue
+            hub = max(matches, key=lambda h: len(hub_key[h]))
+            bare = hub[len("hub_"):]
+            kind = "hub_concept" if hub in concept_hubs else "transactional_entity" if bare in canonical else "none"
+            hub_link_reference_rows.append({
+                "link": n, "column": col["name"], "references_hub": hub, "target_kind": kind,
+                "target_concept": bare if kind != "none" else "", "source_file": t["file"], "line": col["line"],
+            })
+        for table_name in [n] + satellites.get(n, []):
+            for ordinal, col in enumerate(product[table_name]["columns"], 1):
+                hub_link_attribute_rows.append({
+                    "link": n, "source_table": table_name, "structure": "link" if table_name == n else "satellite",
+                    "ordinal": ordinal, "attribute": col["name"], "data_type": col["data_type"],
+                    "nullable": "yes" if col["nullable"] else "no",
+                    "technical": "yes" if col["name"] in _DV2_TECHNICAL or col["name"].endswith("_hk") else "no",
+                    "source_file": product[table_name]["file"], "line": col["line"], "comment": col["comment"],
+                })
         # Each hash-key column after the link's own names one hub: the hub with the longest key
         # that the column equals or ends with, so multileg_order_hk is not read as order_hk.
         referenced = set()
@@ -513,6 +535,11 @@ def extract():
             "hub_concept_attributes": sum(r["technical"] == "no" for r in hub_attribute_rows),
             "hub_concept_links": len(hub_link_rows),
             "links_referencing_a_hub_concept": sum(r["references_a_hub_concept"] == "yes" for r in hub_link_rows),
+            "link_references": len(hub_link_reference_rows),
+            "link_references_without_a_concept": sorted(
+                f"{r['link']}.{r['column']} -> {r['references_hub']}" for r in hub_link_reference_rows
+                if r["target_kind"] == "none"),
+            "link_attributes": sum(r["technical"] == "no" for r in hub_link_attribute_rows),
             "satellites_without_a_parent": sorted(satellites.get("", [])),
             "concept_names_that_are_also_entities": sorted(
                 {r["concept"] for r in scope_rows if r["kind"] == "hub_concept"} & set(canonical)),
@@ -592,7 +619,8 @@ def extract():
         "tables.csv": table_rows, "entities.csv": entity_rows, "attributes.csv": attribute_rows,
         "relationships.csv": relationship_rows, "enumerations.csv": enumeration_rows,
         "scope.csv": scope_rows, "hub_concept_attributes.csv": hub_attribute_rows,
-        "hub_concept_links.csv": hub_link_rows,
+        "hub_concept_links.csv": hub_link_rows, "hub_link_references.csv": hub_link_reference_rows,
+        "hub_link_attributes.csv": hub_link_attribute_rows,
     }, summary
 
 
@@ -649,6 +677,11 @@ def report(s):
         f"Their hubs and satellites carry {s['scope']['hub_concept_attributes']} business attributes (load metadata and hash keys",
         f"excluded). The same files define {s['scope']['hub_concept_links']} links; {s['scope']['links_referencing_a_hub_concept']} of them reference at least one of these concepts.",
         "",
+        f"The links name a hub in {s['scope']['link_references']} of their key columns, and the links and their satellites carry",
+        f"{s['scope']['link_attributes']} business attributes of their own.",
+        "",
+        "Link key columns that name a hub with no concept or entity in scope:",
+        bullets(s["scope"]["link_references_without_a_concept"]), "",
         "Satellites whose first column matches no hub or link:", bullets(s["scope"]["satellites_without_a_parent"]), "",
         "Hub concepts whose name is also a transactional entity:",
         bullets(s["scope"]["concept_names_that_are_also_entities"]), "",

@@ -72,6 +72,9 @@ jobs:
       - name: Fail if the P0 extract is stale
         run: python scripts/extract_model.py --check
 
+      - name: Extracted code lists match the checksums recorded at extraction
+        run: python scripts/extract_code_lists.py --check
+
       - name: P3 ontology self-tests
         run: python scripts/test_build_ontology.py
 

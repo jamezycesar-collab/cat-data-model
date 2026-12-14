@@ -7,6 +7,7 @@ The code lists of the model as SKOS concept schemes.
 | `reference_schemes.csv` | hand | for each reference entity, where its values come from |
 | `../ontology/cat-taxonomy.ttl` | `scripts/build_taxonomy.py` | the SKOS module: schemes, concepts and collections |
 | `schemes.csv` | `scripts/build_taxonomy.py` | one row per scheme: status, number of concepts, source |
+| `check_columns.csv` | `scripts/build_taxonomy.py` | one row per `CHECK`-constrained column: its scheme and the collection of values it allows |
 | `P2_TAXONOMY_REPORT.md` | `scripts/build_taxonomy.py` | the same, for reading |
 
 ```bash
@@ -22,13 +23,29 @@ pinned in this repository. Reference data is extracted, not authored.
 
 | Status | Meaning | Which lists |
 |---|---|---|
-| `primary_source` | every value is a concept, read from a pinned CSV under `primary-sources/` | CAT event types; the CAIS enumerated fields |
+| `primary_source` | every value is a concept, read from a pinned CSV under `primary-sources/` | CAT event types; the CAIS enumerated fields; ISO 20275 entity legal forms |
+| `pipeline_seed` | every row the reference pipeline loads is a concept, read from the pipeline's code | instrument type and party role (the firm's own lists); order type, time in force, handling instruction and day count (the firm's codes for outside standards) |
 | `check_constraint` | every value is a concept, read from a `CHECK (column IN (...))` the DDL declares | columns the guardrail validator does not map to a primary source |
 | `vendored_ontology` | no concept is written; the scheme names the vendored ontology that already holds the values as individuals | country, currency, MIC |
-| `not_pinned` | no concept is written; the scheme is declared and empty | every other reference entity |
+| `not_pinned` | no concept is written; the scheme is declared and empty | CFI category, credit rating scale, regulator, settlement venue, tax jurisdiction |
 
 To move a list out of `not_pinned`, commit its source under `primary-sources/` with a checksum, then
 change its row in `reference_schemes.csv`.
+
+## Pipeline rows and outside standards
+
+For the firm's own taxonomies the pipeline's rows are the source: there is no outside authority.
+For order type, time in force, handling instruction and day count, each row pairs the firm's code
+with a value of an outside standard (a FIX tag value, an FpML code). The concept is the firm's code,
+because that is what the reference table holds. The standard value is written on the concept as
+`cat:standardValue` and checked against the pinned copy of the standard
+(`primary-sources/fix44_code_sets.csv`, `primary-sources/fpml_day_count_fraction.csv`). A value that
+is in the standard is marked `[VERIFIED]`; one that is not is said to be not in it. The report lists
+them: 8 of the 25 order-type values and 5 of the 15 day-count codes are not in the pinned standards.
+
+The published files themselves are not in the repository. `primary-sources/code_list_pins.json`
+pins each by URL and SHA-256, and `scripts/extract_code_lists.py` repeats the extraction from a
+downloaded copy and refuses a file whose checksum differs.
 
 ## Names
 
@@ -56,22 +73,20 @@ SKOS, which is vendored; the full SKOS schema is outside the OWL 2 DL profile. C
 MIC are linked by an annotation (`cat:valuesHeldIn`) to the vendored ontology that holds them, not by
 `owl:imports`, so their tens of thousands of facts are not loaded when the ontology is reasoned over.
 
-## P2 gate: for review before P3
+## P2 gate
 
-Written by hand on 2026-12-14 from the report generated that day.
+Written by hand on 2026-12-14. The items raised at the gate, and how each stands.
 
-1. **Twelve schemes are empty.** Each needs a pinned source before its values can be modelled:
-   the FIX enumerations for tags 21, 40 and 59; ISO 10962 (CFI); ISO 20275 (entity legal forms);
-   the ISDA day-count conventions; and owner-approved lists for rating scales, regulators, settlement
-   venues, tax jurisdictions, instrument types and party roles. Until then P3 can type a column as
-   "a value from scheme X" but cannot check the value.
-2. **The vendored country, currency and MIC lists are snapshots.** They hold 249 country codes, 163
-   currency identifiers and 2,883 market identifiers as published in LCC (2021) and FIBO 2026Q3. The
-   pipelines load the current ISO lists at run time, so a table row may carry a code the vendored
-   file does not have.
-3. **CAIS enumerations have no reference entity.** The eleven CAIS schemes exist, but the DDL has no
-   table for them, so nothing in the model is yet declared to hold a CAIS value except through the
-   columns with `CHECK` lists.
-4. **A correction to P0.** P0 counted 33 columns with `CHECK` lists. One, `risk_framework`, was a
-   constraint described in a column comment, not declared. The extractor now ignores such text: there
-   are 32, and none is on a transactional entity.
+1. **Empty schemes. Closed as far as sources exist.** Seven of the twelve now have values. Five
+   remain empty and are recorded as such: CFI category (ISO 10962 is a priced standard with no free
+   code list), and credit rating scale, regulator, settlement venue and tax jurisdiction, whose
+   pipelines read files that are in no repository. Each fills when an owner commits its list.
+2. **The vendored country, currency and MIC lists are snapshots. Closed by decision.** They are the
+   lists as published in LCC and FIBO 2026Q3. The pipelines load current ISO lists at run time, so a
+   row may carry a code the snapshot lacks. P4 therefore reports such a code as a warning and does
+   not reject it; refreshing the vendored files is described in `ontology/imports/README.md`.
+3. **CAIS enumerations have no reference table. Closed in the ontology.** The CAIS values reach the
+   model through `CHECK` constraints on the hub, satellite and link columns that hold them, and those
+   properties now name their scheme and the values they allow. Adding a reference table is a change
+   to the data model itself and stays in the repository's list of known open issues.
+4. **Correction to P0. Closed.** The extractor no longer reads a constraint described in a comment.

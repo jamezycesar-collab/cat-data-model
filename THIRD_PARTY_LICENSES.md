@@ -132,7 +132,10 @@ ISO seed data is fetched from the ISO or authorized-distributor publication endp
 ### 2.6 ISO 20275 Entity Legal Form (ELF) Code List
 
 - **Copyright holder**: International Organization for Standardization
+- **Publisher of the code list**: Global Legal Entity Identifier Foundation (GLEIF), on behalf of the ISO 20275 Maintenance Agency
+- **Source**: https://www.gleif.org/en/about-lei/code-lists/iso-20275-entity-legal-forms-code-list (version 1.6, published 2026-02-19)
 - **Target table**: `ref_entity_legal_form`
+- **In this repository**: `primary-sources/iso20275_elf_codes.csv` holds the 3,599 codes with their country code, subdivision code and status, extracted as a factual identifier set. Legal form names are not extracted and the published file is not redistributed; it is pinned by URL and SHA-256 in `primary-sources/code_list_pins.json`. GLEIF's page states no licence for the code list.
 
 ---
 
@@ -282,15 +285,15 @@ FIBO and the three OMG libraries (6.1 to 6.4) are licensed under the MIT License
 |--------|--------------------------------------|----------------------|
 | FINRA CAT | No | Fair-use, taxonomy as factual identifier set |
 | SEC Rule 613 | N/A | Public law |
-| ISDA | No | Factual identifier set (day-count codes) |
-| FIX | No | Factual identifier set (tags + enums) |
+| ISDA | No | Factual identifier set (day-count codes). `primary-sources/fpml_day_count_fraction.csv` holds the 13 codes of the FpML day-count-fraction scheme; descriptions are not extracted |
+| FIX | No | Factual identifier set (tags + enums). `primary-sources/fix44_code_sets.csv` is extracted from the FIX Trading Community's Orchestra file for FIX 4.4, licensed under Apache-2.0 |
 | FpML | No | Conceptual reference only |
 | ISO 3166 | No | Runtime fetch |
 | ISO 4217 | No | Runtime fetch |
 | ISO 10383 | No | Runtime fetch |
 | ISO 10962 | No | Runtime reference |
 | ISO 17442 | No | Format validation only |
-| ISO 20275 | No | Runtime fetch |
+| ISO 20275 | No | Runtime fetch; codes extracted as a factual identifier set, published file pinned by checksum |
 | BCBS / MiFID / Dodd-Frank | N/A | Public law / regulation |
 | GMRA / GMSLA | No | Conceptual reference only |
 | Apache Spark | No | Apache 2.0 compatible |

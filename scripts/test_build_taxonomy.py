@@ -92,6 +92,60 @@ def test_cais_schemes_match_the_pinned_enumerations():
     assert str(node) == bt.CODE + "cais_accountType/DVP%2FRVP", node
 
 
+def test_entity_legal_forms_are_the_pinned_codes():
+    codes = [r["elf_code"] for r in _rows("primary-sources/iso20275_elf_codes.csv")]
+    concepts = _concepts_of("entity_legal_form")
+    assert sorted(concepts) == sorted(codes) and len(codes) == len(set(codes)) > 3000
+    assert all(len(c) == 4 for c in codes), "an ELF code is four characters"
+
+
+def test_extracted_code_lists_match_their_pins():
+    import hashlib
+    import extract_code_lists as ecl
+    pins = {k: v for k, v in ecl.load_pins().items() if isinstance(v, dict)}
+    assert set(pins) == set(ecl.EXTRACTORS)
+    for key, pin in pins.items():
+        data = (REPO / pin["csv"]).read_bytes()
+        assert hashlib.sha256(data).hexdigest() == pin["extract"]["sha256"], f"{pin['csv']} was edited after extraction"
+        assert len(data.decode("utf-8").splitlines()) - 1 == pin["extract"]["rows"], pin["csv"]
+        assert len(pin["source_sha256"]) == 64 and pin["source_url"].startswith("https://"), key
+    # The extractors keep identifiers only where the publisher's terms are not established.
+    assert ecl.extract_fpml(b"<CodeList><Row><Value><SimpleValue>ACT/360</SimpleValue></Value>"
+                            b"<Value><SimpleValue>prose</SimpleValue></Value></Row></CodeList>") == "code\nACT/360\n"
+
+
+def test_pipeline_seed_schemes_hold_the_rows_the_pipeline_loads():
+    g = _graph()
+    config = [r for r in _rows(bt.CONFIG) if r["values"] == "pipeline_seed"]
+    assert {r["entity"] for r in config} == {"ref_day_count", "ref_handling_instruction", "ref_order_type",
+                                             "ref_time_in_force", "ref_instrument_type", "ref_party_role"}
+    for row in config:
+        rel, variable = row["source"].split(":")
+        rows, _ = bt.seed_rows(rel, variable)
+        concepts = _concepts_of(row["entity"][len("ref_"):])
+        assert sorted(concepts) == sorted(r[0] for r in rows), row["entity"]
+        for r in rows:
+            assert str(next(g.objects(concepts[r[0]], _skos("prefLabel")))) == r[1], r[0]
+
+
+def test_standard_values_are_checked_against_the_pinned_standard():
+    from rdflib import URIRef
+    g = _graph()
+    fix40 = {r["value"]: r["name"] for r in _rows(bt.FIX_CODES) if r["tag"] == "40"}
+    standard_value, note = URIRef(bt.BASE + "standardValue"), _skos("editorialNote")
+    concepts = _concepts_of("order_type")
+    market, algo = concepts["MARKET"], concepts["ALGO"]
+    assert str(next(g.objects(market, standard_value))) == "1" and fix40["1"] == "Market"
+    assert str(next(g.objects(market, note))).startswith("[VERIFIED]") and "(Market)" in str(next(g.objects(market, note)))
+    # A value the pipeline labels as FIX but that the pinned code set does not have is said so, not hidden.
+    value = str(next(g.objects(algo, standard_value)))
+    assert value not in fix40
+    assert "not in the pinned FIX 4.4 code set" in str(next(g.objects(algo, note)))
+    assert "[VERIFIED]" not in str(next(g.objects(algo, note)))
+    # Internal taxonomies have no outside standard and carry no standard value.
+    assert list(g.objects(_concepts_of("party_role")["CUSTOMER"], standard_value)) == []
+
+
 def test_every_concept_has_one_notation_label_and_scheme():
     from rdflib import RDF
     g = _graph()

@@ -1,0 +1,53 @@
+{
+  "comment": "Published code lists that scripts/extract_code_lists.py extracts into CSVs in this directory. The published files are not redistributed here; each is pinned by URL and SHA-256 so the extraction can be repeated and checked. The 'extract' block of each entry is written by the script.",
+  "iso20275_elf": {
+    "title": "ISO 20275 Entity Legal Forms (ELF) Code List",
+    "publisher": "Global Legal Entity Identifier Foundation (GLEIF), for the ISO 20275 Maintenance Agency",
+    "version": "1.6",
+    "published": "2026-02-19",
+    "source_page": "https://www.gleif.org/en/about-lei/code-lists/iso-20275-entity-legal-forms-code-list",
+    "source_url": "https://www.gleif.org/lei-data/code-lists/iso-20275-entity-legal-forms-code-list/2026-02-19-elf-code-list-v1.6.csv",
+    "source_filename": "2026-02-19-elf-code-list-v1.6.csv",
+    "source_sha256": "c55edc421e49ce362457f772d6bfa41f5fc63ecaadea74db5735722625506ef4",
+    "retrieved": "2026-12-14",
+    "extracted_columns": "ELF code, country code, country subdivision code, status. Legal form names are not extracted.",
+    "csv": "primary-sources/iso20275_elf_codes.csv",
+    "extract": {
+      "rows": 3599,
+      "sha256": "0149a0a8d09476df66191286717f2a27a352ff35f32e2b5238f5fcad6ebcc70a"
+    }
+  },
+  "fpml_day_count_fraction": {
+    "title": "FpML coding scheme: day count fraction",
+    "publisher": "FpML (International Swaps and Derivatives Association)",
+    "version": "2-3",
+    "source_page": "https://www.fpml.org/spec/coding-scheme/",
+    "source_url": "https://www.fpml.org/coding-scheme/day-count-fraction",
+    "source_filename": "day-count-fraction-2-3.xml",
+    "source_sha256": "628a73eae0c55528fd01ce9022f99a69840d21f466b4b20a48cd0ec1150a73e7",
+    "retrieved": "2026-12-14",
+    "extracted_columns": "Code only. The descriptions are not extracted.",
+    "csv": "primary-sources/fpml_day_count_fraction.csv",
+    "extract": {
+      "rows": 13,
+      "sha256": "730f3e1f268d9dbdd5410523f0e78aa8587a837f6c0fa9cc466901a060504775"
+    }
+  },
+  "fix44_code_sets": {
+    "title": "FIX 4.4 code sets for HandlInst (21), OrdType (40) and TimeInForce (59)",
+    "publisher": "FIX Trading Community (FIX Protocol Ltd.), Orchestra repository file for FIX.4.4, EP311",
+    "version": "FIX.4.4_EP311",
+    "licence": "Apache-2.0",
+    "source_page": "https://github.com/FIXTradingCommunity/orchestrations",
+    "source_url": "https://raw.githubusercontent.com/FIXTradingCommunity/orchestrations/ed111f1bd84b/FIX%20Standard/OrchestraFIX44.xml",
+    "source_filename": "OrchestraFIX44.xml",
+    "source_sha256": "a36262895e90bbcad2948e0c98072173a571a253ba63107a89617441c67a9f86",
+    "retrieved": "2026-12-14",
+    "extracted_columns": "Tag, field name, value and symbolic name of each code, for tags 21, 40 and 59.",
+    "csv": "primary-sources/fix44_code_sets.csv",
+    "extract": {
+      "rows": 28,
+      "sha256": "f1325e59c44715fa075c1c2708d3c6f4bab67f78f92d9002749ca5dc7294a51a"
+    }
+  }
+}

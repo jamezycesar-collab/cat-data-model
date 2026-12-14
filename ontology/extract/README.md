@@ -20,6 +20,8 @@ python3 scripts/test_extract_model.py     # parser and consistency tests
 | `scope.csv` | concept the ontology models | `entities.csv`, plus the hubs in `ddl/cais/`, `ddl/multileg/` and `ddl/option/` that have no transactional entity |
 | `hub_concept_attributes.csv` | column of such a hub or of a satellite attached to it | the `*_silver_delta.sql` files in those folders |
 | `hub_concept_links.csv` | link in those files | the same files; hubs are matched by hash-key column |
+| `hub_link_references.csv` | key column of a link that names a hub | the same files; says which concept or entity the hub stands for |
+| `hub_link_attributes.csv` | column of a link or of a satellite attached to it | the same files |
 | `summary.json` | n/a | counts and reconciliation results, including the two primary-source CSVs |
 | `P0_EXTRACT_REPORT.md` | n/a | `summary.json`, laid out for reading |
 

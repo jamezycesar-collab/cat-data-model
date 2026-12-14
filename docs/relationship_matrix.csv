@@ -6,7 +6,6 @@ party_role,party_id,party,party_id,N:1,party,Roles a party can take
 party_address,party_id,party,party_id,N:1,party,Address linkage
 party_contact,party_id,party,party_id,N:1,party,Contact linkage
 desk,parent_desk_id,desk,desk_id,N:1,party,Self-referential desk hierarchy
-desk,legal_entity_id,legal_entity,party_id,N:1,party,Desk belongs to entity
 party,ultimate_parent_party_id,party,party_id,N:1,party,NEW - FK to party.party_id identifying ultimate parent in ownership hierarchy (self-reference); NULL for standalone UBO; resolved by beneficial_ownership recursive CTE
 party_role,desk_id,desk,desk_id,N:1,party,NEW - FK to desk.desk_id; links role to trading desk / business unit for MAR/STOR and info-barrier resolution
 party_relationship,child_party_role_id,party_role,party_role_id,N:1,party,"FK to party_role.party_role_id - child/subordinate side (e.g., subsidiary, controlled party)"

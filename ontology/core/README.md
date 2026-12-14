@@ -8,7 +8,9 @@ business column.
 | `../ontology/cat-core.ttl` | `scripts/build_ontology.py` | the OWL module |
 | `classes.csv` | `scripts/build_ontology.py` | one row per class: parents, close match, code list, source |
 | `properties.csv` | `scripts/build_ontology.py` | one row per property: kind, domain, range, SQL type, source |
-| `code_column_candidates.csv` | `scripts/build_ontology.py` | columns that look coded but state no reference table |
+| `code_columns.csv` | `scripts/build_ontology.py` | every property tied to a code list, and the evidence for it |
+| `code_column_links.csv` | hand | columns tied to a code list on the strength of a DDL comment, each with the words quoted |
+| `name_overrides.csv` | hand | class names an owner has chosen in place of the mechanical ones (empty today) |
 | `P3_ONTOLOGY_REPORT.md` | `scripts/build_ontology.py` | counts and what was left out |
 
 ```bash
@@ -19,13 +21,18 @@ python3 scripts/test_build_ontology.py
 ```
 
 Nothing here is edited by hand. To change the ontology, change what it is built from: the DDL (then
-re-run `extract_model.py`), `ontology/alignment/concept_alignment.csv`, or
-`ontology/taxonomy/reference_schemes.csv`.
+re-run `extract_model.py`), `ontology/alignment/concept_alignment.csv`,
+`ontology/taxonomy/reference_schemes.csv`, or the two hand-written tables in this folder.
 
 ## The rules
 
-- **Classes.** One per concept in `ontology/extract/scope.csv`. The name is the DDL name in PascalCase.
-  Nothing is renamed, so `equity_attributes` is `EquityAttributes`.
+- **Classes.** One per concept in `ontology/extract/scope.csv` (90), and one per Data Vault link
+  between the hub concepts (9). The name is the DDL name in PascalCase, so `equity_attributes` is
+  `EquityAttributes`. A row in `name_overrides.csv` replaces a name; it needs a reason.
+- **Links are relationship classes.** A Data Vault link connects hubs and usually carries columns of
+  its own, such as a customer's role and its dates. Each link is a class: its key columns that name a
+  hub become object properties to that concept, and its own columns become datatype properties.
+  `LinkOptionChildOrder` keeps the parent and the child order apart as two properties.
 - **Parents.** A P1 subclass match becomes `rdfs:subClassOf`. A close match is recorded with the
   annotation `cat:closeMatchClass` and creates no parent. A foreign key that is an entity's whole
   primary key (a subtype table) becomes `rdfs:subClassOf` between two CAT classes.
@@ -43,25 +50,33 @@ re-run `extract_model.py`), `ontology/alignment/concept_alignment.csv`, or
   so on) have a shared parent property. A column is attached only if its DDL comment is word for word
   the common one, so an `effective_date` that means "date the agreement becomes effective" is not
   treated as the row-validity date.
-- **Code lists.** A foreign key to a reference entity carries `cat:codeList`, naming that entity's P2
-  concept scheme. So does each reference entity's class.
+- **Code lists.** A property carries `cat:codeList`, naming the P2 concept scheme its values come
+  from, only with recorded evidence. Two kinds are `[VERIFIED]`: a stated foreign key to a reference
+  entity, and a `CHECK` constraint on the column (which also gets `cat:allowedValues`, the collection
+  of values that column allows). Two are read from comments and reviewed by hand in
+  `code_column_links.csv`: the column's own comment names the standard ("ISO 4217"), or the reference
+  table's comment names the column. For these the generator checks that the quoted words are in the
+  DDL comment, and the link itself is labelled `[INFERRED]`. A column whose comment mentions a
+  standard cannot be skipped: the build fails until the table has a decision for it.
 
 `NOT NULL`, keys and allowed values are not in this module. They are SHACL, in P4.
 
-## P3 gate: for review before P4
+## P3 gate
 
-Written by hand on 2026-12-14 from the report generated that day.
+Written by hand on 2026-12-14. All five items raised at the gate are settled.
 
-1. **The nine Data Vault links are not modelled.** They connect the seven hub concepts to each other
-   and to the core hubs (for example a CAIS FDID to its customers). Seven of the nine carry columns of
-   their own, such as a customer's role and its start and end dates, which a plain relationship
-   cannot hold. Until this is decided, the hub concepts have attributes but no relationships.
-2. **62 columns look coded but name no reference table.** Their comments mention ISO 3166, ISO 4217
-   and similar, but the DDL states no foreign key, so they are plain values. An owner needs to
-   confirm each before it can be tied to a code list; the fix belongs in the DDL comment.
-3. **One relationship is stated only in the relationship matrix.** `desk.legal_entity_id` to
-   `legal_entity.party_id` has no "FK to" comment in the DDL, so it is a plain value here.
-4. **Names are mechanical.** `EquityAttributes` and `CorporateActionLinkage` are faithful to the DDL
-   and read oddly as class names. Renaming is an owner's decision, made in the DDL or by an explicit
-   override table, not by the generator.
-5. **211 properties have no OWL range** (207 DATE, 4 ARRAY). P4 must type them.
+1. **The nine Data Vault links. Closed.** Each is now a relationship class with object properties to
+   the concepts it connects and datatype properties for its own columns. `link_cais_submission`
+   names no hub, so it has a class and attributes but no relationships.
+2. **Columns that look coded. Closed.** 44 columns are tied to a code list on the strength of a DDL
+   comment, each with the words quoted, and three are recorded as deliberately not tied (they hold
+   several codes in one value). With the 8 stated foreign keys and 12 `CHECK`-constrained columns,
+   64 properties name a code list. Ten statements in reference-table comments name a column that
+   does not exist; the report lists them.
+3. **`desk.legal_entity_id`. Closed.** The DDL comment states the foreign key, to `party.party_id`,
+   and the property existed all along. The relationship matrix had a second row for the same column
+   pointing at `legal_entity`; that row is removed, so no relationship is stated only in the matrix.
+4. **Names. Closed by decision.** Names stay mechanical. `name_overrides.csv` lets an owner rename a
+   class without touching the generator; it is empty.
+5. **Properties with no OWL range. Carried into P4 by design.** 211 DATE and ARRAY columns are typed
+   in SHACL, because `xsd:date` is outside OWL 2 DL.

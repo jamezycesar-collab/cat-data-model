@@ -167,6 +167,14 @@ does not imply endorsement.
     file. Licensed under the MIT License. The modules imported by FIBO 2026Q3
     are redistributed unmodified under ontology/imports/external/.
 
+  FIX 4.4 code sets for tags 21, 40 and 59 (values and symbolic names)
+    Extracted to primary-sources/fix44_code_sets.csv from the FIX Trading
+    Community's Orchestra repository file for FIX 4.4 (EP311),
+    https://github.com/FIXTradingCommunity/orchestrations.
+    Copyright (c) FIX Protocol Ltd. All Rights Reserved. Licensed under the
+    Apache License, Version 2.0. Only the 28 codes of those three tags are
+    extracted; the file itself is not redistributed.
+
   SKOS Simple Knowledge Organization System, RDF Schema - OWL 1 DL Sub-set
     Copyright (c) 2009 W3C (MIT, ERCIM, Keio), All Rights Reserved. W3C
     liability, trademark and document use rules apply.
