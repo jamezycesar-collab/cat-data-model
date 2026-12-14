@@ -1,0 +1,10 @@
+link,references_hubs,references_a_hub_concept,satellites,descriptive_columns,source_file,line,description
+link_cais_fdid_customer,hub_cais_customer hub_cais_fdid,yes,,customer_role role_start_date role_end_date role_end_reason has_discretion,ddl/cais/01_cais_silver_delta.sql,66,DV2 Link: FDID to Customer with role. SCD2 windows tracked via role_start_date / role_end_date.
+link_cais_fdid_large_trader,hub_cais_fdid hub_cais_large_trader,yes,,ltid_effective_date ltid_end_date ltid_end_reason,ddl/cais/01_cais_silver_delta.sql,89,DV2 Link: FDID to LTID/ULTID with effective dates.
+link_cais_submission,,no,,submission_filename cat_submitter_id cat_reporter_crd file_generation_date file_number submission_action file_type paired_filename,ddl/cais/01_cais_silver_delta.sql,109,DV2 Link: CAIS file submission registry. Each submission produces or updates FDID/Customer state.
+link_multileg_child_order,hub_multileg_order,yes,,,ddl/multileg/01_multileg_silver_delta.sql,130,DV2 Link: Parent / child relationship for multi-leg child orders (MLCO family).
+link_multileg_event,hub_multileg_order hub_party hub_venue,yes,sat_multileg_event_state,event_code event_timestamp,ddl/multileg/01_multileg_silver_delta.sql,81,DV2 Link: First-class event for every Section 5.2 (Multi-Leg) CAT event.
+link_multileg_order_leg,hub_instrument hub_multileg_leg hub_multileg_order,yes,,leg_side leg_open_close_indicator leg_ratio,ddl/multileg/01_multileg_silver_delta.sql,58,DV2 Link: Connects a multi-leg order to its legs and their underlying instruments.
+link_multileg_quote,hub_multileg_order hub_venue,yes,,quote_id quote_event_code,ddl/multileg/01_multileg_silver_delta.sql,110,DV2 Link: Multi-leg quote events.
+link_option_child_order,hub_option_order,yes,,,ddl/option/01_option_silver_delta.sql,79,"DV2 Link: Parent/child for option Child Order family (MOCO, MOCOM, MOCOC)."
+link_option_event,hub_option_instrument hub_option_order hub_party hub_venue,yes,sat_option_event_state,event_code event_timestamp,ddl/option/01_option_silver_delta.sql,45,DV2 Link: First-class event for every Section 5.1 simple-option CAT event.

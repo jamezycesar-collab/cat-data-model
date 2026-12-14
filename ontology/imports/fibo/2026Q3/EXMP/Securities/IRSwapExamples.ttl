@@ -1,0 +1,415 @@
+# baseURI: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/EXMP/Securities/IRSwapExamples/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/DER/DerivativesContracts/Swaps/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/DER/RateDerivatives/IRSwaps/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/DebtAndEquities/Debt/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FinancialInstruments/FinancialInstruments/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FunctionalEntities/BusinessCentersIndividuals/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/ProductsAndServices/FinancialProductsAndServices/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Accounting/CurrencyAmount/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Accounting/ISO4217-CurrencyCodes/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Agreements/Contracts/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Arrangements/Documents/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/DatesAndTimes/BusinessDates/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/OwnershipAndControl/Ownership/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/ProductsAndServices/ProductsAndServices/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Relations/Relations/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Utilities/AnnotationVocabulary/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/IND/InterestRates/CommonInterestRates/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/IND/InterestRates/InterestRates/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/SEC/Debt/DebtInstruments/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/SEC/Securities/SecuritiesIdentification/
+# imports: https://www.omg.org/spec/Commons/AnnotationVocabulary/
+# imports: https://www.omg.org/spec/Commons/Collections/
+# imports: https://www.omg.org/spec/Commons/ContextualDesignators/
+# imports: https://www.omg.org/spec/Commons/DatesAndTimes/
+# imports: https://www.omg.org/spec/Commons/Designators/
+# imports: https://www.omg.org/spec/Commons/Documents/
+# imports: https://www.omg.org/spec/Commons/Identifiers/
+# imports: https://www.omg.org/spec/Commons/Locations/
+
+@base <https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/EXMP/Securities/IRSwapExamples/> .
+@prefix cmns-av: <https://www.omg.org/spec/Commons/AnnotationVocabulary/> .
+@prefix cmns-col: <https://www.omg.org/spec/Commons/Collections/> .
+@prefix cmns-cxtdsg: <https://www.omg.org/spec/Commons/ContextualDesignators/> .
+@prefix cmns-doc: <https://www.omg.org/spec/Commons/Documents/> .
+@prefix cmns-dsg: <https://www.omg.org/spec/Commons/Designators/> .
+@prefix cmns-dt: <https://www.omg.org/spec/Commons/DatesAndTimes/> .
+@prefix cmns-id: <https://www.omg.org/spec/Commons/Identifiers/> .
+@prefix cmns-loc: <https://www.omg.org/spec/Commons/Locations/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix fibo-der-drc-swp: <https://spec.edmcouncil.org/fibo/ontology/DER/DerivativesContracts/Swaps/> .
+@prefix fibo-der-rtd-irswp: <https://spec.edmcouncil.org/fibo/ontology/DER/RateDerivatives/IRSwaps/> .
+@prefix fibo-exmp-sec-irsex: <https://spec.edmcouncil.org/fibo/ontology/EXMP/Securities/IRSwapExamples/> .
+@prefix fibo-fbc-dae-dbt: <https://spec.edmcouncil.org/fibo/ontology/FBC/DebtAndEquities/Debt/> .
+@prefix fibo-fbc-fct-bci: <https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/BusinessCentersIndividuals/> .
+@prefix fibo-fbc-fi-fi: <https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/> .
+@prefix fibo-fbc-pas-fpas: <https://spec.edmcouncil.org/fibo/ontology/FBC/ProductsAndServices/FinancialProductsAndServices/> .
+@prefix fibo-fnd-acc-4217: <https://spec.edmcouncil.org/fibo/ontology/FND/Accounting/ISO4217-CurrencyCodes/> .
+@prefix fibo-fnd-acc-cur: <https://spec.edmcouncil.org/fibo/ontology/FND/Accounting/CurrencyAmount/> .
+@prefix fibo-fnd-agr-ctr: <https://spec.edmcouncil.org/fibo/ontology/FND/Agreements/Contracts/> .
+@prefix fibo-fnd-arr-doc: <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Documents/> .
+@prefix fibo-fnd-dt-bd: <https://spec.edmcouncil.org/fibo/ontology/FND/DatesAndTimes/BusinessDates/> .
+@prefix fibo-fnd-oac-own: <https://spec.edmcouncil.org/fibo/ontology/FND/OwnershipAndControl/Ownership/> .
+@prefix fibo-fnd-pas-pas: <https://spec.edmcouncil.org/fibo/ontology/FND/ProductsAndServices/ProductsAndServices/> .
+@prefix fibo-fnd-rel-rel: <https://spec.edmcouncil.org/fibo/ontology/FND/Relations/Relations/> .
+@prefix fibo-fnd-utl-av: <https://spec.edmcouncil.org/fibo/ontology/FND/Utilities/AnnotationVocabulary/> .
+@prefix fibo-ind-ir-ir: <https://spec.edmcouncil.org/fibo/ontology/IND/InterestRates/InterestRates/> .
+@prefix fibo-sec-dbt-dbti: <https://spec.edmcouncil.org/fibo/ontology/SEC/Debt/DebtInstruments/> .
+@prefix fibo-sec-sec-id: <https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesIdentification/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://spec.edmcouncil.org/fibo/ontology/EXMP/Securities/IRSwapExamples/>
+	a owl:Ontology ;
+	rdfs:label "Interest Rate Swap Example Individuals Ontology" ;
+	dcterms:abstract "This ontology provides examples of how to represent individuals for interest rate swaps and swap legs based on the Mizuho mocked-up sample data provided in the FIBO wiki." ;
+	dcterms:license """Copyright (c) 2018-2026 EDM Association dba EDM Council, Inc.
+Copyright (c) 2018-2025 Object Management Group, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the 'Software'), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+		
+		See https://opensource.org/licenses/MIT.""" ;
+	owl:imports
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/DER/DerivativesContracts/Swaps/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/DER/RateDerivatives/IRSwaps/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/DebtAndEquities/Debt/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FinancialInstruments/FinancialInstruments/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FunctionalEntities/BusinessCentersIndividuals/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/ProductsAndServices/FinancialProductsAndServices/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Accounting/CurrencyAmount/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Accounting/ISO4217-CurrencyCodes/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Agreements/Contracts/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Arrangements/Documents/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/DatesAndTimes/BusinessDates/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/OwnershipAndControl/Ownership/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/ProductsAndServices/ProductsAndServices/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Relations/Relations/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Utilities/AnnotationVocabulary/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/IND/InterestRates/CommonInterestRates/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/IND/InterestRates/InterestRates/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/SEC/Debt/DebtInstruments/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/SEC/Securities/SecuritiesIdentification/> ,
+		<https://www.omg.org/spec/Commons/AnnotationVocabulary/> ,
+		<https://www.omg.org/spec/Commons/Collections/> ,
+		<https://www.omg.org/spec/Commons/ContextualDesignators/> ,
+		<https://www.omg.org/spec/Commons/DatesAndTimes/> ,
+		<https://www.omg.org/spec/Commons/Designators/> ,
+		<https://www.omg.org/spec/Commons/Documents/> ,
+		<https://www.omg.org/spec/Commons/Identifiers/> ,
+		<https://www.omg.org/spec/Commons/Locations/>
+		;
+	owl:versionIRI <https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/EXMP/Securities/IRSwapExamples/> ;
+	skos:changeNote
+		"The https://spec.edmcouncil.org/fibo/ontology/DER/Securities/IRSwapExamples.rdf version of the ontology was modified to move examples from their original locations to the EXMP module (FND-407), reflect the move of the definition of portfolio to FND ownership (SEC-219), and use Commons 1.3 properties rather than deprectated properties from FND (FND-412)." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/DER/Securities/IRSwapExamples.rdf version of the ontology was modified to replace additional content that is now available in the OMG Commons Ontology Library (Commons) v1.2 (FND-389)." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/DER/Securities/IRSwapExamples.rdf version of the ontology was modified to replace concepts from several FIBO FND ontologies with their counterparts added to the Commons Ontology Library (Commons) v1.1." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/DER/Securities/IRSwapExamples.rdf version of the ontology was modified to use the Commons Ontology Library (Commons) Annotation Vocabulary rather than the OMG's Specification Metadata vocabulary." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/DER/Securities/IRSwapExamples.rdf version of this ontology was modified to correct properties that were modified in the main ontology but not in the examples." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/DER/Securities/IRSwapExamples.rdf version of this ontology was modified to move the property 'exchanges' to FND given that it could be applied more generally than with respect to swaps only." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/DER/Securities/IRSwapExamples.rdf version of this ontology was modified to use the Commons Ontology Library (Commons) rather than the OMG's Languages, Countries and Codes (LCC) and to eliminate redundancies in FIBO as appropriate." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/DER/Securities/IRSwapExamples.rdf version of this ontology was revised to replace uses of hasTag in Relations with hasTag from LCC, as the more complex union of datatypes in the Relations concept is not needed here."
+		;
+	fibo-fnd-utl-av:hasMaturityLevel fibo-fnd-utl-av:Release ;
+	cmns-av:copyright
+		"Copyright (c) 2018-2025 Object Management Group, Inc." ,
+		"Copyright (c) 2018-2026 EDM Association dba EDM Council, Inc."
+		;
+	.
+
+fibo-exmp-sec-irsex:Contract-IY7VKEUR45886
+	a
+		owl:NamedIndividual ,
+		fibo-der-rtd-irswp:FixedFloatSingleCurrencyInterestRateSwap
+		;
+	rdfs:label "contract IY7VKEUR45886" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/Securities/IRSwapExamples/> ;
+	skos:definition "contract IY7VKEUR45886 that is a fixed/float, single currency interest rate swap" ;
+	fibo-fnd-agr-ctr:hasContractParty
+		fibo-exmp-sec-irsex:SwapContractParty-A ,
+		fibo-exmp-sec-irsex:SwapContractParty-ZZZWWK96TRQY0F2IY7VK
+		;
+	fibo-fnd-rel-rel:exchanges
+		fibo-exmp-sec-irsex:ContractLeg1-IY7VKEUR45886 ,
+		fibo-exmp-sec-irsex:ContractLeg2-IY7VKEUR45886
+		;
+	cmns-col:isIncludedIn fibo-exmp-sec-irsex:PortfolioAlpha ;
+	cmns-id:isIdentifiedBy
+		fibo-exmp-sec-irsex:ISIN-ZZ216659451 ,
+		fibo-exmp-sec-irsex:IY7VKEUR45886
+		;
+	.
+
+fibo-exmp-sec-irsex:ContractLeg1-IY7VKEUR45886
+	a
+		owl:NamedIndividual ,
+		fibo-der-rtd-irswp:FixedInterestRateLeg
+		;
+	rdfs:label "contract leg 1 IY7VKEUR45886" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/Securities/IRSwapExamples/> ;
+	skos:definition "contract IY7VKEUR45886 swap leg 1 that is a fixed interest rate leg" ;
+	fibo-fbc-dae-dbt:hasInterestRate fibo-exmp-sec-irsex:ContractLeg1-IY7VKEUR45886-InterestRate ;
+	fibo-fnd-acc-cur:hasNotionalAmount fibo-exmp-sec-irsex:ContractLeg1-IY7VKEUR45886-NotionalAmount ;
+	fibo-fnd-agr-ctr:hasEffectiveDate fibo-exmp-sec-irsex:ContractLeg1-IY7VKEUR45886-EffectiveDate ;
+	fibo-fnd-arr-doc:hasTerminationDate fibo-exmp-sec-irsex:ContractLeg1-IY7VKEUR45886-TerminationDate ;
+	fibo-fnd-pas-pas:hasBuyer fibo-exmp-sec-irsex:SwapContractParty-ZZZWWK96TRQY0F2IY7VK ;
+	fibo-fnd-pas-pas:hasSeller fibo-exmp-sec-irsex:SwapContractParty-A ;
+	fibo-fnd-rel-rel:isMandatedBy fibo-exmp-sec-irsex:Contract-IY7VKEUR45886 ;
+	fibo-sec-dbt-dbti:hasInterestPaymentTerms fibo-exmp-sec-irsex:ContractLeg1-IY7VKEUR45886-InterestPaymentTerms ;
+	cmns-av:explanatoryNote "Need to create the 1st period fixing date, payment days offset, discount notional amount, average remaining notional currency, net present value currency (pair, of type monetary amount)" ;
+	.
+
+fibo-exmp-sec-irsex:ContractLeg1-IY7VKEUR45886-EffectiveDate
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "contract leg 1 IY7VKEUR45886 effective date" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/Securities/IRSwapExamples/> ;
+	cmns-dt:hasDateValue "2015-12-12" ;
+	.
+
+fibo-exmp-sec-irsex:ContractLeg1-IY7VKEUR45886-InterestPaymentTerms
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-dae-dbt:InterestPaymentTerms
+		;
+	rdfs:label "contract leg 1 interest payment terms IY7VKEUR45886" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/Securities/IRSwapExamples/> ;
+	skos:definition "interest payment terms for contract IY7VKEUR45886 swap leg 1 that is a fixed interest rate leg" ;
+	fibo-fbc-dae-dbt:hasAccrualBasis fibo-fbc-dae-dbt:DayCountConvention-30E360 ;
+	fibo-fbc-dae-dbt:hasInterestPaymentFrequency fibo-ind-ir-ir:OneYear ;
+	fibo-fbc-dae-dbt:hasInterestRate fibo-exmp-sec-irsex:ContractLeg1-IY7VKEUR45886-InterestRate ;
+	fibo-fnd-dt-bd:hasBusinessDayConvention fibo-exmp-sec-irsex:EuropeanCentralBankBBusinessDayAdjustment ;
+	.
+
+fibo-exmp-sec-irsex:ContractLeg1-IY7VKEUR45886-InterestRate
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-dae-dbt:FixedInterestRate
+		;
+	rdfs:label "contract leg 1 IY7VKEUR45886 fixed interest rate" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/Securities/IRSwapExamples/> ;
+	fibo-fnd-acc-cur:hasRateValue "1.0579"^^xsd:decimal ;
+	.
+
+fibo-exmp-sec-irsex:ContractLeg1-IY7VKEUR45886-NotionalAmount
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-acc-cur:MonetaryAmount
+		;
+	rdfs:label "contract leg 1 IY7VKEUR45886 notional amount" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/Securities/IRSwapExamples/> ;
+	fibo-fnd-acc-cur:hasAmount "1286805.0"^^xsd:decimal ;
+	fibo-fnd-acc-cur:hasCurrency fibo-fnd-acc-4217:Euro ;
+	.
+
+fibo-exmp-sec-irsex:ContractLeg1-IY7VKEUR45886-TerminationDate
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "contract leg 1 IY7VKEUR45886 termination date" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/Securities/IRSwapExamples/> ;
+	cmns-dt:hasDateValue "2025-08-17" ;
+	.
+
+fibo-exmp-sec-irsex:ContractLeg2-IY7VKEUR45886
+	a
+		owl:NamedIndividual ,
+		fibo-der-rtd-irswp:FloatingInterestRateLeg
+		;
+	rdfs:label "contract leg 2 IY7VKEUR45886" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/Securities/IRSwapExamples/> ;
+	skos:definition "contract IY7VKEUR45886 swap leg 2 that is a floating interest rate leg" ;
+	fibo-fbc-dae-dbt:hasInterestRate fibo-exmp-sec-irsex:ContractLeg2-IY7VKEUR45886-InterestRate ;
+	fibo-fnd-acc-cur:hasNotionalAmount fibo-exmp-sec-irsex:ContractLeg2-IY7VKEUR45886-NotionalAmount ;
+	fibo-fnd-agr-ctr:hasEffectiveDate fibo-exmp-sec-irsex:ContractLeg2-IY7VKEUR45886-EffectiveDate ;
+	fibo-fnd-arr-doc:hasTerminationDate fibo-exmp-sec-irsex:ContractLeg2-IY7VKEUR45886-TerminationDate ;
+	fibo-fnd-pas-pas:hasBuyer fibo-exmp-sec-irsex:SwapContractParty-A ;
+	fibo-fnd-pas-pas:hasSeller fibo-exmp-sec-irsex:SwapContractParty-ZZZWWK96TRQY0F2IY7VK ;
+	fibo-fnd-rel-rel:isMandatedBy fibo-exmp-sec-irsex:Contract-IY7VKEUR45886 ;
+	fibo-sec-dbt-dbti:hasInterestPaymentTerms fibo-exmp-sec-irsex:ContractLeg2-IY7VKEUR45886-InterestPaymentTerms ;
+	cmns-av:explanatoryNote "Need to create the interest rate reset schedule or add a simple payment frequency, need a separate property for reference interest rate, need rate tenor" ;
+	.
+
+fibo-exmp-sec-irsex:ContractLeg2-IY7VKEUR45886-EffectiveDate
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "contract leg 2 IY7VKEUR45886 effective date" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/Securities/IRSwapExamples/> ;
+	cmns-dt:hasDateValue "2015-12-12" ;
+	.
+
+fibo-exmp-sec-irsex:ContractLeg2-IY7VKEUR45886-InterestPaymentTerms
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-dae-dbt:InterestPaymentTerms
+		;
+	rdfs:label "contract leg 2 interest payment terms IY7VKEUR45886" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/Securities/IRSwapExamples/> ;
+	skos:definition "interest payment terms for contract IY7VKEUR45886 swap leg 2 that is a floating interest rate leg" ;
+	fibo-fbc-dae-dbt:hasAccrualBasis fibo-fbc-dae-dbt:DayCountConvention-30E360 ;
+	fibo-fbc-dae-dbt:hasInterestPaymentFrequency fibo-ind-ir-ir:SixMonths ;
+	fibo-fbc-dae-dbt:hasInterestRate fibo-exmp-sec-irsex:ContractLeg2-IY7VKEUR45886-InterestRate ;
+	fibo-fnd-dt-bd:hasBusinessDayConvention fibo-exmp-sec-irsex:EuropeanCentralBankBBusinessDayAdjustment ;
+	.
+
+fibo-exmp-sec-irsex:ContractLeg2-IY7VKEUR45886-InterestRate
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-dae-dbt:FloatingInterestRate
+		;
+	rdfs:label "contract leg 2 IY7VKEUR45886 floating interest rate" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/Securities/IRSwapExamples/> ;
+	fibo-fnd-acc-cur:hasRateValue "0.309"^^xsd:decimal ;
+	.
+
+fibo-exmp-sec-irsex:ContractLeg2-IY7VKEUR45886-NotionalAmount
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-acc-cur:MonetaryAmount
+		;
+	rdfs:label "contract leg 2 IY7VKEUR45886 notional amount" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/Securities/IRSwapExamples/> ;
+	fibo-fnd-acc-cur:hasAmount "1286805.0"^^xsd:decimal ;
+	fibo-fnd-acc-cur:hasCurrency fibo-fnd-acc-4217:Euro ;
+	.
+
+fibo-exmp-sec-irsex:ContractLeg2-IY7VKEUR45886-TerminationDate
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "contract leg 2 IY7VKEUR45886 termination date" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/Securities/IRSwapExamples/> ;
+	cmns-dt:hasDateValue "2025-08-17" ;
+	.
+
+fibo-exmp-sec-irsex:EuropeanCentralBankBBusinessDayAdjustment
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-dt-bd:BusinessDayConvention
+		;
+	rdfs:label "European Central Bank business day adjustment" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/Securities/IRSwapExamples/> ;
+	skos:definition "business day adjustment for the ECB" ;
+	fibo-fnd-dt-bd:hasBusinessDayConvention fibo-fnd-dt-bd:BusinessDayModifiedFollowing ;
+	cmns-loc:hasBusinessCenter fibo-fbc-fct-bci:Frankfurt ;
+	.
+
+fibo-exmp-sec-irsex:ISIN-ZZ216659451
+	a
+		owl:NamedIndividual ,
+		fibo-sec-sec-id:InternationalSecuritiesIdentificationNumber
+		;
+	rdfs:label "ZZ216659451" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/Securities/IRSwapExamples/> ;
+	skos:definition "ISIN for sample swap contract IY7VKEUR45886" ;
+	cmns-dsg:hasTag "ZZ216659451" ;
+	cmns-id:identifies fibo-exmp-sec-irsex:Contract-IY7VKEUR45886 ;
+	.
+
+fibo-exmp-sec-irsex:IY7VKEUR45886
+	a
+		owl:NamedIndividual ,
+		fibo-der-drc-swp:UniqueSwapIdentifier
+		;
+	rdfs:label "IY7VKEUR45886" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/Securities/IRSwapExamples/> ;
+	skos:definition "unique swap identifier for sample swap contract IY7VKEUR45886" ;
+	cmns-dsg:hasTag "IY7VKEUR45886" ;
+	cmns-id:identifies fibo-exmp-sec-irsex:Contract-IY7VKEUR45886 ;
+	.
+
+fibo-exmp-sec-irsex:PortfolioAlpha
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-oac-own:Portfolio
+		;
+	rdfs:label "portfolio Alpha" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/Securities/IRSwapExamples/> ;
+	skos:definition "sample contract portfolio Alpha" ;
+	.
+
+fibo-exmp-sec-irsex:PortfolioBeta
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-oac-own:Portfolio
+		;
+	rdfs:label "portfolio Beta" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/Securities/IRSwapExamples/> ;
+	skos:definition "sample contract portfolio Beta" ;
+	.
+
+fibo-exmp-sec-irsex:PortfolioDelta
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-oac-own:Portfolio
+		;
+	rdfs:label "portfolio Delta" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/Securities/IRSwapExamples/> ;
+	skos:definition "sample contract portfolio Delta" ;
+	.
+
+fibo-exmp-sec-irsex:PortfolioGamma
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-oac-own:Portfolio
+		;
+	rdfs:label "portfolio Gamma" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/Securities/IRSwapExamples/> ;
+	skos:definition "sample contract portfolio Gamma" ;
+	.
+
+fibo-exmp-sec-irsex:SecuritiesTransaction-IY7VKEUR45886
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fi-fi:SecuritiesTransaction
+		;
+	rdfs:label "securities transaction IY7VKEUR45886" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/Securities/IRSwapExamples/> ;
+	skos:definition "securities transaction for contract IY7VKEUR45886" ;
+	fibo-fbc-pas-fpas:isFacilitatedBy fibo-exmp-sec-irsex:Trader-J_Adams ;
+	cmns-av:explanatoryNote "Need to create the trade event - this is the activity (maybe we should rename these now? in FND to activity and event?) and add lifecycle elements - date and time, status of the trade and settlement status" ;
+	cmns-cxtdsg:appliesTo fibo-exmp-sec-irsex:Contract-IY7VKEUR45886 ;
+	.
+
+fibo-exmp-sec-irsex:SwapContractParty-A
+	a
+		owl:NamedIndividual ,
+		fibo-der-drc-swp:SwapParty
+		;
+	rdfs:label "swap contract party A" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/Securities/IRSwapExamples/> ;
+	skos:definition "swap contract party A for all of the sample contracts in the sample swap data" ;
+	.
+
+fibo-exmp-sec-irsex:SwapContractParty-ZZZWWK96TRQY0F2IY7VK
+	a
+		owl:NamedIndividual ,
+		fibo-der-drc-swp:SwapParty ,
+		fibo-fnd-agr-ctr:Counterparty
+		;
+	rdfs:label "swap contract party ZZZWWK96TRQY0F2IY7VK" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/Securities/IRSwapExamples/> ;
+	skos:definition "swap contract party ZZZWWK96TRQY0F2IY7VK" ;
+	.
+
+fibo-exmp-sec-irsex:Trader-J_Adams
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-pas-fpas:Trader
+		;
+	rdfs:label "trader J. Adams" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/Securities/IRSwapExamples/> ;
+	.
+

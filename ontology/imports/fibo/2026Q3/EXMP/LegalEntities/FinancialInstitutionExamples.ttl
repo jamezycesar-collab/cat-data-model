@@ -1,0 +1,3671 @@
+# baseURI: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/EXMP/LegalEntities/FinancialInstitutionExamples/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/GovernmentEntities/GovernmentEntities/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/GovernmentEntities/NorthAmericanJurisdiction/USGovernmentEntitiesAndJurisdictions/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/LegalEntities/CorporateBodies/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/LegalEntities/FormalBusinessOrganizations/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/LegalEntities/LEIEntities/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/LegalEntities/LegalPersons/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/OwnershipAndControl/ControlParties/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/OwnershipAndControl/CorporateControl/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/OwnershipAndControl/OwnershipParties/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/PrivateLimitedCompanies/PrivateLimitedCompanies/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/Trusts/Trusts/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/DER/DerivativesContracts/DerivativesBasics/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/DER/DerivativesContracts/Swaps/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/EXMP/LegalEntities/DowJonesIndustrialAverageCompanies/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FunctionalEntities/BusinessCentersIndividuals/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FunctionalEntities/BusinessRegistries/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FunctionalEntities/CommercialRegistrationAuthorities/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FunctionalEntities/EuropeanEntities/EURegulatoryAgencies/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FunctionalEntities/FinancialServicesEntities/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FunctionalEntities/MarketsIndividuals/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FunctionalEntities/NorthAmericanEntities/USFinancialServicesEntities/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FunctionalEntities/NorthAmericanEntities/USRegulatoryAgencies/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FunctionalEntities/RegulatoryAgencies/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/ProductsAndServices/FinancialProductsAndServices/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Agreements/Contracts/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Law/LegalCapacity/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Places/Addresses/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/ProductsAndServices/ProductsAndServices/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Relations/Relations/
+# imports: https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Utilities/AnnotationVocabulary/
+# imports: https://www.omg.org/spec/Commons/AnnotationVocabulary/
+# imports: https://www.omg.org/spec/Commons/Collections/
+# imports: https://www.omg.org/spec/Commons/ContextualDesignators/
+# imports: https://www.omg.org/spec/Commons/DatesAndTimes/
+# imports: https://www.omg.org/spec/Commons/Designators/
+# imports: https://www.omg.org/spec/Commons/Identifiers/
+# imports: https://www.omg.org/spec/Commons/Locations/
+# imports: https://www.omg.org/spec/Commons/Organizations/
+# imports: https://www.omg.org/spec/Commons/RegistrationAuthorities/
+# imports: https://www.omg.org/spec/Commons/RegulatoryAgencies/
+# imports: https://www.omg.org/spec/Commons/RolesAndCompositions/
+# imports: https://www.omg.org/spec/LCC/Countries/ISO3166-1-CountryCodes/
+# imports: https://www.omg.org/spec/LCC/Countries/Regions/ISO3166-2-SubdivisionCodes-US/
+
+@base <https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/EXMP/LegalEntities/FinancialInstitutionExamples/> .
+@prefix cmns-av: <https://www.omg.org/spec/Commons/AnnotationVocabulary/> .
+@prefix cmns-col: <https://www.omg.org/spec/Commons/Collections/> .
+@prefix cmns-cxtdsg: <https://www.omg.org/spec/Commons/ContextualDesignators/> .
+@prefix cmns-dsg: <https://www.omg.org/spec/Commons/Designators/> .
+@prefix cmns-dt: <https://www.omg.org/spec/Commons/DatesAndTimes/> .
+@prefix cmns-id: <https://www.omg.org/spec/Commons/Identifiers/> .
+@prefix cmns-loc: <https://www.omg.org/spec/Commons/Locations/> .
+@prefix cmns-org: <https://www.omg.org/spec/Commons/Organizations/> .
+@prefix cmns-ra: <https://www.omg.org/spec/Commons/RegistrationAuthorities/> .
+@prefix cmns-rga: <https://www.omg.org/spec/Commons/RegulatoryAgencies/> .
+@prefix cmns-rlcmp: <https://www.omg.org/spec/Commons/RolesAndCompositions/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix fibo-be-ge-usj: <https://spec.edmcouncil.org/fibo/ontology/BE/GovernmentEntities/NorthAmericanJurisdiction/USGovernmentEntitiesAndJurisdictions/> .
+@prefix fibo-be-le-cb: <https://spec.edmcouncil.org/fibo/ontology/BE/LegalEntities/CorporateBodies/> .
+@prefix fibo-be-le-fbo: <https://spec.edmcouncil.org/fibo/ontology/BE/LegalEntities/FormalBusinessOrganizations/> .
+@prefix fibo-be-le-lei: <https://spec.edmcouncil.org/fibo/ontology/BE/LegalEntities/LEIEntities/> .
+@prefix fibo-be-le-lp: <https://spec.edmcouncil.org/fibo/ontology/BE/LegalEntities/LegalPersons/> .
+@prefix fibo-be-oac-cctl: <https://spec.edmcouncil.org/fibo/ontology/BE/OwnershipAndControl/CorporateControl/> .
+@prefix fibo-be-oac-opty: <https://spec.edmcouncil.org/fibo/ontology/BE/OwnershipAndControl/OwnershipParties/> .
+@prefix fibo-be-plc-plc: <https://spec.edmcouncil.org/fibo/ontology/BE/PrivateLimitedCompanies/PrivateLimitedCompanies/> .
+@prefix fibo-be-tr-tr: <https://spec.edmcouncil.org/fibo/ontology/BE/Trusts/Trusts/> .
+@prefix fibo-der-drc-bsc: <https://spec.edmcouncil.org/fibo/ontology/DER/DerivativesContracts/DerivativesBasics/> .
+@prefix fibo-der-drc-swp: <https://spec.edmcouncil.org/fibo/ontology/DER/DerivativesContracts/Swaps/> .
+@prefix fibo-exmp-le-finst: <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> .
+@prefix fibo-fbc-fct-bci: <https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/BusinessCentersIndividuals/> .
+@prefix fibo-fbc-fct-breg: <https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/BusinessRegistries/> .
+@prefix fibo-fbc-fct-cra: <https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/CommercialRegistrationAuthorities/> .
+@prefix fibo-fbc-fct-eurga: <https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/EuropeanEntities/EURegulatoryAgencies/> .
+@prefix fibo-fbc-fct-fse: <https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/FinancialServicesEntities/> .
+@prefix fibo-fbc-fct-mkti: <https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/MarketsIndividuals/> .
+@prefix fibo-fbc-fct-rga: <https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/RegulatoryAgencies/> .
+@prefix fibo-fbc-fct-usfse: <https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/NorthAmericanEntities/USFinancialServicesEntities/> .
+@prefix fibo-fbc-fct-usjrga: <https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/NorthAmericanEntities/USRegulatoryAgencies/> .
+@prefix fibo-fbc-pas-fpas: <https://spec.edmcouncil.org/fibo/ontology/FBC/ProductsAndServices/FinancialProductsAndServices/> .
+@prefix fibo-fnd-agr-ctr: <https://spec.edmcouncil.org/fibo/ontology/FND/Agreements/Contracts/> .
+@prefix fibo-fnd-law-lcap: <https://spec.edmcouncil.org/fibo/ontology/FND/Law/LegalCapacity/> .
+@prefix fibo-fnd-plc-adr: <https://spec.edmcouncil.org/fibo/ontology/FND/Places/Addresses/> .
+@prefix fibo-fnd-rel-rel: <https://spec.edmcouncil.org/fibo/ontology/FND/Relations/Relations/> .
+@prefix fibo-fnd-utl-av: <https://spec.edmcouncil.org/fibo/ontology/FND/Utilities/AnnotationVocabulary/> .
+@prefix lcc-3166-1: <https://www.omg.org/spec/LCC/Countries/ISO3166-1-CountryCodes/> .
+@prefix lcc-3166-2-us: <https://www.omg.org/spec/LCC/Countries/Regions/ISO3166-2-SubdivisionCodes-US/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/>
+	a owl:Ontology ;
+	rdfs:label "Financial Institution Examples" ;
+	dcterms:abstract "This ontology includes example individuals for US national banks, state chartered banks, and other institutions used in various FIBO training materials, use cases, and demonstrations." ;
+	dcterms:license """Copyright (c) 2015-2026 EDM Association dba EDM Council, Inc.
+Copyright (c) 2015-2025 Object Management Group, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the 'Software'), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+		
+		See https://opensource.org/licenses/MIT.""" ;
+	owl:imports
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/GovernmentEntities/GovernmentEntities/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/GovernmentEntities/NorthAmericanJurisdiction/USGovernmentEntitiesAndJurisdictions/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/LegalEntities/CorporateBodies/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/LegalEntities/FormalBusinessOrganizations/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/LegalEntities/LEIEntities/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/LegalEntities/LegalPersons/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/OwnershipAndControl/ControlParties/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/OwnershipAndControl/CorporateControl/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/OwnershipAndControl/OwnershipParties/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/PrivateLimitedCompanies/PrivateLimitedCompanies/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/Trusts/Trusts/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/DER/DerivativesContracts/DerivativesBasics/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/DER/DerivativesContracts/Swaps/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/EXMP/LegalEntities/DowJonesIndustrialAverageCompanies/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FunctionalEntities/BusinessCentersIndividuals/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FunctionalEntities/BusinessRegistries/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FunctionalEntities/CommercialRegistrationAuthorities/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FunctionalEntities/EuropeanEntities/EURegulatoryAgencies/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FunctionalEntities/FinancialServicesEntities/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FunctionalEntities/MarketsIndividuals/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FunctionalEntities/NorthAmericanEntities/USFinancialServicesEntities/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FunctionalEntities/NorthAmericanEntities/USRegulatoryAgencies/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FunctionalEntities/RegulatoryAgencies/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/ProductsAndServices/FinancialProductsAndServices/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Agreements/Contracts/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Law/LegalCapacity/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Places/Addresses/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/ProductsAndServices/ProductsAndServices/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Relations/Relations/> ,
+		<https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Utilities/AnnotationVocabulary/> ,
+		<https://www.omg.org/spec/Commons/AnnotationVocabulary/> ,
+		<https://www.omg.org/spec/Commons/Collections/> ,
+		<https://www.omg.org/spec/Commons/ContextualDesignators/> ,
+		<https://www.omg.org/spec/Commons/DatesAndTimes/> ,
+		<https://www.omg.org/spec/Commons/Designators/> ,
+		<https://www.omg.org/spec/Commons/Identifiers/> ,
+		<https://www.omg.org/spec/Commons/Locations/> ,
+		<https://www.omg.org/spec/Commons/Organizations/> ,
+		<https://www.omg.org/spec/Commons/RegistrationAuthorities/> ,
+		<https://www.omg.org/spec/Commons/RegulatoryAgencies/> ,
+		<https://www.omg.org/spec/Commons/RolesAndCompositions/> ,
+		<https://www.omg.org/spec/LCC/Countries/ISO3166-1-CountryCodes/> ,
+		<https://www.omg.org/spec/LCC/Countries/Regions/ISO3166-2-SubdivisionCodes-US/>
+		;
+	owl:versionIRI <https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:changeNote
+		"The https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/USJurisdiction/USExampleIndividuals.rdf version of this ontology was modified per the FIBO 2.0 RFC." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/USJurisdiction/USExampleIndividuals.rdf version of this ontology was modified per the issue resolutions identified in the FIBO FBC 1.0 FTF report." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/USJurisdiction/USExampleIndividuals.rdf version of this ontology was modified to add information about the example corporations included in FIBO use cases for securities instrument data and various indices such as the DJIA, update LEI records generally, eliminate duplication of concepts in LCC, simplify addresses, and merge countries with locations in FND." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/USJurisdiction/USExampleIndividuals.rdf version of this ontology was modified to reflect revisions to the GLEIF LEI representation for validation level and entity ownership relations." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/FBC/https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples.rdf version of the ontology was modified to add individuals needed for the ACTUS challenge (SEC-215) and to move details for DJIA companies to a separate vocabulary (FND-407)." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/FBC/https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples.rdf version of the ontology was modified to merge details from the old corporations ontology into corporate bodies for consistency and useability (BE-259)." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/FBC/https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples.rdf version of the ontology was modified to replace additional content that is now available in the OMG Commons Ontology Library (Commons) v1.2 (FND-389)." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/FBC/https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples.rdf version of the ontology was modified to replace references to the now deprecated hasTag property in Relations with its equivalent in OMG Commons (FND-412)." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/FBC/https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples.rdf version of the ontology was modified to use the Commons Ontology Library (Commons) Annotation Vocabulary rather than the OMG's Specification Metadata vocabulary." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/FBC/https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples.rdf version of this ontology was modified to replace content that is now available in the OMG Commons Ontology Library (Commons) v1.1 (FND-380)." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/FBC/https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples.rdf version of this ontology was modified to use the Commons Ontology Library (Commons) rather than the OMG's Languages, Countries and Codes (LCC) and to eliminate redundancies in FIBO as appropriate." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/FBC/https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples.rdf version of this ontology was revised to improve the representation of some of the LEI data and fix spelling errors." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/FBC/https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples.rdf version of this ontology was revised to make incorporation and registration dates explicit and to replace references to the legacy LCC UnitedStates country representation with UnitedStatesOfAmerica." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/FBC/https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples.rdf version of this ontology was revised to replace uses of hasTag in Relations with hasTag from LCC, as the more complex union of datatypes in the Relations concept is not needed here." ,
+		"The https://spec.edmcouncil.org/fibo/ontology/FBC/https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples.rdf version of this ontology was revised to update the LEI URIs to the new form published by the GLEIF on data.world."
+		;
+	fibo-fnd-utl-av:hasMaturityLevel fibo-fnd-utl-av:Release ;
+	cmns-av:copyright
+		"Copyright (c) 2015-2025 Object Management Group, Inc." ,
+		"Copyright (c) 2015-2026 EDM Association dba EDM Council, Inc."
+		;
+	.
+
+<https://rdf.gleif.org/L1/L-213800O66553ESU7RD35-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "Société Générale Plc legal entity identifier" ;
+	skos:definition "legal entity identifier for Société Générale" ;
+	cmns-dsg:hasTag "213800O66553ESU7RD35" ;
+	cmns-id:identifies fibo-exmp-le-finst:SocieteGeneraleEntity ;
+	.
+
+<https://rdf.gleif.org/L1/L-3TK20IVIUJ8J3ZU0QE75-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "ING Bank NV legal entity identifier" ;
+	skos:definition "legal entity identifier for ING Bank NV" ;
+	cmns-dsg:hasTag "3TK20IVIUJ8J3ZU0QE75" ;
+	cmns-id:identifies fibo-exmp-le-finst:INGBankNV ;
+	.
+
+<https://rdf.gleif.org/L1/L-4EP6JBYBTPTQ47LZOB67-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "BNY Mellon, National Association legal entity identifier" ;
+	skos:definition "legal entity identifier for BNY Mellon, National Association" ;
+	cmns-dsg:hasTag "4EP6JBYBTPTQ47LZOB67" ;
+	cmns-id:identifies fibo-exmp-le-finst:BNYMellonNationalAssociation-US-DE ;
+	.
+
+<https://rdf.gleif.org/L1/L-4PQUHN3JPFGFNF3BB653-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "Morgan Stanley & Co. International plc legal entity identifier" ;
+	skos:definition "legal entity identifier for Morgan Stanley & Co. International plc" ;
+	cmns-dsg:hasTag "4PQUHN3JPFGFNF3BB653" ;
+	cmns-id:identifies fibo-exmp-le-finst:MorganStanleyAndCoInternationalPlc ;
+	.
+
+<https://rdf.gleif.org/L1/L-5493003GCX71N8988W38-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "Standard Chartered Securities (North America) LLC legal entity identifier" ;
+	skos:definition "legal entity identifier for Standard Chartered Securities (North America) LLC" ;
+	cmns-dsg:hasTag "5493003GCX71N8988W38" ;
+	cmns-id:identifies fibo-exmp-le-finst:StandardCharteredSecuritiesNorthAmericaLLC-US-DE ;
+	.
+
+<https://rdf.gleif.org/L1/L-549300FIFV1CB6HD9A14-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "ABN AMRO Securities (USA) LLC legal entity identifier" ;
+	skos:definition "legal entity identifier for ABN AMRO Securities (USA) LLC" ;
+	cmns-dsg:hasTag "549300FIFV1CB6HD9A14" ;
+	cmns-id:identifies fibo-exmp-le-finst:ABNAMROSecuritiesUSALLC-US-DE ;
+	.
+
+<https://rdf.gleif.org/L1/L-549300PSHWOM1D1JVL23-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "Citicorp LLC legal entity identifier" ;
+	skos:definition "legal entity identifier for Citicorp LLC" ;
+	cmns-dsg:hasTag "549300PSHWOM1D1JVL23" ;
+	cmns-id:identifies fibo-exmp-le-finst:CiticorpLLC-US-DE ;
+	.
+
+<https://rdf.gleif.org/L1/L-549300QVEGJN81E8T563-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "BNP Paribas USA, INC. legal entity identifier" ;
+	skos:definition "legal entity identifier for BNP Paribas USA, INC." ;
+	cmns-dsg:hasTag "549300QVEGJN81E8T563" ;
+	cmns-id:identifies fibo-exmp-le-finst:BNPParibasUSAINC-US-DE ;
+	.
+
+<https://rdf.gleif.org/L1/L-549300ZFEEJ2IP5VME73-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "State Street Corporation legal entity identifier" ;
+	skos:definition "legal entity identifier for State Street Corporation" ;
+	cmns-dsg:hasTag "549300ZFEEJ2IP5VME73" ;
+	cmns-id:identifies fibo-exmp-le-finst:StateStreetCorporation-US-MA ;
+	.
+
+<https://rdf.gleif.org/L1/L-571474TGEMMWANRLN572-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "State Street Bank and Trust Company legal entity identifier" ;
+	skos:definition "legal entity identifier for State Street Bank and Trust Company" ;
+	cmns-dsg:hasTag "571474TGEMMWANRLN572" ;
+	cmns-id:identifies fibo-exmp-le-finst:StateStreetBankAndTrustCompany-US-MA ;
+	.
+
+<https://rdf.gleif.org/L1/L-6SHGI4ZSSLCXXQSBB395-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "Citigroup Inc. legal entity identifier" ;
+	skos:definition "legal entity identifier for Citigroup Inc." ;
+	cmns-dsg:hasTag "6SHGI4ZSSLCXXQSBB395" ;
+	cmns-id:identifies fibo-exmp-le-finst:CitigroupInc-US-DE ;
+	.
+
+<https://rdf.gleif.org/L1/L-6X064LF7Y6B4DKF2GZ26-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "FMR LLC legal entity identifier" ;
+	skos:definition "legal entity identifier for FMR LLC" ;
+	cmns-dsg:hasTag "6X064LF7Y6B4DKF2GZ26" ;
+	cmns-id:identifies fibo-exmp-le-finst:FMRLLC-US-DE ;
+	.
+
+<https://rdf.gleif.org/L1/L-7H6GLXDRUGQFU57RNE97-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "JPMorgan Chase Bank, National Association legal entity identifier" ;
+	skos:definition "legal entity identifier for JPMorgan Chase Bank, National Association" ;
+	cmns-dsg:hasTag "7H6GLXDRUGQFU57RNE97" ;
+	cmns-id:identifies fibo-exmp-le-finst:JPMorganChaseBankNationalAssociation-US ;
+	.
+
+<https://rdf.gleif.org/L1/L-7LTWFZYICNSX8D621K86-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "Deutsche Bank Aktiengesellschaft legal entity identifier" ;
+	skos:definition "legal entity identifier for Deutsche Bank Aktiengesellschaft" ;
+	cmns-dsg:hasTag "7LTWFZYICNSX8D621K86" ;
+	cmns-id:identifies fibo-exmp-le-finst:DeutscheBankAktiengesellschaft-DE ;
+	.
+
+<https://rdf.gleif.org/L1/L-851WYGNLUQLFZBSYGB56-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "Commerzbank AG legal entity identifier" ;
+	skos:definition "legal entity identifier for Commerzbank AG" ;
+	cmns-dsg:hasTag "851WYGNLUQLFZBSYGB56" ;
+	cmns-id:identifies fibo-exmp-le-finst:CommerzbankAG ;
+	.
+
+<https://rdf.gleif.org/L1/L-8I5DZWZKVSZI1NUHU748-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "JPMorgan Chase & Co. legal entity identifier" ;
+	skos:definition "legal entity identifier for JPMorgan Chase & Co." ;
+	cmns-dsg:hasTag "8I5DZWZKVSZI1NUHU748" ;
+	cmns-id:identifies fibo-exmp-le-finst:JPMorganChaseAndCo-US-DE ;
+	.
+
+<https://rdf.gleif.org/L1/L-9R7GPTSO7KV3UQJZQ078-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "Morgan Stanley & Co. LLC legal entity identifier" ;
+	skos:definition "legal entity identifier for Morgan Stanley & Co. LLC" ;
+	cmns-dsg:hasTag "9R7GPTSO7KV3UQJZQ078" ;
+	cmns-id:identifies fibo-exmp-le-finst:MorganStanleyAndCoLLC-US-DE ;
+	.
+
+<https://rdf.gleif.org/L1/L-B4TYDEB6GKMZO031MB27-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "Bank of America, National Association legal entity identifier" ;
+	skos:definition "legal entity identifier for Bank of America, National Association" ;
+	cmns-dsg:hasTag "B4TYDEB6GKMZO031MB27" ;
+	cmns-id:identifies fibo-exmp-le-finst:BankOfAmericaNationalAssociation-US ;
+	.
+
+<https://rdf.gleif.org/L1/L-BFXS5XCH7N0Y05NIXW11-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "ABN AMRO Bank N.V. legal entity identifier" ;
+	skos:definition "legal entity identifier for ABN AMRO Bank N.V." ;
+	cmns-dsg:hasTag "BFXS5XCH7N0Y05NIXW11" ;
+	cmns-id:identifies fibo-exmp-le-finst:ABNAMROBankNV ;
+	.
+
+<https://rdf.gleif.org/L1/L-E57ODZWZ7FF32TWEFA76-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "Citibank, N.A. legal entity identifier" ;
+	skos:definition "legal entity identifier for Citibank N.A." ;
+	cmns-dsg:hasTag "E57ODZWZ7FF32TWEFA76" ;
+	cmns-id:identifies fibo-exmp-le-finst:CitibankNA-US-DE ;
+	.
+
+<https://rdf.gleif.org/L1/L-EQYXK86SF381Q21S3020-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "Bank of America Europe legal entity identifier" ;
+	skos:definition "legal entity identifier for Bank of America Europe Designated Activity Company" ;
+	cmns-dsg:hasTag "EQYXK86SF381Q21S3020" ;
+	cmns-id:identifies fibo-exmp-le-finst:BankOfAmericaEuropeEntity ;
+	.
+
+<https://rdf.gleif.org/L1/L-FOR8UP27PHTHYVLBNG30-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "Goldman Sachs & Co. LLC legal entity identifier" ;
+	skos:definition "legal entity identifier for Goldman Sachs & Co. LLC" ;
+	cmns-dsg:hasTag "FOR8UP27PHTHYVLBNG30" ;
+	cmns-id:identifies fibo-exmp-le-finst:GoldmanSachsAndCoLLC-US-NY ;
+	.
+
+<https://rdf.gleif.org/L1/L-G5GSEF7VJP5I7OUK5573-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "Barclays Bank Plc legal entity identifier" ;
+	skos:definition "legal entity identifier for Barclays Bank Plc" ;
+	cmns-dsg:hasTag "G5GSEF7VJP5I7OUK5573" ;
+	cmns-id:identifies fibo-exmp-le-finst:BarclaysBankPlc ;
+	.
+
+<https://rdf.gleif.org/L1/L-K6Q0W1PS1L1O4IQL9C32-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "JP Morgan Securities legal entity identifier" ;
+	skos:definition "legal entity identifier for JP Morgan Securities" ;
+	cmns-dsg:hasTag "K6Q0W1PS1L1O4IQL9C32" ;
+	cmns-id:identifies fibo-exmp-le-finst:JPMorganSecuritiesPlc ;
+	.
+
+<https://rdf.gleif.org/L1/L-KB1H1DSPRFMYMCUFXT09-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "Wells Fargo Bank, National Association legal entity identifier" ;
+	skos:definition "legal entity identifier for Wells Fargo Bank, National Association" ;
+	cmns-dsg:hasTag "KB1H1DSPRFMYMCUFXT09" ;
+	cmns-id:identifies fibo-exmp-le-finst:WellsFargoBankNationalAssociation-US ;
+	cmns-ra:isRegisteredBy fibo-fbc-fct-cra:BloombergFinanceLPAsLocalOperatingUnit ;
+	.
+
+<https://rdf.gleif.org/L1/L-OT19FZZ6Z7A27CCLDY33-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "WFC Holdings, LLC legal entity identifier" ;
+	skos:definition "legal entity identifier for WFC Holdings, LLC" ;
+	cmns-dsg:hasTag "OT19FZZ6Z7A27CCLDY33" ;
+	cmns-id:identifies fibo-exmp-le-finst:WFCHoldingsLLC-US-DE ;
+	cmns-ra:isRegisteredBy fibo-fbc-fct-cra:BloombergFinanceLPAsLocalOperatingUnit ;
+	.
+
+<https://rdf.gleif.org/L1/L-PBLD0EJDB5FWOLXP3B76-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "Wells Fargo & Company legal entity identifier" ;
+	skos:definition "legal entity identifier for Wells Fargo & Company" ;
+	cmns-dsg:hasTag "PBLD0EJDB5FWOLXP3B76" ;
+	cmns-id:identifies fibo-exmp-le-finst:WellsFargoAndCompany-US-DE ;
+	.
+
+<https://rdf.gleif.org/L1/L-RILFO74KP1CM8P6PCT96-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "Standard Chartered Bank legal entity identifier" ;
+	skos:definition "legal entity identifier for Standard Chartered Bank" ;
+	cmns-dsg:hasTag "RILFO74KP1CM8P6PCT96" ;
+	cmns-id:identifies fibo-exmp-le-finst:StandardCharteredBankEntity ;
+	.
+
+<https://rdf.gleif.org/L1/L-RR3QWICWWIPCS8A4S074-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "NatWest Markets Plc legal entity identifier" ;
+	skos:definition "legal entity identifier for NatWest Markets Plc" ;
+	cmns-dsg:hasTag "RR3QWICWWIPCS8A4S074" ;
+	cmns-id:identifies fibo-exmp-le-finst:NatWestMarketsPlc ;
+	.
+
+<https://rdf.gleif.org/L1/L-WFLLPEPC7FZXENRZV188-LEI>
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lei:LegalEntityIdentifier
+		;
+	rdfs:label "The Bank of New York Mellon Corporation legal entity identifier" ;
+	skos:definition "legal entity identifier for The Bank of New York Mellon Corporation" ;
+	cmns-dsg:hasTag "WFLLPEPC7FZXENRZV188" ;
+	cmns-id:identifies fibo-exmp-le-finst:BankOfNewYorkMellonCorporation-US-DE ;
+	.
+
+fibo-exmp-le-finst:ABNAMROBank
+	a
+		owl:NamedIndividual ,
+		fibo-der-drc-bsc:IntroducingBroker ,
+		fibo-der-drc-swp:SwapDealer ,
+		fibo-fbc-fct-fse:BrokerageFirm ,
+		fibo-fbc-fct-fse:CommercialBank ,
+		fibo-fbc-fct-fse:CommodityTradingAdvisor ,
+		fibo-fbc-fct-fse:InsuranceCompany
+		;
+	owl:sameAs fibo-fbc-fct-mkti:ServiceProvider-L-BFXS5XCH7N0Y05NIXW11 ;
+	rdfs:label "ABN AMRO Bank" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "ABN AMRO Bank functional entity, which it the third largest Dutch bank" ;
+	cmns-rlcmp:isPlayedBy fibo-exmp-le-finst:ABNAMROBankNV ;
+	cmns-rlcmp:isRegulatedBy
+		fibo-fbc-fct-eurga:EuropeanBankingAuthorityRegulator ,
+		fibo-fbc-fct-eurga:EuropeanBankingRegulatoryAgencyAndCentralBank ,
+		fibo-fbc-fct-eurga:FinancialConductAuthority ,
+		fibo-fbc-fct-eurga:PrudentialRegulatoryAuthority
+		;
+	.
+
+fibo-exmp-le-finst:ABNAMROBankNV
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:Corporation
+		;
+	rdfs:label "ABN AMRO Bank N.V." ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "ABN AMRO Bank N.V. legal entity that is a public limited company in the Netherlands" ;
+	fibo-be-le-fbo:hasHeadquartersAddress fibo-exmp-le-finst:ABNAMROBankNVHeadquartersAddress ;
+	fibo-be-le-lei:hasLegalAddress fibo-exmp-le-finst:ABNAMROBankNVLegalAddress ;
+	fibo-be-le-lei:hasLegalFormAbbreviation "naamloze vennootschap, B5PM"@nl ;
+	fibo-fnd-rel-rel:hasLegalName "ABN AMRO Bank N.V." ;
+	.
+
+fibo-exmp-le-finst:ABNAMROBankNVHeadquartersAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:ConventionalStreetAddress
+		;
+	rdfs:label "ABN AMRO Bank N.V. headquarters address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "headquarters address for ABN AMRO Bank N.V." ;
+	fibo-fnd-plc-adr:hasAddressLine1 "Gustav Mahlerlaan 10"@nl ;
+	fibo-fnd-plc-adr:hasPostalCode "1082PP" ;
+	cmns-loc:hasCountry lcc-3166-1:Netherlands ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:Amsterdam ;
+	.
+
+fibo-exmp-le-finst:ABNAMROBankNVLegalAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:ConventionalStreetAddress
+		;
+	rdfs:label "ABN AMRO Bank N.V. legal address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal address for ABN AMRO Bank N.V." ;
+	fibo-fnd-plc-adr:hasAddressLine1 "Gustav Mahlerlaan 10"@nl ;
+	fibo-fnd-plc-adr:hasPostalCode "1082PP" ;
+	cmns-loc:hasCountry lcc-3166-1:Netherlands ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:Amsterdam ;
+	.
+
+fibo-exmp-le-finst:ABNAMROBankNVLegalEntityIdentifierRegistryEntry
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-breg:LegalEntityIdentifierRegistryEntry
+		;
+	rdfs:label "ABN AMRO Bank N.V. legal entity identifier registry entry" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal entity identifier Global LEI Index registry entry for ABN AMRO Bank N.V." ;
+	fibo-fbc-fct-breg:hasInitialRegistrationDate "2012-06-06T08:50:00-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationRevisionDate "2025-07-22T22:10:14-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationStatus fibo-fbc-fct-breg:IssuedStatus ;
+	fibo-fbc-fct-breg:hasRenewalDate "2026-07-23T07:07:00-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasValidationLevel fibo-fbc-fct-breg:EntityValidationLevelFullyCorroborated ;
+	cmns-col:comprises <https://rdf.gleif.org/L1/L-BFXS5XCH7N0Y05NIXW11-LEI> ;
+	.
+
+fibo-exmp-le-finst:ABNAMROSecurities
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-fse:BrokerageFirm
+		;
+	rdfs:label "ABN AMRO Securities" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "ABN AMRO Securities functional entity, which is an indirect, wholly-owned subsidiary of ABN AMRO Bank N.V." ;
+	cmns-rlcmp:isPlayedBy fibo-exmp-le-finst:ABNAMROSecuritiesUSALLC-US-DE ;
+	cmns-rlcmp:isRegulatedBy
+		fibo-fbc-fct-usjrga:FinancialIndustryRegulatoryAuthority ,
+		fibo-fbc-fct-usjrga:SecuritiesAndExchangeRegulator
+		;
+	.
+
+fibo-exmp-le-finst:ABNAMROSecuritiesHeadquartersAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:ConventionalStreetAddress
+		;
+	rdfs:label "ABN AMRO Securities (USA) LLC headquarters address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "headquarters address for ABN AMRO Securities (USA) LLC" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "c/o Cogency Global Inc." ;
+	fibo-fnd-plc-adr:hasAddressLine2 "850 New Burton Road Suite 201" ;
+	fibo-fnd-plc-adr:hasPostalCode "19904" ;
+	cmns-loc:hasCityName "Dover" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-loc:hasSubdivision lcc-3166-2-us:Delaware ;
+	.
+
+fibo-exmp-le-finst:ABNAMROSecuritiesLegalAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:ConventionalStreetAddress
+		;
+	rdfs:label "ABN AMRO Securities (USA) LLC legal address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal address for ABN AMRO Securities (USA) LLC" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "c/o Cogency Global Inc." ;
+	fibo-fnd-plc-adr:hasAddressLine2 "850 New Burton Road Suite 201" ;
+	fibo-fnd-plc-adr:hasPostalCode "19904" ;
+	cmns-loc:hasCityName "Dover" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-loc:hasSubdivision lcc-3166-2-us:Delaware ;
+	.
+
+fibo-exmp-le-finst:ABNAMROSecuritiesLegalEntityIdentifierRegistryEntry
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-breg:LegalEntityIdentifierRegistryEntry
+		;
+	rdfs:label "ABN AMRO Securities (USA) LLC legal entity identifier registry entry" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal entity identifier Global LEI Index registry entry for ABN AMRO Securities (USA) LLC" ;
+	fibo-fbc-fct-breg:hasInitialRegistrationDate "2015-03-13T19:03:00-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationRevisionDate "2025-11-24T03:42:02-08:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationStatus fibo-fbc-fct-breg:IssuedStatus ;
+	fibo-fbc-fct-breg:hasRenewalDate "2026-12-08T16:02:07-08:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasValidationLevel fibo-fbc-fct-breg:EntityValidationLevelFullyCorroborated ;
+	cmns-col:comprises <https://rdf.gleif.org/L1/L-549300FIFV1CB6HD9A14-LEI> ;
+	.
+
+fibo-exmp-le-finst:ABNAMROSecuritiesUSALLC-US-DE
+	a
+		owl:NamedIndividual ,
+		fibo-be-plc-plc:LimitedLiabilityCompany
+		;
+	rdfs:label "ABN AMRO Securities (USA) LLC" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "ABN AMRO Securities (USA) LLC legal entity that is a Delaware limited liability company" ;
+	fibo-be-le-fbo:hasHeadquartersAddress fibo-exmp-le-finst:ABNAMROSecuritiesHeadquartersAddress ;
+	fibo-be-le-lei:hasLegalAddress fibo-exmp-le-finst:ABNAMROSecuritiesLegalAddress ;
+	fibo-be-le-lei:hasLegalFormAbbreviation "Limited Liability Company (en), HZEH" ;
+	fibo-fnd-rel-rel:hasLegalName "ABN AMRO Securities (USA) LLC" ;
+	.
+
+fibo-exmp-le-finst:BNPParibasUSAINC-US-DE
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:Corporation
+		;
+	rdfs:label "BNP Paribas USA, INC." ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "Delaware corporation that is BNP Paribas USA, INC." ;
+	fibo-fnd-rel-rel:hasLegalName "BNP Paribas USA, INC." ;
+	cmns-org:isDomiciledIn lcc-3166-1:UnitedStatesOfAmerica ;
+	.
+
+fibo-exmp-le-finst:BNYMellonNationalAssociation
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usfse:NationalBank
+		;
+	rdfs:label "BNY Mellon, National Association" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "BNY Mellon, National Association functional entity that is a state-chartered bank and a member of the Federal Reserve based in New York" ;
+	fibo-fbc-fct-fse:hasDateEstablished fibo-exmp-le-finst:BNYMellonNationalAssociationDateEstablished ;
+	fibo-fbc-fct-fse:hasDateInsured fibo-exmp-le-finst:BNYMellonNationalAssociationDateInsured ;
+	cmns-rlcmp:isPlayedBy fibo-exmp-le-finst:BNYMellonNationalAssociation-US-DE ;
+	.
+
+fibo-exmp-le-finst:BNYMellonNationalAssociation-US-DE
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:StockCorporation
+		;
+	rdfs:label "BNY Mellon, National Association US-DE" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "BNY Mellon, National Association legal entity that is a Delaware Corporation" ;
+	fibo-be-le-cb:isIncorporatedIn fibo-be-ge-usj:StateOfDelawareJurisdiction ;
+	fibo-be-le-fbo:hasHeadquartersAddress fibo-exmp-le-finst:BNYMellonNationalAssociationAddress ;
+	fibo-be-le-lei:hasLegalAddress fibo-exmp-le-finst:BNYMellonNationalAssociationAddress ;
+	fibo-be-oac-cctl:hasDomesticUltimateParent fibo-exmp-le-finst:BankOfNewYorkMellonCorporation ;
+	fibo-fbc-fct-breg:hasPriorLegalName
+		"Mellon Bank, N.A." ,
+		"Mellon National Bank and Trust Company"
+		;
+	fibo-fbc-fct-breg:hasTradingOrOperationalName
+		"BNY Mellon" ,
+		"BNY Mellon Wealth Management" ,
+		"BNY Mellon, N.A."
+		;
+	fibo-fnd-rel-rel:hasLegalName "BNY Mellon, National Association" ;
+	cmns-org:isDomiciledIn lcc-3166-1:UnitedStatesOfAmerica ;
+	.
+
+fibo-exmp-le-finst:BNYMellonNationalAssociationAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:PhysicalAddress
+		;
+	rdfs:label "BNY Mellon, National Association address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration address for BNY Mellon, National Association" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "500 Grant Street" ;
+	fibo-fnd-plc-adr:hasPostalCode "15258" ;
+	cmns-loc:hasCityName "Pittsburgh" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-loc:hasSubdivision lcc-3166-2-us:Pennsylvania ;
+	.
+
+fibo-exmp-le-finst:BNYMellonNationalAssociationBusinessEntityIdentifier-SD
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:RegistrationIdentifier
+		;
+	rdfs:label "business entity identifier for BNY Mellon, National Association" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "South Dakota Business Entity registration identifier for BNY Mellon, National Association" ;
+	fibo-fbc-fct-breg:hasEntityStatus fibo-fbc-fct-breg:ActiveStatus ;
+	fibo-fbc-fct-breg:hasInitialRegistrationDate "1997-06-05" ;
+	cmns-dsg:hasTag "FK010222" ;
+	cmns-dsg:isDefinedIn fibo-fbc-fct-usjrga:SouthDakotaBusinessRegistrationIdentifierScheme ;
+	cmns-id:identifies fibo-exmp-le-finst:BNYMellonNationalAssociation-US-DE ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:SouthDakotaBusinessInformationRegistry ;
+	cmns-rga:isGovernedBy fibo-be-ge-usj:StateOfSouthDakotaJurisdiction ;
+	.
+
+fibo-exmp-le-finst:BNYMellonNationalAssociationBusinessIdentifierCode
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-fse:BusinessIdentifierCode
+		;
+	rdfs:label "BNY Mellon, National Association - Business Identifier Code (BIC)" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "business identifier code (BIC) for BNY Mellon, National Association" ;
+	cmns-col:comprises
+		fibo-exmp-le-finst:BNYMellonNationalAssociationBusinessPartyPrefix ,
+		fibo-exmp-le-finst:BNYMellonNationalAssociationBusinessPartySuffix ,
+		lcc-3166-1:US
+		;
+	cmns-cxtdsg:appliesTo lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-dsg:hasTag "MELNUS3PXXX" ;
+	cmns-id:identifies fibo-exmp-le-finst:BNYMellonNationalAssociation-US-DE ;
+	.
+
+fibo-exmp-le-finst:BNYMellonNationalAssociationBusinessPartyPrefix
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-fse:BusinessPartyPrefix
+		;
+	rdfs:label "BNY Mellon, National Association business party prefix" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	cmns-col:isIncludedIn fibo-exmp-le-finst:BNYMellonNationalAssociationBusinessIdentifierCode ;
+	cmns-dsg:hasTag "MELN" ;
+	.
+
+fibo-exmp-le-finst:BNYMellonNationalAssociationBusinessPartySuffix
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-fse:BusinessPartySuffix
+		;
+	rdfs:label "BNY Mellon, National Association business party suffix" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	cmns-col:isIncludedIn fibo-exmp-le-finst:BNYMellonNationalAssociationBusinessIdentifierCode ;
+	cmns-dsg:hasTag "3P" ;
+	.
+
+fibo-exmp-le-finst:BNYMellonNationalAssociationDateEstablished
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "BNY Mellon, National Association date established" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "date that BNY Mellon, National Association (originally Mellon National Bank and Trust Company in Pennsylvania) was established according to the NIC Repository" ;
+	cmns-dt:hasDateValue "1869-01-01" ;
+	.
+
+fibo-exmp-le-finst:BNYMellonNationalAssociationDateInsured
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "BNY Mellon, National Association date insured" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "date that BNY Mellon, National Association (originally Mellon National Bank and Trust Company in Pennsylvania) was initially insured with respect to deposit insurance" ;
+	cmns-dt:hasDateValue "1934-01-01" ;
+	.
+
+fibo-exmp-le-finst:BNYMellonNationalAssociationFDICCertificateNumber
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usjrga:FDICCertificateNumber
+		;
+	rdfs:label "BNY Mellon, National Association FDIC Certificate number" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "FDIC Certificate number for BNY Mellon, National Association" ;
+	cmns-dsg:hasTag "7946" ;
+	cmns-id:identifies fibo-exmp-le-finst:BNYMellonNationalAssociation ;
+	.
+
+fibo-exmp-le-finst:BNYMellonNationalAssociationLegalEntityIdentifierRegistryEntry
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-breg:LegalEntityIdentifierRegistryEntry
+		;
+	rdfs:label "BNY Mellon, National Association legal entity identifier registry entry" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal entity identifier registry entry for BNY Mellon, National Association" ;
+	fibo-fbc-fct-breg:hasInitialRegistrationDate "2012-06-26T13:54:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationRevisionDate "2021-04-27T13:02:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationStatus fibo-fbc-fct-breg:IssuedStatus ;
+	fibo-fbc-fct-breg:hasRenewalDate "2022-04-27T13:06:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasValidationLevel fibo-fbc-fct-breg:EntityValidationLevelFullyCorroborated ;
+	cmns-col:comprises <https://rdf.gleif.org/L1/L-4EP6JBYBTPTQ47LZOB67-LEI> ;
+	.
+
+fibo-exmp-le-finst:BNYMellonNationalAssociationRSSDIdentifier
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usjrga:ResearchStatisticsSupervisionDiscountIdentifier
+		;
+	rdfs:label "BNY Mellon, National Association RSSD identifier" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "research statistics supervision discount identifier (RSSD ID), assigned by the Federal Reserve to BNY Mellon, National Association" ;
+	cmns-dsg:hasTag "934329" ;
+	cmns-id:identifies fibo-exmp-le-finst:BNYMellonNationalAssociation ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:NationalInformationCenterRepository ;
+	.
+
+fibo-exmp-le-finst:BNYMellonNationalAssociationRTN
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usjrga:RoutingTransitNumber
+		;
+	rdfs:label "BNY Mellon, National Association RTN" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "routing transit number (RTN) for BNY Mellon, National Association" ;
+	cmns-dsg:hasTag "043019265" ;
+	cmns-id:identifies fibo-exmp-le-finst:BNYMellonNationalAssociation ;
+	.
+
+fibo-exmp-le-finst:BankOfAmericaEurope
+	a
+		owl:NamedIndividual ,
+		fibo-der-drc-bsc:IntroducingBroker ,
+		fibo-der-drc-swp:SwapDealer ,
+		fibo-fbc-fct-fse:BrokerageFirm ,
+		fibo-fbc-fct-fse:CommercialBank ,
+		fibo-fbc-fct-fse:CommodityTradingAdvisor
+		;
+	rdfs:label "Bank of America Europe" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "Bank of America Europe functional entity, a licenced credit institution and Bank of America Corporation's primary European banking entity" ;
+	cmns-av:explanatoryNote "BofA Europe is a wholly owned subsidiary of Bank of America, N.A." ;
+	cmns-rlcmp:isPlayedBy fibo-exmp-le-finst:BankOfAmericaEuropeEntity ;
+	cmns-rlcmp:isRegulatedBy
+		fibo-fbc-fct-eurga:EuropeanBankingAuthorityRegulator ,
+		fibo-fbc-fct-eurga:EuropeanBankingRegulatoryAgencyAndCentralBank ,
+		fibo-fbc-fct-eurga:FinancialConductAuthority
+		;
+	.
+
+fibo-exmp-le-finst:BankOfAmericaEuropeEntity
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:Corporation
+		;
+	rdfs:label "Bank of America Europe entity" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "the Bank of America Europe legal entity that is a Designated Activity Company in Ireland" ;
+	fibo-be-le-fbo:hasHeadquartersAddress fibo-exmp-le-finst:BankOfAmericaEuropeHeadquartersAddress ;
+	fibo-be-le-lei:hasLegalAddress fibo-exmp-le-finst:BankOfAmericaEuropeLegalAddress ;
+	fibo-be-le-lei:hasLegalFormAbbreviation "Designated Activity Company (en), Cuideachta Ghníomhaíochta Ainmnithe (ga)" ;
+	fibo-fnd-rel-rel:hasLegalName "Bank of America Europe Designated Activity Company" ;
+	.
+
+fibo-exmp-le-finst:BankOfAmericaEuropeHeadquartersAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:ConventionalStreetAddress
+		;
+	rdfs:label "Bank of America Europe headquarters address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "headquarters address for Bank of America Europe" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "Central Park" ;
+	fibo-fnd-plc-adr:hasAddressLine2 "Leopardstown" ;
+	fibo-fnd-plc-adr:hasAddressLine3 "Dublin 18" ;
+	fibo-fnd-plc-adr:hasPostalCode "D02 XN96" ;
+	cmns-loc:hasCountry lcc-3166-1:Ireland ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:Dublin ;
+	.
+
+fibo-exmp-le-finst:BankOfAmericaEuropeLegalAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:ConventionalStreetAddress
+		;
+	rdfs:label "Bank of America Europe legal address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal address for Bank of America Europe" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "Two Park Place" ;
+	fibo-fnd-plc-adr:hasAddressLine2 "Hatch Street" ;
+	fibo-fnd-plc-adr:hasAddressLine3 "Dublin 2" ;
+	fibo-fnd-plc-adr:hasPostalCode "D02 NP94" ;
+	cmns-loc:hasCountry lcc-3166-1:Ireland ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:Dublin ;
+	.
+
+fibo-exmp-le-finst:BankOfAmericaEuropeLegalEntityIdentifierRegistryEntry
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-breg:LegalEntityIdentifierRegistryEntry
+		;
+	rdfs:label "Bank of America Europe legal entity identifier registry entry" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal entity identifier Global LEI Index registry entry for Bank of America Europe" ;
+	fibo-fbc-fct-breg:hasInitialRegistrationDate "2012-06-06T08:51:00-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationRevisionDate "2025-08-29T01:36:57-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationStatus fibo-fbc-fct-breg:IssuedStatus ;
+	fibo-fbc-fct-breg:hasRenewalDate "2026-09-06T23:33:00-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasValidationLevel fibo-fbc-fct-breg:EntityValidationLevelFullyCorroborated ;
+	cmns-col:comprises <https://rdf.gleif.org/L1/L-EQYXK86SF381Q21S3020-LEI> ;
+	.
+
+fibo-exmp-le-finst:BankOfAmericaNationalAssociation
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usfse:NationalBank
+		;
+	rdfs:label "Bank of America, National Association" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "national bank functional entity for Bank of America, National Association, a national bank based in Charlotte, North Carolina" ;
+	fibo-fbc-fct-fse:hasDateEstablished fibo-exmp-le-finst:BankOfAmericaNationalAssociationDateEstablished ;
+	fibo-fbc-fct-fse:hasDateInsured fibo-exmp-le-finst:BankOfAmericaNationalAssociationDateInsured ;
+	cmns-rlcmp:isPlayedBy fibo-exmp-le-finst:BankOfAmericaNationalAssociation-US ;
+	.
+
+fibo-exmp-le-finst:BankOfAmericaNationalAssociation-US
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lp:BusinessEntity
+		;
+	rdfs:label "Bank of America, National Association US" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "business entity for Bank of America, National Association, a national banking entity established under the National Banking Act of 1864" ;
+	fibo-be-le-cb:hasDateOfRegistration fibo-exmp-le-finst:BankOfAmericaNationalAssociationDateEstablished ;
+	fibo-be-le-fbo:hasHeadquartersAddress fibo-exmp-le-finst:BankOfAmericaNationalAssociationHeadquartersAddress ;
+	fibo-be-le-lei:hasLegalAddress fibo-exmp-le-finst:BankOfAmericaNationalAssociationLegalAddress ;
+	fibo-fnd-rel-rel:hasLegalName "Bank of America, National Association" ;
+	cmns-org:isDomiciledIn lcc-3166-1:UnitedStatesOfAmerica ;
+	.
+
+fibo-exmp-le-finst:BankOfAmericaNationalAssociationDateEstablished
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "Bank of America, National Association date established" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "date that Bank of America, National Association was established" ;
+	cmns-dt:hasDateValue "1904-10-16" ;
+	.
+
+fibo-exmp-le-finst:BankOfAmericaNationalAssociationDateInsured
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "Bank of America, National Association date insured" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "date that Bank of America, National Association was initially insured with respect to deposit insurance by the FDIC" ;
+	cmns-dt:hasDateValue "1934-01-01" ;
+	.
+
+fibo-exmp-le-finst:BankOfAmericaNationalAssociationHeadquartersAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:PhysicalAddress
+		;
+	rdfs:label "Bank of America, National Association headquarters address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration address that is identified as the headquarters address for Bank of America, National Association" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "100 North Tryon Street" ;
+	fibo-fnd-plc-adr:hasPostalCode "28202" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:Charlotte ;
+	cmns-loc:hasSubdivision lcc-3166-2-us:NorthCarolina ;
+	.
+
+fibo-exmp-le-finst:BankOfAmericaNationalAssociationLegalAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:PhysicalAddress
+		;
+	rdfs:label "Bank of America, National Association legal address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration address that is identified as the legal address for Bank of America, National Association" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "100 North Tryon Street" ;
+	fibo-fnd-plc-adr:hasPostalCode "28202" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:Charlotte ;
+	cmns-loc:hasSubdivision lcc-3166-2-us:NorthCarolina ;
+	.
+
+fibo-exmp-le-finst:BankOfAmericaNationalAssociationLegalEntityIdentifierRegistryEntry
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-breg:LegalEntityIdentifierRegistryEntry
+		;
+	rdfs:label "Bank of America, National Association legal entity identifier registry entry" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal entity identifier registry entry for Bank of America, National Association" ;
+	fibo-fbc-fct-breg:hasInitialRegistrationDate "2012-06-06T08:55:00-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationRevisionDate "2025-08-25T13:56:36-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationStatus fibo-fbc-fct-breg:IssuedStatus ;
+	fibo-fbc-fct-breg:hasRenewalDate "2026-09-07T00:04:00-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasValidationLevel fibo-fbc-fct-breg:EntityValidationLevelFullyCorroborated ;
+	cmns-col:comprises <https://rdf.gleif.org/L1/L-B4TYDEB6GKMZO031MB27-LEI> ;
+	.
+
+fibo-exmp-le-finst:BankOfNewYorkMellonCorporation
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usfse:FinancialHoldingCompany
+		;
+	rdfs:label "The Bank of New York Mellon Corporation" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "financial holding company functional entity for the Bank of New York Mellon Corporation" ;
+	cmns-rlcmp:isPlayedBy fibo-exmp-le-finst:BankOfNewYorkMellonCorporation-US-DE ;
+	.
+
+fibo-exmp-le-finst:BankOfNewYorkMellonCorporation-US-DE
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:ForProfitCorporation ,
+		fibo-be-le-cb:PubliclyHeldCompany
+		;
+	rdfs:label "The Bank of New York Mellon Corporation US-DE" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "publicly held company and for profit corporation that is The Bank of New York Mellon Corporation legal entity, incorporated in Delaware" ;
+	fibo-be-le-cb:hasDateOfRegistration fibo-exmp-le-finst:BankOfNewYorkMellonCorporationIncorporationDate ;
+	fibo-be-le-cb:isIncorporatedIn fibo-be-ge-usj:StateOfDelawareJurisdiction ;
+	fibo-be-le-fbo:hasHeadquartersAddress fibo-exmp-le-finst:BankOfNewYorkMellonCorporationAddress ;
+	fibo-fbc-pas-fpas:hasLegalAgent fibo-fbc-fct-usjrga:CorporationTrustCompany ;
+	fibo-fnd-rel-rel:hasLegalName "The Bank of New York Mellon Corporation" ;
+	cmns-org:hasWebsite "https://www.bnymellon.com/"^^xsd:anyURI ;
+	cmns-org:isDomiciledIn lcc-3166-1:UnitedStatesOfAmerica ;
+	.
+
+fibo-exmp-le-finst:BankOfNewYorkMellonCorporationAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:PhysicalAddress
+		;
+	rdfs:label "Bank of New York Mellon Corporation address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration address for The Bank of New York Mellon Corporation" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "225 Liberty Street" ;
+	fibo-fnd-plc-adr:hasPostalCode "10286" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:New_York ;
+	cmns-loc:hasSubdivision lcc-3166-2-us:NewYork ;
+	.
+
+fibo-exmp-le-finst:BankOfNewYorkMellonCorporationBusinessEntityIdentifier
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:RegistrationIdentifier
+		;
+	rdfs:label "Bank of New York Mellon Corporation business entity identifier" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration identifier assigned by the Delaware Department of Corporations for the Bank of New York Mellon Corporation" ;
+	fibo-fbc-fct-breg:hasEntityStatus fibo-fbc-fct-breg:ActiveStatus ;
+	cmns-dsg:hasTag "4299124" ;
+	cmns-dsg:isDefinedIn fibo-fbc-fct-usjrga:DelawareBusinessRegistrationIdentifierScheme ;
+	cmns-id:identifies fibo-exmp-le-finst:BankOfNewYorkMellonCorporation-US-DE ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:DelawareBusinessEntitiesRegistry ;
+	cmns-rga:isGovernedBy fibo-be-ge-usj:StateOfDelawareJurisdiction ;
+	.
+
+fibo-exmp-le-finst:BankOfNewYorkMellonCorporationIncorporationDate
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "Bank of New York Mellon Corporation incorporation date" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "the date that the Bank of New York Mellon Corporation was first incorporated in the State of Delaware" ;
+	cmns-dt:hasDateValue "2007-02-09" ;
+	.
+
+fibo-exmp-le-finst:BankOfNewYorkMellonCorporationLegalEntityIdentifierRegistryEntry
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-breg:LegalEntityIdentifierRegistryEntry
+		;
+	rdfs:label "Bank of New York Mellon Corporation legal entity identifier registry entry" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal entity identifier registry entry for The Bank of New York Mellon Corporation" ;
+	fibo-fbc-fct-breg:hasInitialRegistrationDate "2012-06-06T15:53:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationRevisionDate "2021-09-01T15:31:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationStatus fibo-fbc-fct-breg:IssuedStatus ;
+	fibo-fbc-fct-breg:hasRenewalDate "2022-08-03T23:22:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasValidationLevel fibo-fbc-fct-breg:EntityValidationLevelFullyCorroborated ;
+	cmns-col:comprises <https://rdf.gleif.org/L1/L-WFLLPEPC7FZXENRZV188-LEI> ;
+	.
+
+fibo-exmp-le-finst:BankOfNewYorkMellonCorporationRSSDIdentifier
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usjrga:ResearchStatisticsSupervisionDiscountIdentifier
+		;
+	rdfs:label "Bank of New York Mellon Corporation RSSD identifier" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "research statistics supervision discount identifier (RSSD ID), assigned by the Federal Reserve to The Bank of New York Mellon Corporation" ;
+	cmns-dsg:hasTag "3587146" ;
+	cmns-id:identifies fibo-exmp-le-finst:BankOfNewYorkMellonCorporation ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:NationalInformationCenterRepository ;
+	.
+
+fibo-exmp-le-finst:BankOfNewYorkMellonDateEstablished
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "The Bank of New York Mellon Corporation date established" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "date that The Bank of New York Mellon Corporation was established by Alexander Hamilton" ;
+	cmns-dt:hasDateValue "1784-01-01" ;
+	.
+
+fibo-exmp-le-finst:BarclaysBank
+	a
+		owl:NamedIndividual ,
+		fibo-der-drc-bsc:IntroducingBroker ,
+		fibo-der-drc-swp:SwapDealer ,
+		fibo-fbc-fct-fse:BrokerageFirm ,
+		fibo-fbc-fct-fse:CommercialBank ,
+		fibo-fbc-fct-fse:CommodityTradingAdvisor
+		;
+	owl:sameAs fibo-fbc-fct-mkti:ServiceProvider-L-G5GSEF7VJP5I7OUK5573 ;
+	rdfs:label "Barclays Bank" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "Barclays Bank functional entity, a diversified, multinational universal bank, and its functions span retail banking, corporate banking, investment banking, wealth management, and U.S. consumer finance" ;
+	cmns-rlcmp:isPlayedBy fibo-exmp-le-finst:BarclaysBankPlc ;
+	cmns-rlcmp:isRegulatedBy
+		fibo-fbc-fct-eurga:EuropeanBankingAuthorityRegulator ,
+		fibo-fbc-fct-eurga:EuropeanBankingRegulatoryAgencyAndCentralBank ,
+		fibo-fbc-fct-eurga:FinancialConductAuthority ,
+		fibo-fbc-fct-eurga:PrudentialRegulatoryAuthority
+		;
+	.
+
+fibo-exmp-le-finst:BarclaysBankPlc
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:Corporation
+		;
+	rdfs:label "Barclays Bank Plc" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "Barclays Bank Plc legal entity that is a Public Limited Company in the United Kingdom" ;
+	fibo-be-le-fbo:hasHeadquartersAddress fibo-exmp-le-finst:BarclaysBankPlcHeadquartersAddress ;
+	fibo-be-le-lei:hasLegalAddress fibo-exmp-le-finst:BarclaysBankPlcLegalAddress ;
+	fibo-be-le-lei:hasLegalFormAbbreviation "Public Limited Company (en), Cwmni Cyfyngedig Cyhoeddus (cy), B6ES" ;
+	fibo-fnd-rel-rel:hasLegalName "Barclays Bank Plc" ;
+	.
+
+fibo-exmp-le-finst:BarclaysBankPlcHeadquartersAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:ConventionalStreetAddress
+		;
+	rdfs:label "Barclays Bank Plc headquarters address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "headquarters address for Barclays Bank Plc" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "1 Churchill Place" ;
+	fibo-fnd-plc-adr:hasPostalCode "E14 5HP" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedKingdomOfGreatBritainAndNorthernIreland ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:London ;
+	.
+
+fibo-exmp-le-finst:BarclaysBankPlcLegalAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:ConventionalStreetAddress
+		;
+	rdfs:label "Barclays Bank Plc legal address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal address for Barclays Bank Plc" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "1 Churchill Place" ;
+	fibo-fnd-plc-adr:hasPostalCode "E14 5HP" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedKingdomOfGreatBritainAndNorthernIreland ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:London ;
+	.
+
+fibo-exmp-le-finst:BarclaysBankPlcLegalEntityIdentifierRegistryEntry
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-breg:LegalEntityIdentifierRegistryEntry
+		;
+	rdfs:label "Barclays Bank Plc legal entity identifier registry entry" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal entity identifier Global LEI Index registry entry for Barclays Bank Plc" ;
+	fibo-fbc-fct-breg:hasInitialRegistrationDate "2012-06-06T08:51:54-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationRevisionDate "2025-04-17T06:27:06-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationStatus fibo-fbc-fct-breg:IssuedStatus ;
+	fibo-fbc-fct-breg:hasRenewalDate "2026-04-29T17:00:00-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasValidationLevel fibo-fbc-fct-breg:EntityValidationLevelFullyCorroborated ;
+	cmns-col:comprises <https://rdf.gleif.org/L1/L-G5GSEF7VJP5I7OUK5573-LEI> ;
+	.
+
+fibo-exmp-le-finst:CitiCardsSouthDakotaAcceptanceCorp
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-fse:FinanceCompany
+		;
+	rdfs:label "Citi Cards South Dakota Acceptance Corp." ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "finance company functional entity for the Citi Cards South Dakota Acceptance Corp., a credit card provider based in Sioux Falls, South Dakota" ;
+	cmns-rlcmp:isPlayedBy fibo-exmp-le-finst:CitiCardsSouthDakotaAcceptanceCorp-US-DE ;
+	.
+
+fibo-exmp-le-finst:CitiCardsSouthDakotaAcceptanceCorp-US-DE
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:StockCorporation
+		;
+	rdfs:label "Citi Cards South Dakota Acceptance Corp. US-DE" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "stock corporation legal entity for Citi Cards South Dakota Acceptance Corp., a Delaware Corporation headquartered in Sioux Falls, South Dakota" ;
+	fibo-be-le-cb:hasDateOfRegistration fibo-exmp-le-finst:CitiCardsSouthDakotaAcceptanceCorpIncorporationDate ;
+	fibo-be-le-cb:isIncorporatedIn fibo-be-ge-usj:StateOfDelawareJurisdiction ;
+	fibo-be-le-fbo:hasHeadquartersAddress fibo-exmp-le-finst:CitiCardsSouthDakotaAcceptanceCorpHeadquartersAddress ;
+	fibo-be-oac-cctl:hasDomesticUltimateParent fibo-exmp-le-finst:CitigroupInc ;
+	fibo-be-oac-opty:hasDirectOwnership fibo-exmp-le-finst:CitiCardsSouthDakotaAcceptanceCorpOwnership ;
+	fibo-be-oac-opty:hasDirectOwningEntity fibo-exmp-le-finst:CitigroupInc-US-DE ;
+	fibo-fbc-fct-breg:hasTradingOrOperationalName "Citibank, N.A." ;
+	fibo-fbc-pas-fpas:hasLegalAgent fibo-fbc-fct-usjrga:CorporationTrustCompany ;
+	fibo-fnd-rel-rel:hasLegalName "Citi Cards South Dakota Acceptance Corp." ;
+	cmns-org:isDomiciledIn lcc-3166-1:UnitedStatesOfAmerica ;
+	.
+
+fibo-exmp-le-finst:CitiCardsSouthDakotaAcceptanceCorpBusinessEntityIdentifier
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:RegistrationIdentifier
+		;
+	rdfs:label "Citi Cards South Dakota Acceptance Corp. business entity identifier" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration identifier assigned by the Delaware Department of Corporations for Citi Cards South Dakota Acceptance Corp." ;
+	fibo-be-le-cb:hasDateOfRegistration fibo-exmp-le-finst:CitiCardsSouthDakotaAcceptanceCorpIncorporationDate ;
+	fibo-fbc-fct-breg:hasEntityStatus fibo-fbc-fct-breg:ActiveStatus ;
+	cmns-dsg:hasTag "3686137" ;
+	cmns-dsg:isDefinedIn fibo-fbc-fct-usjrga:DelawareBusinessRegistrationIdentifierScheme ;
+	cmns-id:identifies fibo-exmp-le-finst:CitiCardsSouthDakotaAcceptanceCorp-US-DE ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:DelawareBusinessEntitiesRegistry ;
+	cmns-rga:isGovernedBy fibo-be-ge-usj:StateOfDelawareJurisdiction ;
+	.
+
+fibo-exmp-le-finst:CitiCardsSouthDakotaAcceptanceCorpHeadquartersAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:PhysicalAddress
+		;
+	rdfs:label "Citi Cards South Dakota Acceptance Corp. headquarters address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration address for Citi Cards South Dakota Acceptance Corp." ;
+	fibo-fnd-plc-adr:hasAddressLine1 "701 East 60th Street North" ;
+	fibo-fnd-plc-adr:hasPostalCode "57104-0432" ;
+	cmns-loc:hasCityName "Sioux Falls" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-loc:hasSubdivision lcc-3166-2-us:SouthDakota ;
+	.
+
+fibo-exmp-le-finst:CitiCardsSouthDakotaAcceptanceCorpIncorporationDate
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "Citi Cards South Dakota Acceptance Corp. incorporation date" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "date that Citi Cards South Dakota Acceptance Corp. was first incorporated in the State of Delaware" ;
+	cmns-dt:hasDateValue "2003-07-28" ;
+	.
+
+fibo-exmp-le-finst:CitiCardsSouthDakotaAcceptanceCorpOwnership
+	a
+		owl:NamedIndividual ,
+		fibo-be-oac-opty:DirectConsolidation
+		;
+	rdfs:label "Citi Cards South Dakota Acceptance Corp. ownership" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "entity ownership context for Citi Cards South Dakota Acceptance Corp., a wholly owned subsidiary of Citigroup Inc." ;
+	fibo-be-le-lei:hasOwnershipPercentage "100.0"^^xsd:decimal ;
+	fibo-be-oac-opty:hasOwnedEntity fibo-exmp-le-finst:CitiCardsSouthDakotaAcceptanceCorp-US-DE ;
+	fibo-be-oac-opty:hasOwningEntity fibo-exmp-le-finst:CitigroupInc-US-DE ;
+	fibo-fnd-agr-ctr:isQualifiedBy fibo-be-le-lei:GenerallyAcceptedAccountingPrinciples ;
+	.
+
+fibo-exmp-le-finst:CitiCardsSouthDakotaAcceptanceCorpRSSDIdentifier
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usjrga:ResearchStatisticsSupervisionDiscountIdentifier
+		;
+	rdfs:label "Citi Cards South Dakota Acceptance Corp. RSSD identifier" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "research statistics supervision discount identifier (RSSD ID), assigned by the Federal Reserve to Citi Cards South Dakota Acceptance Corp." ;
+	cmns-dsg:hasTag "3225130" ;
+	cmns-id:identifies fibo-exmp-le-finst:CitiCardsSouthDakotaAcceptanceCorp ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:NationalInformationCenterRepository ;
+	.
+
+fibo-exmp-le-finst:CitibankNA
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usfse:NationalBank
+		;
+	rdfs:label "Citibank, N.A." ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "national bank functional entity for Citibank, N.A. (National Association), a national bank based in Sioux Falls, South Dakota" ;
+	fibo-fbc-fct-fse:hasDateEstablished fibo-exmp-le-finst:CitibankNADateEstablished ;
+	fibo-fbc-fct-fse:hasDateInsured fibo-exmp-le-finst:CitibankNADateInsured ;
+	cmns-rlcmp:isPlayedBy fibo-exmp-le-finst:CitibankNA-US-DE ;
+	.
+
+fibo-exmp-le-finst:CitibankNA-US-DE
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:StockCorporation
+		;
+	rdfs:label "Citibank, N.A. US-DE" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "stock corporation legal entity for Citibank, N.A. (National Association), a Delaware Corporation headquartered in Sioux Falls, South Dakota" ;
+	fibo-be-le-cb:hasDateOfRegistration fibo-exmp-le-finst:CitibankNAIncorporationDate ;
+	fibo-be-le-cb:isIncorporatedIn fibo-be-ge-usj:StateOfDelawareJurisdiction ;
+	fibo-be-le-fbo:hasHeadquartersAddress fibo-exmp-le-finst:CitibankNAHeadquartersAddress ;
+	fibo-be-le-lei:hasLegalAddress fibo-exmp-le-finst:CitibankNALegalAddress ;
+	fibo-be-oac-cctl:hasDomesticUltimateParent fibo-exmp-le-finst:CitigroupInc ;
+	fibo-fbc-fct-breg:hasPriorLegalName
+		"First National City Bank" ,
+		"First National City Bank of New York"
+		;
+	fibo-fbc-fct-breg:hasTradingOrOperationalName "Citibank, N.A." ;
+	fibo-fnd-rel-rel:hasLegalName "Citibank, National Association" ;
+	cmns-org:isDomiciledIn lcc-3166-1:UnitedStatesOfAmerica ;
+	.
+
+fibo-exmp-le-finst:CitibankNABusinessEntityIdentifier
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:RegistrationIdentifier
+		;
+	rdfs:label "Citibank, N.A. business entity identifier" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration identifier assigned by the Delaware Department of Corporations for Citibank N.A." ;
+	fibo-be-le-cb:hasDateOfRegistration fibo-exmp-le-finst:CitibankNAIncorporationDate ;
+	fibo-fbc-fct-breg:hasEntityStatus fibo-fbc-fct-breg:ActiveStatus ;
+	cmns-dsg:hasTag "944169" ;
+	cmns-dsg:isDefinedIn fibo-fbc-fct-usjrga:DelawareBusinessRegistrationIdentifierScheme ;
+	cmns-id:identifies fibo-exmp-le-finst:CitibankNA-US-DE ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:DelawareBusinessEntitiesRegistry ;
+	cmns-rga:isGovernedBy fibo-be-ge-usj:StateOfDelawareJurisdiction ;
+	.
+
+fibo-exmp-le-finst:CitibankNADateEstablished
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "Citibank, N.A. date established" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "date that Citibank, N.A. (originally First National City Bank Of New York) was established" ;
+	cmns-dt:hasDateValue "1812-06-16" ;
+	.
+
+fibo-exmp-le-finst:CitibankNADateInsured
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "Citibank, N.A. date insured" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "date that Citibank, N.A. (as First National City Bank Of New York) was initially insured with respect to deposit insurance by the FDIC" ;
+	cmns-dt:hasDateValue "1934-01-01" ;
+	.
+
+fibo-exmp-le-finst:CitibankNAFDICCertificateNumber
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usjrga:FDICCertificateNumber
+		;
+	rdfs:label "Citibank, N.A. FDIC Certificate number" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "FDIC Certificate number for Citibank, N.A." ;
+	cmns-av:explanatoryNote "From the NIC and FDIC records, it appears that Citibank, National Association (with RSSD of 112855 and FDIC certificate of 16100) and Citibank, N.A. have been merged into a single national bank, with the surviving FDIC certificate and RSSD as defined herein." ;
+	cmns-dsg:hasTag "7213" ;
+	cmns-id:identifies fibo-exmp-le-finst:CitibankNA ;
+	.
+
+fibo-exmp-le-finst:CitibankNAHeadquartersAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:PhysicalAddress
+		;
+	rdfs:label "Citibank, N.A headquarters address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration address that is identified as a headquarters address for Citibank N.A." ;
+	fibo-fnd-plc-adr:hasAddressLine1 "399 Park Avenue" ;
+	fibo-fnd-plc-adr:hasPostalCode "10022-4617" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:New_York ;
+	cmns-loc:hasSubdivision lcc-3166-2-us:NewYork ;
+	.
+
+fibo-exmp-le-finst:CitibankNAIncorporationDate
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "Citibank, N.A. incorporation date" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "date that Citibank, N.A. (National Association) was first incorporated in the State of Delaware" ;
+	cmns-dt:hasDateValue "1982-09-10" ;
+	.
+
+fibo-exmp-le-finst:CitibankNALegalAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:PhysicalAddress
+		;
+	rdfs:label "Citibank N.A. legal address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration address that is identified as a legal address for Citibank N.A. (National Association)" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "701 East 60th Street North" ;
+	fibo-fnd-plc-adr:hasPostalCode "57104-0432" ;
+	cmns-loc:hasCityName "Sioux Falls" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-loc:hasSubdivision lcc-3166-2-us:SouthDakota ;
+	.
+
+fibo-exmp-le-finst:CitibankNALegalEntityIdentifierRegistryEntry
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-breg:LegalEntityIdentifierRegistryEntry
+		;
+	rdfs:label "Citibank, N.A. legal entity identifier registry entry" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal entity identifier registry entry for Citibank, N.A." ;
+	fibo-fbc-fct-breg:hasInitialRegistrationDate "2012-06-06T15:53:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationRevisionDate "2021-05-27T19:56:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationStatus fibo-fbc-fct-breg:IssuedStatus ;
+	fibo-fbc-fct-breg:hasRenewalDate "2022-05-27T20:19:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasValidationLevel fibo-fbc-fct-breg:EntityValidationLevelFullyCorroborated ;
+	cmns-col:comprises <https://rdf.gleif.org/L1/L-E57ODZWZ7FF32TWEFA76-LEI> ;
+	.
+
+fibo-exmp-le-finst:CitibankNAOwnership
+	a
+		owl:NamedIndividual ,
+		fibo-be-oac-opty:DirectConsolidation
+		;
+	rdfs:label "Citibank, N.A. ownership" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "entity ownership context for Citibank, N.A., a wholly owned subsidiary of Citicorp LLC" ;
+	fibo-be-le-lei:hasOwnershipPercentage "100.0"^^xsd:decimal ;
+	fibo-be-oac-opty:hasOwnedEntity fibo-exmp-le-finst:CitibankNA-US-DE ;
+	fibo-be-oac-opty:hasOwningEntity fibo-exmp-le-finst:CiticorpLLC-US-DE ;
+	fibo-fnd-agr-ctr:isQualifiedBy fibo-be-le-lei:GenerallyAcceptedAccountingPrinciples ;
+	.
+
+fibo-exmp-le-finst:CitibankNARSSDIdentifier
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usjrga:ResearchStatisticsSupervisionDiscountIdentifier
+		;
+	rdfs:label "Citibank, N.A. RSSD identifier" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "research statistics supervision discount identifier (RSSD ID), assigned by the Federal Reserve to Citibank, N.A." ;
+	cmns-av:explanatoryNote "From the NIC and FDIC records, it appears that Citibank, National Association (with RSSD of 112855 and FDIC certificate of 16100) and Citibank, N.A. have been merged into a single national bank, with the surviving FDIC certificate and RSSD as defined herein." ;
+	cmns-dsg:hasTag "476810" ;
+	cmns-id:identifies fibo-exmp-le-finst:CitibankNA ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:NationalInformationCenterRepository ;
+	.
+
+fibo-exmp-le-finst:CitibankNARTN
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usjrga:RoutingTransitNumber
+		;
+	rdfs:label "Citibank, N.A. RTN" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "routing transit number (RTN) for Citibank, N.A." ;
+	cmns-dsg:hasTag "021000089" ;
+	cmns-id:identifies fibo-exmp-le-finst:CitibankNA ;
+	.
+
+fibo-exmp-le-finst:CiticorpLLC
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usfse:FinancialHoldingCompany
+		;
+	rdfs:label "Citicorp LLC" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "financial holding company functional entity for Citicorp LLC" ;
+	cmns-rlcmp:isPlayedBy fibo-exmp-le-finst:CiticorpLLC-US-DE ;
+	.
+
+fibo-exmp-le-finst:CiticorpLLC-US-DE
+	a
+		owl:NamedIndividual ,
+		fibo-be-plc-plc:PrivateCompanyWithLimitedLiability
+		;
+	rdfs:label "Citicorp LLC US-DE" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "private company with limited liability legal entity for Citicorp LLC, a Delaware Limited Liability Company" ;
+	fibo-be-le-cb:hasDateOfRegistration fibo-exmp-le-finst:CiticorpLLCRegistrationDate ;
+	fibo-be-le-cb:isIncorporatedIn fibo-be-ge-usj:StateOfDelawareJurisdiction ;
+	fibo-be-le-fbo:hasHeadquartersAddress fibo-exmp-le-finst:CitigroupIncHeadquartersAddress ;
+	fibo-be-oac-cctl:hasSubsidiary fibo-exmp-le-finst:CitibankNA ;
+	fibo-fbc-pas-fpas:hasLegalAgent fibo-fbc-fct-usjrga:CorporationTrustCompany ;
+	fibo-fnd-rel-rel:hasLegalName "Citicorp LLC" ;
+	cmns-org:isDomiciledIn lcc-3166-1:UnitedStatesOfAmerica ;
+	.
+
+fibo-exmp-le-finst:CiticorpLLCBusinessEntityIdentifier
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:RegistrationIdentifier
+		;
+	rdfs:label "Citicorp LLC business entity identifier" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration identifier assigned by the Delaware Department of Corporations for Citicorp LLC" ;
+	cmns-dsg:hasTag "3911630" ;
+	cmns-dsg:isDefinedIn fibo-fbc-fct-usjrga:DelawareBusinessRegistrationIdentifierScheme ;
+	cmns-id:identifies fibo-exmp-le-finst:CiticorpLLC-US-DE ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:DelawareBusinessEntitiesRegistry ;
+	cmns-rga:isGovernedBy fibo-be-ge-usj:StateOfDelawareJurisdiction ;
+	.
+
+fibo-exmp-le-finst:CiticorpLLCLegalEntityIdentifierRegistryEntry
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-breg:LegalEntityIdentifierRegistryEntry
+		;
+	rdfs:label "Citicorp LLC legal entity identifier registry entry" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal entity identifier registry entry for Citicorp LLC" ;
+	fibo-fbc-fct-breg:hasInitialRegistrationDate "2016-05-05T01:54:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationRevisionDate "2021-06-09T15:32:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationStatus fibo-fbc-fct-breg:IssuedStatus ;
+	fibo-fbc-fct-breg:hasRenewalDate "2022-05-27T20:19:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasValidationLevel fibo-fbc-fct-breg:EntityValidationLevelFullyCorroborated ;
+	cmns-col:comprises <https://rdf.gleif.org/L1/L-549300PSHWOM1D1JVL23-LEI> ;
+	.
+
+fibo-exmp-le-finst:CiticorpLLCOwnership
+	a
+		owl:NamedIndividual ,
+		fibo-be-oac-opty:DirectConsolidation
+		;
+	rdfs:label "Citicorp LLC ownership" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "entity ownership context for Citicorp LLC, a wholly owned subsidiary of Citigroup Inc." ;
+	fibo-be-le-lei:hasOwnershipPercentage "100.0"^^xsd:decimal ;
+	fibo-be-oac-opty:hasOwnedEntity fibo-exmp-le-finst:CiticorpLLC-US-DE ;
+	fibo-be-oac-opty:hasOwningEntity fibo-exmp-le-finst:CitigroupInc-US-DE ;
+	fibo-fnd-agr-ctr:isQualifiedBy fibo-be-le-lei:GenerallyAcceptedAccountingPrinciples ;
+	.
+
+fibo-exmp-le-finst:CiticorpLLCRSSDIdentifier
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usjrga:ResearchStatisticsSupervisionDiscountIdentifier
+		;
+	rdfs:label "Citicorp LLC RSSD identifier" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "research statistics supervision discount identifier (RSSD ID), assigned by the Federal Reserve to Citicorp LLC" ;
+	cmns-dsg:hasTag "3375370" ;
+	cmns-id:identifies fibo-exmp-le-finst:CiticorpLLC ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:NationalInformationCenterRepository ;
+	.
+
+fibo-exmp-le-finst:CiticorpLLCRegistrationDate
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "Citicorp LLC registration date" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "date that Citicorp LLC was first registered as a limited liability company in the State of Delaware" ;
+	cmns-dt:hasDateValue "2005-01-13" ;
+	.
+
+fibo-exmp-le-finst:CitigroupInc
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usfse:FinancialHoldingCompany
+		;
+	rdfs:label "Citigroup Inc." ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "financial holding company functional entity for Citigroup Inc." ;
+	cmns-rlcmp:isPlayedBy fibo-exmp-le-finst:CitigroupInc-US-DE ;
+	.
+
+fibo-exmp-le-finst:CitigroupInc-US-DE
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:ForProfitCorporation ,
+		fibo-be-le-cb:PubliclyHeldCompany
+		;
+	rdfs:label "Citigroup Inc. US-DE" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "stock corporation legal entity for Citigroup Inc., a Delaware Corporation" ;
+	fibo-be-le-cb:hasDateOfRegistration fibo-exmp-le-finst:CitigroupIncIncorporationDate ;
+	fibo-be-le-cb:isIncorporatedIn fibo-be-ge-usj:StateOfDelawareJurisdiction ;
+	fibo-be-le-fbo:hasHeadquartersAddress fibo-exmp-le-finst:CitigroupIncHeadquartersAddress ;
+	fibo-be-oac-cctl:hasSubsidiary
+		fibo-exmp-le-finst:CitiCardsSouthDakotaAcceptanceCorp ,
+		fibo-exmp-le-finst:CiticorpLLC
+		;
+	fibo-fbc-fct-breg:hasPriorLegalName
+		"Primerica Corporation" ,
+		"The Travelers Inc." ,
+		"Travelers Group Inc."
+		;
+	fibo-fbc-pas-fpas:hasLegalAgent fibo-fbc-fct-usjrga:CorporationTrustCompany ;
+	fibo-fnd-rel-rel:hasLegalName "Citigroup Inc." ;
+	cmns-org:isDomiciledIn lcc-3166-1:UnitedStatesOfAmerica ;
+	.
+
+fibo-exmp-le-finst:CitigroupIncBusinessEntityIdentifier
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:RegistrationIdentifier
+		;
+	rdfs:label "Citigroup Inc. business entity identifier" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration identifier assigned by the Delaware Department of Corporations for Citigroup Inc." ;
+	cmns-dsg:hasTag "2154254" ;
+	cmns-dsg:isDefinedIn fibo-fbc-fct-usjrga:DelawareBusinessRegistrationIdentifierScheme ;
+	cmns-id:identifies fibo-exmp-le-finst:CitigroupInc-US-DE ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:DelawareBusinessEntitiesRegistry ;
+	cmns-rga:isGovernedBy fibo-be-ge-usj:StateOfDelawareJurisdiction ;
+	.
+
+fibo-exmp-le-finst:CitigroupIncHeadquartersAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:PhysicalAddress
+		;
+	rdfs:label "Citigroup Inc. headquarters address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration address identified as a headquarters address for Citigroup Inc." ;
+	fibo-fnd-plc-adr:hasAddressLine1 "388 Greenwich Street" ;
+	fibo-fnd-plc-adr:hasPostalCode "10013" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:New_York ;
+	cmns-loc:hasSubdivision lcc-3166-2-us:NewYork ;
+	.
+
+fibo-exmp-le-finst:CitigroupIncIncorporationDate
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "Citigroup Inc. incorporation date" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "date that Citigroup Inc. was first registered as a corporation in the State of Delaware" ;
+	cmns-dt:hasDateValue "1988-03-08" ;
+	.
+
+fibo-exmp-le-finst:CitigroupIncLegalEntityIdentifierRegistryEntry
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-breg:LegalEntityIdentifierRegistryEntry
+		;
+	rdfs:label "Citigroup Inc. legal entity identifier registry entry" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal entity identifier registry entry for Citigroup Inc." ;
+	fibo-fbc-fct-breg:hasInitialRegistrationDate "2012-06-06T15:53:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationRevisionDate "2021-06-17T15:33:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationStatus fibo-fbc-fct-breg:IssuedStatus ;
+	fibo-fbc-fct-breg:hasRenewalDate "2022-05-27T20:19:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasValidationLevel fibo-fbc-fct-breg:EntityValidationLevelFullyCorroborated ;
+	cmns-col:comprises <https://rdf.gleif.org/L1/L-6SHGI4ZSSLCXXQSBB395-LEI> ;
+	.
+
+fibo-exmp-le-finst:CitigroupIncRSSDIdentifier
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usjrga:ResearchStatisticsSupervisionDiscountIdentifier
+		;
+	rdfs:label "Citigroup Inc. RSSD identifier" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "research statistics supervision discount identifier (RSSD ID), assigned by the Federal Reserve to Citigroup Inc." ;
+	cmns-dsg:hasTag "1951350" ;
+	cmns-id:identifies fibo-exmp-le-finst:CitigroupInc ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:NationalInformationCenterRepository ;
+	.
+
+fibo-exmp-le-finst:Commerzbank
+	a
+		owl:NamedIndividual ,
+		fibo-der-drc-bsc:IntroducingBroker ,
+		fibo-der-drc-swp:SwapDealer ,
+		fibo-fbc-fct-fse:BrokerageFirm ,
+		fibo-fbc-fct-fse:CommercialBank ,
+		fibo-fbc-fct-fse:CommodityTradingAdvisor
+		;
+	owl:sameAs fibo-fbc-fct-mkti:ServiceProvider-L-851WYGNLUQLFZBSYGB56 ;
+	rdfs:label "Commerzbank" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "Commerzbank functional entity, a multinational bank based in Germany, supporting retail and commercial customers, focused on digitalised banking with personal advice, consistent customer focus, and sustainability" ;
+	cmns-rlcmp:isPlayedBy fibo-exmp-le-finst:CommerzbankAG ;
+	cmns-rlcmp:isRegulatedBy
+		fibo-fbc-fct-eurga:EuropeanBankingAuthorityRegulator ,
+		fibo-fbc-fct-eurga:EuropeanBankingRegulatoryAgencyAndCentralBank ,
+		fibo-fbc-fct-eurga:FinancialConductAuthority
+		;
+	.
+
+fibo-exmp-le-finst:CommerzbankAG
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:StockCorporation
+		;
+	rdfs:label "Commerzbank AG" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "Commerzbank Aktiengesellschaft legal entity that is a stock corporation in Germany" ;
+	fibo-be-le-fbo:hasHeadquartersAddress fibo-exmp-le-finst:CommerzbankAGHeadquartersAddress ;
+	fibo-be-le-lei:hasLegalAddress fibo-exmp-le-finst:CommerzbankAGLegalAddress ;
+	fibo-be-le-lei:hasLegalFormAbbreviation "Aktiengesellschaft, 6QQB"@de ;
+	fibo-fnd-rel-rel:hasLegalName "Commerzbank AG" ;
+	.
+
+fibo-exmp-le-finst:CommerzbankAGHeadquartersAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:ConventionalStreetAddress
+		;
+	rdfs:label "Commerzbank AG headquarters address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "headquarters address for Commerzbank AG" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "Kaiserstraße 16"@de ;
+	fibo-fnd-plc-adr:hasPostalCode "60311" ;
+	cmns-loc:hasCountry lcc-3166-1:Germany ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:Frankfurt ;
+	.
+
+fibo-exmp-le-finst:CommerzbankAGLegalAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:ConventionalStreetAddress
+		;
+	rdfs:label "Commerzbank AG legal address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal address for Commerzbank AG" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "Kaiserstraße 16"@de ;
+	fibo-fnd-plc-adr:hasPostalCode "60311" ;
+	cmns-loc:hasCountry lcc-3166-1:Germany ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:Frankfurt ;
+	.
+
+fibo-exmp-le-finst:CommerzbankAGLegalEntityIdentifierRegistryEntry
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-breg:LegalEntityIdentifierRegistryEntry
+		;
+	rdfs:label "Commerzbank AG legal entity identifier registry entry" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal entity identifier Global LEI Index registry entry for Commerzbank AG" ;
+	fibo-fbc-fct-breg:hasInitialRegistrationDate "2012-06-06T06:54:00-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationRevisionDate "2026-02-24T07:06:18-08:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationStatus fibo-fbc-fct-breg:IssuedStatus ;
+	fibo-fbc-fct-breg:hasRenewalDate "2027-04-24T06:33:51-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasValidationLevel fibo-fbc-fct-breg:EntityValidationLevelFullyCorroborated ;
+	cmns-col:comprises <https://rdf.gleif.org/L1/L-851WYGNLUQLFZBSYGB56-LEI> ;
+	.
+
+fibo-exmp-le-finst:DeutscheBankAktiengesellschaft-DE
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:Corporation
+		;
+	rdfs:label "Deutsche Bank Aktiengesellschaft DE" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "business entity for Deutsche Bank Aktiengesellschaft, a national bank domiciled in Germany and operating in the US" ;
+	.
+
+fibo-exmp-le-finst:FMRLLC
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-fse:ManagementCompany
+		;
+	rdfs:label "FMR LLC" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "management company functional entity for FMR LLC, a multinational financial services corporation based in Boston, MA" ;
+	fibo-fbc-fct-fse:hasDateEstablished fibo-exmp-le-finst:FMRLLCDateEstablished ;
+	cmns-rlcmp:isPlayedBy fibo-exmp-le-finst:FMRLLC-US-DE ;
+	.
+
+fibo-exmp-le-finst:FMRLLC-US-DE
+	a
+		owl:NamedIndividual ,
+		fibo-be-plc-plc:PrivateCompanyWithLimitedLiability
+		;
+	rdfs:label "FMR LLC US-DE" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "private company with limited liability legal entity for FMR LLC that is a Delaware Limited Liability Company" ;
+	fibo-be-le-fbo:hasHeadquartersAddress fibo-exmp-le-finst:FMRLLCHeadquartersAddress ;
+	fibo-fbc-fct-breg:hasPriorLegalName "Fidelity Management and Research Company" ;
+	fibo-fbc-pas-fpas:hasLegalAgent fibo-fbc-fct-usjrga:CorporationTrustCompany ;
+	fibo-fnd-rel-rel:hasLegalName "FMR LLC" ;
+	cmns-org:hasWebsite "https://www.fidelity.com/"^^xsd:anyURI ;
+	.
+
+fibo-exmp-le-finst:FMRLLCBusinessEntityIdentifier
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:RegistrationIdentifier
+		;
+	rdfs:label "FMR LLC business entity identifier" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration identifier assigned by the Delaware Department of Corporations for FMR LLC" ;
+	cmns-dsg:hasTag "4403845" ;
+	cmns-dsg:isDefinedIn fibo-fbc-fct-usjrga:DelawareBusinessRegistrationIdentifierScheme ;
+	cmns-id:identifies fibo-exmp-le-finst:FMRLLC-US-DE ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:DelawareBusinessEntitiesRegistry ;
+	cmns-rga:isGovernedBy fibo-be-ge-usj:StateOfDelawareJurisdiction ;
+	.
+
+fibo-exmp-le-finst:FMRLLCDateEstablished
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "FMR LLC date established" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "date that FMR LLC (originally Fidelity Management and Research Company) was first established" ;
+	cmns-dt:hasDateValue "1946-01-01" ;
+	.
+
+fibo-exmp-le-finst:FMRLLCHeadquartersAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:PhysicalAddress
+		;
+	rdfs:label "FMR LLC headquarters address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration address identified as a headquarters address for FMR LLC" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "245 Summer Street" ;
+	fibo-fnd-plc-adr:hasPostalCode "02210" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:Boston ;
+	cmns-loc:hasSubdivision lcc-3166-2-us:Massachusetts ;
+	.
+
+fibo-exmp-le-finst:FMRLLCLegalEntityIdentifierRegistryEntry
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-breg:LegalEntityIdentifierRegistryEntry
+		;
+	rdfs:label "FMR LLC legal entity identifier registry entry" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal entity identifier registry entry for FMR LLC" ;
+	fibo-fbc-fct-breg:hasInitialRegistrationDate "2012-06-06T15:52:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationRevisionDate "2021-06-28T12:47:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationStatus fibo-fbc-fct-breg:IssuedStatus ;
+	fibo-fbc-fct-breg:hasRenewalDate "2022-06-28T12:51:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasValidationLevel fibo-fbc-fct-breg:EntityValidationLevelFullyCorroborated ;
+	cmns-col:comprises <https://rdf.gleif.org/L1/L-6X064LF7Y6B4DKF2GZ26-LEI> ;
+	.
+
+fibo-exmp-le-finst:FMRLLCRSSDIdentifier
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usjrga:ResearchStatisticsSupervisionDiscountIdentifier
+		;
+	rdfs:label "FMR LLC RSSD identifier" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "research statistics supervision discount identifier (RSSD ID), assigned by the Federal Reserve to FMR LLC" ;
+	cmns-dsg:hasTag "1245983" ;
+	cmns-id:identifies fibo-exmp-le-finst:FMRLLC ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:NationalInformationCenterRepository ;
+	.
+
+fibo-exmp-le-finst:GoldmanSachsAndCoLLC-US-NY
+	a
+		owl:NamedIndividual ,
+		fibo-be-plc-plc:LimitedLiabilityCompany
+		;
+	rdfs:label "Goldman Sachs & Co. LLC" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "Goldman Sachs & Co. LLC legal entity that is a New York limited liability company" ;
+	fibo-be-le-lei:hasLegalFormAbbreviation "Limited Liability Company (en), HZEH" ;
+	fibo-fnd-rel-rel:hasLegalName "Goldman Sachs & Co. LLC" ;
+	.
+
+fibo-exmp-le-finst:INGBank
+	a
+		owl:NamedIndividual ,
+		fibo-der-drc-bsc:IntroducingBroker ,
+		fibo-der-drc-swp:SwapDealer ,
+		fibo-fbc-fct-fse:BrokerageFirm ,
+		fibo-fbc-fct-fse:CommercialBank ,
+		fibo-fbc-fct-fse:CommodityTradingAdvisor
+		;
+	owl:sameAs fibo-fbc-fct-mkti:ServiceProvider-L-3TK20IVIUJ8J3ZU0QE75 ;
+	rdfs:label "ING Bank" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "ING Bank functional entity, a global, multinational banking and financial services corporation based in the Netherlands" ;
+	cmns-rlcmp:isPlayedBy fibo-exmp-le-finst:INGBankNV ;
+	cmns-rlcmp:isRegulatedBy
+		fibo-fbc-fct-eurga:EuropeanBankingAuthorityRegulator ,
+		fibo-fbc-fct-eurga:EuropeanBankingRegulatoryAgencyAndCentralBank ,
+		fibo-fbc-fct-eurga:FinancialConductAuthority ,
+		fibo-fbc-fct-eurga:PrudentialRegulatoryAuthority
+		;
+	.
+
+fibo-exmp-le-finst:INGBankNV
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:Corporation
+		;
+	rdfs:label "ING Bank N.V." ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "ING Bank N.V. legal entity that is a public limited company in the Netherlands" ;
+	fibo-be-le-fbo:hasHeadquartersAddress fibo-exmp-le-finst:INGBankNVHeadquartersAddress ;
+	fibo-be-le-lei:hasLegalAddress fibo-exmp-le-finst:INGBankNVLegalAddress ;
+	fibo-be-le-lei:hasLegalFormAbbreviation "naamloze vennootschap, B5PM"@nl ;
+	fibo-fnd-rel-rel:hasLegalName "ING Bank N.V." ;
+	.
+
+fibo-exmp-le-finst:INGBankNVHeadquartersAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:ConventionalStreetAddress
+		;
+	rdfs:label "ING Bank N.V. headquarters address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "headquarters address for ING Bank N.V." ;
+	fibo-fnd-plc-adr:hasAddressLine1 "BIJLMERDREEF 106"@nl ;
+	fibo-fnd-plc-adr:hasPostalCode "1102 CT" ;
+	cmns-loc:hasCountry lcc-3166-1:Netherlands ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:Amsterdam ;
+	.
+
+fibo-exmp-le-finst:INGBankNVLegalAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:ConventionalStreetAddress
+		;
+	rdfs:label "ING Bank N.V. legal address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal address for ING Bank N.V." ;
+	fibo-fnd-plc-adr:hasAddressLine1 "BIJLMERDREEF 106"@nl ;
+	fibo-fnd-plc-adr:hasPostalCode "1102 CT" ;
+	cmns-loc:hasCountry lcc-3166-1:Netherlands ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:Amsterdam ;
+	.
+
+fibo-exmp-le-finst:INGBankNVLegalEntityIdentifierRegistryEntry
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-breg:LegalEntityIdentifierRegistryEntry
+		;
+	rdfs:label "ING Bank N.V. legal entity identifier registry entry" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal entity identifier Global LEI Index registry entry for ING Bank N.V." ;
+	fibo-fbc-fct-breg:hasInitialRegistrationDate "2012-06-06T08:54:00-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationRevisionDate "2025-10-07T04:50:28-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationStatus fibo-fbc-fct-breg:IssuedStatus ;
+	fibo-fbc-fct-breg:hasRenewalDate "2026-11-29T16:00:00-08:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasValidationLevel fibo-fbc-fct-breg:EntityValidationLevelFullyCorroborated ;
+	cmns-col:comprises <https://rdf.gleif.org/L1/L-3TK20IVIUJ8J3ZU0QE75-LEI> ;
+	.
+
+fibo-exmp-le-finst:JPMorganChaseAndCo
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usfse:FinancialHoldingCompany
+		;
+	rdfs:label "JPMorgan Chase & Co." ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "financial holding company functional entity for JPMorgan Chase & Co." ;
+	cmns-rlcmp:isPlayedBy fibo-exmp-le-finst:JPMorganChaseAndCo-US-DE ;
+	.
+
+fibo-exmp-le-finst:JPMorganChaseAndCo-US-DE
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:ForProfitCorporation ,
+		fibo-be-le-cb:PubliclyHeldCompany
+		;
+	rdfs:label "JPMorgan Chase & Co. US-DE" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "publicly held company and for profit corporation legal entity for the JPMorgan Chase & Co., a Delaware Corporation" ;
+	fibo-be-le-cb:hasDateOfRegistration fibo-exmp-le-finst:JPMorganChaseAndCoIncorporationDate ;
+	fibo-be-le-cb:isIncorporatedIn fibo-be-ge-usj:StateOfDelawareJurisdiction ;
+	fibo-be-le-fbo:hasHeadquartersAddress fibo-exmp-le-finst:JPMorganChaseAndCoHeadquartersAddress ;
+	fibo-fbc-pas-fpas:hasLegalAgent fibo-fbc-fct-usjrga:CorporationTrustCompany ;
+	fibo-fnd-rel-rel:hasLegalName "JPMorgan Chase & Co." ;
+	cmns-org:hasWebsite "https://www.jpmorganchase.com/"^^xsd:anyURI ;
+	cmns-org:isDomiciledIn lcc-3166-1:UnitedStatesOfAmerica ;
+	.
+
+fibo-exmp-le-finst:JPMorganChaseAndCoBusinessEntityIdentifier
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:RegistrationIdentifier
+		;
+	rdfs:label "JPMorgan Chase & Co. business entity identifier" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration identifier assigned by the Delaware Department of Corporations for JPMorgan Chase & Co." ;
+	fibo-fbc-fct-breg:hasEntityStatus fibo-fbc-fct-breg:ActiveStatus ;
+	cmns-dsg:hasTag "691011" ;
+	cmns-dsg:isDefinedIn fibo-fbc-fct-usjrga:DelawareBusinessRegistrationIdentifierScheme ;
+	cmns-id:identifies fibo-exmp-le-finst:JPMorganChaseAndCo-US-DE ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:DelawareBusinessEntitiesRegistry ;
+	cmns-rga:isGovernedBy fibo-be-ge-usj:StateOfDelawareJurisdiction ;
+	.
+
+fibo-exmp-le-finst:JPMorganChaseAndCoBusinessIdentifierCode
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-fse:BusinessIdentifierCode
+		;
+	rdfs:label "JPMorgan Chase & Co. Business Identifier Code (BIC)" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "business identifier code (BIC) for JPMorgan Chase & Co." ;
+	cmns-col:comprises
+		fibo-exmp-le-finst:JPMorganChaseAndCoBusinessPartyPrefix ,
+		fibo-exmp-le-finst:JPMorganChaseAndCoBusinessPartySuffix ,
+		lcc-3166-1:US
+		;
+	cmns-cxtdsg:appliesTo lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-dsg:hasTag "HAMQUS31XXX" ;
+	cmns-id:identifies fibo-exmp-le-finst:JPMorganChaseAndCo-US-DE ;
+	.
+
+fibo-exmp-le-finst:JPMorganChaseAndCoBusinessPartyPrefix
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-fse:BusinessPartyPrefix
+		;
+	rdfs:label "JPMorgan Chase & Co. business party prefix" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "business party prefix for JPMorgan Chase & Co." ;
+	cmns-col:isIncludedIn fibo-exmp-le-finst:JPMorganChaseAndCoBusinessIdentifierCode ;
+	cmns-dsg:hasTag "HAMQ" ;
+	.
+
+fibo-exmp-le-finst:JPMorganChaseAndCoBusinessPartySuffix
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-fse:BusinessPartySuffix
+		;
+	rdfs:label "JPMorgan Chase & Co. business party suffix" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "business party suffix for JPMorgan Chase & Co." ;
+	cmns-col:isIncludedIn fibo-exmp-le-finst:JPMorganChaseAndCoBusinessIdentifierCode ;
+	cmns-dsg:hasTag "31" ;
+	.
+
+fibo-exmp-le-finst:JPMorganChaseAndCoHeadquartersAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:PhysicalAddress
+		;
+	rdfs:label "JPMorgan Chase & Co. headquarters address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration address identified as the headquarters address for JPMorgan Chase & Co." ;
+	fibo-fnd-plc-adr:hasAddressLine1 "270 Park Avenue" ;
+	fibo-fnd-plc-adr:hasPostalCode "10017-2070" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:New_York ;
+	cmns-loc:hasSubdivision lcc-3166-2-us:NewYork ;
+	.
+
+fibo-exmp-le-finst:JPMorganChaseAndCoIncorporationDate
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "JPMorgan Chase & Co. incorporation date" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "date that JPMorgan Chase & Co. was first registered as a corporation in the State of Delaware" ;
+	cmns-dt:hasDateValue "1968-10-28" ;
+	.
+
+fibo-exmp-le-finst:JPMorganChaseAndCoLegalEntityIdentifierRegistryEntry
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-breg:LegalEntityIdentifierRegistryEntry
+		;
+	rdfs:label "JPMorgan Chase & Co. legal entity identifier registry entry" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal entity identifier registry entry for JPMorgan Chase & Co." ;
+	fibo-fbc-fct-breg:hasInitialRegistrationDate "2012-06-06T15:53:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationRevisionDate "2021-01-07T23:26:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationStatus fibo-fbc-fct-breg:IssuedStatus ;
+	fibo-fbc-fct-breg:hasRenewalDate "2022-01-07T23:27:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasValidationLevel fibo-fbc-fct-breg:EntityValidationLevelFullyCorroborated ;
+	cmns-col:comprises <https://rdf.gleif.org/L1/L-8I5DZWZKVSZI1NUHU748-LEI> ;
+	.
+
+fibo-exmp-le-finst:JPMorganChaseAndCoRSSDIdentifier
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usjrga:ResearchStatisticsSupervisionDiscountIdentifier
+		;
+	rdfs:label "JPMorgan Chase & Co. RSSD identifier" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "research statistics supervision discount identifier (RSSD ID), assigned by the Federal Reserve to JPMorgan Chase & Co." ;
+	cmns-dsg:hasTag "1039502" ;
+	cmns-id:identifies fibo-exmp-le-finst:JPMorganChaseAndCo ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:NationalInformationCenterRepository ;
+	.
+
+fibo-exmp-le-finst:JPMorganChaseBankNationalAssociation
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usfse:NationalBank ,
+		fibo-fbc-fct-usjrga:FederalReserveSystemMember
+		;
+	rdfs:label "JPMorgan Chase Bank, National Association" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "national bank functional entity for JPMorgan Chase Bank, National Association" ;
+	fibo-fbc-fct-fse:hasDateEstablished fibo-exmp-le-finst:JPMorganChaseBankNationalAssociationDateEstablished ;
+	fibo-fbc-fct-fse:hasDateInsured fibo-exmp-le-finst:JPMorganChaseBankNationalAssociationDateInsured ;
+	cmns-rlcmp:isPlayedBy fibo-exmp-le-finst:JPMorganChaseBankNationalAssociation-US ;
+	.
+
+fibo-exmp-le-finst:JPMorganChaseBankNationalAssociation-US
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lp:BusinessEntity
+		;
+	rdfs:label "JPMorgan Chase Bank, National Association US" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "business entity for JPMorgan Chase Bank, National Association, a national banking entity established under the National Banking Act of 1864" ;
+	fibo-be-le-cb:hasDateOfRegistration fibo-exmp-le-finst:JPMorganChaseBankNationalAssociationRegistrationDate ;
+	fibo-be-le-fbo:hasHeadquartersAddress fibo-exmp-le-finst:JPMorganChaseBankNationalAssociationAddress ;
+	fibo-be-le-lei:hasLegalAddress fibo-exmp-le-finst:JPMorganChaseAndCoHeadquartersAddress ;
+	fibo-be-le-lei:hasLegalFormAbbreviation "National Bank (en), 62VJ" ;
+	fibo-be-oac-cctl:hasDomesticUltimateParent fibo-exmp-le-finst:JPMorganChaseAndCo ;
+	fibo-fbc-fct-breg:hasTradingOrOperationalName "JPMorgan Chase Bank, N.A." ;
+	fibo-fbc-pas-fpas:hasLegalAgent fibo-fbc-fct-usjrga:CorporationTrustCompany ;
+	fibo-fnd-rel-rel:hasLegalName "JPMorgan Chase Bank, National Association" ;
+	cmns-org:hasWebsite "https://www.chase.com/"^^xsd:anyURI ;
+	cmns-org:isDomiciledIn lcc-3166-1:UnitedStatesOfAmerica ;
+	.
+
+fibo-exmp-le-finst:JPMorganChaseBankNationalAssociationAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:PhysicalAddress
+		;
+	rdfs:label "JPMorgan Chase Bank, National Association address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration address for JPMorgan Chase Bank, National Association" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "1111 Polaris Parkway" ;
+	fibo-fnd-plc-adr:hasPostalCode "43240" ;
+	cmns-loc:hasCityName "Columbus" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-loc:hasSubdivision lcc-3166-2-us:Ohio ;
+	.
+
+fibo-exmp-le-finst:JPMorganChaseBankNationalAssociationBusinessEntityIdentifier
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:RegistrationIdentifier
+		;
+	rdfs:label "JPMorgan Chase Bank, National Association business entity identifier" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration identifier assigned by the Ohio Department of Corporations for JPMorgan Chase Bank, National Association" ;
+	fibo-fbc-fct-breg:hasEntityStatus fibo-fbc-fct-breg:ActiveStatus ;
+	cmns-dsg:hasTag "2118141" ;
+	cmns-dsg:isDefinedIn fibo-fbc-fct-usjrga:OhioBusinessRegistrationIdentifierScheme ;
+	cmns-id:identifies fibo-exmp-le-finst:JPMorganChaseBankNationalAssociation-US ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:OhioBusinessFilingPortal ;
+	cmns-rga:isGovernedBy fibo-be-ge-usj:StateOfOhioJurisdiction ;
+	.
+
+fibo-exmp-le-finst:JPMorganChaseBankNationalAssociationBusinessIdentifierCode
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-fse:BusinessIdentifierCode
+		;
+	rdfs:label "JPMorgan Chase Bank, National Association - business identifier code (BIC)" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "business identifier code (BIC) for JPMorgan Chase Bank, National Association" ;
+	cmns-col:comprises
+		fibo-exmp-le-finst:JPMorganChaseBankNationalAssociationBusinessPartyPrefix ,
+		fibo-exmp-le-finst:JPMorganChaseBankNationalAssociationBusinessPartySuffix ,
+		lcc-3166-1:US
+		;
+	cmns-cxtdsg:appliesTo lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-dsg:hasTag "CHASUS33XXX" ;
+	cmns-id:identifies fibo-exmp-le-finst:JPMorganChaseBankNationalAssociation-US ;
+	.
+
+fibo-exmp-le-finst:JPMorganChaseBankNationalAssociationBusinessPartyPrefix
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-fse:BusinessPartyPrefix
+		;
+	rdfs:label "JPMorgan Chase Bank, National Association business party prefix" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "business party prefix for JPMorgan Chase Bank, National Association" ;
+	cmns-col:isIncludedIn fibo-exmp-le-finst:JPMorganChaseBankNationalAssociationBusinessIdentifierCode ;
+	cmns-dsg:hasTag "CHAS" ;
+	.
+
+fibo-exmp-le-finst:JPMorganChaseBankNationalAssociationBusinessPartySuffix
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-fse:BusinessPartySuffix
+		;
+	rdfs:label "JPMorgan Chase Bank, National Association business party suffix" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "business party suffix for JPMorgan Chase Bank, National Association" ;
+	cmns-col:isIncludedIn fibo-exmp-le-finst:JPMorganChaseBankNationalAssociationBusinessIdentifierCode ;
+	cmns-dsg:hasTag "33" ;
+	.
+
+fibo-exmp-le-finst:JPMorganChaseBankNationalAssociationDateEstablished
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "JPMorgan Chase Bank, National Association date established" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "date that JPMorgan Chase Bank, National Association was established" ;
+	cmns-dt:hasDateValue "1823-12-31" ;
+	.
+
+fibo-exmp-le-finst:JPMorganChaseBankNationalAssociationDateInsured
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "JPMorgan Chase Bank, National Association date insured" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "date that JPMorgan Chase Bank, National Association was initially insured with respect to deposit insurance by the FDIC" ;
+	cmns-dt:hasDateValue "1934-01-01" ;
+	.
+
+fibo-exmp-le-finst:JPMorganChaseBankNationalAssociationFDICCertificateNumber
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usjrga:FDICCertificateNumber
+		;
+	rdfs:label "JPMorgan Chase Bank, National Association FDIC Certificate number" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "FDIC Certificate number for JPMorgan Chase Bank, National Association" ;
+	cmns-dsg:hasTag "628" ;
+	cmns-id:identifies fibo-exmp-le-finst:JPMorganChaseBankNationalAssociation ;
+	.
+
+fibo-exmp-le-finst:JPMorganChaseBankNationalAssociationLegalEntityIdentifierRegistryEntry
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-breg:LegalEntityIdentifierRegistryEntry
+		;
+	rdfs:label "JPMorgan Chase Bank, National Association legal entity identifier registry entry" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal entity identifier registry entry for JPMorgan Chase Bank, National Association" ;
+	fibo-fbc-fct-breg:hasInitialRegistrationDate "2012-06-06T08:51:00-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationRevisionDate "2025-12-19T04:31:25-08:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationStatus fibo-fbc-fct-breg:IssuedStatus ;
+	fibo-fbc-fct-breg:hasRenewalDate "2026-12-28T15:20:00-08:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasValidationLevel fibo-fbc-fct-breg:EntityValidationLevelFullyCorroborated ;
+	cmns-col:comprises <https://rdf.gleif.org/L1/L-7H6GLXDRUGQFU57RNE97-LEI> ;
+	.
+
+fibo-exmp-le-finst:JPMorganChaseBankNationalAssociationRSSDIdentifier
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usjrga:ResearchStatisticsSupervisionDiscountIdentifier
+		;
+	rdfs:label "JPMorgan Chase Bank, National Association RSSD identifier" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "research statistics supervision discount identifier (RSSD ID), assigned by the Federal Reserve to JPMorgan Chase Bank, National Association" ;
+	cmns-dsg:hasTag "852218" ;
+	cmns-id:identifies fibo-exmp-le-finst:JPMorganChaseBankNationalAssociation ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:NationalInformationCenterRepository ;
+	.
+
+fibo-exmp-le-finst:JPMorganChaseBankNationalAssociationRTN
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usjrga:RoutingTransitNumber
+		;
+	rdfs:label "JPMorgan Chase Bank, National Association RTN" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "routing transit number (RTN) for JPMorgan Chase Bank, National Association" ;
+	cmns-dsg:hasTag "021000021" ;
+	cmns-id:identifies fibo-exmp-le-finst:JPMorganChaseBankNationalAssociation ;
+	.
+
+fibo-exmp-le-finst:JPMorganChaseBankNationalAssociationRegistrationDate
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "JPMorgan Chase Bank, National Association registration date" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "date that JPMorgan Chase Bank, National Association was first registered as a corporation in the State of Ohio" ;
+	cmns-dt:hasDateValue "2012-06-28" ;
+	.
+
+fibo-exmp-le-finst:JPMorganSecurities
+	a
+		owl:NamedIndividual ,
+		fibo-der-drc-bsc:IntroducingBroker ,
+		fibo-der-drc-swp:SwapDealer ,
+		fibo-fbc-fct-fse:BrokerageFirm ,
+		fibo-fbc-fct-fse:CommercialBank ,
+		fibo-fbc-fct-fse:CommodityTradingAdvisor ,
+		fibo-fbc-fct-fse:InsuranceCompany ,
+		fibo-fbc-fct-fse:InvestmentBank
+		;
+	rdfs:label "JP Morgan Securities" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "JP Morgan Securities functional entity, a global, multinational financial services corporation and subsidiary of JP Morgan Chase & Co. that provides commercial banking, global corporate banking, investment banking and other services to its clients" ;
+	cmns-rlcmp:isPlayedBy fibo-exmp-le-finst:JPMorganSecuritiesPlc ;
+	cmns-rlcmp:isRegulatedBy
+		fibo-fbc-fct-eurga:EuropeanBankingAuthorityRegulator ,
+		fibo-fbc-fct-eurga:EuropeanBankingRegulatoryAgencyAndCentralBank ,
+		fibo-fbc-fct-eurga:FinancialConductAuthority ,
+		fibo-fbc-fct-eurga:PrudentialRegulatoryAuthority
+		;
+	.
+
+fibo-exmp-le-finst:JPMorganSecuritiesPlc
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:Corporation
+		;
+	rdfs:label "JP Morgan Securities" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "JP Morgan Securities legal entity that is a public limited company in the United Kingdom" ;
+	fibo-be-le-fbo:hasHeadquartersAddress fibo-exmp-le-finst:JPMorganSecuritiesPlcHeadquartersAddress ;
+	fibo-be-le-lei:hasLegalAddress fibo-exmp-le-finst:JPMorganSecuritiesPlcLegalAddress ;
+	fibo-be-le-lei:hasLegalFormAbbreviation "Public Limited Company (en), Cwmni Cyfyngedig Cyhoeddus (cy), B6ES" ;
+	fibo-fnd-rel-rel:hasLegalName "JP Morgan Securities Plc" ;
+	.
+
+fibo-exmp-le-finst:JPMorganSecuritiesPlcHeadquartersAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:ConventionalStreetAddress
+		;
+	rdfs:label "JP Morgan Securities Plc headquarters address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "headquarters address for JP Morgan Securities Plc" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "25 Bank Street" ;
+	fibo-fnd-plc-adr:hasAddressLine2 "Canary Wharf" ;
+	fibo-fnd-plc-adr:hasPostalCode "E14 5JP" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedKingdomOfGreatBritainAndNorthernIreland ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:London ;
+	.
+
+fibo-exmp-le-finst:JPMorganSecuritiesPlcLegalAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:ConventionalStreetAddress
+		;
+	rdfs:label "JP Morgan Securities Plc legal address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal address for JP Morgan Securities Plc" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "25 Bank Street" ;
+	fibo-fnd-plc-adr:hasAddressLine2 "Canary Wharf" ;
+	fibo-fnd-plc-adr:hasPostalCode "E14 5JP" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedKingdomOfGreatBritainAndNorthernIreland ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:London ;
+	.
+
+fibo-exmp-le-finst:JPMorganSecuritiesPlcLegalEntityIdentifierRegistryEntry
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-breg:LegalEntityIdentifierRegistryEntry
+		;
+	rdfs:label "JP Morgan Securities legal entity identifier registry entry" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal entity identifier Global LEI Index registry entry for JP Morgan Securities" ;
+	fibo-fbc-fct-breg:hasInitialRegistrationDate "2012-06-06T08:53:00-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationRevisionDate "2025-12-12T06:54:59-08:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationStatus fibo-fbc-fct-breg:IssuedStatus ;
+	fibo-fbc-fct-breg:hasRenewalDate "2026-12-28T07:20:38-08:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasValidationLevel fibo-fbc-fct-breg:EntityValidationLevelFullyCorroborated ;
+	cmns-col:comprises <https://rdf.gleif.org/L1/L-K6Q0W1PS1L1O4IQL9C32-LEI> ;
+	.
+
+fibo-exmp-le-finst:MorganStanleyAndCoInternational
+	a
+		owl:NamedIndividual ,
+		fibo-der-drc-bsc:IntroducingBroker ,
+		fibo-der-drc-swp:SwapDealer ,
+		fibo-fbc-fct-fse:BrokerageFirm ,
+		fibo-fbc-fct-fse:CommodityTradingAdvisor ,
+		fibo-fbc-fct-fse:InvestmentBank
+		;
+	owl:sameAs fibo-fbc-fct-mkti:ServiceProvider-L-4PQUHN3JPFGFNF3BB653 ;
+	rdfs:label "Morgan Stanley & Co. International" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "Morgan Stanley & Co. International functional entity, an international financial services corporation and subsidiary of Morgan Stanley that provides investment banking, brokerage and other services to its clients" ;
+	cmns-rlcmp:isPlayedBy fibo-exmp-le-finst:MorganStanleyAndCoInternationalPlc ;
+	cmns-rlcmp:isRegulatedBy
+		fibo-fbc-fct-eurga:FinancialConductAuthority ,
+		fibo-fbc-fct-eurga:PrudentialRegulatoryAuthority
+		;
+	.
+
+fibo-exmp-le-finst:MorganStanleyAndCoInternationalPlc
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:Corporation
+		;
+	rdfs:label "Morgan Stanley & Co. International Plc" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "Morgan Stanley & Co. International Plc legal entity that is a public limited company in the United Kingdom" ;
+	fibo-be-le-fbo:hasHeadquartersAddress fibo-exmp-le-finst:MorganStanleyAndCoInternationalPlcHeadquartersAddress ;
+	fibo-be-le-lei:hasLegalAddress fibo-exmp-le-finst:MorganStanleyAndCoInternationalPlcLegalAddress ;
+	fibo-be-le-lei:hasLegalFormAbbreviation "Public Limited Company (en), Cwmni Cyfyngedig Cyhoeddus (cy), B6ES" ;
+	fibo-fnd-rel-rel:hasLegalName "Morgan Stanley & Co. International Plc" ;
+	.
+
+fibo-exmp-le-finst:MorganStanleyAndCoInternationalPlcHeadquartersAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:ConventionalStreetAddress
+		;
+	rdfs:label "Morgan Stanley & Co. International Plc headquarters address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "headquarters address for Morgan Stanley & Co. International Plc" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "Legal Department" ;
+	fibo-fnd-plc-adr:hasAddressLine2 "25 Cabot Square" ;
+	fibo-fnd-plc-adr:hasAddressLine3 "Canary Wharf" ;
+	fibo-fnd-plc-adr:hasPostalCode "E14 4QA" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedKingdomOfGreatBritainAndNorthernIreland ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:London ;
+	.
+
+fibo-exmp-le-finst:MorganStanleyAndCoInternationalPlcLegalAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:ConventionalStreetAddress
+		;
+	rdfs:label "Morgan Stanley & Co. International Plc legal address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal address for Morgan Stanley & Co. International Plc" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "Legal Department" ;
+	fibo-fnd-plc-adr:hasAddressLine2 "25 Cabot Square" ;
+	fibo-fnd-plc-adr:hasAddressLine3 "Canary Wharf" ;
+	fibo-fnd-plc-adr:hasPostalCode "E14 4QA" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedKingdomOfGreatBritainAndNorthernIreland ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:London ;
+	.
+
+fibo-exmp-le-finst:MorganStanleyAndCoInternationalPlcLegalEntityIdentifierRegistryEntry
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-breg:LegalEntityIdentifierRegistryEntry
+		;
+	rdfs:label "Morgan Stanley & Co. International Plc legal entity identifier registry entry" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal entity identifier Global LEI Index registry entry for Morgan Stanley & Co. International Plc" ;
+	fibo-fbc-fct-breg:hasInitialRegistrationDate "2012-06-06T08:54:00-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationRevisionDate "2025-10-15T08:23:11-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationStatus fibo-fbc-fct-breg:IssuedStatus ;
+	fibo-fbc-fct-breg:hasRenewalDate "2026-11-15T00:32:00-08:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasValidationLevel fibo-fbc-fct-breg:EntityValidationLevelFullyCorroborated ;
+	cmns-col:comprises <https://rdf.gleif.org/L1/L-4PQUHN3JPFGFNF3BB653-LEI> ;
+	.
+
+fibo-exmp-le-finst:MorganStanleyAndCoLLC
+	a
+		owl:NamedIndividual ,
+		fibo-der-drc-bsc:IntroducingBroker ,
+		fibo-der-drc-swp:SwapDealer ,
+		fibo-fbc-fct-fse:BrokerageFirm ,
+		fibo-fbc-fct-fse:CommodityTradingAdvisor ,
+		fibo-fbc-fct-fse:InvestmentBank
+		;
+	rdfs:label "Morgan Stanley & Co. LLC" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "Morgan Stanley & Co. LLC functional entity, which is an investment management company that provides wealth management, capital markets, investment banking, and other financial services to their clients world wide" ;
+	cmns-rlcmp:isPlayedBy fibo-exmp-le-finst:MorganStanleyAndCoLLC-US-DE ;
+	cmns-rlcmp:isRegulatedBy
+		fibo-fbc-fct-usjrga:CommoditiesFuturesAndDerivativesRegulator ,
+		fibo-fbc-fct-usjrga:FinancialIndustryRegulatoryAuthority ,
+		fibo-fbc-fct-usjrga:SecuritiesAndExchangeRegulator
+		;
+	.
+
+fibo-exmp-le-finst:MorganStanleyAndCoLLC-US-DE
+	a
+		owl:NamedIndividual ,
+		fibo-be-plc-plc:LimitedLiabilityCompany
+		;
+	rdfs:label "Morgan Stanley & Co. LLC US-DE" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "Morgan Stanley & Co. LLC legal entity that is a Delaware limited liability company" ;
+	fibo-be-le-fbo:hasHeadquartersAddress fibo-exmp-le-finst:MorganStanleyAndCoLLCHeadquartersAddress ;
+	fibo-be-le-lei:hasLegalAddress fibo-exmp-le-finst:MorganStanleyAndCoLLCLegalAddress ;
+	fibo-be-le-lei:hasLegalFormAbbreviation "Limited Liability Company (en), HZEH" ;
+	fibo-fnd-rel-rel:hasLegalName "Morgan Stanley & Co. LLC" ;
+	.
+
+fibo-exmp-le-finst:MorganStanleyAndCoLLCHeadquartersAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:ConventionalStreetAddress
+		;
+	rdfs:label "Morgan Stanley & Co. LLC headquarters address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "headquarters address for Morgan Stanley & Co. LLC" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "1585 Broadway" ;
+	fibo-fnd-plc-adr:hasPostalCode "10036" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:New_York ;
+	cmns-loc:hasSubdivision lcc-3166-2-us:NewYork ;
+	.
+
+fibo-exmp-le-finst:MorganStanleyAndCoLLCLegalAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:ConventionalStreetAddress
+		;
+	rdfs:label "Morgan Stanley & Co. LLC legal address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal address for Morgan Stanley & Co. LLC" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "C/O THE CORPORATION TRUST COMPANY" ;
+	fibo-fnd-plc-adr:hasAddressLine2 "CORPORATION TRUST CENTER" ;
+	fibo-fnd-plc-adr:hasAddressLine3 "1209 ORANGE ST" ;
+	fibo-fnd-plc-adr:hasPostalCode "19801" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:Wilmington ;
+	cmns-loc:hasSubdivision lcc-3166-2-us:Delaware ;
+	.
+
+fibo-exmp-le-finst:MorganStanleyAndCoLLCLegalEntityIdentifierRegistryEntry
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-breg:LegalEntityIdentifierRegistryEntry
+		;
+	rdfs:label "Morgan Stanley & Co. LLC legal entity identifier registry entry" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal entity identifier Global LEI Index registry entry for Morgan Stanley & Co. LLC" ;
+	fibo-fbc-fct-breg:hasInitialRegistrationDate "2012-06-06T08:51:00-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationRevisionDate "2025-10-15T08:27:23-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationStatus fibo-fbc-fct-breg:IssuedStatus ;
+	fibo-fbc-fct-breg:hasRenewalDate "2026-11-15T00:05:00-08:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasValidationLevel fibo-fbc-fct-breg:EntityValidationLevelFullyCorroborated ;
+	cmns-col:comprises <https://rdf.gleif.org/L1/L-9R7GPTSO7KV3UQJZQ078-LEI> ;
+	.
+
+fibo-exmp-le-finst:NasdaqOMXGroup
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:Corporation
+		;
+	rdfs:label "Nasdaq OMX Group" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "corporation that is a subsidiary of Nasdaq, Inc. that manages Nasdaq exchanges in Helsinki, Copenhagen, Stockholm, Iceland, Riga, Tallinn and Vilnius" ;
+	.
+
+fibo-exmp-le-finst:NatWestMarkets
+	a
+		owl:NamedIndividual ,
+		fibo-der-drc-bsc:IntroducingBroker ,
+		fibo-der-drc-swp:SwapDealer ,
+		fibo-fbc-fct-fse:BrokerageFirm ,
+		fibo-fbc-fct-fse:CommodityTradingAdvisor ,
+		fibo-fbc-fct-fse:InvestmentBank
+		;
+	owl:sameAs fibo-fbc-fct-mkti:ServiceProvider-L-RR3QWICWWIPCS8A4S074 ;
+	rdfs:label "NatWest Markets" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "NatWest Markets functional entity that is the investment banking arm of the Royal Bank of Scotland, offering financing, risk management and trading solutions to UK and Western Europe customers and financial institutions" ;
+	cmns-rlcmp:isPlayedBy fibo-exmp-le-finst:NatWestMarketsPlc ;
+	cmns-rlcmp:isRegulatedBy
+		fibo-fbc-fct-eurga:FinancialConductAuthority ,
+		fibo-fbc-fct-eurga:PrudentialRegulatoryAuthority
+		;
+	.
+
+fibo-exmp-le-finst:NatWestMarketsPlc
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:Corporation
+		;
+	rdfs:label "NatWest Markets Plc" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "NatWest Markets Plc legal entity that is a public limited company in the United Kingdom" ;
+	fibo-be-le-fbo:hasHeadquartersAddress fibo-exmp-le-finst:NatWestMarketsPlcHeadquartersAddress ;
+	fibo-be-le-lei:hasLegalAddress fibo-exmp-le-finst:NatWestMarketsPlcLegalAddress ;
+	fibo-be-le-lei:hasLegalFormAbbreviation "Public Limited Company (en), Cwmni Cyfyngedig Cyhoeddus (cy), B6ES" ;
+	fibo-fnd-rel-rel:hasLegalName "NatWest Markets Plc" ;
+	.
+
+fibo-exmp-le-finst:NatWestMarketsPlcHeadquartersAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:ConventionalStreetAddress
+		;
+	rdfs:label "NatWest Markets Plc headquarters address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "headquarters address for NatWest Markets Plc" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "36 St Andrew Square" ;
+	fibo-fnd-plc-adr:hasPostalCode "EH2 2YB" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedKingdomOfGreatBritainAndNorthernIreland ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:Edinburgh ;
+	.
+
+fibo-exmp-le-finst:NatWestMarketsPlcLegalAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:ConventionalStreetAddress
+		;
+	rdfs:label "NatWest Markets Plc legal address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal address for NatWest Markets Plc" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "36 St Andrew Square" ;
+	fibo-fnd-plc-adr:hasPostalCode "EH2 2YB" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedKingdomOfGreatBritainAndNorthernIreland ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:Edinburgh ;
+	.
+
+fibo-exmp-le-finst:NatWestMarketsPlcLegalEntityIdentifierRegistryEntry
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-breg:LegalEntityIdentifierRegistryEntry
+		;
+	rdfs:label "NatWest Markets Plc legal entity identifier registry entry" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal entity identifier Global LEI Index registry entry for NatWest Markets Plc" ;
+	fibo-fbc-fct-breg:hasInitialRegistrationDate "2012-06-06T08:52:28-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationRevisionDate "2025-09-10T08:02:10-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationStatus fibo-fbc-fct-breg:IssuedStatus ;
+	fibo-fbc-fct-breg:hasRenewalDate "2026-10-26T17:00:00-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasValidationLevel fibo-fbc-fct-breg:EntityValidationLevelFullyCorroborated ;
+	cmns-col:comprises <https://rdf.gleif.org/L1/L-RR3QWICWWIPCS8A4S074-LEI> ;
+	.
+
+fibo-exmp-le-finst:PinnacleBank
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usfse:StateCharteredBank
+		;
+	rdfs:label "Pinnacle Bank" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "state-chartered bank functional entity for Pinnacle Bank" ;
+	fibo-fbc-fct-usjrga:hasPrimaryFederalRegulator fibo-fbc-fct-usjrga:FederalDepositInsurerAndRegulator ;
+	cmns-rga:isRegulatedBy fibo-fbc-fct-usjrga:CaliforniaBankingRegulator ;
+	cmns-rlcmp:isPlayedBy fibo-exmp-le-finst:PinnacleBank-US-CA ;
+	.
+
+fibo-exmp-le-finst:PinnacleBank-US-CA
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:StockCorporation
+		;
+	rdfs:label "Pinnacle Bank US-CA" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "stock corporation legal entity for Pinnacle Bank, a California Corporation" ;
+	fibo-be-le-cb:isIncorporatedIn fibo-be-ge-usj:StateOfCaliforniaJurisdiction ;
+	fibo-be-le-fbo:hasHeadquartersAddress fibo-exmp-le-finst:PinnacleBankHeadquartersAddress ;
+	fibo-be-le-lei:hasLegalAddress fibo-exmp-le-finst:PinnacleBankLegalAddress ;
+	fibo-fnd-rel-rel:hasLegalName "Pinnacle Bank" ;
+	cmns-org:hasWebsite "https://pinnacle.bank/"^^xsd:anyURI ;
+	cmns-org:isDomiciledIn lcc-3166-1:UnitedStatesOfAmerica ;
+	.
+
+fibo-exmp-le-finst:PinnacleBankBusinessEntityIdentifier
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:RegistrationIdentifier ,
+		cmns-ra:RegisteredIdentifier
+		;
+	rdfs:label "Pinnacle Bank business entity identifier" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration identifier assigned by the California Division of Corporations for Pinnacle Bank" ;
+	fibo-fbc-fct-breg:hasEntityStatus fibo-fbc-fct-breg:ActiveStatus ;
+	cmns-dsg:hasTag "C2859719" ;
+	cmns-dsg:isDefinedIn fibo-fbc-fct-usjrga:CaliforniaBusinessRegistrationIdentifierScheme ;
+	cmns-id:identifies fibo-exmp-le-finst:PinnacleBank-US-CA ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:CaliforniaBusinessEntitiesRegistry ;
+	cmns-rga:isGovernedBy fibo-be-ge-usj:StateOfCaliforniaJurisdiction ;
+	.
+
+fibo-exmp-le-finst:PinnacleBankCaliforniaCertificateOfAuthority
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-rga:GovernmentIssuedLicense
+		;
+	rdfs:label "Pinnacle Bank California Certificate of Authority" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "certificate issued by the California Department of Business Oversight, California's primary regulator of financial service providers and products, for Pinnacle Bank" ;
+	fibo-fnd-rel-rel:isIssuedBy fibo-fbc-fct-usjrga:CaliforniaBankingRegulator ;
+	cmns-cxtdsg:appliesTo fibo-exmp-le-finst:PinnacleBank ;
+	.
+
+fibo-exmp-le-finst:PinnacleBankCaliforniaCertificateOfAuthorityIdentifier
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-law-lcap:LicenseIdentifier
+		;
+	rdfs:label "Pinnacle Bank California Certificate of Authority identifier" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration identifier assigned by the California Department of Business Oversight for the California Certificate of Authority (banking license) for Pinnacle Bank" ;
+	cmns-dsg:hasTag "2261" ;
+	cmns-id:identifies fibo-exmp-le-finst:PinnacleBankCaliforniaCertificateOfAuthority ;
+	cmns-ra:isRegisteredBy fibo-fbc-fct-usjrga:CaliforniaBankingRegulator ;
+	.
+
+fibo-exmp-le-finst:PinnacleBankDateOfRegistration
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "Pinnacle Bank date of registration" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "date that Pinnacle Bank was first registered as a stock corporation in the State of California" ;
+	cmns-dt:hasDateValue "2006-03-20" ;
+	.
+
+fibo-exmp-le-finst:PinnacleBankFDICCertificateNumber
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usjrga:FDICCertificateNumber
+		;
+	rdfs:label "Pinnacle Bank FDIC Certificate" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "FDIC Certificate number for Pinnacle Bank" ;
+	cmns-dsg:hasTag "58297" ;
+	cmns-id:identifies fibo-exmp-le-finst:PinnacleBank ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:FDICInstitutionDirectory ;
+	.
+
+fibo-exmp-le-finst:PinnacleBankHeadquartersAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:PhysicalAddress
+		;
+	rdfs:label "Pinnacle Bank headquarters address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration address identified as the headquarters address for Pinnacle Bank" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "7597 Monterey Street" ;
+	fibo-fnd-plc-adr:hasPostalCode "95020" ;
+	cmns-loc:hasCityName "Gilroy" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-loc:hasSubdivision lcc-3166-2-us:California ;
+	.
+
+fibo-exmp-le-finst:PinnacleBankLegalAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:ConventionalStreetAddress ,
+		fibo-fnd-plc-adr:PhysicalAddress
+		;
+	rdfs:label "Pinnacle Bank legal address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration address identified as the legal address for Pinnacle Bank" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "18181 Butterfield Blvd. STE 135" ;
+	fibo-fnd-plc-adr:hasPostalCode "95037-8101" ;
+	cmns-loc:hasCityName "Morgan Hill" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-loc:hasSubdivision lcc-3166-2-us:California ;
+	.
+
+fibo-exmp-le-finst:PinnacleBankRSSDIdentifier
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usjrga:ResearchStatisticsSupervisionDiscountIdentifier
+		;
+	rdfs:label "Pinnacle Bank RSSD identifier" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "research statistics supervision discount identifier (RSSD ID), assigned by the Federal Reserve to Pinnacle Bank" ;
+	cmns-dsg:hasTag "3455227" ;
+	cmns-id:identifies fibo-exmp-le-finst:PinnacleBank ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:NationalInformationCenterRepository ;
+	.
+
+fibo-exmp-le-finst:PinnacleBankRTN
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usjrga:RoutingTransitNumber
+		;
+	rdfs:label "Pinnacle Bank RTN" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "routing transit number (RTN) for Pinnacle Bank" ;
+	cmns-dsg:hasTag "121144340" ;
+	cmns-id:identifies fibo-exmp-le-finst:PinnacleBank ;
+	.
+
+fibo-exmp-le-finst:SocieteGenerale
+	a
+		owl:NamedIndividual ,
+		fibo-der-drc-bsc:IntroducingBroker ,
+		fibo-der-drc-swp:SwapDealer ,
+		fibo-fbc-fct-fse:BrokerageFirm ,
+		fibo-fbc-fct-fse:CommercialBank ,
+		fibo-fbc-fct-fse:CommodityTradingAdvisor ,
+		fibo-fbc-fct-fse:InsuranceCompany ,
+		fibo-fbc-fct-fse:InvestmentBank
+		;
+	rdfs:label "Société Générale"@fr ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "Société Générale functional entity, a French multinational universal bank and financial services company" ;
+	cmns-rlcmp:isPlayedBy fibo-exmp-le-finst:SocieteGeneraleEntity ;
+	cmns-rlcmp:isRegulatedBy
+		fibo-fbc-fct-eurga:EuropeanBankingAuthorityRegulator ,
+		fibo-fbc-fct-eurga:EuropeanBankingRegulatoryAgencyAndCentralBank ,
+		fibo-fbc-fct-eurga:FinancialConductAuthority ,
+		fibo-fbc-fct-eurga:PrudentialRegulatoryAuthority
+		;
+	.
+
+fibo-exmp-le-finst:SocieteGeneraleEntity
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:Corporation
+		;
+	rdfs:label "Société Générale entité"@fr ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "Société Générale legal entity that is a public limited company with a board of directors" ;
+	fibo-be-le-fbo:hasHeadquartersAddress fibo-exmp-le-finst:SocieteGeneraleHeadquartersAddress ;
+	fibo-be-le-lei:hasLegalAddress fibo-exmp-le-finst:SocieteGeneraleLegalAddress ;
+	fibo-be-le-lei:hasLegalFormAbbreviation "SA à conseil d'administration (s.a.i.) (fr), K65D"@fr ;
+	fibo-fnd-rel-rel:hasLegalName "Société Générale" ;
+	.
+
+fibo-exmp-le-finst:SocieteGeneraleHeadquartersAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:ConventionalStreetAddress
+		;
+	rdfs:label "Société Générale headquarters address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "headquarters address for Société Générale" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "29 Boulevard Haussmann"@fr ;
+	fibo-fnd-plc-adr:hasPostalCode "75009" ;
+	cmns-loc:hasCountry lcc-3166-1:France ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:Paris ;
+	.
+
+fibo-exmp-le-finst:SocieteGeneraleLegalAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:ConventionalStreetAddress
+		;
+	rdfs:label "Société Générale legal address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal address for Société Générale" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "One Bank Street, Canary Wharf" ;
+	fibo-fnd-plc-adr:hasPostalCode "E14 4SG" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedKingdomOfGreatBritainAndNorthernIreland ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:London ;
+	.
+
+fibo-exmp-le-finst:SocieteGeneraleLegalEntityIdentifierRegistryEntry
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-breg:LegalEntityIdentifierRegistryEntry
+		;
+	rdfs:label "Société Générale legal entity identifier registry entry" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal entity identifier Global LEI Index registry entry for Société Générale" ;
+	fibo-fbc-fct-breg:hasInitialRegistrationDate "2022-03-09T16:00:00-08:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationRevisionDate "2026-01-09T05:47:59-08:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationStatus fibo-fbc-fct-breg:IssuedStatus ;
+	fibo-fbc-fct-breg:hasRenewalDate "2027-03-09T16:00:00-08:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasValidationLevel fibo-fbc-fct-breg:EntityValidationLevelFullyCorroborated ;
+	cmns-col:comprises <https://rdf.gleif.org/L1/L-213800O66553ESU7RD35-LEI> ;
+	.
+
+fibo-exmp-le-finst:StandardCharteredBank
+	a
+		owl:NamedIndividual ,
+		fibo-der-drc-bsc:IntroducingBroker ,
+		fibo-der-drc-swp:SwapDealer ,
+		fibo-fbc-fct-fse:BrokerageFirm ,
+		fibo-fbc-fct-fse:CommercialBank ,
+		fibo-fbc-fct-fse:CommodityTradingAdvisor ,
+		fibo-fbc-fct-fse:InsuranceCompany ,
+		fibo-fbc-fct-fse:InvestmentBank
+		;
+	rdfs:label "Standard Chartered Bank" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "Standard Chartered Bank functional entity, a global bank connecting corporate, institutional and affluent clients to sustainable growth opportunities across Asia, Africa and the Middle East" ;
+	cmns-rlcmp:isPlayedBy fibo-exmp-le-finst:StandardCharteredBankEntity ;
+	cmns-rlcmp:isRegulatedBy
+		fibo-fbc-fct-eurga:FinancialConductAuthority ,
+		fibo-fbc-fct-eurga:PrudentialRegulatoryAuthority
+		;
+	.
+
+fibo-exmp-le-finst:StandardCharteredBankEntity
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:Corporation
+		;
+	rdfs:label "Standard Chartered Bank entity" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "Standard Chartered Bank legal entity that is an unregistered company in the United Kingdom" ;
+	fibo-be-le-fbo:hasHeadquartersAddress fibo-exmp-le-finst:StandardCharteredBankHeadquartersAddress ;
+	fibo-be-le-lei:hasLegalAddress fibo-exmp-le-finst:StandardCharteredBankLegalAddress ;
+	fibo-be-le-lei:hasLegalFormAbbreviation "Unregistered Company (en), Q0M5" ;
+	fibo-fnd-rel-rel:hasLegalName "Standard Chartered Bank" ;
+	.
+
+fibo-exmp-le-finst:StandardCharteredBankHeadquartersAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:ConventionalStreetAddress
+		;
+	rdfs:label "Standard Chartered Bank headquarters address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "headquarters address for Standard Chartered Bank" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "1 Basinghall Avenue" ;
+	fibo-fnd-plc-adr:hasPostalCode "EC2V 5DD" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedKingdomOfGreatBritainAndNorthernIreland ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:London ;
+	.
+
+fibo-exmp-le-finst:StandardCharteredBankLegalAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:ConventionalStreetAddress
+		;
+	rdfs:label "Standard Chartered Bank legal address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal address for Standard Chartered Bank" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "1 Basinghall Avenue" ;
+	fibo-fnd-plc-adr:hasPostalCode "EC2V 5DD" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedKingdomOfGreatBritainAndNorthernIreland ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:London ;
+	.
+
+fibo-exmp-le-finst:StandardCharteredBankLegalEntityIdentifierRegistryEntry
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-breg:LegalEntityIdentifierRegistryEntry
+		;
+	rdfs:label "Standard Chartered Bank legal entity identifier registry entry" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal entity identifier Global LEI Index registry entry for Standard Chartered Bank" ;
+	fibo-fbc-fct-breg:hasInitialRegistrationDate "2012-06-06T08:53:00-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationRevisionDate "2025-09-01T05:24:07-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationStatus fibo-fbc-fct-breg:IssuedStatus ;
+	fibo-fbc-fct-breg:hasRenewalDate "2026-10-26T17:00:00-07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasValidationLevel fibo-fbc-fct-breg:EntityValidationLevelFullyCorroborated ;
+	cmns-col:comprises <https://rdf.gleif.org/L1/L-RILFO74KP1CM8P6PCT96-LEI> ;
+	.
+
+fibo-exmp-le-finst:StandardCharteredSecuritiesNorthAmericaLLC-US-DE
+	a
+		owl:NamedIndividual ,
+		fibo-be-plc-plc:LimitedLiabilityCompany
+		;
+	rdfs:label "Standard Chartered Securities (North America) LLC" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "Delaware limited liability company that is Standard Chartered Securities (North America)" ;
+	fibo-fnd-rel-rel:hasLegalName "Standard Chartered Securities (North America) LLC" ;
+	cmns-org:isDomiciledIn lcc-3166-1:UnitedStatesOfAmerica ;
+	.
+
+fibo-exmp-le-finst:StateStreetBankAndTrustCompany
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usjrga:StateMemberBank
+		;
+	rdfs:label "State Street Bank and Trust" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "Federal Reserve state-chartered member bank functional entity for the State Street Bank and Trust, based in Boston, Massachusetts" ;
+	fibo-fbc-fct-fse:hasDateEstablished fibo-exmp-le-finst:StateStreetBankAndTrustCompanyDateEstablished ;
+	fibo-fbc-fct-fse:hasDateInsured fibo-exmp-le-finst:StateStreetBankAndTrustCompanyDateInsured ;
+	cmns-rlcmp:isPlayedBy fibo-exmp-le-finst:StateStreetBankAndTrustCompany-US-MA ;
+	.
+
+fibo-exmp-le-finst:StateStreetBankAndTrustCompany-US-MA
+	a
+		owl:NamedIndividual ,
+		fibo-be-tr-tr:Trust
+		;
+	rdfs:label "State Street Bank and Trust Company US-MA" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "trust legal entity for the State Street Bank and Trust Company, a Massachusetts Trust Company headquartered in Boston" ;
+	fibo-be-le-cb:hasDateOfRegistration fibo-exmp-le-finst:StateStreetBankAndTrustCompanyRegistrationDate ;
+	fibo-be-le-fbo:hasHeadquartersAddress fibo-exmp-le-finst:StateStreetCorporationHeadquartersAddress ;
+	fibo-be-oac-cctl:hasDomesticUltimateParent fibo-exmp-le-finst:StateStreetCorporation ;
+	fibo-fbc-fct-breg:hasPriorLegalName
+		"Second Bank - State Street Trust Company" ,
+		"State Street Trust Company"
+		;
+	fibo-fbc-pas-fpas:hasLegalAgent fibo-fbc-fct-usjrga:CorporationTrustCompany ;
+	fibo-fnd-rel-rel:hasLegalName "State Street Bank And Trust Company" ;
+	cmns-org:isDomiciledIn lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-rga:isOrganizedIn fibo-be-ge-usj:StateOfMassachusettsJurisdiction ;
+	.
+
+fibo-exmp-le-finst:StateStreetBankAndTrustCompanyBusinessEntityIdentifier
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:RegistrationIdentifier
+		;
+	rdfs:label "State Street Bank and Trust Company business entity identifier" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration identifier assigned by the Massachusetts Corporations Division for State Street Bank and Trust Company" ;
+	fibo-fbc-fct-breg:hasEntityStatus fibo-fbc-fct-breg:ActiveStatus ;
+	cmns-dsg:hasTag "00011313" ;
+	cmns-dsg:isDefinedIn fibo-fbc-fct-usjrga:MassachusettsBusinessRegistrationIdentifierScheme ;
+	cmns-id:identifies fibo-exmp-le-finst:StateStreetBankAndTrustCompany-US-MA ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:MassachusettsCorporationRegistry ;
+	cmns-rga:isGovernedBy fibo-be-ge-usj:StateOfMassachusettsJurisdiction ;
+	.
+
+fibo-exmp-le-finst:StateStreetBankAndTrustCompanyBusinessIdentifierCode
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-fse:BusinessIdentifierCode
+		;
+	rdfs:label "State Street Bank and Trust Company - business identifier code (BIC)" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "business identifier code (BIC) for State Street Bank and Trust Company" ;
+	cmns-col:comprises
+		fibo-exmp-le-finst:StateStreetBankAndTrustCompanyBusinessPartyPrefix ,
+		fibo-exmp-le-finst:StateStreetBankAndTrustCompanyBusinessPartySuffix ,
+		lcc-3166-1:US
+		;
+	cmns-cxtdsg:appliesTo lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-dsg:hasTag "SBOSUS33XXX" ;
+	cmns-id:identifies fibo-exmp-le-finst:StateStreetBankAndTrustCompany-US-MA ;
+	.
+
+fibo-exmp-le-finst:StateStreetBankAndTrustCompanyBusinessPartyPrefix
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-fse:BusinessPartyPrefix
+		;
+	rdfs:label "State Street Bank and Trust Company business party prefix" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "business party prefix for State Street Bank and Trust Company" ;
+	cmns-col:isIncludedIn fibo-exmp-le-finst:StateStreetBankAndTrustCompanyBusinessIdentifierCode ;
+	cmns-dsg:hasTag "SBOS" ;
+	.
+
+fibo-exmp-le-finst:StateStreetBankAndTrustCompanyBusinessPartySuffix
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-fse:BusinessPartySuffix
+		;
+	rdfs:label "State Street Bank and Trust Company business party suffix" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "business party suffix for State Street Bank and Trust Company" ;
+	cmns-col:isIncludedIn fibo-exmp-le-finst:StateStreetBankAndTrustCompanyBusinessIdentifierCode ;
+	cmns-dsg:hasTag "33" ;
+	.
+
+fibo-exmp-le-finst:StateStreetBankAndTrustCompanyDateEstablished
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "State Street Bank and Trust Company date established" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "date that State Street Bank and Trust (originally Second Bank - State Street Trust Company) was established as a state member bank with the FRS" ;
+	cmns-dt:hasDateValue "1892-12-31" ;
+	.
+
+fibo-exmp-le-finst:StateStreetBankAndTrustCompanyDateInsured
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "State Street Bank and Trust Company date insured" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "date that State Street Bank and Trust Company was initially insured with respect to deposit insurance by the FDIC" ;
+	cmns-dt:hasDateValue "1934-01-01" ;
+	.
+
+fibo-exmp-le-finst:StateStreetBankAndTrustCompanyFDICCertificateNumber
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usjrga:FDICCertificateNumber
+		;
+	rdfs:label "State Street Bank and Trust Company FDIC Certificate number" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "FDIC Certificate number for State Street Bank and Trust Company" ;
+	cmns-dsg:hasTag "14" ;
+	cmns-id:identifies fibo-exmp-le-finst:StateStreetBankAndTrustCompany ;
+	.
+
+fibo-exmp-le-finst:StateStreetBankAndTrustCompanyLegalEntityIdentifierRegistryEntry
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-breg:LegalEntityIdentifierRegistryEntry
+		;
+	rdfs:label "State Street Bank and Trust Company legal entity identifier registry entry" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal entity identifier registry entry for State Street Bank and Trust Company" ;
+	fibo-fbc-fct-breg:hasInitialRegistrationDate "2012-06-06T15:51:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationRevisionDate "2021-10-22T15:33:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationStatus fibo-fbc-fct-breg:IssuedStatus ;
+	fibo-fbc-fct-breg:hasRenewalDate "2022-08-26T18:01:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasValidationLevel fibo-fbc-fct-breg:EntityValidationLevelFullyCorroborated ;
+	cmns-col:comprises <https://rdf.gleif.org/L1/L-571474TGEMMWANRLN572-LEI> ;
+	.
+
+fibo-exmp-le-finst:StateStreetBankAndTrustCompanyRSSDIdentifier
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usjrga:ResearchStatisticsSupervisionDiscountIdentifier
+		;
+	rdfs:label "State Street Bank and Trust Company RSSD identifier" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "research statistics supervision discount identifier (RSSD ID), assigned by the Federal Reserve to State Street Bank and Trust Company" ;
+	cmns-dsg:hasTag "35301" ;
+	cmns-id:identifies fibo-exmp-le-finst:StateStreetBankAndTrustCompany ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:NationalInformationCenterRepository ;
+	.
+
+fibo-exmp-le-finst:StateStreetBankAndTrustCompanyRTN
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usjrga:RoutingTransitNumber
+		;
+	rdfs:label "State Street Bank and Trust Company RTN" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "routing transit number (RTN) for State Street Bank and Trust Company" ;
+	cmns-dsg:hasTag "011000028" ;
+	cmns-id:identifies fibo-exmp-le-finst:StateStreetBankAndTrustCompany ;
+	.
+
+fibo-exmp-le-finst:StateStreetBankAndTrustCompanyRegistrationDate
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "State Street Bank and Trust Company registration date" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "date that State Street Bank and Trust Company was first registered as a trust company in the State of Massachusetts" ;
+	cmns-dt:hasDateValue "1891-04-14" ;
+	.
+
+fibo-exmp-le-finst:StateStreetCorporation
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usfse:FinancialHoldingCompany
+		;
+	rdfs:label "State Street Corporation" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "financial holding company functional entity for the State Street Corporation" ;
+	cmns-rlcmp:isPlayedBy fibo-exmp-le-finst:StateStreetCorporation-US-MA ;
+	.
+
+fibo-exmp-le-finst:StateStreetCorporation-US-MA
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:ForProfitCorporation ,
+		fibo-be-le-cb:PubliclyHeldCompany
+		;
+	rdfs:label "State Street Corporation US-MA" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "publicly held company and for profit corporation legal entity for State Street Corporation" ;
+	fibo-be-le-cb:hasDateOfRegistration fibo-exmp-le-finst:StateStreetCorporationIncorporationDate ;
+	fibo-be-le-cb:isIncorporatedIn fibo-be-ge-usj:StateOfMassachusettsJurisdiction ;
+	fibo-be-le-fbo:hasHeadquartersAddress fibo-exmp-le-finst:StateStreetCorporationHeadquartersAddress ;
+	fibo-fbc-pas-fpas:hasLegalAgent fibo-fbc-fct-usjrga:CorporationTrustCompany ;
+	fibo-fnd-rel-rel:hasLegalName "State Street Corporation" ;
+	cmns-org:hasWebsite "http://www.statestreet.com/home.html"^^xsd:anyURI ;
+	cmns-org:isDomiciledIn lcc-3166-1:UnitedStatesOfAmerica ;
+	.
+
+fibo-exmp-le-finst:StateStreetCorporationBusinessEntityIdentifier
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:RegistrationIdentifier
+		;
+	rdfs:label "State Street Corporation business entity identifier" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration identifier assigned by the Massachusetts Corporations Division for State Street Corporation" ;
+	fibo-fbc-fct-breg:hasEntityStatus fibo-fbc-fct-breg:ActiveStatus ;
+	cmns-dsg:hasTag "042456637" ;
+	cmns-dsg:isDefinedIn fibo-fbc-fct-usjrga:MassachusettsBusinessRegistrationIdentifierScheme ;
+	cmns-id:identifies fibo-exmp-le-finst:StateStreetCorporation-US-MA ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:MassachusettsCorporationRegistry ;
+	cmns-rga:isGovernedBy fibo-be-ge-usj:StateOfMassachusettsJurisdiction ;
+	.
+
+fibo-exmp-le-finst:StateStreetCorporationHeadquartersAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:PhysicalAddress
+		;
+	rdfs:label "State Street Corporation headquarters address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration address identified as the headquarters address for State Street Corporation" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "One Lincoln Street" ;
+	fibo-fnd-plc-adr:hasPostalCode "02111" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:Boston ;
+	cmns-loc:hasSubdivision lcc-3166-2-us:Massachusetts ;
+	.
+
+fibo-exmp-le-finst:StateStreetCorporationIncorporationDate
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "State Street Corporation incorporation date" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "date that State Street Corporation was first registered as a corporation in the State of Delaware" ;
+	cmns-dt:hasDateValue "1969-10-16" ;
+	.
+
+fibo-exmp-le-finst:StateStreetCorporationLegalEntityIdentifierRegistryEntry
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-breg:LegalEntityIdentifierRegistryEntry
+		;
+	rdfs:label "State Street Corporation legal entity identifier registry entry" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal entity identifier registry entry for State Street Corporation" ;
+	fibo-fbc-fct-breg:hasInitialRegistrationDate "2012-12-11T21:45:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationRevisionDate "2021-09-06T15:31:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationStatus fibo-fbc-fct-breg:IssuedStatus ;
+	fibo-fbc-fct-breg:hasRenewalDate "2022-08-26T18:01:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasValidationLevel fibo-fbc-fct-breg:EntityValidationLevelFullyCorroborated ;
+	cmns-col:comprises <https://rdf.gleif.org/L1/L-549300ZFEEJ2IP5VME73-LEI> ;
+	.
+
+fibo-exmp-le-finst:StateStreetCorporationRSSDIdentifier
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usjrga:ResearchStatisticsSupervisionDiscountIdentifier
+		;
+	rdfs:label "State Street Corporation RSSD identifier" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "research statistics supervision discount identifier (RSSD ID), assigned by the Federal Reserve to State Street Corporation" ;
+	cmns-dsg:hasTag "1111435" ;
+	cmns-id:identifies fibo-exmp-le-finst:StateStreetCorporation ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:NationalInformationCenterRepository ;
+	.
+
+fibo-exmp-le-finst:WFCHoldingsLLC
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usfse:FinancialHoldingCompany
+		;
+	rdfs:label "WFC Holdings, LLC" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "financial holding company functional entity for WFC Holdings, LLC" ;
+	cmns-rlcmp:isPlayedBy fibo-exmp-le-finst:WFCHoldingsLLC-US-DE ;
+	.
+
+fibo-exmp-le-finst:WFCHoldingsLLC-US-DE
+	a
+		owl:NamedIndividual ,
+		fibo-be-plc-plc:PrivateCompanyWithLimitedLiability
+		;
+	rdfs:label "WFC Holdings, LLC US-DE" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "private company with limited liability legal entity for WFC Holdings, LLC legal entity, a Delaware Limited Liability Corporation" ;
+	fibo-be-le-cb:hasDateOfIncorporation fibo-exmp-le-finst:WFCHoldingsLLCIncorporationDate ;
+	fibo-be-le-fbo:hasHeadquartersAddress fibo-exmp-le-finst:WFCHoldingsLLCHeadquartersAddress ;
+	fibo-be-oac-cctl:hasDomesticUltimateParent fibo-exmp-le-finst:WellsFargoAndCompany ;
+	fibo-be-oac-cctl:hasSubsidiary fibo-exmp-le-finst:WellsFargoBankNationalAssociation ;
+	fibo-fbc-fct-breg:hasPriorLegalName "WFC Holdings Corporation" ;
+	fibo-fbc-pas-fpas:hasLegalAgent fibo-fbc-fct-usjrga:CorporationServiceCompany ;
+	fibo-fnd-rel-rel:hasLegalName "WFC Holdings, LLC" ;
+	cmns-org:isDomiciledIn lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-rga:isOrganizedIn fibo-be-ge-usj:StateOfDelawareJurisdiction ;
+	.
+
+fibo-exmp-le-finst:WFCHoldingsLLCBusinessEntityIdentifier
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:RegistrationIdentifier
+		;
+	rdfs:label "WFC Holdings, LLC business entity identifier" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration identifier assigned by the Delaware Department of Corporations for WFC Holdings, LLC" ;
+	fibo-fbc-fct-breg:hasEntityStatus fibo-fbc-fct-breg:ActiveStatus ;
+	cmns-dsg:hasTag "2939552" ;
+	cmns-dsg:isDefinedIn fibo-fbc-fct-usjrga:DelawareBusinessRegistrationIdentifierScheme ;
+	cmns-id:identifies fibo-exmp-le-finst:WFCHoldingsLLC-US-DE ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:DelawareBusinessEntitiesRegistry ;
+	cmns-rga:isGovernedBy fibo-be-ge-usj:StateOfDelawareJurisdiction ;
+	.
+
+fibo-exmp-le-finst:WFCHoldingsLLCHeadquartersAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:PhysicalAddress
+		;
+	rdfs:label "WFC Holdings, LLC headquarters address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration address identified as the headquarters address for WFC Holdings, LLC" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "45 Fremont Street" ;
+	fibo-fnd-plc-adr:hasPostalCode "94105" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:San_Francisco ;
+	cmns-loc:hasSubdivision lcc-3166-2-us:California ;
+	.
+
+fibo-exmp-le-finst:WFCHoldingsLLCIncorporationDate
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "WFC Holdings, LLC incorporation date" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "date that WFC Holdings, LLC was first registered as a corporation in the State of Delaware" ;
+	cmns-dt:hasDateValue "1998-09-09" ;
+	.
+
+fibo-exmp-le-finst:WFCHoldingsLLCLegalEntityIdentifierRegistryEntry
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-breg:LegalEntityIdentifierRegistryEntry
+		;
+	rdfs:label "WFC Holdings, LLC legal entity identifier registry entry" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal entity identifier registry entry for WFC Holdings, LLC" ;
+	fibo-fbc-fct-breg:hasInitialRegistrationDate "2012-06-06T15:51:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationRevisionDate "2021-10-06T19:01:53.589000"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationStatus fibo-fbc-fct-breg:IssuedStatus ;
+	fibo-fbc-fct-breg:hasRenewalDate "2022-10-24T00:30:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasValidationLevel fibo-fbc-fct-breg:EntityValidationLevelPartiallyCorroborated ;
+	cmns-col:comprises <https://rdf.gleif.org/L1/L-OT19FZZ6Z7A27CCLDY33-LEI> ;
+	.
+
+fibo-exmp-le-finst:WFCHoldingsLLCOwnership
+	a
+		owl:NamedIndividual ,
+		fibo-be-oac-opty:DirectConsolidation
+		;
+	rdfs:label "WFC Holdings, LLC ownership" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "entity ownership context for WFC Holdings, LLC, a wholly-owned subsidiary of Wells Fargo & Company" ;
+	fibo-be-le-lei:hasOwnershipPercentage "100.0"^^xsd:decimal ;
+	fibo-be-oac-opty:hasOwnedEntity fibo-exmp-le-finst:WFCHoldingsLLC-US-DE ;
+	fibo-be-oac-opty:hasOwningEntity fibo-exmp-le-finst:WellsFargoAndCompany-US-DE ;
+	fibo-fnd-agr-ctr:isQualifiedBy fibo-be-le-lei:GenerallyAcceptedAccountingPrinciples ;
+	.
+
+fibo-exmp-le-finst:WellsFargoAndCompany
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usfse:FinancialHoldingCompany
+		;
+	rdfs:label "Wells Fargo & Company" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "financial holding company functional entity for Wells Fargo & Company" ;
+	cmns-rlcmp:isPlayedBy fibo-exmp-le-finst:WellsFargoAndCompany-US-DE ;
+	.
+
+fibo-exmp-le-finst:WellsFargoAndCompany-US-DE
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:ForProfitCorporation ,
+		fibo-be-le-cb:PubliclyHeldCompany
+		;
+	rdfs:label "Wells Fargo & Company US-DE" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "publicly held company and for profit corporation legal entity for Wells Fargo & Company, a Delaware Corporation" ;
+	fibo-be-le-cb:hasDateOfIncorporation fibo-exmp-le-finst:WellsFargoAndCompanyIncorporationDate ;
+	fibo-be-le-cb:isIncorporatedIn fibo-be-ge-usj:StateOfDelawareJurisdiction ;
+	fibo-be-le-fbo:hasHeadquartersAddress fibo-exmp-le-finst:WellsFargoAndCompanyHeadquartersAddress ;
+	fibo-be-oac-cctl:hasSubsidiary fibo-exmp-le-finst:WFCHoldingsLLC ;
+	fibo-fbc-fct-breg:hasPriorLegalName
+		"Northwest Bancorporation" ,
+		"Norwest Corporation"
+		;
+	fibo-fbc-pas-fpas:hasLegalAgent fibo-fbc-fct-usjrga:CorporationTrustCompany ;
+	fibo-fnd-rel-rel:hasLegalName "Wells Fargo & Company" ;
+	cmns-org:isDomiciledIn lcc-3166-1:UnitedStatesOfAmerica ;
+	.
+
+fibo-exmp-le-finst:WellsFargoAndCompanyBusinessEntityIdentifier
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-cb:RegistrationIdentifier
+		;
+	rdfs:label "Wells Fargo & Company business entity identifier" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration identifier assigned by the Delaware Department of Corporations for Wells Fargo & Company" ;
+	fibo-fbc-fct-breg:hasEntityStatus fibo-fbc-fct-breg:ActiveStatus ;
+	cmns-dsg:hasTag "637901" ;
+	cmns-dsg:isDefinedIn fibo-fbc-fct-usjrga:DelawareBusinessRegistrationIdentifierScheme ;
+	cmns-id:identifies fibo-exmp-le-finst:WellsFargoAndCompany-US-DE ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:DelawareBusinessEntitiesRegistry ;
+	cmns-rga:isGovernedBy fibo-be-ge-usj:StateOfDelawareJurisdiction ;
+	.
+
+fibo-exmp-le-finst:WellsFargoAndCompanyHeadquartersAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:PhysicalAddress
+		;
+	rdfs:label "Wells Fargo & Company headquarters address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration address identified as the headquarters address for Wells Fargo & Company" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "420 Montgomery Street" ;
+	fibo-fnd-plc-adr:hasPostalCode "94104" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:San_Francisco ;
+	cmns-loc:hasSubdivision lcc-3166-2-us:California ;
+	.
+
+fibo-exmp-le-finst:WellsFargoAndCompanyIncorporationDate
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "Wells Fargo & Company incorporation date" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "date that Wells Fargo & Company was first registered as a corporation in the State of Delaware" ;
+	cmns-av:explanatoryNote "Note that one of its predecessor companies was registered was first registered in Delaware in 1929, and the bank itself was founded in 1870." ;
+	cmns-dt:hasDateValue "1966-03-02" ;
+	.
+
+fibo-exmp-le-finst:WellsFargoAndCompanyLegalEntityIdentifierRegistryEntry
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-breg:LegalEntityIdentifierRegistryEntry
+		;
+	rdfs:label "Wells Fargo & Company legal entity identifier registry entry" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal entity identifier registry entry for Wells Fargo & Company" ;
+	fibo-fbc-fct-breg:hasInitialRegistrationDate "2012-06-06T15:52:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationRevisionDate "2021-10-06T19:01:52.884000"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationStatus fibo-fbc-fct-breg:IssuedStatus ;
+	fibo-fbc-fct-breg:hasRenewalDate "2022-10-11T00:31:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasValidationLevel fibo-fbc-fct-breg:EntityValidationLevelPartiallyCorroborated ;
+	cmns-col:comprises <https://rdf.gleif.org/L1/L-PBLD0EJDB5FWOLXP3B76-LEI> ;
+	.
+
+fibo-exmp-le-finst:WellsFargoAndCompanyRSSDIdentifier
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usjrga:ResearchStatisticsSupervisionDiscountIdentifier
+		;
+	rdfs:label "Wells Fargo & Company RSSD identifier" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "research statistics supervision discount identifier (RSSD ID), assigned by the Federal Reserve to Wells Fargo & Company" ;
+	cmns-dsg:hasTag "1120754" ;
+	cmns-id:identifies fibo-exmp-le-finst:WellsFargoAndCompany ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:NationalInformationCenterRepository ;
+	.
+
+fibo-exmp-le-finst:WellsFargoBankNationalAssociation
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usfse:NationalBank
+		;
+	rdfs:label "Wells Fargo Bank, National Association" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "national bank functional entity for Wells Fargo Bank, National Association" ;
+	fibo-fbc-fct-fse:hasDateEstablished fibo-exmp-le-finst:WellsFargoBankNationalAssociationDateEstablished ;
+	fibo-fbc-fct-fse:hasDateInsured fibo-exmp-le-finst:WellsFargoBankNationalAssociationDateInsured ;
+	fibo-fbc-fct-usjrga:hasSecondaryFederalRegulator fibo-fbc-fct-usjrga:ConsumerFinanceRegulator ;
+	cmns-rlcmp:isPlayedBy fibo-exmp-le-finst:WellsFargoBankNationalAssociation-US ;
+	.
+
+fibo-exmp-le-finst:WellsFargoBankNationalAssociation-US
+	a
+		owl:NamedIndividual ,
+		fibo-be-le-lp:BusinessEntity
+		;
+	rdfs:label "Wells Fargo Bank, National Association, US" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "business entity for the Wells Fargo Bank, National Association, a national banking entity established under the National Banking Act of 1864" ;
+	fibo-be-le-cb:hasDateOfRegistration fibo-exmp-le-finst:WellsFargoBankNationalAssociationDateEstablished ;
+	fibo-be-le-fbo:hasHeadquartersAddress fibo-exmp-le-finst:WellsFargoBankNationalAssociationHeadquartersAddress ;
+	fibo-be-le-lei:hasLegalAddress fibo-exmp-le-finst:WellsFargoBankNationalAssociationLegalAddress ;
+	fibo-be-oac-cctl:hasDomesticUltimateParent fibo-exmp-le-finst:WellsFargoAndCompany ;
+	fibo-fnd-rel-rel:hasLegalName "Wells Fargo Bank, National Association" ;
+	cmns-org:isDomiciledIn lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-rga:isOrganizedIn fibo-be-ge-usj:UnitedStatesJurisdiction ;
+	.
+
+fibo-exmp-le-finst:WellsFargoBankNationalAssociationBusinessIdentifierCode
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-fse:BusinessIdentifierCode
+		;
+	rdfs:label "Wells Fargo Bank, National Association - business identifier code (BIC)" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "business identifier code (BIC) for Wells Fargo Bank, National Association" ;
+	cmns-col:comprises
+		fibo-exmp-le-finst:WellsFargoBankNationalAssociationBusinessPartyPrefix ,
+		fibo-exmp-le-finst:WellsFargoBankNationalAssociationBusinessPartySuffix ,
+		lcc-3166-1:US
+		;
+	cmns-cxtdsg:appliesTo lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-dsg:hasTag "WFBIUS6SXXX" ;
+	cmns-id:identifies fibo-exmp-le-finst:WellsFargoBankNationalAssociation-US ;
+	.
+
+fibo-exmp-le-finst:WellsFargoBankNationalAssociationBusinessPartyPrefix
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-fse:BusinessPartyPrefix
+		;
+	rdfs:label "Wells Fargo Bank, National Association business party prefix" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "business party prefix for Wells Fargo Bank, National Association" ;
+	cmns-col:isIncludedIn fibo-exmp-le-finst:WellsFargoBankNationalAssociationBusinessIdentifierCode ;
+	cmns-dsg:hasTag "WFBI" ;
+	.
+
+fibo-exmp-le-finst:WellsFargoBankNationalAssociationBusinessPartySuffix
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-fse:BusinessPartySuffix
+		;
+	rdfs:label "Wells Fargo Bank, National Association business party suffix" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "business party suffix for Wells Fargo Bank, National Association" ;
+	cmns-col:isIncludedIn fibo-exmp-le-finst:WellsFargoBankNationalAssociationBusinessIdentifierCode ;
+	cmns-dsg:hasTag "6S" ;
+	.
+
+fibo-exmp-le-finst:WellsFargoBankNationalAssociationDateEstablished
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "Wells Fargo Bank, National Association date established" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "date that Wells Fargo Bank, National Association was established under the National Banking Act of 1863" ;
+	cmns-dt:hasDateValue "1870-01-01" ;
+	.
+
+fibo-exmp-le-finst:WellsFargoBankNationalAssociationDateInsured
+	a
+		owl:NamedIndividual ,
+		cmns-dt:ExplicitDate
+		;
+	rdfs:label "Wells Fargo Bank, National Association date insured" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "date that Wells Fargo Bank, National Association was initially insured with respect to deposit insurance by the FDIC" ;
+	cmns-dt:hasDateValue "1934-01-01" ;
+	.
+
+fibo-exmp-le-finst:WellsFargoBankNationalAssociationFDICCertificateNumber
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usjrga:FDICCertificateNumber
+		;
+	rdfs:label "Wells Fargo Bank, National Association FDIC Certificate number" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "FDIC Certificate number for Wells Fargo Bank, National Association" ;
+	cmns-dsg:hasTag "3511" ;
+	cmns-id:identifies fibo-exmp-le-finst:WellsFargoBankNationalAssociation ;
+	.
+
+fibo-exmp-le-finst:WellsFargoBankNationalAssociationHeadquartersAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:PhysicalAddress
+		;
+	rdfs:label "Wells Fargo Bank, National Association headquarters address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration address identified as the headquarters address for Wells Fargo Bank, National Association" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "301 South College Street" ;
+	fibo-fnd-plc-adr:hasPostalCode "28202" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-loc:hasMunicipality fibo-fbc-fct-bci:Charlotte ;
+	cmns-loc:hasSubdivision lcc-3166-2-us:NorthCarolina ;
+	.
+
+fibo-exmp-le-finst:WellsFargoBankNationalAssociationLegalAddress
+	a
+		owl:NamedIndividual ,
+		fibo-fnd-plc-adr:PhysicalAddress
+		;
+	rdfs:label "Wells Fargo Bank, National Association legal address" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "registration address identified as the legal address for Wells Fargo Bank, National Association" ;
+	fibo-fnd-plc-adr:hasAddressLine1 "101 North Phillips Avenue" ;
+	fibo-fnd-plc-adr:hasPostalCode "57104" ;
+	cmns-loc:hasCityName "Sioux Falls" ;
+	cmns-loc:hasCountry lcc-3166-1:UnitedStatesOfAmerica ;
+	cmns-loc:hasSubdivision lcc-3166-2-us:SouthDakota ;
+	.
+
+fibo-exmp-le-finst:WellsFargoBankNationalAssociationLegalEntityIdentifierRegistryEntry
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-breg:LegalEntityIdentifierRegistryEntry
+		;
+	rdfs:label "Wells Fargo Bank, National Association legal entity identifier registry entry" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "legal entity identifier registry entry for Wells Fargo Bank, National Association" ;
+	fibo-fbc-fct-breg:hasInitialRegistrationDate "2012-06-06T15:53:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationRevisionDate "2021-08-18T14:04:54.256000"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasRegistrationStatus fibo-fbc-fct-breg:IssuedStatus ;
+	fibo-fbc-fct-breg:hasRenewalDate "2022-08-27T20:07:00"^^xsd:dateTime ;
+	fibo-fbc-fct-breg:hasValidationLevel fibo-fbc-fct-breg:EntityValidationLevelFullyCorroborated ;
+	cmns-col:comprises <https://rdf.gleif.org/L1/L-KB1H1DSPRFMYMCUFXT09-LEI> ;
+	.
+
+fibo-exmp-le-finst:WellsFargoBankNationalAssociationOwnership
+	a
+		owl:NamedIndividual ,
+		fibo-be-oac-opty:DirectConsolidation
+		;
+	rdfs:label "Wells Fargo Bank, National Association ownership" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "entity ownership context for Wells Fargo Bank, National Association, a subsidiary of WFC Holdings, LLC" ;
+	fibo-be-le-lei:hasOwnershipPercentage "97.90"^^xsd:decimal ;
+	fibo-be-oac-opty:hasOwnedEntity fibo-exmp-le-finst:WellsFargoBankNationalAssociation-US ;
+	fibo-be-oac-opty:hasOwningEntity fibo-exmp-le-finst:WFCHoldingsLLC-US-DE ;
+	fibo-fnd-agr-ctr:isQualifiedBy fibo-be-le-lei:GenerallyAcceptedAccountingPrinciples ;
+	.
+
+fibo-exmp-le-finst:WellsFargoBankNationalAssociationRSSDIdentifier
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usjrga:ResearchStatisticsSupervisionDiscountIdentifier
+		;
+	rdfs:label "Wells Fargo Bank, National Association RSSD identifier" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "research statistics supervision discount identifier (RSSD ID), assigned by the Federal Reserve to Wells Fargo Bank, National Association" ;
+	cmns-dsg:hasTag "451965" ;
+	cmns-id:identifies fibo-exmp-le-finst:WellsFargoBankNationalAssociation ;
+	cmns-ra:isRegisteredIn fibo-fbc-fct-usjrga:NationalInformationCenterRepository ;
+	.
+
+fibo-exmp-le-finst:WellsFargoBankNationalAssociationRTN
+	a
+		owl:NamedIndividual ,
+		fibo-fbc-fct-usjrga:RoutingTransitNumber
+		;
+	rdfs:label "Wells Fargo Bank, National Association RTN" ;
+	rdfs:isDefinedBy <https://spec.edmcouncil.org/fibo/ontology/EXMP/LegalEntities/FinancialInstitutionExamples/> ;
+	skos:definition "routing transit number (RTN) for Wells Fargo Bank, National Association" ;
+	cmns-dsg:hasTag "121000248" ;
+	cmns-id:identifies fibo-exmp-le-finst:WellsFargoBankNationalAssociation ;
+	.
+

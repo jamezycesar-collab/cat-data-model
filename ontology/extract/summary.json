@@ -1,0 +1,216 @@
+{
+  "scope": {
+    "concepts": 90,
+    "transactional_entities": 83,
+    "hub_concepts": [
+      "cais_customer",
+      "cais_fdid",
+      "cais_large_trader",
+      "multileg_leg",
+      "multileg_order",
+      "option_instrument",
+      "option_order"
+    ],
+    "hub_concept_attributes": 83,
+    "hub_concept_links": 9,
+    "links_referencing_a_hub_concept": 8,
+    "satellites_without_a_parent": [],
+    "concept_names_that_are_also_entities": []
+  },
+  "entities": {
+    "in_canonical_delta_ddl": 83,
+    "per_dialect": {
+      "delta": 83,
+      "hive": 83,
+      "fabric_lakehouse": 83,
+      "fabric_warehouse": 83
+    },
+    "in_split_files": 83,
+    "in_entity_catalog": 83,
+    "entity_catalog_stated_total": 83,
+    "readme_stated_total": 93,
+    "in_ddl_not_in_catalog": [],
+    "in_catalog_not_in_ddl": [],
+    "by_subject_area": {
+      "agreement": 9,
+      "allocation": 2,
+      "execution": 2,
+      "instrument": 14,
+      "operations": 3,
+      "order": 5,
+      "party": 14,
+      "position": 2,
+      "posttrade": 4,
+      "pretrade": 5,
+      "reference": 16,
+      "regulatory": 3,
+      "venue": 4
+    },
+    "split_files_with_different_columns": []
+  },
+  "attributes": {
+    "total": 1518,
+    "audit_columns": 165,
+    "not_nullable": 703,
+    "without_comment": 0,
+    "data_types": {
+      "BIGINT": 3,
+      "BOOLEAN": 92,
+      "DATE": 202,
+      "DECIMAL": 141,
+      "INT": 23,
+      "STRING": 832,
+      "TIMESTAMP": 225
+    }
+  },
+  "primary_keys": {
+    "status": {
+      "agree": 66,
+      "catalog_only": 17
+    },
+    "differ": [],
+    "none_stated": [],
+    "catalog_rows_missing_cells": [],
+    "catalog_keys_naming_missing_attributes": [
+      "venue_asset_class.venue_asset_class_id"
+    ]
+  },
+  "relationships": {
+    "total": 171,
+    "by_evidence": {
+      "column_comment": 10,
+      "column_comment+constraint_comment+relationship_matrix": 17,
+      "column_comment+relationship_matrix": 143,
+      "relationship_matrix": 1
+    },
+    "relationship_matrix_rows": 161,
+    "unresolved": [
+      "venue_trading_session.holiday_schedule_id -> holiday. (column_comment; source yes, target no_such_entity)"
+    ],
+    "constraint_comments_without_an_owner": []
+  },
+  "enumerations": {
+    "check_constrained_columns": 33,
+    "check_values": 249,
+    "check_constrained_columns_on_transactional_entities": 1,
+    "reference_entities": [
+      "ref_cat_event_type",
+      "ref_cfi_category",
+      "ref_country",
+      "ref_credit_rating_scale",
+      "ref_currency",
+      "ref_day_count",
+      "ref_entity_legal_form",
+      "ref_handling_instruction",
+      "ref_instrument_type",
+      "ref_mic",
+      "ref_order_type",
+      "ref_party_role",
+      "ref_regulator",
+      "ref_settlement_venue",
+      "ref_tax_jurisdiction",
+      "ref_time_in_force"
+    ]
+  },
+  "dialect_parity": {
+    "hive": {
+      "missing_entities": [],
+      "extra_entities": [],
+      "entities_with_different_columns": []
+    },
+    "fabric_lakehouse": {
+      "missing_entities": [],
+      "extra_entities": [],
+      "entities_with_different_columns": []
+    },
+    "fabric_warehouse": {
+      "missing_entities": [],
+      "extra_entities": [],
+      "entities_with_different_columns": []
+    }
+  },
+  "tables": {
+    "create_table_statements": 1196,
+    "distinct_tables": 297,
+    "distinct_by_layer_and_type": {
+      "gold/dimension": 11,
+      "gold/fact": 18,
+      "gold/operational": 2,
+      "silver_dv2/bridge": 12,
+      "silver_dv2/hub": 30,
+      "silver_dv2/link": 43,
+      "silver_dv2/point_in_time": 16,
+      "silver_dv2/reference": 16,
+      "silver_dv2/satellite": 66,
+      "transactional/entity": 67,
+      "transactional/reference_entity": 16
+    }
+  },
+  "data_vault": {
+    "core_files_by_type": {
+      "bridge": 12,
+      "hub": 23,
+      "link": 34,
+      "point_in_time": 16,
+      "reference": 16,
+      "satellite": 57
+    },
+    "hubs_outside_the_core_files": [
+      "hub_cais_customer",
+      "hub_cais_fdid",
+      "hub_cais_large_trader",
+      "hub_multileg_leg",
+      "hub_multileg_order",
+      "hub_option_instrument",
+      "hub_option_order"
+    ],
+    "tables_named_position_in_silver_or_gold": [],
+    "transactional_position_entities": [
+      "position",
+      "position_break"
+    ]
+  },
+  "primary_sources": {
+    "cat_event_types": {
+      "file": "primary-sources/cat_im_event_types.csv",
+      "sha256": "030c93031acb40e4b496fb96b6e51850ea7763f2f331d7e9e5067690ea56a404",
+      "rows": 99,
+      "distinct_codes": 99,
+      "pinned_expected_count": 99,
+      "pinned_spec_version": "4.1.0r15",
+      "codes_not_upper_case": [],
+      "by_category": {
+        "EQUITY_ALLOCATION": 2,
+        "EQUITY_EXECUTION": 5,
+        "EQUITY_ORDER": 24,
+        "EQUITY_QUOTE": 8,
+        "MULTILEG_OPTION": 19,
+        "MULTILEG_OPTION_QUOTE": 6,
+        "SIMPLE_OPTION": 24,
+        "SIMPLE_OPTION_ALLOCATION": 2,
+        "SIMPLE_OPTION_EXECUTION": 4,
+        "SIMPLE_OPTION_QUOTE": 5
+      }
+    },
+    "cais_enumerations": {
+      "file": "primary-sources/cais_enumerations.csv",
+      "sha256": "a1c61a93457628aba2bec2d67fe4857c97f89ebaa7e0b891b74215ae1a1c86b6",
+      "rows": 53,
+      "pinned_spec_version": "2.2.0r4",
+      "by_field": {
+        "accountType": 14,
+        "addrType": 4,
+        "customerRole": 4,
+        "customerType": 2,
+        "fdidEndReason": 6,
+        "fdidType": 3,
+        "fileType": 2,
+        "largeTraderType": 2,
+        "ltidEndReason": 4,
+        "roleEndReason": 5,
+        "submissionAction": 7
+      }
+    },
+    "cat_field_mapping_rows": 257
+  }
+}
