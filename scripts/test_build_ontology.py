@@ -119,6 +119,29 @@ def test_a_name_override_replaces_the_mechanical_name():
     assert _rows(bo.NAME_OVERRIDES) == [], "no override is in force; the committed names are mechanical"
 
 
+def test_second_pass_matches_are_annotations_on_the_class():
+    g = _graph()
+    expected = {}
+    for a in _rows(bo.STANDARDS):
+        prop = bo.STANDARD_MATCH.get((a["standard"], a["match"]))
+        if prop:
+            expected.setdefault((a["concept"], prop), set()).add(a["target_qualified_name"])
+    assert expected, "the second pass has matches"
+    for prop in bo.STANDARD_MATCH.values():
+        found = {}
+        for subject, value in g.subject_objects(_cat(prop)):
+            found.setdefault(str(subject), set()).add(str(value))
+        want = {bo.BASE + bo.class_name(c): v for (c, q), v in expected.items() if q == prop}
+        assert found == want, prop
+    # A related match is a pointer for the reader, not an alignment: it is not written to the ontology.
+    related = next(a for a in _rows(bo.STANDARDS) if a["match"] == "related")
+    node = _cat(bo.class_name(related["concept"]))
+    values = {str(v) for prop in bo.STANDARD_MATCH.values() for v in g.objects(node, _cat(prop))}
+    assert related["target_qualified_name"] not in values
+    assert str(next(g.objects(_cat("Party"), _cat("cdmCloseMatch")))) == "cdm.base.staticdata.party.Party"
+    assert str(next(g.objects(_cat("Party"), _cat("iso20022CloseMatch")))) == "Party"
+
+
 def test_parents_follow_the_p1_alignment():
     from rdflib import OWL, RDF, RDFS
     g = _graph()

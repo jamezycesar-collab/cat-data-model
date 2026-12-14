@@ -52,4 +52,6 @@ Written by hand on 2026-12-14. The items raised at the gate, and how each stands
 2. **The 20 concepts with no match. Accepted** as classes with no FIBO or Commons parent.
 3. **The cost of the imports. Closed.** The core module names its parents by IRI and does not import
    them, so local validation is fast; CI validates with everything imported.
-4. **Standards not yet covered.** FINOS CDM and ISO 20022: see `second_pass/` in this folder.
+4. **Standards not yet covered. Closed.** FINOS CDM and ISO 20022 are aligned in `second_pass/`: a
+   crosswalk of all 90 concepts to CDM 7.13.0 and to the ISO 20022 e-Repository of 2026-09-04, with
+   each target checked against an index of the pinned release.

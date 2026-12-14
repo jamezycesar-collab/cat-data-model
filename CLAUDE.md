@@ -55,6 +55,7 @@ python3 scripts/build_taxonomy.py             # regenerate ontology/ontology/cat
 python3 scripts/build_ontology.py             # regenerate ontology/ontology/cat-core.ttl and ontology/core/
 python3 scripts/build_ontology.py --probe     # validate it with the full FIBO and Commons imports
 python3 scripts/extract_code_lists.py --check # extracted code lists match their recorded checksums
+python3 scripts/align_standards.py --check    # the FINOS CDM and ISO 20022 crosswalk is current
 ```
 
 Each validator exits 0 on PASS. PASS-with-warning lines are intended: they list allowlisted gaps still open.
@@ -147,6 +148,7 @@ Decisions log (fill in during P0, then keep):
 - Code lists on columns (decided 2026-12-14): a property names its code list only with recorded evidence: a stated foreign key, a `CHECK` constraint, or a row of `ontology/core/code_column_links.csv` quoting the DDL comment that supports it. Links read from comments are labelled `[INFERRED]`.
 - Class names (decided 2026-12-14): names stay mechanical. An owner can rename a class through `ontology/core/name_overrides.csv`, with a reason.
 - Pinned code lists (decided 2026-12-14): published lists are extracted into `primary-sources/` by `scripts/extract_code_lists.py` and pinned by URL and SHA-256 in `primary-sources/code_list_pins.json`; the published files are not redistributed. The firm's own lists are read from the reference pipeline's code. A pipeline row's FIX or FpML value is checked against the pinned standard and marked verified or not.
+- FINOS CDM and ISO 20022 (decided 2026-12-14): aligned in a second pass, `ontology/alignment/second_pass/`, as a crosswalk. Neither has IRIs, so a close or broader match is an annotation on the class holding the target's name, never a subclass axiom. The releases are pinned by checksum in `sources.json` and not redistributed; the committed indexes hold names and structure only.
 - Snapshot lists (decided 2026-12-14): country, currency and MIC are checked against the vendored snapshot as a warning, never a rejection, because the pipelines load current lists at run time.
 - w3id registration (decided 2026-12-14): deferred to P7 Ship.
 - Relationships (decided 2026-12-14): object properties are built from the foreign keys that the DDL states and that resolve to an existing entity and attribute. A foreign key stated only in `docs/relationship_matrix.csv` is carried as unverified.
@@ -155,7 +157,8 @@ Decisions log (fill in during P0, then keep):
 Standards anchors (re-verify at build time; specs evolve):
 
 - FIBO: https://spec.edmcouncil.org/fibo (OWL 2 DL; align Party, Instrument, Agreement)
-- FINOS CDM: https://cdm.finos.org (Rosetta DSL, not OWL: map, never `owl:imports`)
+- FINOS CDM: https://cdm.finos.org (Rosetta DSL, not OWL: map, never `owl:imports`). Pinned release: 7.13.0.
+- ISO 20022 e-Repository: https://www.iso20022.org/iso20022-repository/e-repository (data dictionary, not OWL). Pinned release: 2026-09-04.
 - CAT IM Tech Specs: https://www.catnmsplan.com/specifications
 
 Quality gate (enforced): a PreToolUse hook blocks `git push` when `scripts/validate_ontology.py` fails (syntax, unvendored imports, OWL 2 DL profile, inconsistency, unsatisfiable classes, SHACL non-conformance). CI re-runs the same check in strict mode and verifies that generated DQ, lineage and glossary files aren't stale. Push to a feature branch and open a PR; never push to `main`.

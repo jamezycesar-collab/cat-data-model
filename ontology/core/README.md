@@ -22,6 +22,7 @@ python3 scripts/test_build_ontology.py
 
 Nothing here is edited by hand. To change the ontology, change what it is built from: the DDL (then
 re-run `extract_model.py`), `ontology/alignment/concept_alignment.csv`,
+`ontology/alignment/second_pass/standards_alignment.csv` (then re-run `align_standards.py`),
 `ontology/taxonomy/reference_schemes.csv`, or the two hand-written tables in this folder.
 
 ## The rules
@@ -50,6 +51,10 @@ re-run `extract_model.py`), `ontology/alignment/concept_alignment.csv`,
   so on) have a shared parent property. A column is attached only if its DDL comment is word for word
   the common one, so an `effective_date` that means "date the agreement becomes effective" is not
   treated as the row-validity date.
+- **Other standards.** A close or broader match of the second alignment pass is an annotation on
+  the class: `cat:cdmCloseMatch`, `cat:cdmBroadMatch`, `cat:iso20022CloseMatch` or
+  `cat:iso20022BroadMatch`, holding the name of the CDM type or ISO 20022 dictionary entry. These
+  standards have no IRIs, so nothing is asserted as a parent. See `ontology/alignment/second_pass/`.
 - **Code lists.** A property carries `cat:codeList`, naming the P2 concept scheme its values come
   from, only with recorded evidence. Two kinds are `[VERIFIED]`: a stated foreign key to a reference
   entity, and a `CHECK` constraint on the column (which also gets `cat:allowedValues`, the collection

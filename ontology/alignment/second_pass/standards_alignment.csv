@@ -1,0 +1,181 @@
+concept,standard,match,target,rationale
+account,cdm,close,Account,"An account number with an optional name, type, beneficiary and servicing party."
+account,iso20022,broader,Account,"A record of transactions in assets kept by a servicing party for its owners, and the business relationship between them. The entity holds trading accounts only."
+agreement,cdm,close,LegalAgreement,"A legal agreement between two parties, negotiated or executed, with its elections. It covers the ISDA, CSA, GMRA and GMSLA rows."
+agreement,iso20022,broader,Agreement,"The contractual details of an agreement between parties. MasterAgreement is narrower and is not used, because not every row is a master agreement."
+agreement_netting_set,cdm,none,,No CDM type describes a netting set.
+agreement_netting_set,iso20022,related,Netting,"Netting is the offset of payables against receivables. The entity is the set of transactions that may be netted, not the act of netting them."
+agreement_schedule,cdm,close,MasterAgreementSchedule,The set of elections which specify a master agreement. The entity also holds GMRA annex and GMSLA schedule elections.
+agreement_schedule,iso20022,none,,No business component describes the elections of an agreement schedule.
+allocation,cdm,related,SplitInstruction,CDM has no allocation type. It describes an allocation as a split of a trade followed by a change of party; this is the instruction for the split.
+allocation,iso20022,close,Allocation,"The distribution of a block trade to underlying clients, with allocated quantity, price and account."
+allocation_instruction,cdm,none,,SplitInstruction instructs one split of one trade. No CDM type describes standing allocation rules.
+allocation_instruction,iso20022,related,Allocation,Allocation carries the method and percentage of one allocation. No component describes standing allocation rules.
+audit_trail_event,cdm,related,WorkflowStep,"A workflow step records the state of a business event and points to the step before it. The entity records every state change of every entity, not only trade events."
+audit_trail_event,iso20022,none,,No business component describes an audit trail record.
+beneficial_ownership,cdm,none,,No CDM type describes an ownership chain between parties.
+beneficial_ownership,iso20022,related,BeneficialOwner,A party role: the party ultimately entitled to the income and rights in a security. The entity is a chain of ownership between parties.
+clearing_record,cdm,related,ClearingInstruction,What is needed to clear a trade: the clearing party and the two parties of the original contract. The entity is the record of the cleared result.
+clearing_record,iso20022,close,Clearing,"The mechanism by which members of a clearing house settle their trades, with the cleared identification and clearing system."
+clock_sync_audit,cdm,none,,No CDM type describes clock synchronisation.
+clock_sync_audit,iso20022,none,,No business component describes clock synchronisation.
+collateral_agreement,cdm,related,CreditSupportAgreementElections,"The elections of a credit support annex or deed. The entity also holds GMRA, GMSLA and CCP margin terms."
+collateral_agreement,iso20022,close,CollateralAgreement,An agreement between two trading parties on their duties and rights in collateral processes.
+collateral_haircut,cdm,close,CollateralTreatment,"The treatment of eligible collateral: a valuation treatment with haircut and FX haircut percentages, and concentration limits."
+collateral_haircut,iso20022,related,HaircutValuation,The valuation of one asset holding with its haircut. It is not a schedule of haircuts by collateral category.
+commission_schedule,cdm,none,,No CDM type describes a commission schedule.
+commission_schedule,iso20022,related,Commission,"The amount due to a party for a service, with its rate and basis, for one trade. The entity is a schedule of rates."
+corporate_action_linkage,cdm,close,CorporateAction,The data of a corporate action.
+corporate_action_linkage,iso20022,close,CorporateActionEvent,An event decided by a corporation's board that changes its capital structure or financial condition.
+derivative_contract,cdm,broader,NonTransferableProduct,"A product that can be traded but not transferred, described by its economic terms, identification and taxonomy. CDM uses it for OTC derivatives and other contractual products."
+derivative_contract,iso20022,broader,Derivative,The parameters of a derivative instrument based on an asset. It covers listed derivatives as well as OTC ones.
+desk,cdm,close,BusinessUnit,An organisational unit.
+desk,iso20022,broader,Organisation,An organised structure set up for a purpose; the definition gives a department as an example.
+digital_asset_attributes,cdm,close,DigitalAsset,"An asset that exists only in digital form and is not backed by other assets. CDM excludes tokenised assets, which the entity includes."
+digital_asset_attributes,iso20022,none,,No business component describes a digital asset.
+equity_attributes,cdm,broader,Security,CDM has no equity type. An equity is a Security whose security type is equity.
+equity_attributes,iso20022,close,Equity,A financial instrument that represents a title of ownership in a company.
+error_correction,cdm,none,,No CDM type describes a correction to a regulatory report.
+error_correction,iso20022,none,,No business component describes a correction to a regulatory report.
+execution,cdm,close,Trade,"The output of a financial transaction between parties. An execution in CDM produces a Trade, with its execution type and venue."
+execution,iso20022,close,SecuritiesTradeExecution,A transaction in which two counterparties agree to buy and sell a financial instrument; several may be needed to execute a trade.
+execution_leg,cdm,none,,No CDM type describes a leg of an execution.
+execution_leg,iso20022,close,Leg,The separate transactions which together form a trade.
+fixed_income_attributes,cdm,broader,Security,CDM has no debt instrument type. A debt instrument is a Security whose security type is debt.
+fixed_income_attributes,iso20022,close,Debt,Financial instruments evidencing money owed by the issuer to the holder.
+indication_of_interest,cdm,none,,No CDM type describes an indication of interest.
+indication_of_interest,iso20022,close,BuyOrSellIndicationOfInterest,The intention to buy or sell a financial instrument.
+instrument,cdm,close,Instrument,"An asset issued by one party to others: a security, a listed derivative or a loan. The entity also holds OTC derivative contracts, which CDM models as NonTransferableProduct."
+instrument,iso20022,close,Security,"The DDL names this component. Financial instruments representing rights of the investor against the issuer. Derivative is a separate component beside it, so derivative rows fall outside."
+instrument_classification,cdm,close,ProductTaxonomy,A product taxonomy: a taxonomy value and the source of the taxonomy.
+instrument_classification,iso20022,related,AssetClassification,A classification of a security other than ISO 10962. The entity also holds the ISO 10962 code.
+instrument_identifier,cdm,close,AssetIdentifier,"The identifier of an asset, with the type of identifier."
+instrument_identifier,iso20022,close,SecuritiesIdentification,The identifier of a security under a formal or proprietary scheme.
+instrument_leg,cdm,related,Payout,"CDM describes each leg of a product as a payout. Payout is a choice between kinds of payout, not a record of a leg."
+instrument_leg,iso20022,related,SecuritiesSwapLeg,One leg of a swap. The entity also holds the legs of option spreads and futures spreads.
+instrument_listing,cdm,none,,ListingExchange is a filter on eligible collateral. No CDM type describes the listing of an instrument on a venue.
+instrument_listing,iso20022,related,TradingMarket,"A market, with the securities listed on it and their listing dates. The entity is one listing of one instrument."
+instrument_risk_classification,cdm,none,,No CDM type describes a regulatory capital classification.
+instrument_risk_classification,iso20022,none,,No business component describes a regulatory capital classification.
+instrument_underlying,cdm,close,Underlier,The underlying financial product that will be physically or cash settled.
+instrument_underlying,iso20022,close,ComponentSecurity,"A security which forms a component of another security, for example an underlying."
+legal_entity,cdm,close,LegalEntity,"A legal entity, with a name and an optional identifier such as the LEI."
+legal_entity,iso20022,close,Organisation,An organised structure set up for a purpose. The DDL names an ISO 20022 component LegalEntity; the dictionary has no business component of that name.
+margin_call,cdm,close,MarginCallIssuance,A margin call issued under a legal agreement such as a credit support document.
+margin_call,iso20022,close,MarginCall,The calculation and the resulting margin and independent amount needed to cover one party's exposure to another.
+natural_person,cdm,close,NaturalPerson,The attributes specific to a natural person.
+natural_person,iso20022,close,Person,"A human being, as distinguished from a corporate entity."
+option_attributes,cdm,close,OptionPayout,"The terms of an option: option type, strike, exercise terms and features such as barriers."
+option_attributes,iso20022,close,Option,A contract granting the holder the privilege to buy or sell assets at a set price at or within a future time.
+order_event,cdm,none,,CDM begins at execution. No CDM type describes an order.
+order_event,iso20022,related,SecuritiesOrder,The intention to transfer ownership of a financial instrument. The model has no order entity; an order's terms are carried on its events.
+order_leg,cdm,none,,CDM begins at execution. No CDM type describes an order.
+order_leg,iso20022,none,,Leg describes the transactions that form a trade. No business component describes a leg of an order.
+order_modification,cdm,none,,CDM begins at execution. No CDM type describes an order.
+order_modification,iso20022,none,,No business component describes a change to an order.
+order_request,cdm,none,,CDM begins at execution. No CDM type describes an order.
+order_request,iso20022,related,SecuritiesOrder,"The intention to transfer ownership of a financial instrument. The entity is the receipt of that intention from the customer, before an order exists."
+order_route,cdm,none,,CDM begins at execution. No CDM type describes an order.
+order_route,iso20022,none,,No business component describes the routing of an order.
+party,cdm,close,Party,"A party, without saying whether it is a legal entity or a natural person."
+party,iso20022,close,Party,The DDL names this component. An entity involved in an activity.
+party_address,cdm,close,Address,A post or street address.
+party_address,iso20022,close,PostalAddress,Information that locates and identifies an address.
+party_classification,cdm,none,,No CDM type describes a regulatory or industry classification of a party.
+party_classification,iso20022,none,,No business component describes a regulatory or industry classification of a party.
+party_contact,cdm,close,ContactInformation,"The contact information of a party: telephone, address, email and web page."
+party_contact,iso20022,close,ContactPoint,A number or a physical or virtual address used for communication.
+party_credit_rating,cdm,related,IssuerAgencyRating,A criterion for eligible collateral that tests an issuer's agency rating. It is not a record of a party's rating.
+party_credit_rating,iso20022,related,Rating,An assessment of the credit and investment risk of a security. The entity rates a party.
+party_identifier,cdm,close,PartyIdentifier,An identifier of a party and its source.
+party_identifier,iso20022,close,PartyIdentificationInformation,A unique and unambiguous way to identify a party.
+party_regulatory_status,cdm,none,,No CDM type describes a regulatory registration.
+party_regulatory_status,iso20022,none,,No business component describes a regulatory registration.
+party_relationship,cdm,none,,No CDM type describes a relationship between two parties.
+party_relationship,iso20022,related,OrganisationHierarchy,The structure of a company. The entity also holds control and authorisation relationships between any two parties.
+party_role,cdm,close,PartyRole,"The role a party has in relation to an execution, contract or other legal agreement."
+party_role,iso20022,close,Role,The role of a party in an activity. The DDL names an ISO 20022 component PartyRole; the dictionary has the code set PartyRoleCode but no business component of that name.
+position,cdm,close,Position,How much of a product is held; the atomic element of a portfolio.
+position,iso20022,close,SecuritiesBalance,"The net position in one security within a securities account, with its long or short side. The component Position describes the net value of trades inside a clearing or settlement system instead."
+position_break,cdm,none,,No CDM type describes a reconciliation break.
+position_break,iso20022,none,,Reconciliation and Discrepancy describe documents of a trade and of an undertaking. No business component describes a position break.
+quote_event,cdm,none,,No CDM type describes a quote or a request for one.
+quote_event,iso20022,close,Quote,"A bid, offer or mid quote of a security, commodity or currency, with its quantity and validity."
+quote_request,cdm,none,,No CDM type describes a quote or a request for one.
+quote_request,iso20022,none,,QuoteRequestor is a party role. No business component describes a request for a quote.
+quote_response,cdm,none,,No CDM type describes a quote or a request for one.
+quote_response,iso20022,none,,No business component links a quote to the request it answers.
+ref_cat_event_type,cdm,none,,CAT event types are specific to FINRA CAT.
+ref_cat_event_type,iso20022,none,,CAT event types are specific to FINRA CAT.
+ref_cfi_category,cdm,related,TaxonomySourceEnum,Lists CFI as one source of a product taxonomy. No CDM enumeration holds the CFI codes themselves.
+ref_cfi_category,iso20022,close,CFIOct2015Identifier,The classification of a financial instrument under ISO 10962.
+ref_country,cdm,close,ISOCountryCodeEnum,The country codes of ISO 3166.
+ref_country,iso20022,close,Country,A nation with its own government. The code set CountryCode holds the ISO 3166 alpha-2 codes.
+ref_credit_rating_scale,cdm,related,CreditRatingAgencyEnum,Lists the rating agencies. No CDM enumeration holds the values of a rating scale.
+ref_credit_rating_scale,iso20022,close,RatingValueIdentifier,The rating values that a rating agency may assign to a security.
+ref_currency,cdm,close,ISOCurrencyCodeEnum,The currency codes of ISO 4217.
+ref_currency,iso20022,close,CurrencyCode,The code of a currency under ISO 4217.
+ref_day_count,cdm,close,DayCountFractionEnum,The values that specify the day count fraction.
+ref_day_count,iso20022,close,InterestComputationMethodCode,The method used to compute the accruing interest of a financial instrument.
+ref_entity_legal_form,cdm,none,,No CDM enumeration holds entity legal forms.
+ref_entity_legal_form,iso20022,none,,No code set holds the ISO 20275 entity legal forms. OrganisationTypeCode has four codes of its own.
+ref_handling_instruction,cdm,none,,CDM begins at execution. No CDM type describes an order.
+ref_handling_instruction,iso20022,none,,No code set holds the FIX handling instruction. CustomerHandlingInstructionsCode and TradingFloorOrderHandlingCode describe other things.
+ref_instrument_type,cdm,related,SecurityTypeEnum,"Five types of security: debt, equity, fund, warrant and certificate. The entity's list also has derivatives and loans."
+ref_instrument_type,iso20022,close,FinancialInstrumentProductTypeCode,The type of product or financial instrument.
+ref_mic,cdm,none,,CDM has no venue type and no enumeration of markets.
+ref_mic,iso20022,close,MICIdentifier,The identification of a financial market under ISO 10383.
+ref_order_type,cdm,none,,CDM begins at execution. No CDM type describes an order.
+ref_order_type,iso20022,close,OrderTypeCode,The type of instruction to a broker or dealer to buy or sell a financial instrument.
+ref_party_role,cdm,close,PartyRoleEnum,The values for the role of a party.
+ref_party_role,iso20022,close,PartyRoleCode,The role of the party in the transaction.
+ref_regulator,cdm,none,,RegulatoryRegimeEnum lists margin rule regimes. No CDM enumeration lists regulators.
+ref_regulator,iso20022,none,,RegulatoryAuthorityRole and TradeRegulator are party roles. No code set lists regulators.
+ref_settlement_venue,cdm,related,SettlementCentreEnum,"The settlement centre of a securities transaction, with two values. The entity lists depositories and clearing houses worldwide."
+ref_settlement_venue,iso20022,close,PlaceOfSettlement,A party role: the place where the settlement of securities occurs.
+ref_tax_jurisdiction,cdm,none,,No CDM enumeration holds tax jurisdictions.
+ref_tax_jurisdiction,iso20022,broader,Jurisdiction,"A jurisdiction: a country, county, state, province or city."
+ref_time_in_force,cdm,none,,CDM begins at execution. No CDM type describes an order.
+ref_time_in_force,iso20022,close,ValidityPeriodTypeCode,"The type of validity period of an order: good for day, good till cancelled, immediate or cancel, fill or kill and others."
+regulatory_hold,cdm,none,,No CDM type describes a regulatory hold.
+regulatory_hold,iso20022,related,AccountRestriction,A restriction on the operations allowed on an account. The entity also holds freezes on parties and instruments.
+regulatory_report,cdm,none,,No CDM type in these files describes a regulatory report.
+regulatory_report,iso20022,close,RegulatoryReport,Information needed because of regulatory and statutory requirements.
+repo_transaction,cdm,related,AssetPayout,"The payout of a securities financing transaction. CDM models a repo as a trade with this payout, not as a type of its own."
+repo_transaction,iso20022,close,RepurchaseAgreement,The sale of securities with an agreement for the seller to buy them back at a later date.
+reporting_submission,cdm,none,,No CDM type describes a submission to a regulator.
+reporting_submission,iso20022,close,RegulatoryReport,Information needed because of regulatory and statutory requirements. The entity is a batch of such information sent to CAT.
+request_for_execution,cdm,none,,CDM begins at execution. No CDM type describes an order.
+request_for_execution,iso20022,none,,No business component describes a request to execute.
+securities_loan,cdm,related,AssetPayout,"The payout of a securities financing transaction. CDM models a securities loan as a trade with this payout, not as a type of its own."
+securities_loan,iso20022,close,SecuritiesLending,The lending of securities by one party to another against collateral and a fee.
+settlement_instruction,cdm,related,SettlementTerms,"The settlement terms of a product: cash, physical or FX-based. The entity is an instruction sent to a custodian or depository."
+settlement_instruction,iso20022,close,SecuritiesSettlement,"The settlement of the securities in a securities transaction: the instruction to deliver or receive securities, with or without payment."
+settlement_obligation,cdm,none,,No CDM type describes a net settlement obligation.
+settlement_obligation,iso20022,broader,Obligation,"The assets, securities or cash, that have to be delivered."
+structured_product,cdm,none,,No CDM type describes a structured product.
+structured_product,iso20022,none,,No business component describes a structured product.
+trade_confirmation,cdm,none,,CDM holds confirmations as legal documentation of a trade. No type describes the confirmation and affirmation of a trade between counterparties.
+trade_confirmation,iso20022,none,,AffirmingPartyRole is a party role. No business component describes a trade confirmation.
+venue,cdm,none,,CDM has no venue type. An execution venue is given as a LegalEntity.
+venue,iso20022,close,Market,The context or place in which trading parties execute trades. The entity also holds clearing houses and depositories.
+venue_asset_class,cdm,none,,CDM has no venue type.
+venue_asset_class,iso20022,none,,No business component says which asset classes trade on a market.
+venue_connectivity,cdm,none,,CDM has no venue type.
+venue_connectivity,iso20022,none,,No business component describes a firm's connection to a market.
+venue_trading_session,cdm,none,,CDM has no venue type.
+venue_trading_session,iso20022,close,TradingSession,"The constraints under which a market operates, with its session name and time bracket."
+cais_customer,cdm,broader,Party,"A party, without saying whether it is a legal entity or a natural person. A CAIS customer is a party."
+cais_customer,iso20022,broader,Party,An entity involved in an activity. A CAIS customer is a party.
+cais_fdid,cdm,close,Account,An account number with a servicing party. A firm designated ID identifies an account or a trading relationship at the reporting firm.
+cais_fdid,iso20022,close,Account,"A record of transactions kept by a servicing party, and the business relationship between the servicer and the owners. A firm designated ID identifies one or the other."
+cais_large_trader,cdm,broader,PartyIdentifier,An identifier of a party and its source. A large trader ID is one.
+cais_large_trader,iso20022,broader,PartyIdentificationInformation,A unique and unambiguous way to identify a party. A large trader ID is one.
+multileg_leg,cdm,none,,CDM begins at execution. No CDM type describes an order.
+multileg_leg,iso20022,none,,Leg describes the transactions that form a trade. No business component describes a leg of an order.
+multileg_order,cdm,none,,CDM begins at execution. No CDM type describes an order.
+multileg_order,iso20022,broader,Order,An order placed by an investor to buy or sell an asset.
+option_instrument,cdm,broader,ListedDerivative,"A securitised derivative on another asset. The hub holds listed options, keyed on the OSI symbol."
+option_instrument,iso20022,broader,Option,A contract granting the holder the privilege to buy or sell assets at a set price at or within a future time.
+option_order,cdm,none,,CDM begins at execution. No CDM type describes an order.
+option_order,iso20022,broader,Order,An order placed by an investor to buy or sell an asset.

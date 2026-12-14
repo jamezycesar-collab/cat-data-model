@@ -175,6 +175,26 @@ does not imply endorsement.
     Apache License, Version 2.0. Only the 28 codes of those three tags are
     extracted; the file itself is not redistributed.
 
+  FINOS Common Domain Model (CDM), version 7.13.0
+    Developed by the Common Domain Model working group at FINOS, the Fintech
+    Open Source Foundation. Retrieved from
+    https://github.com/finos/common-domain-model (tag 7.13.0). Licensed under
+    the Community Specification License 1.0.
+    ontology/alignment/second_pass/cdm_types.csv is derived from it: an
+    index of the names, namespaces and supertypes of its types, choices and
+    enumerations. No definition or other text of the model is redistributed.
+
+  ISO 20022 e-Repository, published 2026-09-04
+    Published by the ISO 20022 Registration Authority at
+    https://www.iso20022.org/iso20022-repository/e-repository. Contributing
+    organisations keep their intellectual property rights and grant third
+    parties a non-exclusive, royalty-free licence to use the published
+    information (https://www.iso20022.org/intellectual-property-rights).
+    ontology/alignment/second_pass/iso20022_components.csv is derived from
+    it: an index of the names, supertypes and registration status of its
+    business components, code sets and identifier sets. No definition is
+    redistributed.
+
   SKOS Simple Knowledge Organization System, RDF Schema - OWL 1 DL Sub-set
     Copyright (c) 2009 W3C (MIT, ERCIM, Keio), All Rights Reserved. W3C
     liability, trademark and document use rules apply.

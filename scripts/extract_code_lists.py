@@ -116,7 +116,7 @@ def main(argv=None):
                 log(f"[code-lists] {pin['csv']}: {rows} rows, matches the recorded extraction of {pin['title']} {pin['version']}.")
         return 1 if failed else 0
 
-    failed = False
+    failed, texts = False, {}
     for key, pin in sorted(entries.items()):
         source = os.path.join(args.sources, pin["source_filename"])
         if not os.path.exists(source):
@@ -129,16 +129,21 @@ def main(argv=None):
                 "If the publisher has issued a new version, update the pin deliberately.")
             failed = True
             continue
-        text = EXTRACTORS[key](data)
+        texts[key] = EXTRACTORS[key](data)
+    if failed:
+        return 1
+    # Nothing is written unless every source passed, and the checksums are recorded before reporting,
+    # so that a CSV and its recorded checksum cannot part company.
+    for key, text in texts.items():
+        pin = entries[key]
         with open(os.path.join(REPO, pin["csv"]), "w", encoding="utf-8", newline="") as fh:
             fh.write(text)
         pin["extract"] = {"rows": len(text.splitlines()) - 1, "sha256": sha256_bytes(text.encode("utf-8"))}
-        log(f"[code-lists] {pin['csv']}: {pin['extract']['rows']} rows extracted from {pin['source_filename']}.")
-    if failed:
-        return 1
     with open(os.path.join(REPO, PINS), "w", encoding="utf-8") as fh:
         json.dump(pins, fh, indent=2)
         fh.write("\n")
+    for key, pin in sorted(entries.items()):
+        log(f"[code-lists] {pin['csv']}: {pin['extract']['rows']} rows extracted from {pin['source_filename']}.")
     return 0
 
 

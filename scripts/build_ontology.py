@@ -17,7 +17,9 @@ The rules, each decided before the build and recorded in CLAUDE.md:
                ontology/core/name_overrides.csv, written by hand, can replace it.
   Parents      A P1 subclass match becomes rdfs:subClassOf. The FIBO or Commons
                parent is named by IRI and declared here; its ontology is not
-               imported. A P1 close match is recorded as an annotation. A
+               imported. A P1 close match is recorded as an annotation, and so
+               is a close or broader match of the second pass (FINOS CDM and
+               ISO 20022), by the name of the target. A
                subtype link the DDL states (a foreign key that is the entity's
                whole primary key) becomes rdfs:subClassOf between two CAT classes.
   Columns      Audit columns (names starting with "_") and Data Vault load
@@ -74,6 +76,10 @@ HUB_LINKS = os.path.join("ontology", "extract", "hub_concept_links.csv")
 HUB_LINK_REFERENCES = os.path.join("ontology", "extract", "hub_link_references.csv")
 HUB_LINK_ATTRIBUTES = os.path.join("ontology", "extract", "hub_link_attributes.csv")
 ALIGNMENT = os.path.join("ontology", "alignment", "alignment_resolved.csv")
+STANDARDS = os.path.join("ontology", "alignment", "second_pass", "standards_alignment_resolved.csv")
+# (standard, match) of the second alignment pass -> the annotation property that records it
+STANDARD_MATCH = {("cdm", "close"): "cdmCloseMatch", ("cdm", "broader"): "cdmBroadMatch",
+                  ("iso20022", "close"): "iso20022CloseMatch", ("iso20022", "broader"): "iso20022BroadMatch"}
 SCHEMES = os.path.join("ontology", "taxonomy", "schemes.csv")
 CHECK_COLUMNS = os.path.join("ontology", "taxonomy", "check_columns.csv")
 CODE_LINKS = os.path.join(OUT_DIR, "code_column_links.csv")
@@ -134,6 +140,10 @@ def build():
     entities = {e["entity"]: e for e in read_csv(ENTITIES)}
     attributes = read_csv(ATTRIBUTES)
     alignment = {a["concept"]: a for a in read_csv(ALIGNMENT)}
+    standards = collections.defaultdict(list)
+    for a in read_csv(STANDARDS):
+        if (a["standard"], a["match"]) in STANDARD_MATCH:
+            standards[a["concept"]].append((STANDARD_MATCH[(a["standard"], a["match"])], a["target_qualified_name"]))
     scheme_rows = read_csv(SCHEMES)
     scheme_of_entity = {s["reference_entity"]: s for s in scheme_rows if s["reference_entity"]}
     scheme_by_id = {s["scheme"]: s for s in scheme_rows}
@@ -184,6 +194,7 @@ def build():
             "rationale": a.get("rationale", ""),
             "cat_parents": [class_name(r["target_entity"]) for (src, _), r in sorted(subtype.items()) if src == name],
             "scheme": scheme_of_entity.get(name, {}).get("iri", ""),
+            "standards": sorted(standards.get(name, [])),
         })
     for link in links:
         classes.append({
@@ -191,7 +202,7 @@ def build():
             "area": link["source_file"].split("/")[1], "label": words(link["link"]), "definition": link["description"],
             "source": f"{link['source_file']}: table {link['link']} (line {link['line']})",
             "match": "", "target": "", "target_label": "", "target_file": "", "target_version": "",
-            "rationale": "", "cat_parents": [], "scheme": "",
+            "rationale": "", "cat_parents": [], "scheme": "", "standards": [],
         })
 
     # --- properties ---
@@ -400,6 +411,26 @@ def turtle(classes, properties, shared):
         '    rdfs:label "close match class"@en ;',
         '    skos:definition "class in another ontology that is the nearest to this one but is not asserted as a parent"@en .',
         "",
+        "cat:cdmCloseMatch",
+        "    a owl:AnnotationProperty ;",
+        '    rdfs:label "CDM close match"@en ;',
+        '    skos:definition "qualified name of the FINOS CDM type that means nearly the same thing as this class"@en .',
+        "",
+        "cat:cdmBroadMatch",
+        "    a owl:AnnotationProperty ;",
+        '    rdfs:label "CDM broad match"@en ;',
+        '    skos:definition "qualified name of a FINOS CDM type that is more general than this class"@en .',
+        "",
+        "cat:iso20022CloseMatch",
+        "    a owl:AnnotationProperty ;",
+        '    rdfs:label "ISO 20022 close match"@en ;',
+        '    skos:definition "name of the ISO 20022 business component, code set or identifier set that means nearly the same thing as this class"@en .',
+        "",
+        "cat:iso20022BroadMatch",
+        "    a owl:AnnotationProperty ;",
+        '    rdfs:label "ISO 20022 broad match"@en ;',
+        '    skos:definition "name of an ISO 20022 business component that is more general than this class"@en .',
+        "",
         "cat:codeList",
         "    a owl:AnnotationProperty ;",
         '    rdfs:label "code list"@en ;',
@@ -433,6 +464,8 @@ def turtle(classes, properties, shared):
             lines.append(f"    skos:definition {lit(c['definition'], 'en')} ;")
         if c["match"] == "close":
             lines.append(f"    cat:closeMatchClass <{c['target']}> ;")
+        for prop, target in c["standards"]:
+            lines.append(f"    cat:{prop} {lit(target)} ;")
         if c["scheme"]:
             lines.append(f"    cat:codeList <{c['scheme']}> ;")
         if c["kind"] == "hub_link":
@@ -518,6 +551,12 @@ def report(classes, properties, shared, coded, left_out):
     ]
     lines += [f"- `{class_name(c['concept'])}` is a subclass of " + ", ".join(f"`{p}`" for p in c["cat_parents"])
               for c in classes if c["cat_parents"]]
+    standard = collections.Counter(prop for c in classes for prop, _ in c["standards"])
+    lines += ["", "### Matches in other standards", "",
+              "The second alignment pass compares each concept with FINOS CDM and ISO 20022. Neither has IRIs to point at, "
+              "so a close or broader match is recorded on the class as an annotation holding the name of the target.", "",
+              "| Annotation | Classes that carry it |", "|---|---:|"]
+    lines += [f"| `cat:{prop}` | {standard[prop]} |" for prop in STANDARD_MATCH.values()]
     lines += ["", f"{len({c['target'] for c in classes if c['match'] == 'subclass'})} distinct FIBO and Commons classes are named as parents. "
               "None of their ontologies is imported.",
               "", "### Relationship classes for Data Vault links", "",
@@ -568,6 +607,7 @@ def render():
     class_rows = [{"class": class_name(c["concept"]), "iri": c["iri"], "ddl_name": c["concept"], "kind": c["kind"], "area": c["area"],
                    "match": c["match"], "external_parent": c["target"] if c["match"] == "subclass" else "",
                    "close_match": c["target"] if c["match"] == "close" else "", "cat_parents": " ".join(c["cat_parents"]),
+                   **{prop: " ".join(t for q, t in c["standards"] if q == prop) for prop in STANDARD_MATCH.values()},
                    "code_list": c["scheme"], "source": c["source"]} for c in classes]
     property_rows = [{"property": p["iri"][len(BASE):], "iri": p["iri"], "kind": p["kind"], "domain": class_name(p["concept"]),
                       "range": class_name(p["target"]) if p["kind"] == "object" else p["range"], "sql_type": p["sql_type"],

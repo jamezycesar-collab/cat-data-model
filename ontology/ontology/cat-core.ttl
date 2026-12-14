@@ -28,6 +28,26 @@ cat:closeMatchClass
     rdfs:label "close match class"@en ;
     skos:definition "class in another ontology that is the nearest to this one but is not asserted as a parent"@en .
 
+cat:cdmCloseMatch
+    a owl:AnnotationProperty ;
+    rdfs:label "CDM close match"@en ;
+    skos:definition "qualified name of the FINOS CDM type that means nearly the same thing as this class"@en .
+
+cat:cdmBroadMatch
+    a owl:AnnotationProperty ;
+    rdfs:label "CDM broad match"@en ;
+    skos:definition "qualified name of a FINOS CDM type that is more general than this class"@en .
+
+cat:iso20022CloseMatch
+    a owl:AnnotationProperty ;
+    rdfs:label "ISO 20022 close match"@en ;
+    skos:definition "name of the ISO 20022 business component, code set or identifier set that means nearly the same thing as this class"@en .
+
+cat:iso20022BroadMatch
+    a owl:AnnotationProperty ;
+    rdfs:label "ISO 20022 broad match"@en ;
+    skos:definition "name of an ISO 20022 business component that is more general than this class"@en .
+
 cat:codeList
     a owl:AnnotationProperty ;
     rdfs:label "code list"@en ;
@@ -81,6 +101,8 @@ cat:Account
     rdfs:subClassOf <https://spec.edmcouncil.org/fibo/ontology/FBC/ProductsAndServices/ClientsAndAccounts/Account> ;
     rdfs:label "account"@en ;
     skos:definition "Customer and proprietary accounts - enriched with account_purpose, margin_type (Reg T / Portfolio Margin), and custodian_party_id for tri-party custody linkage"@en ;
+    cat:cdmCloseMatch "cdm.base.staticdata.party.Account" ;
+    cat:iso20022BroadMatch "Account" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FBC/ProductsAndServices/ClientsAndAccounts/Account ('account') is a class defined in ontology/imports/fibo/2026Q3/FBC/ProductsAndServices/ClientsAndAccounts.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/ProductsAndServices/ClientsAndAccounts/). [INFERRED] subclass match: The DDL describes customer and proprietary accounts; the target is a container for records associated with a business arrangement for regular transactions and services."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table account (line 335)" .
 
@@ -89,6 +111,8 @@ cat:Agreement
     rdfs:subClassOf <https://spec.edmcouncil.org/fibo/ontology/FND/Agreements/Contracts/Contract> ;
     rdfs:label "agreement"@en ;
     skos:definition "Master legal agreements governing trading relationships - ISDA, CSA, GMRA, GMSLA, PB, clearing agreements; enhanced from 5 -> 18+ attributes with netting, cross-default, and SCD2"@en ;
+    cat:cdmCloseMatch "cdm.legaldocumentation.common.LegalAgreement" ;
+    cat:iso20022BroadMatch "Agreement" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FND/Agreements/Contracts/Contract ('contract') is a class defined in ontology/imports/fibo/2026Q3/FND/Agreements/Contracts.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Agreements/Contracts/). [INFERRED] subclass match: Rows are ISDA, CSA, GMRA, GMSLA, prime brokerage and clearing agreements. All are legally binding agreements between parties; not all are master agreements, so the narrower MasterAgreement is not used."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table agreement (line 1340)" .
 
@@ -105,6 +129,7 @@ cat:AgreementSchedule
     rdfs:subClassOf <https://spec.edmcouncil.org/fibo/ontology/FND/Agreements/Contracts/ContractualElement> ;
     rdfs:label "agreement schedule"@en ;
     skos:definition "Elections and terms from agreement schedules (ISDA Schedule, GMRA Annex I, GMSLA Schedule); captures bespoke contractual elections per counterparty"@en ;
+    cat:cdmCloseMatch "cdm.legaldocumentation.master.MasterAgreementSchedule" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FND/Agreements/Contracts/ContractualElement ('contractual element') is a class defined in ontology/imports/fibo/2026Q3/FND/Agreements/Contracts.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Agreements/Contracts/). [INFERRED] subclass match: Rows are elections and terms from agreement schedules; the target is an element, such as a provision or specification, that forms an integral part of an agreement."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table agreement_schedule (line 1402)" .
 
@@ -112,6 +137,7 @@ cat:Allocation
     a owl:Class ;
     rdfs:label "allocation"@en ;
     skos:definition "Post-execution allocation - CAT MEPA/MEAA/MOFA + FIX 35=J; splits block fill across multiple customer accounts; captures Phase 2d TIDType, correspondent CRD, and new_order_fdid for CAIS linkage"@en ;
+    cat:iso20022CloseMatch "Allocation" ;
     skos:editorialNote "[INFERRED] No FIBO or OMG Commons class was matched. Post-execution allocation of a block fill across accounts. No class for an allocation was found."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table allocation (line 2496)" .
 
@@ -143,6 +169,7 @@ cat:ClearingRecord
     rdfs:subClassOf <https://www.omg.org/spec/Commons/Documents/Record> ;
     rdfs:label "clearing record"@en ;
     skos:definition "CCP clearing records - tracks novation from bilateral to CCP-cleared; supports OCC (options), ICE Clear (credit/IR), CME (futures), LCH (IRS/FX), DTCC-NSCC (equities CNS); captures IM/VM/default fund allocations"@en ;
+    cat:iso20022CloseMatch "Clearing" ;
     skos:editorialNote "[VERIFIED] https://www.omg.org/spec/Commons/Documents/Record ('record') is a class defined in ontology/imports/external/www.omg.org/spec/Commons/Documents.rdf (version https://www.omg.org/spec/Commons/20250801/Documents/). [INFERRED] subclass match: The DDL describes records that track the novation of a trade to a CCP; the target is objective evidence of activities performed or events occurred. FIBO's ClearingService is the service, not the record."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table clearing_record (line 2641)" .
 
@@ -159,6 +186,7 @@ cat:CollateralAgreement
     rdfs:label "collateral agreement"@en ;
     skos:definition "Collateral and margin terms - CSA, GMRA margin, GMSLA collateral, CCP margin; covers thresholds, IA, eligible collateral, rehypothecation, and UMR regulatory IM"@en ;
     cat:closeMatchClass <https://spec.edmcouncil.org/fibo/ontology/FND/Agreements/Contracts/CollateralAgreement> ;
+    cat:iso20022CloseMatch "CollateralAgreement" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FND/Agreements/Contracts/CollateralAgreement ('collateral agreement') is a class defined in ontology/imports/fibo/2026Q3/FND/Agreements/Contracts.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Agreements/Contracts/). [INFERRED] close match: The DDL describes collateral and margin terms, including CCP margin terms, not only stand-alone collateral agreements. The target is a written contract related to another contract."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table collateral_agreement (line 1469)" .
 
@@ -166,6 +194,7 @@ cat:CollateralHaircut
     a owl:Class ;
     rdfs:label "collateral haircut"@en ;
     skos:definition "Haircut schedules for collateral categories - drives collateral valuation under CSA/GMRA/GMSLA; supports FX haircuts and concentration limits"@en ;
+    cat:cdmCloseMatch "cdm.product.collateral.CollateralTreatment" ;
     skos:editorialNote "[INFERRED] No FIBO or OMG Commons class was matched. Haircut schedules by collateral category. No class for a haircut or valuation percentage was found in the vendored files."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table collateral_haircut (line 1536)" .
 
@@ -182,6 +211,8 @@ cat:CorporateActionLinkage
     rdfs:subClassOf <https://spec.edmcouncil.org/fibo/ontology/CAE/CorporateEvents/CorporateActions/CorporateAction> ;
     rdfs:label "corporate action linkage"@en ;
     skos:definition "Corporate action linkage (dividends, splits, mergers, spinoffs) - enriched with explicit payment_date; drives position adjustments and historical price back-propagation"@en ;
+    cat:cdmCloseMatch "cdm.event.common.CorporateAction" ;
+    cat:iso20022CloseMatch "CorporateActionEvent" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/CAE/CorporateEvents/CorporateActions/CorporateAction ('corporate action') is a class defined in ontology/imports/fibo/2026Q3/CAE/CorporateEvents/CorporateActions.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/CAE/CorporateEvents/CorporateActions/). [INFERRED] subclass match: Despite the name, each row carries the action itself (type, ex date, record date, payment date, adjustment factor) for an instrument; the target is an action relating to a legal entity that may affect the securities it issues."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table corporate_action_linkage (line 1097)" .
 
@@ -190,6 +221,8 @@ cat:DerivativeContract
     rdfs:subClassOf <https://spec.edmcouncil.org/fibo/ontology/DER/DerivativesContracts/DerivativesBasics/OverTheCounterDerivativeInstrument> ;
     rdfs:label "derivative contract"@en ;
     skos:definition "OTC derivative master terms - swaps, forwards, CDS, TRS; governed by ISDA Master; supports SA-CCR capital, EMIR/CFTC trade reporting, and SEF/MTF routing decisions"@en ;
+    cat:cdmBroadMatch "cdm.product.template.NonTransferableProduct" ;
+    cat:iso20022BroadMatch "Derivative" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/DER/DerivativesContracts/DerivativesBasics/OverTheCounterDerivativeInstrument ('over-the-counter derivative instrument') is a class defined in ontology/imports/fibo/2026Q3/DER/DerivativesContracts/DerivativesBasics.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/DER/DerivativesContracts/DerivativesBasics/). [INFERRED] subclass match: The DDL describes OTC swaps, forwards, CDS and TRS governed by an ISDA Master; the target is a derivative instrument that is not listed on an organized exchange."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table derivative_contract (line 812)" .
 
@@ -198,6 +231,8 @@ cat:Desk
     rdfs:subClassOf <https://www.omg.org/spec/Commons/Organizations/OrganizationalSubUnit> ;
     rdfs:label "desk"@en ;
     skos:definition "Trading desk / business unit hierarchy (self-referencing via parent_desk_id); drives desk attribution, information-barrier enforcement, P&L allocation, and MAR/STOR surveillance partitioning"@en ;
+    cat:cdmCloseMatch "cdm.base.staticdata.party.BusinessUnit" ;
+    cat:iso20022BroadMatch "Organisation" ;
     skos:editorialNote "[VERIFIED] https://www.omg.org/spec/Commons/Organizations/OrganizationalSubUnit ('organisational sub-unit') is a class defined in ontology/imports/external/www.omg.org/spec/Commons/Organizations.rdf (version https://www.omg.org/spec/Commons/20250801/Organizations/). [INFERRED] subclass match: The DDL describes trading desks and business units in a hierarchy inside a legal entity; the target is a department or other entity within a larger organization."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table desk (line 535)" .
 
@@ -207,6 +242,7 @@ cat:DigitalAssetAttributes
     rdfs:label "digital asset attributes"@en ;
     skos:definition "Digital asset attributes (inheritance subtype) - unchanged per ; retained for tokens, crypto, NFTs"@en ;
     cat:closeMatchClass <https://spec.edmcouncil.org/fibo/ontology/FND/OwnershipAndControl/Ownership/DigitalAsset> ;
+    cat:cdmCloseMatch "cdm.base.staticdata.asset.common.DigitalAsset" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FND/OwnershipAndControl/Ownership/DigitalAsset ('digital asset') is a class defined in ontology/imports/fibo/2026Q3/FND/OwnershipAndControl/Ownership.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/OwnershipAndControl/Ownership/). [INFERRED] close match: The DDL describes tokens, crypto and NFTs as a subtype of instrument. The target is an asset that exists only in digital form; FIBO does not class a digital asset as a financial instrument, so a subclass assertion would claim more than either source says."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table digital_asset_attributes (line 766)" .
 
@@ -215,6 +251,8 @@ cat:EquityAttributes
     rdfs:subClassOf cat:Instrument , <https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/EquityInstrument> ;
     rdfs:label "equity attributes"@en ;
     skos:definition "Equity-specific attributes (inheritance subtype) - enriched with dividend frequency, free float %, and index membership for liquidity / index attribution"@en ;
+    cat:cdmBroadMatch "cdm.base.staticdata.asset.common.Security" ;
+    cat:iso20022CloseMatch "Equity" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/EquityInstrument ('equity instrument') is a class defined in ontology/imports/fibo/2026Q3/FBC/FinancialInstruments/FinancialInstruments.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FinancialInstruments/FinancialInstruments/). [INFERRED] subclass match: The DDL describes this as the equity subtype of instrument, sharing its key; the target is a financial instrument representing an ownership interest."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table equity_attributes (line 633)" .
 
@@ -230,6 +268,8 @@ cat:Execution
     rdfs:label "execution"@en ;
     skos:definition "Individual fills/executions - CAT MEOT/MEOTS/MEOF/MOOT + FIX ExecutionReport 35=8; separates fill grain from order grain (one order -> many executions); MEOTS populates quote_event_id for CAT quote linkage"@en ;
     cat:closeMatchClass <https://spec.edmcouncil.org/fibo/ontology/FBC/ProductsAndServices/FinancialProductsAndServices/Trade> ;
+    cat:cdmCloseMatch "cdm.event.common.Trade" ;
+    cat:iso20022CloseMatch "SecuritiesTradeExecution" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FBC/ProductsAndServices/FinancialProductsAndServices/Trade ('trade') is a class defined in ontology/imports/fibo/2026Q3/FBC/ProductsAndServices/FinancialProductsAndServices.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/ProductsAndServices/FinancialProductsAndServices/). [INFERRED] close match: Rows are individual fills; one order can have many. The target is the situation that realizes an agreement to buy and sell; a fill is part of a trade, or a trade, depending on the case."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table execution (line 2390)" .
 
@@ -237,6 +277,7 @@ cat:ExecutionLeg
     a owl:Class ;
     rdfs:label "execution leg"@en ;
     skos:definition "Multi-leg execution legs - CAT event Section 5.2 multi-leg events; spreads, combos, swaps, butterflies; links to order_leg via leg_number, to instrument_leg via instrument_leg_id"@en ;
+    cat:iso20022CloseMatch "Leg" ;
     skos:editorialNote "[INFERRED] No FIBO or OMG Commons class was matched. Legs of multi-leg executions. No class for an execution leg was found."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table execution_leg (line 2443)" .
 
@@ -245,6 +286,8 @@ cat:FixedIncomeAttributes
     rdfs:subClassOf cat:Instrument , <https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/DebtInstrument> ;
     rdfs:label "fixed income attributes"@en ;
     skos:definition "Fixed income attributes (inheritance subtype) - enriched with payment_frequency, accrued_interest_calc, and benchmark_spread"@en ;
+    cat:cdmBroadMatch "cdm.base.staticdata.asset.common.Security" ;
+    cat:iso20022CloseMatch "Debt" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/DebtInstrument ('debt instrument') is a class defined in ontology/imports/fibo/2026Q3/FBC/FinancialInstruments/FinancialInstruments.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FinancialInstruments/FinancialInstruments/). [INFERRED] subclass match: The DDL describes this as the fixed income subtype of instrument, sharing its key; the target is a financial instrument evidencing monies owed by the issuer to the holder."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table fixed_income_attributes (line 721)" .
 
@@ -252,6 +295,7 @@ cat:IndicationOfInterest
     a owl:Class ;
     rdfs:label "indication of interest"@en ;
     skos:definition "Indication of Interest (IOI) - FIX 35=6; broker-initiated non-binding advertising of inventory or natural client interest; can trigger RFEs, RFQs, or direct orders"@en ;
+    cat:iso20022CloseMatch "BuyOrSellIndicationOfInterest" ;
     skos:editorialNote "[INFERRED] No FIBO or OMG Commons class was matched. A broker's non-binding advertisement of interest. No class for an indication of interest was found; it is not a request, an offer price or an order."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table indication_of_interest (line 1994)" .
 
@@ -260,6 +304,8 @@ cat:Instrument
     rdfs:subClassOf <https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/FinancialInstrument> ;
     rdfs:label "instrument"@en ;
     skos:definition "Instrument supertype (ISO 20022 Security) - enriched with instrument_group (CASH/DERIVATIVE/STRUCTURED), ISDA product taxonomy, notional currency, and OTC indicator for enterprise coverage"@en ;
+    cat:cdmCloseMatch "cdm.base.staticdata.asset.common.Instrument" ;
+    cat:iso20022CloseMatch "Security" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/FinancialInstrument ('financial instrument') is a class defined in ontology/imports/fibo/2026Q3/FBC/FinancialInstruments/FinancialInstruments.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FinancialInstruments/FinancialInstruments/). [INFERRED] subclass match: The DDL describes the supertype of cash, derivative and structured instruments; the target is the general class of financial instruments, which FIBO's Security, DerivativeInstrument and others specialise."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table instrument (line 592)" .
 
@@ -268,6 +314,7 @@ cat:InstrumentClassification
     rdfs:label "instrument classification"@en ;
     skos:definition "Instrument classifications with ISO 10962 cfi_code and ISO 18774 fisn; supports ISDA / CFI / GICS taxonomy cross-walks; cfi_code first character FK-enforceable against ref_cfi_category"@en ;
     cat:closeMatchClass <https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesClassification/FinancialInstrumentClassifier> ;
+    cat:cdmCloseMatch "cdm.base.staticdata.asset.common.ProductTaxonomy" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesClassification/FinancialInstrumentClassifier ('financial instrument classifier') is a class defined in ontology/imports/fibo/2026Q3/SEC/Securities/SecuritiesClassification.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/SEC/Securities/SecuritiesClassification/). [INFERRED] close match: Each row assigns classification codes (CFI, FISN, taxonomy cross-walks) to an instrument. The row is the assignment; the target is the classifier assigned."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table instrument_classification (line 1022)" .
 
@@ -276,6 +323,8 @@ cat:InstrumentIdentifier
     rdfs:subClassOf <https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/FinancialInstrumentIdentifier> ;
     rdfs:label "instrument identifier"@en ;
     skos:definition "Instrument identifiers (CUSIP/ISIN/SEDOL/FIGI/RIC/OCC) with identifier_status for lifecycle tracking (ACTIVE/SUPERSEDED/DELETED); supports point-in-time cross-reference and CAT identifier lineage"@en ;
+    cat:cdmCloseMatch "cdm.base.staticdata.asset.common.AssetIdentifier" ;
+    cat:iso20022CloseMatch "SecuritiesIdentification" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/FinancialInstrumentIdentifier ('financial instrument identifier') is a class defined in ontology/imports/fibo/2026Q3/FBC/FinancialInstruments/FinancialInstruments.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FinancialInstruments/FinancialInstruments/). [INFERRED] subclass match: Each row is one identifier of an instrument (CUSIP, ISIN, SEDOL, FIGI, RIC, OCC); the target is a sequence of characters uniquely identifying a financial instrument."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table instrument_identifier (line 989)" .
 
@@ -308,6 +357,8 @@ cat:InstrumentUnderlying
     rdfs:label "instrument underlying"@en ;
     skos:definition "Links derivatives and structured products to their underlyings with weight and reference price; supports SINGLE / BASKET / INDEX and WORST_OF / BEST_OF relationships via self-reference to instrument"@en ;
     cat:closeMatchClass <https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/Underlier> ;
+    cat:cdmCloseMatch "cdm.product.template.Underlier" ;
+    cat:iso20022CloseMatch "ComponentSecurity" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/Underlier ('underlier') is a class defined in ontology/imports/fibo/2026Q3/FBC/FinancialInstruments/FinancialInstruments.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FinancialInstruments/FinancialInstruments/). [INFERRED] close match: Each row links a derivative or structured product to one underlying with a weight and reference price. The row is the link; the target is the thing linked to."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table instrument_underlying (line 940)" .
 
@@ -316,6 +367,8 @@ cat:LegalEntity
     rdfs:subClassOf cat:Party , <https://www.omg.org/spec/Commons/Organizations/LegalEntity> ;
     rdfs:label "legal entity"@en ;
     skos:definition "Legal entity subtype (ISO 20022 LegalEntity) - enhanced with ISO 20275 entity_legal_form, fiscal_year_end for Pillar 3, and gsib_indicator for G-SIB surcharge identification"@en ;
+    cat:cdmCloseMatch "cdm.base.staticdata.party.LegalEntity" ;
+    cat:iso20022CloseMatch "Organisation" ;
     skos:editorialNote "[VERIFIED] https://www.omg.org/spec/Commons/Organizations/LegalEntity ('legal entity') is a class defined in ontology/imports/external/www.omg.org/spec/Commons/Organizations.rdf (version https://www.omg.org/spec/Commons/20250801/Organizations/). [INFERRED] subclass match: The DDL describes a legal entity subtype of party with an LEI and a legal form; the target is a legal person that is an organization able to contract."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table legal_entity (line 62)" .
 
@@ -323,6 +376,8 @@ cat:MarginCall
     a owl:Class ;
     rdfs:label "margin call"@en ;
     skos:definition "Daily margin call records - VM, IM, regulatory margin, intraday calls; covers ISDA/CSA, GMRA, GMSLA, and CCP margin lifecycle"@en ;
+    cat:cdmCloseMatch "cdm.event.common.MarginCallIssuance" ;
+    cat:iso20022CloseMatch "MarginCall" ;
     skos:editorialNote "[INFERRED] No FIBO or OMG Commons class was matched. Daily margin call records. FIBO's class labelled 'margin' is an interest-rate spread on a debt instrument and is unrelated; no margin call class was found."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table margin_call (line 1570)" .
 
@@ -331,6 +386,8 @@ cat:NaturalPerson
     rdfs:subClassOf cat:Party , <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/Person> ;
     rdfs:label "natural person"@en ;
     skos:definition "Natural person subtype - individuals with trading, beneficial ownership, or signatory roles; enhanced with nationality (for MiFIR National ID), MiFID II classification, and encrypted tax identifiers"@en ;
+    cat:cdmCloseMatch "cdm.base.staticdata.party.NaturalPerson" ;
+    cat:iso20022CloseMatch "Person" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/Person ('person') is a class defined in ontology/imports/fibo/2026Q3/FND/AgentsAndPeople/People.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/AgentsAndPeople/People/). [INFERRED] subclass match: The DDL describes individuals; the target is an individual human being."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table natural_person (line 106)" .
 
@@ -339,6 +396,8 @@ cat:OptionAttributes
     rdfs:subClassOf cat:Instrument , <https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/Option> ;
     rdfs:label "option attributes"@en ;
     skos:definition "Option-specific attributes (inheritance subtype) - enriched with barrier_type / barrier_level for exotic options (knock-in/out)"@en ;
+    cat:cdmCloseMatch "cdm.product.template.OptionPayout" ;
+    cat:iso20022CloseMatch "Option" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/Option ('option') is a class defined in ontology/imports/fibo/2026Q3/FBC/FinancialInstruments/FinancialInstruments.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FinancialInstruments/FinancialInstruments/). [INFERRED] subclass match: The DDL describes this as the option subtype of instrument, sharing its key; the target is a derivative instrument that grants the privilege to purchase or sell at a predetermined price."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table option_attributes (line 678)" .
 
@@ -386,6 +445,8 @@ cat:Party
     rdfs:subClassOf <https://www.omg.org/spec/Commons/PartiesAndSituations/Party> ;
     rdfs:label "party"@en ;
     skos:definition "Enterprise party supertype (ISO 20022 Party) - legal entities and natural persons with enterprise enrichments: ultimate parent resolution, domicile country, and tax residency for cross-border and UBO reporting"@en ;
+    cat:cdmCloseMatch "cdm.base.staticdata.party.Party" ;
+    cat:iso20022CloseMatch "Party" ;
     skos:editorialNote "[VERIFIED] https://www.omg.org/spec/Commons/PartiesAndSituations/Party ('party') is a class defined in ontology/imports/external/www.omg.org/spec/Commons/PartiesAndSituations.rdf (version https://www.omg.org/spec/Commons/20250801/PartiesAndSituations/). [INFERRED] subclass match: The DDL describes the supertype of legal entities and natural persons; the target is defined as a person or organization."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table party (line 17)" .
 
@@ -394,6 +455,8 @@ cat:PartyAddress
     rdfs:subClassOf <https://spec.edmcouncil.org/fibo/ontology/FND/Places/Addresses/Address> ;
     rdfs:label "party address"@en ;
     skos:definition "Party addresses with address_purpose distinguishing REGISTERED / OPERATIONAL / MAILING / LEGAL use; PII-sensitive with non-prod masking obligations"@en ;
+    cat:cdmCloseMatch "cdm.base.staticdata.party.Address" ;
+    cat:iso20022CloseMatch "PostalAddress" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FND/Places/Addresses/Address ('address') is a class defined in ontology/imports/fibo/2026Q3/FND/Places/Addresses.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Places/Addresses/). [INFERRED] subclass match: Each row is an address of a party with its purpose; the target is an index to a location to which communications may be delivered."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table party_address (line 262)" .
 
@@ -410,6 +473,8 @@ cat:PartyContact
     rdfs:label "party contact"@en ;
     skos:definition "Party contact details - phone, email, fax, SWIFT BIC - per contact_type and purpose; PII-sensitive; supports trading/settlement/compliance channel routing"@en ;
     cat:closeMatchClass <https://spec.edmcouncil.org/fibo/ontology/FND/Places/Addresses/VirtualAddress> ;
+    cat:cdmCloseMatch "cdm.base.staticdata.party.ContactInformation" ;
+    cat:iso20022CloseMatch "ContactPoint" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FND/Places/Addresses/VirtualAddress ('virtual address') is a class defined in ontology/imports/fibo/2026Q3/FND/Places/Addresses.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Places/Addresses/). [INFERRED] close match: Rows hold phone, email and fax details, which are virtual addresses, but also SWIFT BIC codes, which are identifiers and not addresses. Not every row is a virtual address."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table party_contact (line 390)" .
 
@@ -426,6 +491,8 @@ cat:PartyIdentifier
     rdfs:subClassOf <https://www.omg.org/spec/Commons/Identifiers/Identifier> ;
     rdfs:label "party identifier"@en ;
     skos:definition "Party identifiers with issuer/country provenance and KYC verification_date; supports regulatory cross-reference (LEI, CRD, MPID, IMID, FDID/LTID for CAT)"@en ;
+    cat:cdmCloseMatch "cdm.base.staticdata.party.PartyIdentifier" ;
+    cat:iso20022CloseMatch "PartyIdentificationInformation" ;
     skos:editorialNote "[VERIFIED] https://www.omg.org/spec/Commons/Identifiers/Identifier ('identifier') is a class defined in ontology/imports/external/www.omg.org/spec/Commons/Identifiers.rdf (version https://www.omg.org/spec/Commons/20221101/Identifiers/). [INFERRED] subclass match: Each row is one identifier of a party (LEI, CRD, MPID and others) with its issuer; the target is a sequence of characters uniquely identifying what it is associated with."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table party_identifier (line 227)" .
 
@@ -450,6 +517,8 @@ cat:PartyRole
     rdfs:subClassOf <https://www.omg.org/spec/Commons/PartiesAndSituations/PartyRole> ;
     rdfs:label "party role"@en ;
     skos:definition "Party role assignments (ISO 20022 PartyRole) - polymorphic role-to-party mapping enhanced with FIX tag 528 role_capacity and desk linkage for MAR surveillance and information-barrier enforcement"@en ;
+    cat:cdmCloseMatch "cdm.base.staticdata.party.PartyRole" ;
+    cat:iso20022CloseMatch "Role" ;
     skos:editorialNote "[VERIFIED] https://www.omg.org/spec/Commons/PartiesAndSituations/PartyRole ('party role') is a class defined in ontology/imports/external/www.omg.org/spec/Commons/PartiesAndSituations.rdf (version https://www.omg.org/spec/Commons/20250801/PartiesAndSituations/). [INFERRED] subclass match: Each row assigns a role to a party for a period; the target is a role played by an organization or individual that may be time bound."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table party_role (line 147)" .
 
@@ -458,6 +527,8 @@ cat:Position
     rdfs:label "position"@en ;
     skos:definition "Point-in-time position snapshots - Gold-layer output computed from settlement records; never directly loaded; supports long/short quantity split, M2M, PnL decomposition, and custodian reconciliation status"@en ;
     cat:closeMatchClass <https://spec.edmcouncil.org/fibo/ontology/FBC/ProductsAndServices/FinancialProductsAndServices/Position> ;
+    cat:cdmCloseMatch "cdm.event.position.Position" ;
+    cat:iso20022CloseMatch "SecuritiesBalance" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FBC/ProductsAndServices/FinancialProductsAndServices/Position ('position') is a class defined in ontology/imports/fibo/2026Q3/FBC/ProductsAndServices/FinancialProductsAndServices.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/ProductsAndServices/FinancialProductsAndServices/). [INFERRED] close match: Rows are point-in-time snapshots of a position, one per account, instrument and date. The target is the financial exposure itself; many rows describe the same position on different dates."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table position (line 2779)" .
 
@@ -473,6 +544,7 @@ cat:QuoteEvent
     rdfs:label "quote event"@en ;
     skos:definition "Two-way quote - CAT event MEQS / FIX 35=S; market-maker bid/ask with validity window; critical for best-execution audit and CAT quote linkage on resulting trades via execution.quote_event_id"@en ;
     cat:closeMatchClass <https://spec.edmcouncil.org/fibo/ontology/IND/Indicators/Indicators/QuotedPrice> ;
+    cat:iso20022CloseMatch "Quote" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/IND/Indicators/Indicators/QuotedPrice ('quoted price') is a class defined in ontology/imports/fibo/2026Q3/IND/Indicators/Indicators.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/IND/Indicators/Indicators/). [INFERRED] close match: Rows are two-way quotes with a bid, an ask and a validity window. The target is a single monetary price quoted by a publisher on a date."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table quote_event (line 1871)" .
 
@@ -505,6 +577,7 @@ cat:RefCfiCategory
     rdfs:label "ref cfi category"@en ;
     skos:definition "ISO 10962 CFI (Classification of Financial Instruments) codes - 6-character codes classifying every instrument by category, group, and 4 attributes; enforces instrument.cfi_code across all equity/debt/derivative/fund instruments"@en ;
     cat:closeMatchClass <https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesClassification/FinancialInstrumentClassifier> ;
+    cat:iso20022CloseMatch "CFIOct2015Identifier" ;
     cat:codeList <https://w3id.org/cat-tlc/code/cfi_category> ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesClassification/FinancialInstrumentClassifier ('financial instrument classifier') is a class defined in ontology/imports/fibo/2026Q3/SEC/Securities/SecuritiesClassification.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/SEC/Securities/SecuritiesClassification/). [INFERRED] close match: Code list of ISO 10962 CFI codes. Each code classifies instruments by type and features, as the target does; FIBO also has a class for the CFI scheme as a whole."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table ref_cfi_category (line 3289)" .
@@ -514,6 +587,8 @@ cat:RefCountry
     rdfs:label "ref country"@en ;
     skos:definition "ISO 3166-1 country codes - alpha-2, alpha-3, numeric; enforces party.country_of_incorporation, address.country_code, tax_jurisdiction.country_code, and all country references; includes sanctions/AML compliance flags"@en ;
     cat:closeMatchClass <https://www.omg.org/spec/LCC/Countries/CountryRepresentation/Country> ;
+    cat:cdmCloseMatch "cdm.base.staticdata.asset.common.ISOCountryCodeEnum" ;
+    cat:iso20022CloseMatch "Country" ;
     cat:codeList <https://w3id.org/cat-tlc/code/country> ;
     skos:editorialNote "[VERIFIED] https://www.omg.org/spec/LCC/Countries/CountryRepresentation/Country ('country') is a class defined in ontology/imports/external/www.omg.org/spec/LCC/Countries/CountryRepresentation.rdf (version https://www.omg.org/spec/LCC/20211101/Countries/CountryRepresentation/). [INFERRED] close match: Code list of ISO 3166-1 countries. Each row stands for a country; LCC, which is vendored, has the countries as individuals with their codes."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table ref_country (line 3201)" .
@@ -523,6 +598,7 @@ cat:RefCreditRatingScale
     rdfs:label "ref credit rating scale"@en ;
     skos:definition "Credit rating scales - S&P (AAA/AA+/AA/AA-/A+/A/A-/BBB+/BBB/BBB-/BB+/BB/BB-/B+/B/B-/CCC+/CCC/CCC-/CC/C/D), Moody's (Aaa/Aa1/Aa2/Aa3/A1/A2/A3/Baa1/Baa2/Baa3/Ba1/Ba2/Ba3/B1/B2/B3/Caa1/Caa2/Caa3/Ca/C), Fitch, DBRS; enforces party.credit_rating and instrument.credit_rating references; includes Basel risk weights"@en ;
     cat:closeMatchClass <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Ratings/RatingScore> ;
+    cat:iso20022CloseMatch "RatingValueIdentifier" ;
     cat:codeList <https://w3id.org/cat-tlc/code/credit_rating_scale> ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Ratings/RatingScore ('rating score') is a class defined in ontology/imports/fibo/2026Q3/FND/Arrangements/Ratings.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Arrangements/Ratings/). [INFERRED] close match: Code list of rating grades by agency (AAA, Aa1 and so on). Each row is a grade on a scale, which is the target; the scale itself is FIBO's RatingScale."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table ref_credit_rating_scale (line 3698)" .
@@ -532,6 +608,8 @@ cat:RefCurrency
     rdfs:label "ref currency"@en ;
     skos:definition "ISO 4217 currency codes - fiat, crypto, precious metals, funds; enforces all *.currency columns (settlement_currency, position_currency, trade_currency, notional_currency, collateral_currency); tracks CLS-eligibility and G10 status"@en ;
     cat:closeMatchClass <https://spec.edmcouncil.org/fibo/ontology/FND/Accounting/CurrencyAmount/Currency> ;
+    cat:cdmCloseMatch "cdm.base.staticdata.asset.common.ISOCurrencyCodeEnum" ;
+    cat:iso20022CloseMatch "CurrencyCode" ;
     cat:codeList <https://w3id.org/cat-tlc/code/currency> ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FND/Accounting/CurrencyAmount/Currency ('currency') is a class defined in ontology/imports/fibo/2026Q3/FND/Accounting/CurrencyAmount.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Accounting/CurrencyAmount/). [INFERRED] close match: Code list of ISO 4217 currencies. Each row stands for a currency; the code itself corresponds to FIBO's CurrencyIdentifier."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table ref_currency (line 3246)" .
@@ -541,6 +619,8 @@ cat:RefDayCount
     rdfs:label "ref day count"@en ;
     skos:definition "Day count conventions - ACT/360, ACT/365, 30/360 (Bond Basis), 30E/360 (Eurobond), ACT/ACT ISDA, ACT/ACT ICMA, BUS/252 (Brazilian); enforces day_count on bond, loan, swap, accrual computations"@en ;
     cat:closeMatchClass <https://spec.edmcouncil.org/fibo/ontology/FBC/DebtAndEquities/Debt/DayCountConvention> ;
+    cat:cdmCloseMatch "cdm.base.datetime.daycount.DayCountFractionEnum" ;
+    cat:iso20022CloseMatch "InterestComputationMethodCode" ;
     cat:codeList <https://w3id.org/cat-tlc/code/day_count> ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FBC/DebtAndEquities/Debt/DayCountConvention ('day-count convention') is a class defined in ontology/imports/fibo/2026Q3/FBC/DebtAndEquities/Debt.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/DebtAndEquities/Debt/). [INFERRED] close match: Code list of day-count conventions (ACT/360, 30/360 and others); the target is a convention used to calculate the number of days in an interest payment period."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table ref_day_count (line 3572)" .
@@ -567,6 +647,7 @@ cat:RefInstrumentType
     rdfs:label "ref instrument type"@en ;
     skos:definition "Instrument type taxonomy - COMMON_STOCK, PREFERRED_STOCK, ADR, ETF, CORPORATE_BOND, GOVERNMENT_BOND, MUNICIPAL_BOND, FUTURE, OPTION, SWAP, FORWARD, FX_SPOT, FX_SWAP, REPO, TBA, STRUCTURED_NOTE, CRYPTO_SPOT, CRYPTO_DERIVATIVE, MUTUAL_FUND, HEDGE_FUND; enforces instrument.instrument_type"@en ;
     cat:closeMatchClass <https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesClassification/FinancialInstrumentClassifier> ;
+    cat:iso20022CloseMatch "FinancialInstrumentProductTypeCode" ;
     cat:codeList <https://w3id.org/cat-tlc/code/instrument_type> ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesClassification/FinancialInstrumentClassifier ('financial instrument classifier') is a class defined in ontology/imports/fibo/2026Q3/SEC/Securities/SecuritiesClassification.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/SEC/Securities/SecuritiesClassification/). [INFERRED] close match: Code list of internal instrument types (common stock, corporate bond, future and so on); the target is a classifier for a financial instrument based on its type and features."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table ref_instrument_type (line 3530)" .
@@ -576,6 +657,7 @@ cat:RefMic
     rdfs:label "ref mic"@en ;
     skos:definition "ISO 10383 Market Identifier Codes - all operating and segment MICs globally; enforces venue.mic_code, last_market, execution_venue_id lookup, and all *.mic_code references across the model"@en ;
     cat:closeMatchClass <https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/Markets/MarketIdentifier> ;
+    cat:iso20022CloseMatch "MICIdentifier" ;
     cat:codeList <https://w3id.org/cat-tlc/code/mic> ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/Markets/MarketIdentifier ('market identifier') is a class defined in ontology/imports/fibo/2026Q3/FBC/FunctionalEntities/Markets.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FunctionalEntities/Markets/). [INFERRED] close match: Code list of ISO 10383 market identifier codes; the target is an identifier that specifies a universal method of identifying exchanges, trading platforms and markets."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table ref_mic (line 3158)" .
@@ -584,6 +666,7 @@ cat:RefOrderType
     a owl:Class ;
     rdfs:label "ref order type"@en ;
     skos:definition "FIX tag 40 OrdType enumeration - MARKET, LIMIT, STOP, STOP_LIMIT, MARKET_ON_CLOSE, LIMIT_ON_CLOSE, WITH_OR_WITHOUT, PEGGED, PREVIOUSLY_QUOTED, PREVIOUSLY_INDICATED, FUNARI, MARKET_IF_TOUCHED, NEXT_FUND_VALUATION_POINT, etc.; enforces order_event.order_type and order_request.requested_order_type"@en ;
+    cat:iso20022CloseMatch "OrderTypeCode" ;
     cat:codeList <https://w3id.org/cat-tlc/code/order_type> ;
     skos:editorialNote "[INFERRED] No FIBO or OMG Commons class was matched. Code list of FIX tag 40 order types. FIBO has no class for an order or its type."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table ref_order_type (line 3371)" .
@@ -593,6 +676,8 @@ cat:RefPartyRole
     rdfs:label "ref party role"@en ;
     skos:definition "Party role taxonomy - CUSTOMER, ISSUER, BROKER_DEALER, INVESTMENT_MANAGER, CUSTODIAN, CCP, CLEARING_MEMBER, SWAP_DEALER, MARKET_MAKER, PRIME_BROKER, REGULATOR, etc.; enforces party_role.role_type and all *_party_role_id references"@en ;
     cat:closeMatchClass <https://www.omg.org/spec/Commons/PartiesAndSituations/PartyRole> ;
+    cat:cdmCloseMatch "cdm.base.staticdata.party.PartyRoleEnum" ;
+    cat:iso20022CloseMatch "PartyRoleCode" ;
     cat:codeList <https://w3id.org/cat-tlc/code/party_role> ;
     skos:editorialNote "[VERIFIED] https://www.omg.org/spec/Commons/PartiesAndSituations/PartyRole ('party role') is a class defined in ontology/imports/external/www.omg.org/spec/Commons/PartiesAndSituations.rdf (version https://www.omg.org/spec/Commons/20250801/PartiesAndSituations/). [INFERRED] close match: Code list of role types (customer, issuer, broker-dealer, custodian and so on). Each code names a kind of role; the target is a role played by a party."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table ref_party_role (line 3489)" .
@@ -611,6 +696,7 @@ cat:RefSettlementVenue
     rdfs:label "ref settlement venue"@en ;
     skos:definition "Settlement venue reference - CSDs and ICSDs (DTCC, EUROCLEAR, CLEARSTREAM, FED_RESERVE, CDS_CANADA, JASDEC, HKSCC, KSEI, NSDL, ESES), CCPs (NSCC, OCC, ICE_CLEAR, LCH, CME_CLEARING, FICC); enforces settlement_instruction.settlement_venue"@en ;
     cat:closeMatchClass <https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/FinancialServicesEntities/CentralSecuritiesDepository> ;
+    cat:iso20022CloseMatch "PlaceOfSettlement" ;
     cat:codeList <https://w3id.org/cat-tlc/code/settlement_venue> ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/FinancialServicesEntities/CentralSecuritiesDepository ('central securities depository') is a class defined in ontology/imports/fibo/2026Q3/FBC/FunctionalEntities/FinancialServicesEntities.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FunctionalEntities/FinancialServicesEntities/). [INFERRED] close match: Code list of CSDs, ICSDs and CCPs. The target covers the depositories; the CCPs correspond to FIBO's CentralCounterpartyClearingHouse."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table ref_settlement_venue (line 3613)" .
@@ -620,6 +706,7 @@ cat:RefTaxJurisdiction
     rdfs:label "ref tax jurisdiction"@en ;
     skos:definition "Tax jurisdiction reference - US federal+state, UK, Canadian federal+provincial, EU member states, LatAm, APAC; includes default and treaty withholding rates, FATCA/CRS participation; enforces party.tax_jurisdiction_code"@en ;
     cat:closeMatchClass <https://www.omg.org/spec/Commons/RegulatoryAgencies/Jurisdiction> ;
+    cat:iso20022BroadMatch "Jurisdiction" ;
     cat:codeList <https://w3id.org/cat-tlc/code/tax_jurisdiction> ;
     skos:editorialNote "[VERIFIED] https://www.omg.org/spec/Commons/RegulatoryAgencies/Jurisdiction ('jurisdiction') is a class defined in ontology/imports/external/www.omg.org/spec/Commons/RegulatoryAgencies.rdf (version https://www.omg.org/spec/Commons/20250801/RegulatoryAgencies/). [INFERRED] close match: Code list of tax jurisdictions with withholding rates; the target is the power of a court or agency to apply the law in a geographic area."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table ref_tax_jurisdiction (line 3740)" .
@@ -628,6 +715,7 @@ cat:RefTimeInForce
     a owl:Class ;
     rdfs:label "ref time in force"@en ;
     skos:definition "FIX tag 59 TimeInForce enumeration - DAY, GTC (Good-Till-Cancel), IOC (Immediate-Or-Cancel), FOK (Fill-Or-Kill), GTD (Good-Till-Date), GTX (Good-Till-Crossing), AT_OPEN, AT_CLOSE; enforces order_event.time_in_force"@en ;
+    cat:iso20022CloseMatch "ValidityPeriodTypeCode" ;
     cat:codeList <https://w3id.org/cat-tlc/code/time_in_force> ;
     skos:editorialNote "[INFERRED] No FIBO or OMG Commons class was matched. Code list of FIX tag 59 time-in-force values. FIBO has no class for an order or its duration."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table ref_time_in_force (line 3411)" .
@@ -644,6 +732,7 @@ cat:RegulatoryReport
     rdfs:subClassOf <https://www.omg.org/spec/Commons/RegulatoryAgencies/RegulatoryReport> ;
     rdfs:label "regulatory report"@en ;
     skos:definition "Cross-regime regulatory reports - CAT, TRF, APA, ARM (MiFIR), EMIR, SFTR, CFTC Swap Data, 13F/13H, Blue Sheets; unified tracking across regimes for status, acknowledgements, and amendments"@en ;
+    cat:iso20022CloseMatch "RegulatoryReport" ;
     skos:editorialNote "[VERIFIED] https://www.omg.org/spec/Commons/RegulatoryAgencies/RegulatoryReport ('regulatory report') is a class defined in ontology/imports/external/www.omg.org/spec/Commons/RegulatoryAgencies.rdf (version https://www.omg.org/spec/Commons/20250801/RegulatoryAgencies/). [INFERRED] subclass match: Rows are reports made under CAT, MiFIR, EMIR, SFTR and other regimes; the target is a document required to demonstrate compliance with a law or rule."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table regulatory_report (line 2982)" .
 
@@ -652,6 +741,7 @@ cat:RepoTransaction
     rdfs:subClassOf <https://spec.edmcouncil.org/fibo/ontology/SEC/Debt/TradedShortTermDebt/RepurchaseAgreement> ;
     rdfs:label "repo transaction"@en ;
     skos:definition "Repo and reverse repo transactions under GMRA framework - classic repo, buy/sell back, open repo, term repo, tri-party"@en ;
+    cat:iso20022CloseMatch "RepurchaseAgreement" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/SEC/Debt/TradedShortTermDebt/RepurchaseAgreement ('repurchase agreement') is a class defined in ontology/imports/fibo/2026Q3/SEC/Debt/TradedShortTermDebt.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/SEC/Debt/TradedShortTermDebt/). [INFERRED] subclass match: Rows are repo and reverse repo transactions under GMRA; the target is an agreement whereby one party lends the other a security with a commitment to take it back later."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table repo_transaction (line 1627)" .
 
@@ -660,6 +750,7 @@ cat:ReportingSubmission
     rdfs:label "reporting submission"@en ;
     skos:definition "CAT submissions - tracks all reporting batches to CAT (retained unchanged per)"@en ;
     cat:closeMatchClass <https://www.omg.org/spec/Commons/RegulatoryAgencies/RegulatoryReport> ;
+    cat:iso20022CloseMatch "RegulatoryReport" ;
     skos:editorialNote "[VERIFIED] https://www.omg.org/spec/Commons/RegulatoryAgencies/RegulatoryReport ('regulatory report') is a class defined in ontology/imports/external/www.omg.org/spec/Commons/RegulatoryAgencies.rdf (version https://www.omg.org/spec/Commons/20250801/RegulatoryAgencies/). [INFERRED] close match: Rows track batches submitted to CAT. A batch is a submission of reportable events, related to but not the same as a single regulatory report."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table reporting_submission (line 2912)" .
 
@@ -675,6 +766,7 @@ cat:SecuritiesLoan
     a owl:Class ;
     rdfs:label "securities loan"@en ;
     skos:definition "Securities lending and borrowing transactions under GMSLA framework - open loans, term loans, recalls, returns, and buy-ins"@en ;
+    cat:iso20022CloseMatch "SecuritiesLending" ;
     skos:editorialNote "[INFERRED] No FIBO or OMG Commons class was matched. Securities lending and borrowing transactions. FIBO's Loan is a debt instrument extending money or credit, which a securities loan is not; no securities lending class was found."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table securities_loan (line 1691)" .
 
@@ -683,6 +775,7 @@ cat:SettlementInstruction
     rdfs:label "settlement instruction"@en ;
     skos:definition "Settlement instructions to custodians/CSDs - DTCC, Euroclear, Clearstream, Fed; DVP/FOP/DAP/RVP; tracks SEC T+1 (2024), CSDR penalties, and settlement fails"@en ;
     cat:closeMatchClass <https://spec.edmcouncil.org/fibo/ontology/FBC/ProductsAndServices/FinancialProductsAndServices/SettlementTerms> ;
+    cat:iso20022CloseMatch "SecuritiesSettlement" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FBC/ProductsAndServices/FinancialProductsAndServices/SettlementTerms ('settlement terms') is a class defined in ontology/imports/fibo/2026Q3/FBC/ProductsAndServices/FinancialProductsAndServices.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/ProductsAndServices/FinancialProductsAndServices/). [INFERRED] close match: Rows are instructions sent to custodians and CSDs (DVP, FOP, dates, venue). The target is the contract terms that define how a transaction settles; an instruction applies those terms, it is not the terms."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table settlement_instruction (line 2684)" .
 
@@ -691,6 +784,7 @@ cat:SettlementObligation
     rdfs:subClassOf <https://spec.edmcouncil.org/fibo/ontology/FND/Law/LegalCapacity/LegalObligation> ;
     rdfs:label "settlement obligation"@en ;
     skos:definition "Net settlement obligations - post-netting view at CSD level; supports CNS (NSCC continuous net settlement) and bilateral netting sets; drives custodian reconciliation"@en ;
+    cat:iso20022BroadMatch "Obligation" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FND/Law/LegalCapacity/LegalObligation ('legal obligation') is a class defined in ontology/imports/fibo/2026Q3/FND/Law/LegalCapacity.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Law/LegalCapacity/). [INFERRED] subclass match: Rows are net obligations to deliver securities and to pay cash after netting; the target is an obligation enforceable by a court. The narrower DeliveryObligation and PaymentObligation each cover only one side."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table settlement_obligation (line 2728)" .
 
@@ -715,6 +809,7 @@ cat:Venue
     rdfs:label "venue"@en ;
     skos:definition "Trading venues - exchanges, ATS, dark pools, SIs, OTC markets, CCPs, CSDs - enriched with venue_category taxonomy, operating/segment MICs, country, and IANA timezone"@en ;
     cat:closeMatchClass <https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/Markets/Exchange> ;
+    cat:iso20022CloseMatch "Market" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/Markets/Exchange ('exchange') is a class defined in ontology/imports/fibo/2026Q3/FBC/FunctionalEntities/Markets.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FunctionalEntities/Markets/). [INFERRED] close match: Rows include exchanges, ATSs and dark pools, which fit the target, but also CCPs and CSDs, which do not bring together buyers and sellers. Not every row is an exchange."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table venue (line 1181)" .
 
@@ -737,6 +832,7 @@ cat:VenueTradingSession
     rdfs:label "venue trading session"@en ;
     skos:definition "Trading session schedules per venue - PRE_MARKET / CONTINUOUS / AUCTION / CLOSING / AFTER_HOURS; drives timestamp validation and session attribution for regulatory reporting"@en ;
     cat:closeMatchClass <https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/InstrumentPricing/TradingSession> ;
+    cat:iso20022CloseMatch "TradingSession" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/InstrumentPricing/TradingSession ('trading session') is a class defined in ontology/imports/fibo/2026Q3/FBC/FinancialInstruments/InstrumentPricing.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FinancialInstruments/InstrumentPricing/). [INFERRED] close match: Rows are session definitions per venue (pre-market, continuous, auction, closing, after hours) with their times. The target is a window of time within a trading day; a row describes a recurring kind of session, not one day's window."@en ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: table venue_trading_session (line 1250)" .
 
@@ -745,6 +841,8 @@ cat:CaisCustomer
     rdfs:label "cais customer"@en ;
     skos:definition "DV2 Hub: CAIS Customer records. PII is in the paired Transformed Identifiers File, not here."@en ;
     cat:closeMatchClass <https://spec.edmcouncil.org/fibo/ontology/FND/ProductsAndServices/ProductsAndServices/Customer> ;
+    cat:cdmBroadMatch "cdm.base.staticdata.party.Party" ;
+    cat:iso20022BroadMatch "Party" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FND/ProductsAndServices/ProductsAndServices/Customer ('customer') is a class defined in ontology/imports/fibo/2026Q3/FND/ProductsAndServices/ProductsAndServices.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/ProductsAndServices/ProductsAndServices/). [INFERRED] close match: CAIS customer records: the natural persons and legal entities behind an account. The target is a party that receives products or services; a CAIS record describes such a party for reporting, with its own record identifier."@en ;
     dcterms:source "ddl/cais/01_cais_silver_delta.sql: table hub_cais_customer (line 37)" .
 
@@ -753,6 +851,8 @@ cat:CaisFdid
     rdfs:label "cais fdid"@en ;
     skos:definition "DV2 Hub: CAIS FDID records. Business key is (catReporterCRD, firmDesignatedID)."@en ;
     cat:closeMatchClass <https://spec.edmcouncil.org/fibo/ontology/FBC/ProductsAndServices/ClientsAndAccounts/Account> ;
+    cat:cdmCloseMatch "cdm.base.staticdata.party.Account" ;
+    cat:iso20022CloseMatch "Account" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FBC/ProductsAndServices/ClientsAndAccounts/Account ('account') is a class defined in ontology/imports/fibo/2026Q3/FBC/ProductsAndServices/ClientsAndAccounts.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/ProductsAndServices/ClientsAndAccounts/). [INFERRED] close match: Firm Designated ID records. An FDID identifies an account or a relationship at the reporting firm; the target is an account. Relationship-type FDIDs are not accounts."@en ;
     dcterms:source "ddl/cais/01_cais_silver_delta.sql: table hub_cais_fdid (line 24)" .
 
@@ -761,6 +861,8 @@ cat:CaisLargeTrader
     rdfs:label "cais large trader"@en ;
     skos:definition "DV2 Hub: CAIS large trader IDs (per SEC Rule 13h-1)."@en ;
     cat:closeMatchClass <https://www.omg.org/spec/Commons/Identifiers/Identifier> ;
+    cat:cdmBroadMatch "cdm.base.staticdata.party.PartyIdentifier" ;
+    cat:iso20022BroadMatch "PartyIdentificationInformation" ;
     skos:editorialNote "[VERIFIED] https://www.omg.org/spec/Commons/Identifiers/Identifier ('identifier') is a class defined in ontology/imports/external/www.omg.org/spec/Commons/Identifiers.rdf (version https://www.omg.org/spec/Commons/20221101/Identifiers/). [INFERRED] close match: Large trader IDs assigned under SEC Rule 13h-1. The hub is keyed on the identifier; FIBO has no class for a large trader."@en ;
     dcterms:source "ddl/cais/01_cais_silver_delta.sql: table hub_cais_large_trader (line 52)" .
 
@@ -775,6 +877,7 @@ cat:MultilegOrder
     a owl:Class ;
     rdfs:label "multileg order"@en ;
     skos:definition "DV2 Hub: Multi-leg / complex option orders. Business key is (orderID, orderKeyDate, CATReporterIMID)."@en ;
+    cat:iso20022BroadMatch "Order" ;
     skos:editorialNote "[INFERRED] No FIBO or OMG Commons class was matched. Multi-leg and complex option orders. FIBO has no class for an order; OptionTradingStrategy describes the strategy an order may express."@en ;
     dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: table hub_multileg_order (line 28)" .
 
@@ -783,6 +886,8 @@ cat:OptionInstrument
     rdfs:subClassOf <https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/Option> ;
     rdfs:label "option instrument"@en ;
     skos:definition "DV2 Hub: Option instruments keyed on the OSI Symbol (Section 2.4.4)."@en ;
+    cat:cdmBroadMatch "cdm.base.staticdata.asset.common.ListedDerivative" ;
+    cat:iso20022BroadMatch "Option" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/Option ('option') is a class defined in ontology/imports/fibo/2026Q3/FBC/FinancialInstruments/FinancialInstruments.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FinancialInstruments/FinancialInstruments/). [INFERRED] subclass match: Option instruments keyed on the OSI symbol; the target is a derivative instrument that grants the privilege to purchase or sell at a predetermined price."@en ;
     dcterms:source "ddl/option/01_option_silver_delta.sql: table hub_option_instrument (line 32)" .
 
@@ -790,6 +895,7 @@ cat:OptionOrder
     a owl:Class ;
     rdfs:label "option order"@en ;
     skos:definition "DV2 Hub: Simple option orders. BK = (orderID, orderKeyDate, CATReporterIMID)."@en ;
+    cat:iso20022BroadMatch "Order" ;
     skos:editorialNote "[INFERRED] No FIBO or OMG Commons class was matched. Simple option orders. FIBO has no class for an order."@en ;
     dcterms:source "ddl/option/01_option_silver_delta.sql: table hub_option_order (line 17)" .
 

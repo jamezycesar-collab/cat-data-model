@@ -75,6 +75,12 @@ jobs:
       - name: Extracted code lists match the checksums recorded at extraction
         run: python scripts/extract_code_lists.py --check
 
+      - name: Second alignment pass self-tests (FINOS CDM and ISO 20022)
+        run: python scripts/test_align_standards.py
+
+      - name: Fail if the CDM and ISO 20022 crosswalk is stale, or a target is not in a pinned release
+        run: python scripts/align_standards.py --check
+
       - name: P3 ontology self-tests
         run: python scripts/test_build_ontology.py
 

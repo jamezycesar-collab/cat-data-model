@@ -132,6 +132,7 @@ Split-by-subject-area DDL (easier to review) lives under:
 - `validate_ontology.py` - validator run by the push gate and CI: syntax, imports, OWL 2 DL profile, reasoners, SHACL
 - `align_concepts.py` - P1 checker: verifies every alignment target against the vendored files and probes the subclass matches with the reasoner
 - `extract_code_lists.py` - extracts the pinned published code lists (ISO 20275, FpML day count, FIX 4.4) into CSVs under `primary-sources/`, and checks them
+- `align_standards.py` - second alignment pass: checks the hand-written crosswalk to FINOS CDM and ISO 20022 against indexes of the pinned releases, and rebuilds those indexes
 - `build_ontology.py` - P3 generator: writes the core module and `ontology/core/` from the extract, the alignment and the schemes; `--probe` validates it with the full FIBO imports
 - `build_taxonomy.py` - P2 generator: writes the SKOS module and `ontology/taxonomy/` from the primary-source code lists, the CHECK constraints and the reference-scheme table
 - `extract_model.py` - P0 extractor: writes `ontology/extract/` from the DDL, docs and primary sources

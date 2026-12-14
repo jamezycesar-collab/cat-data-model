@@ -29,7 +29,8 @@ Inclusion here is an acknowledgement of contribution and does not imply endorsem
 | Data modeling methodologies | 4 |
 | Public regulatory frameworks | 5 |
 | Redistributed ontologies | 5 |
-| **Total distinct attributions** | **29** |
+| Standards indexed for alignment | 2 |
+| **Total distinct attributions** | **31** |
 
 ---
 
@@ -277,9 +278,29 @@ FIBO and the three OMG libraries (6.1 to 6.4) are licensed under the MIT License
 - **Location**: `ontology/imports/external/www.w3.org/2009/08/skos-reference/`
 - **Note**: the full SKOS schema (`skos.rdf`) is outside the OWL 2 DL profile; this sub-set is inside it, which is why it is the one vendored.
 
+## 7. Standards Indexed for Alignment
+
+Two standards are compared with the data model in `ontology/alignment/second_pass/`. Neither is redistributed. Each is pinned by checksum in `ontology/alignment/second_pass/sources.json`, and the repository holds only an index of names derived from it.
+
+### 7.1 FINOS Common Domain Model (CDM)
+
+- **Developed by**: the Common Domain Model working group at FINOS (Fintech Open Source Foundation)
+- **Version**: 7.13.0, released 2026-12-11, commit `ea3bea5ad3147b1003e6e2b586ac80c0022ff88c`
+- **Source**: https://github.com/finos/common-domain-model
+- **License**: Community Specification License 1.0 (`LICENSE.md` in that repository, read 2026-12-14). It asks that a derivative work attribute the working group, with the material's name, version and source; this entry and `NOTICE` do so.
+- **In this repository**: `ontology/alignment/second_pass/cdm_types.csv`, an index of the namespace, name, kind and supertype of each of the 1,059 types, choices and enumerations declared in 66 Rosetta files. No definition or other text is copied.
+
+### 7.2 ISO 20022 e-Repository
+
+- **Published by**: the ISO 20022 Registration Authority
+- **Version**: the e-Repository published 2026-09-04 (`20260904_ISO20022_2013_eRepository.zip`)
+- **Source**: https://www.iso20022.org/iso20022-repository/e-repository
+- **Terms**: the Intellectual Property Rights Policy at https://www.iso20022.org/intellectual-property-rights (read 2026-12-14). Contributing organisations keep their rights and grant third parties a non-exclusive, royalty-free licence to use the published information.
+- **In this repository**: `ontology/alignment/second_pass/iso20022_components.csv`, an index of the kind, name, supertype and registration status of 791 business components, 1,391 code sets and 71 identifier sets. No definition is copied.
+
 ---
 
-## 7. Status Summary
+## 8. Status Summary
 
 | Source | Direct redistribution of text/source | Compliance mechanism |
 |--------|--------------------------------------|----------------------|
@@ -288,6 +309,8 @@ FIBO and the three OMG libraries (6.1 to 6.4) are licensed under the MIT License
 | ISDA | No | Factual identifier set (day-count codes). `primary-sources/fpml_day_count_fraction.csv` holds the 13 codes of the FpML day-count-fraction scheme; descriptions are not extracted |
 | FIX | No | Factual identifier set (tags + enums). `primary-sources/fix44_code_sets.csv` is extracted from the FIX Trading Community's Orchestra file for FIX 4.4, licensed under Apache-2.0 |
 | FpML | No | Conceptual reference only |
+| FINOS CDM | No | Index of names only, with attribution; release pinned by checksum |
+| ISO 20022 | No | Index of names only; e-Repository pinned by checksum |
 | ISO 3166 | No | Runtime fetch |
 | ISO 4217 | No | Runtime fetch |
 | ISO 10383 | No | Runtime fetch |
