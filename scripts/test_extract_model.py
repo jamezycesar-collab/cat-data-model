@@ -75,6 +75,15 @@ def test_nested_types_stay_one_column():
     assert cols[0]["data_type"].startswith("ARRAY<STRUCT<"), cols[0]
 
 
+def test_a_check_described_in_a_comment_is_not_a_constraint():
+    described = (" risk_framework STRING NOT NULL COMMENT 'Framework. CHECK (risk_framework IN (''FRTB'', ''CRR''))',\n"
+                 " leg_side STRING, -- CHECK (leg_side IN ('X', 'Y')) mentioned in a line comment\n"
+                 " CONSTRAINT chk_side CHECK (leg_side IN ('BUY', 'SELL'))")
+    cleaned = em.blank_check_text_in_literals(em.blank_comments(described))
+    assert len(cleaned) == len(described), "offsets must be kept"
+    assert em.extract_check_constraints(cleaned) == [("leg_side", ["BUY", "SELL"])], em.extract_check_constraints(cleaned)
+
+
 def test_find_unquoted_skips_semicolons_in_text():
     text = "COMMENT 'first; second' TBLPROPERTIES ('k' = 'v');"
     assert em.find_unquoted(text, ";") == len(text) - 1

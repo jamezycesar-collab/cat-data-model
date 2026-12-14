@@ -264,7 +264,7 @@ These need a class of their own in P3, with no parent from FIBO or Commons:
 
 ## What the subclass matches would import
 
-The 35 subclass matches point into 21 ontologies. Importing those brings in **94 of the 186 vendored ontologies** through `owl:imports`.
+The 35 subclass matches point into 21 ontologies. Importing those brings in **94 of the 187 vendored ontologies** through `owl:imports`.
 
 Classes listed in `ontology/imports/known_issues.json` that this import closure contains:
 - none

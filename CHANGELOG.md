@@ -2,6 +2,32 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Ontology P2: code lists as SKOS concept schemes
+
+### Added
+
+- `ontology/ontology/cat-taxonomy.ttl`: generated SKOS module with 31 concept schemes, 166 concepts and 52 collections. The 99 CAT event types and the 53 values of the eleven CAIS enumerated fields are read from the pinned CSVs under `primary-sources/`; 14 more values come from `CHECK` constraints on columns that have no primary-source list.
+- `scripts/build_taxonomy.py` and `ontology/taxonomy/`: the generator, the hand-written table saying where each reference entity's values come from, the generated scheme list and the report. `--check` fails when the committed files are stale.
+- `scripts/test_build_taxonomy.py` (12 tests): the module is read back and compared with the CSVs and the `CHECK` constraints it was built from.
+- `ontology/imports/external/www.w3.org/2009/08/skos-reference/skos-owl1-dl.rdf`: W3C's OWL 1 DL sub-set of SKOS, vendored unmodified so the taxonomy module can import it. The vendored set is now 187 ontologies. `NOTICE` and `THIRD_PARTY_LICENSES.md` record it under the W3C Document License.
+- `ontology/taxonomy/README.md`: the naming rules and the four items for review before P3.
+- `.github/workflows/ontology-ci.yml`: runs the taxonomy tests and the staleness check.
+
+### Changed
+
+- `CLAUDE.md` decisions log: a code list has its values modelled only where a source is pinned in the repository; the concept IRI pattern; country, currency and MIC point at the vendored FIBO and LCC individuals without importing them.
+- `ontology/w3id/htaccess.draft`: the taxonomy module and every `code/` and `collection/` IRI resolve to the taxonomy file.
+- `ontology/alignment/P1_ALIGN_REPORT.md`: regenerated, because the count of vendored ontologies it quotes is now 187.
+
+### Fixed
+
+- `scripts/extract_model.py` read a `CHECK` constraint that was only described in a column comment (`risk_framework` on `instrument_risk_classification`) as a real constraint, and produced a stray value from its doubled quotes. Text inside a string literal is no longer read as a constraint. The extract now reports 32 constrained columns and 245 values, down from 33 and 249.
+
+### Not modelled
+
+- Twelve reference entities have a scheme with no values, because no source for their values is pinned: the three FIX enumerations, CFI, entity legal form, day count, rating scale, regulator, settlement venue, tax jurisdiction, instrument type and party role.
+- The category and phase groupings of CAT event types are the repository's own; those labels do not appear in the specification text.
+
 ## [Unreleased] - Ontology P1: alignment to FIBO and OMG Commons
 
 ### Added

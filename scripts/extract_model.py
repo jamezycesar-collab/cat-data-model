@@ -160,6 +160,20 @@ def unquote(text):
     return text.replace("''", "'")
 
 
+def blank_check_text_in_literals(sql):
+    """Blank every string literal that mentions CHECK, keeping offsets.
+
+    A column comment can describe a constraint in words, as in
+    COMMENT '... CHECK (risk_framework IN (''FRTB'', ''CRR''))'. That text is
+    documentation, not a constraint, and must not be read as one. The values of
+    a real CHECK list are literals too, but they never contain the word CHECK.
+    """
+    def blank(match):
+        literal = match.group(0)
+        return "'" + " " * (len(literal) - 2) + "'" if re.search(r"\bCHECK\b", literal, re.I) else literal
+    return re.sub(_QUOTED, blank, sql)
+
+
 def parse_column(item):
     """Parse one column definition. Returns None for a constraint row or an empty item."""
     m = re.match(r"\s*[`\"\[]?(\w+)[`\"\]]?\s+(.*)$", item, re.S)
@@ -214,7 +228,7 @@ def parse_tables(rel):
             "properties": {k: unquote(v) for k, v in re.findall(_QUOTED + r"\s*=\s*" + _QUOTED, tail)},
             "partitioned_by": [c.strip().split()[0].lower() for c in partition.group(1).split(",") if c.strip()]
             if partition else [],
-            "checks": extract_check_constraints(body),
+            "checks": extract_check_constraints(blank_check_text_in_literals(clean)),
         })
     return tables
 

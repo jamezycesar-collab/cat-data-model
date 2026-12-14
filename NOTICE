@@ -167,6 +167,15 @@ does not imply endorsement.
     file. Licensed under the MIT License. The modules imported by FIBO 2026Q3
     are redistributed unmodified under ontology/imports/external/.
 
+  SKOS Simple Knowledge Organization System, RDF Schema - OWL 1 DL Sub-set
+    Copyright (c) 2009 W3C (MIT, ERCIM, Keio), All Rights Reserved. W3C
+    liability, trademark and document use rules apply.
+    Original document: https://www.w3.org/TR/skos-reference/
+    Licensed under the W3C Document License
+    (https://www.w3.org/copyright/document-license-2023/). Redistributed
+    unmodified under
+    ontology/imports/external/www.w3.org/2009/08/skos-reference/.
+
   Each vendored file carries its own licence and copyright statement. See
   ontology/imports/README.md for source URLs, releases and checksums.
 

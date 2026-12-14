@@ -397,6 +397,14 @@
       "version_iri": "https://www.omg.org/spec/MVF/20251101/MultipleVocabularyFacility/"
     },
     {
+      "imports": [],
+      "iri": "http://www.w3.org/2004/02/skos/core",
+      "path": "external/www.w3.org/2009/08/skos-reference/skos-owl1-dl.rdf",
+      "sha256": "6c40895054df0c6584833effc801e1cddc57a04347b617a38efa590ca78a1733",
+      "triples": 236,
+      "version_iri": "http://www.w3.org/TR/skos-reference/skos-owl1-dl.rdf"
+    },
+    {
       "imports": [
         "https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/ACTUS/ACTUSTaxonomy/",
         "https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Utilities/AnnotationVocabulary/",

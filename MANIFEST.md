@@ -112,12 +112,15 @@ Split-by-subject-area DDL (easier to review) lives under:
 ## ontology/ - CAT ontology (OWL 2 DL, SHACL)
 
 - `ontology/cat-core.ttl` - seed module of the CAT Trade Lifecycle Ontology (base IRI `https://w3id.org/cat-tlc/`)
+- `ontology/cat-taxonomy.ttl` - generated SKOS module: the code lists as concept schemes, concepts and collections
+- `taxonomy/` - P2: the hand-written table saying where each reference entity's values come from, the generated scheme list and the report
 - `shapes/cat-core-shapes.ttl` - SHACL shapes for the seed module
 - `validation/sample_data/` - one valid and three invalid SHACL fixtures
 - `alignment/` - P1 alignment of the 90 concepts to FIBO and OMG Commons classes: the hand-written table, the resolved table and the report
 - `extract/` - P0 inventory generated from the DDL and docs: the 90 concepts in scope, entities, attributes, relationships, enumerations, hub-concept attributes and links, all tables, summary and report
 - `imports/fibo/2026Q3/` - FIBO 2026Q3 production release, vendored unmodified (156 ontologies)
 - `imports/external/www.omg.org/spec/` - the OMG Commons, LCC and MVF ontologies FIBO imports (30 ontologies)
+- `imports/external/www.w3.org/` - W3C SKOS, OWL 1 DL sub-set, imported by the taxonomy module
 - `imports/manifest.json` - IRI, version IRI and SHA-256 of every vendored ontology
 - `imports/known_issues.json` - defects of the vendored files that the validator reports but does not fail on
 - `imports/README.md` - provenance, known issues and how to refresh
@@ -127,11 +130,12 @@ Split-by-subject-area DDL (easier to review) lives under:
 
 - `validate_ontology.py` - validator run by the push gate and CI: syntax, imports, OWL 2 DL profile, reasoners, SHACL
 - `align_concepts.py` - P1 checker: verifies every alignment target against the vendored files and probes the subclass matches with the reasoner
+- `build_taxonomy.py` - P2 generator: writes the SKOS module and `ontology/taxonomy/` from the primary-source code lists, the CHECK constraints and the reference-scheme table
 - `extract_model.py` - P0 extractor: writes `ontology/extract/` from the DDL, docs and primary sources
 - `vendor_imports.py` - index, check and fetch the vendored ontologies
 - `fetch_tools.py` - download the checksum-pinned ROBOT jar and, on request, Konclude into `.tools/`
 - `benchmark_reasoners.py` - time ELK, HermiT and Konclude on the whole vendored set
-- `test_validate_ontology.py`, `test_vendor_imports.py`, `test_extract_model.py`, `test_align_concepts.py` - self-tests for the validator, the vendoring tool, the extractor and the alignment checker
+- `test_validate_ontology.py`, `test_vendor_imports.py`, `test_extract_model.py`, `test_align_concepts.py`, `test_build_taxonomy.py` - self-tests for the validator, the vendoring tool, the extractor, the alignment checker and the taxonomy generator
 
 ## .claude/ and .github/workflows/
 
