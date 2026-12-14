@@ -47,6 +47,8 @@ python3 scripts/fetch_tools.py                # pinned ROBOT jar into .tools/
 python3 scripts/vendor_imports.py check       # vendored ontologies match their manifest
 python3 scripts/test_validate_ontology.py     # validator self-tests
 python3 scripts/validate_ontology.py --strict # as CI runs it
+python3 scripts/extract_model.py              # regenerate ontology/extract/ after a DDL or docs change
+python3 scripts/extract_model.py --check      # as CI runs it
 ```
 
 Each validator exits 0 on PASS. PASS-with-warning lines are intended: they list allowlisted gaps still open.
@@ -71,7 +73,7 @@ CI is `.github/workflows/validate-taxonomy.yml`: the eight validators on every p
 | `diagrams/` | Mermaid (`full_model_er.mmd` is the entry point) and draw.io |
 | `docs/` | Entity catalog, state machines, event coverage status, audit, branch-protection runbook |
 | `audit/`, `reference/` | Reconciliation CSVs; business dictionary and schema summary |
-| `ontology/` | The CAT ontology (`ontology/`), SHACL shapes (`shapes/`), fixtures (`validation/sample_data/`), vendored FIBO and OMG ontologies (`imports/`) |
+| `ontology/` | The CAT ontology (`ontology/`), SHACL shapes (`shapes/`), fixtures (`validation/sample_data/`), vendored FIBO and OMG ontologies (`imports/`), generated P0 inventory (`extract/`) |
 | `scripts/` | Ontology validator, vendoring and tool-fetch scripts, reasoner benchmark, and their tests |
 | `MANIFEST.md`, `CHANGELOG.md` | File inventory; per-change history |
 
@@ -123,7 +125,7 @@ Rules, in addition to the verification rules above:
 Decisions log (fill in during P0, then keep):
 
 - Ontology base IRI: `https://w3id.org/cat-tlc/` (decided 2026-11-28). The w3id redirect is not registered yet: w3id requires the redirect target to be live first, so register it once the ontology is on `main` and published (see `ontology/w3id/README.md`).
-- Scope: 93 entities (decided 2026-12-14).
+- Scope: 90 concepts (decided 2026-12-14): the 83 transactional entities in the DDL plus the seven multi-leg, option and CAIS business concepts that exist only as Data Vault hubs. This replaces the earlier "93 entities", which no source file lists. `ontology/extract/scope.csv` is the list.
 - Target platform: both Databricks and Microsoft Fabric (decided 2026-12-14).
 
 Standards anchors (re-verify at build time; specs evolve):

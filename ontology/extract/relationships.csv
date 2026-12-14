@@ -1,0 +1,200 @@
+source_entity,source_attribute,target_entity,target_attribute,cardinality,evidence,source_resolves,target_resolves,description
+account,account_holder_role_id,party_role,party_role_id,,column_comment,yes,yes,
+account,custodian_party_id,party,party_id,,column_comment,yes,yes,
+account,party_id,party,party_id,N:1,relationship_matrix,no_such_attribute,yes,Account owner
+agreement,counterparty_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,Agreement side B
+agreement,party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,Agreement side A
+agreement,primary_contact_id,party_contact,contact_id,,column_comment,yes,yes,
+agreement_netting_set,agreement_id,agreement,agreement_id,N:1,column_comment+relationship_matrix,yes,yes,Netting sets under agreement
+agreement_schedule,agreement_id,agreement,agreement_id,N:1,column_comment+relationship_matrix,yes,yes,Schedule parts
+allocation,allocated_account_id,account,account_id,N:1,column_comment+relationship_matrix,yes,yes,Destination account
+allocation,allocated_party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,Account party
+allocation,allocation_instruction_id,allocation_instruction,instruction_id,N:1,column_comment+relationship_matrix,yes,yes,Governing instruction
+allocation,execution_id,execution,execution_id,N:1,column_comment+relationship_matrix,yes,yes,Block fill source
+allocation,instrument_id,instrument,instrument_id,N:1,column_comment+relationship_matrix,yes,yes,Allocated instrument
+allocation,order_event_id,order_event,order_event_id,N:1,column_comment+relationship_matrix,yes,yes,Parent order
+allocation_instruction,account_id,account,account_id,N:1,column_comment+relationship_matrix,yes,yes,Target account
+allocation_instruction,instrument_id,instrument,instrument_id,N:1,column_comment+relationship_matrix,yes,yes,Instrument scope
+allocation_instruction,order_event_id,order_event,order_event_id,N:1,column_comment+relationship_matrix,yes,yes,Order-specific instruction
+allocation_instruction,party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,Owning party
+audit_trail_event,changed_by_party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,Change actor
+beneficial_owner,beneficial_party_id,party,party_id,N:1,relationship_matrix,no_such_entity,yes,The owner party
+beneficial_owner,party_id,party,party_id,N:1,relationship_matrix,no_such_entity,yes,Beneficial owner of entity
+beneficial_ownership,owned_party_id,party,party_id,,column_comment+constraint_comment,yes,yes,
+beneficial_ownership,owner_party_id,party,party_id,,column_comment+constraint_comment,yes,yes,
+clearing_record,allocation_id,allocation,allocation_id,N:1,column_comment+relationship_matrix,yes,yes,Cleared allocation
+clearing_record,ccp_party_id,party,party_id,N:1,column_comment+relationship_matrix,yes,yes,CCP (OCC/NSCC/FICC/LCH)
+clearing_record,clearing_member_party_id,party,party_id,N:1,column_comment+relationship_matrix,yes,yes,Clearing member
+clearing_record,execution_id,execution,execution_id,N:1,column_comment+relationship_matrix,yes,yes,Cleared execution
+clearing_record,give_up_firm_id,party,party_id,,column_comment,yes,yes,
+clearing_record,netting_set_id,agreement_netting_set,netting_set_id,N:1,column_comment+relationship_matrix,yes,yes,Netting set
+clock_sync_audit,party_role_id,party_role,party_role_id,,column_comment,yes,yes,
+collateral_agreement,agreement_id,agreement,agreement_id,N:1,column_comment+relationship_matrix,yes,yes,CSA/margin terms
+collateral_agreement,haircut_schedule_ref,collateral_haircut,,,column_comment,yes,yes,
+collateral_haircut,collateral_agreement_id,collateral_agreement,collateral_agreement_id,N:1,column_comment+relationship_matrix,yes,yes,Haircut schedules
+commission_schedule,account_id,account,account_id,N:1,column_comment+relationship_matrix,yes,yes,Commission per account
+commission_schedule,agreement_id,agreement,agreement_id,N:1,column_comment+relationship_matrix,yes,yes,Commission under agreement
+control_relationship,controlled_party_id,party,party_id,N:1,relationship_matrix,no_such_entity,yes,Controlled party
+control_relationship,controlling_party_id,party,party_id,N:1,relationship_matrix,no_such_entity,yes,Controlling party
+corporate_action,instrument_id,instrument,instrument_id,N:1,relationship_matrix,no_such_entity,yes,CA target instrument
+corporate_action_linkage,instrument_id,instrument,instrument_id,,column_comment,yes,yes,
+corporate_action_linkage,new_instrument_id,instrument,instrument_id,,column_comment,yes,yes,
+debt_instrument,instrument_id,instrument,instrument_id,1:1,relationship_matrix,no_such_entity,yes,Supertype/subtype
+derivative_contract,day_count,ref_day_count,,,column_comment,yes,yes,
+derivative_contract,instrument_id,instrument,instrument_id,,column_comment+constraint_comment,yes,yes,
+derivative_contract,isda_master_agreement_id,agreement,agreement_id,,column_comment+constraint_comment,yes,yes,
+derivative_contract,underlying_instrument_id,instrument,instrument_id,,column_comment+constraint_comment,yes,yes,
+derivative_instrument,instrument_id,instrument,instrument_id,1:1,relationship_matrix,no_such_entity,yes,Supertype/subtype
+desk,legal_entity_id,legal_entity,party_id,N:1,relationship_matrix,yes,yes,Desk belongs to entity
+desk,legal_entity_id,party,party_id,,column_comment,yes,yes,
+desk,parent_desk_id,desk,desk_id,N:1,column_comment+relationship_matrix,yes,yes,Self-referential desk hierarchy
+digital_asset_attributes,instrument_id,instrument,instrument_id,,column_comment+constraint_comment,yes,yes,
+equity_attributes,instrument_id,instrument,instrument_id,,column_comment+constraint_comment,yes,yes,
+equity_attributes,primary_exchange_mic,ref_mic,,,column_comment,yes,yes,
+equity_instrument,instrument_id,instrument,instrument_id,1:1,relationship_matrix,no_such_entity,yes,Supertype/subtype
+error_correction,reporter_party_role_id,party_role,party_role_id,,column_comment,yes,yes,
+execution,contra_party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,Contra party
+execution,execution_venue_id,venue,venue_id,N:1,column_comment+relationship_matrix,yes,yes,Execution venue
+execution,order_event_id,order_event,order_event_id,N:1,column_comment+relationship_matrix,yes,yes,Parent order
+execution,quote_event_id,quote_event,quote_event_id,N:1,column_comment+relationship_matrix,yes,yes,source quote linkage
+execution_leg,execution_id,execution,execution_id,N:1,column_comment+relationship_matrix,yes,yes,Parent execution
+execution_leg,instrument_id,instrument,instrument_id,N:1,column_comment+relationship_matrix,yes,yes,Leg instrument
+execution_leg,instrument_leg_id,instrument_leg,leg_id,N:1,column_comment+relationship_matrix,yes,yes,Canonical leg
+execution_leg,leg_venue_id,venue,venue_id,N:1,column_comment+relationship_matrix,yes,yes,Leg-specific venue
+fixed_income_attributes,day_count_convention,ref_day_count,,,column_comment,yes,yes,
+fixed_income_attributes,instrument_id,instrument,instrument_id,,column_comment+constraint_comment,yes,yes,
+fixed_income_attributes,issuer_party_id,party,party_id,,column_comment+constraint_comment,yes,yes,
+fund_instrument,instrument_id,instrument,instrument_id,1:1,relationship_matrix,no_such_entity,yes,Supertype/subtype
+future_contract_details,instrument_id,derivative_instrument,instrument_id,1:1,relationship_matrix,no_such_entity,no_such_entity,Future-specific details
+indication_of_interest,instrument_id,instrument,instrument_id,N:1,column_comment+relationship_matrix,yes,yes,IOI instrument
+indication_of_interest,originator_party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,IOI originator
+indication_of_interest,venue_id,venue,venue_id,N:1,column_comment+relationship_matrix,yes,yes,IOI venue
+information_barrier,desk_a_id,desk,desk_id,N:1,relationship_matrix,no_such_entity,yes,Barrier side A
+information_barrier,desk_b_id,desk,desk_id,N:1,relationship_matrix,no_such_entity,yes,Barrier side B
+instrument_classification,cfi_code,ref_cfi_category,,,column_comment,yes,yes,
+instrument_classification,instrument_id,instrument,instrument_id,N:1,column_comment+relationship_matrix,yes,yes,CFI/ICB/SIC classification
+instrument_identifier,instrument_id,instrument,instrument_id,N:1,column_comment+relationship_matrix,yes,yes,ISIN/CUSIP/SEDOL linkage
+instrument_leg,instrument_id,instrument,instrument_id,,column_comment+constraint_comment,yes,yes,
+instrument_leg,parent_instrument_id,instrument,instrument_id,N:1,relationship_matrix,no_such_attribute,yes,Multi-leg parent
+instrument_leg,underlying_instrument_id,instrument,instrument_id,N:1,relationship_matrix,no_such_attribute,yes,Leg underlying
+instrument_listing,instrument_id,instrument,instrument_id,,column_comment,yes,yes,
+instrument_listing,venue_id,venue,venue_id,,column_comment,yes,yes,
+instrument_relationship,child_instrument_id,instrument,instrument_id,N:1,relationship_matrix,no_such_entity,yes,Child instrument
+instrument_relationship,parent_instrument_id,instrument,instrument_id,N:1,relationship_matrix,no_such_entity,yes,Parent instrument
+instrument_risk_classification,instrument_id,instrument,instrument_id,,column_comment+constraint_comment,yes,yes,
+instrument_underlying,instrument_id,instrument,instrument_id,,column_comment+constraint_comment,yes,yes,
+instrument_underlying,underlying_instrument_id,instrument,instrument_id,,column_comment+constraint_comment,yes,yes,
+legal_entity,party_id,party,party_id,1:1,column_comment+relationship_matrix,yes,yes,Supertype/subtype
+margin_call,collateral_agreement_id,collateral_agreement,collateral_agreement_id,N:1,column_comment+relationship_matrix,yes,yes,Margin calls
+natural_person,party_id,party,party_id,1:1,column_comment+relationship_matrix,yes,yes,Supertype/subtype
+option_attributes,instrument_id,instrument,instrument_id,,column_comment+constraint_comment,yes,yes,
+option_attributes,underlying_instrument_id,instrument,instrument_id,,column_comment+constraint_comment,yes,yes,
+option_contract_details,instrument_id,derivative_instrument,instrument_id,1:1,relationship_matrix,no_such_entity,no_such_entity,Option-specific details
+order_event,account_id,account,account_id,N:1,relationship_matrix,no_such_attribute,yes,Order account
+order_event,batch_id,reporting_submission,submission_id,,column_comment,yes,yes,
+order_event,customer_account_id,account,account_id,,column_comment,yes,yes,
+order_event,destination_venue_id,venue,venue_id,,column_comment,yes,yes,
+order_event,instrument_id,instrument,instrument_id,N:1,column_comment+relationship_matrix,yes,yes,Order instrument
+order_event,order_request_id,order_request,order_request_id,N:1,column_comment+relationship_matrix,yes,yes,MEIR/MOIR -> MENO chain
+order_event,parent_order_id,order_event,order_event_id,N:1,column_comment+relationship_matrix,yes,yes,MECO/MLCO parent
+order_event,party_role_id,party_role,party_role_id,N:1,relationship_matrix,no_such_attribute,yes,Order originator
+order_event,reporter_party_role_id,party_role,party_role_id,,column_comment,yes,yes,
+order_event,rfe_id,request_for_execution,rfe_id,N:1,column_comment+relationship_matrix,yes,yes,RFE->Order chain
+order_event,sender_party_role_id,party_role,party_role_id,,column_comment,yes,yes,
+order_leg,instrument_id,instrument,instrument_id,N:1,column_comment+relationship_matrix,yes,yes,Leg instrument
+order_leg,instrument_leg_id,instrument_leg,leg_id,N:1,relationship_matrix,no_such_attribute,yes,Canonical leg reference
+order_leg,order_event_id,order_event,order_event_id,N:1,column_comment+relationship_matrix,yes,yes,Multi-leg child
+order_modification,order_event_id,order_event,order_event_id,N:1,column_comment+relationship_matrix,yes,yes,Modified order
+order_request,instrument_id,instrument,instrument_id,N:1,column_comment+relationship_matrix,yes,yes,Order request instrument
+order_request,ioi_id,indication_of_interest,ioi_id,,column_comment,yes,yes,
+order_request,order_event_id,order_event,order_event_id,N:1,column_comment+relationship_matrix,yes,yes,Resulting order (post-systematization)
+order_request,prior_order_request_id,order_request,order_request_id,,column_comment,yes,yes,
+order_request,quote_event_id,quote_event,quote_event_id,N:1,column_comment+relationship_matrix,yes,yes,RFQ-sourced order (MEQS->MEIR chain)
+order_request,receiving_party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,Order request receiver
+order_request,requesting_party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,Order request source
+order_request,rfe_id,request_for_execution,rfe_id,,column_comment,yes,yes,
+order_route,destination_venue_id,venue,venue_id,N:1,column_comment+relationship_matrix,yes,yes,Routed-to venue
+order_route,order_event_id,order_event,order_event_id,N:1,column_comment+relationship_matrix,yes,yes,Route parent order
+order_route,receiver_party_role_id,party_role,party_role_id,,column_comment,yes,yes,
+order_route,sender_party_role_id,party_role,party_role_id,,column_comment,yes,yes,
+ownership_structure,parent_party_id,party,party_id,N:1,relationship_matrix,no_such_entity,yes,Ownership parent
+ownership_structure,subsidiary_party_id,party,party_id,N:1,relationship_matrix,no_such_entity,yes,Ownership subsidiary
+party,ultimate_parent_party_id,party,party_id,,column_comment,yes,yes,
+party_address,party_id,party,party_id,N:1,column_comment+relationship_matrix,yes,yes,Address linkage
+party_classification,party_id,party,party_id,,column_comment,yes,yes,
+party_contact,party_id,party,party_id,N:1,column_comment+relationship_matrix,yes,yes,Contact linkage
+party_credit_rating,party_id,party,party_id,,column_comment,yes,yes,
+party_credit_rating,rating,ref_credit_rating_scale,,,column_comment,yes,yes,
+party_identifier,party_id,party,party_id,N:1,column_comment+relationship_matrix,yes,yes,Party identifiers (LEI/CRD/TIN)
+party_regulatory_status,party_id,party,party_id,,column_comment,yes,yes,
+party_regulatory_status,regulator_code,ref_regulator,,,column_comment,yes,yes,
+party_relationship,child_party_id,party,party_id,N:1,relationship_matrix,no_such_attribute,yes,Child in party hierarchy
+party_relationship,child_party_role_id,party_role,party_role_id,,column_comment,yes,yes,
+party_relationship,parent_party_id,party,party_id,N:1,relationship_matrix,no_such_attribute,yes,Parent in party hierarchy
+party_relationship,parent_party_role_id,party_role,party_role_id,,column_comment,yes,yes,
+party_role,desk_id,desk,desk_id,,column_comment,yes,yes,
+party_role,party_id,party,party_id,N:1,column_comment+relationship_matrix,yes,yes,Roles a party can take
+party_role,role_type,ref_party_role,,,column_comment,yes,yes,
+position,account_id,account,account_id,N:1,column_comment+relationship_matrix,yes,yes,Position account
+position,custodian_party_id,party,party_id,N:1,column_comment+relationship_matrix,yes,yes,Custodian
+position,instrument_id,instrument,instrument_id,N:1,column_comment+relationship_matrix,yes,yes,Position instrument
+position_break,position_id,position,position_id,N:1,column_comment+relationship_matrix,yes,yes,Broken position
+position_break,resolver_party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,Break resolver
+quote_event,instrument_id,instrument,instrument_id,N:1,column_comment+relationship_matrix,yes,yes,Quoted instrument
+quote_event,prior_quote_id,quote_event,quote_event_id,,column_comment,yes,yes,
+quote_event,quote_request_id,quote_request,quote_request_id,N:1,column_comment+relationship_matrix,yes,yes,Response to RFQ
+quote_event,quoting_party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,Market maker
+quote_event,venue_id,venue,venue_id,N:1,column_comment+relationship_matrix,yes,yes,Quote venue
+quote_request,instrument_id,instrument,instrument_id,N:1,column_comment+relationship_matrix,yes,yes,RFQ instrument
+quote_request,requesting_party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,RFQ requester
+quote_request,venue_id,venue,venue_id,,column_comment,yes,yes,
+quote_response,quote_event_id,quote_event,quote_event_id,N:1,column_comment+relationship_matrix,yes,yes,RFQ<->Quote junction (Quote side)
+quote_response,quote_request_id,quote_request,quote_request_id,N:1,column_comment+relationship_matrix,yes,yes,RFQ<->Quote junction (RFQ side)
+quote_response,responding_party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,Responder
+regulatory_hold,account_id,account,account_id,N:1,column_comment+relationship_matrix,yes,yes,Held account
+regulatory_hold,execution_id,execution,execution_id,N:1,column_comment+relationship_matrix,yes,yes,Held execution
+regulatory_hold,instrument_id,instrument,instrument_id,,column_comment,yes,yes,
+regulatory_hold,order_event_id,order_event,order_event_id,N:1,column_comment+relationship_matrix,yes,yes,Held order
+regulatory_hold,party_id,party,party_id,,column_comment,yes,yes,
+regulatory_hold,released_by_party_role_id,party_role,party_role_id,,column_comment,yes,yes,
+regulatory_report,reporting_party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,Reporting entity
+regulatory_report,submission_id,reporting_submission,submission_id,N:1,column_comment+relationship_matrix,yes,yes,Submission record
+repo_transaction,agreement_id,agreement,agreement_id,N:1,column_comment+relationship_matrix,yes,yes,Repo under GMRA
+repo_transaction,buyer_party_role_id,party_role,party_role_id,,column_comment,yes,yes,
+repo_transaction,instrument_id,instrument,instrument_id,N:1,column_comment+relationship_matrix,yes,yes,Repo collateral
+repo_transaction,seller_party_role_id,party_role,party_role_id,,column_comment,yes,yes,
+repo_transaction,tri_party_agent_id,party,party_id,,column_comment,yes,yes,
+reporting_submission,reporter_party_role_id,party_role,party_role_id,,column_comment,yes,yes,
+request_for_execution,instrument_id,instrument,instrument_id,N:1,column_comment+relationship_matrix,yes,yes,RFE instrument
+request_for_execution,receiving_party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,RFE receiver
+request_for_execution,requesting_party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,RFE requester
+securities_loan,agreement_id,agreement,agreement_id,N:1,column_comment+relationship_matrix,yes,yes,Loan under GMSLA
+securities_loan,borrower_party_role_id,party_role,party_role_id,,column_comment,yes,yes,
+securities_loan,instrument_id,instrument,instrument_id,N:1,column_comment+relationship_matrix,yes,yes,Loaned instrument
+securities_loan,lender_party_role_id,party_role,party_role_id,,column_comment,yes,yes,
+securities_loan,lending_agent_party_id,party,party_id,,column_comment,yes,yes,
+settlement_instruction,allocation_id,allocation,allocation_id,N:1,column_comment+relationship_matrix,yes,yes,Settled allocation
+settlement_instruction,clearing_id,clearing_record,clearing_id,N:1,column_comment+relationship_matrix,yes,yes,Cleared trade
+settlement_instruction,counterparty_custodian_party_id,party,party_id,,column_comment,yes,yes,
+settlement_instruction,custodian_party_id,party,party_id,N:1,column_comment+relationship_matrix,yes,yes,Custodian
+settlement_obligation,instrument_id,instrument,instrument_id,N:1,column_comment+relationship_matrix,yes,yes,Obligated instrument
+settlement_obligation,netting_set_id,agreement_netting_set,netting_set_id,N:1,column_comment+relationship_matrix,yes,yes,CNS/bilateral net set
+settlement_obligation,party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,Obligated party
+structured_product,arranger_party_id,party,party_id,,column_comment,yes,yes,
+structured_product,instrument_id,instrument,instrument_id,,column_comment+constraint_comment,yes,yes,
+structured_product,issuer_party_id,party,party_id,,column_comment+constraint_comment,yes,yes,
+swap_contract_details,instrument_id,derivative_instrument,instrument_id,1:1,relationship_matrix,no_such_entity,no_such_entity,Swap-specific details
+trade_confirmation,allocation_id,allocation,allocation_id,N:1,column_comment+relationship_matrix,yes,yes,Confirmed allocation
+trade_confirmation,confirming_party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,Confirming party
+trade_confirmation,counterparty_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,Counterparty
+trade_confirmation,execution_id,execution,execution_id,N:1,column_comment+relationship_matrix,yes,yes,Confirmed execution
+trade_confirmation,settlement_instruction_id,settlement_instruction,settlement_id,N:1,column_comment+relationship_matrix,yes,yes,Downstream settlement
+underlying_reference,derivative_instrument_id,derivative_instrument,instrument_id,N:1,relationship_matrix,no_such_entity,no_such_entity,Underlying linkage
+underlying_reference,underlying_instrument_id,instrument,instrument_id,N:1,relationship_matrix,no_such_entity,yes,Underlying instrument
+venue,mic_code,ref_mic,,,column_comment,yes,yes,
+venue,operator_party_id,party,party_id,,column_comment,yes,yes,
+venue_asset_class,venue_id,venue,venue_id,N:1,column_comment+relationship_matrix,yes,yes,Venue-asset-class mapping
+venue_connectivity,party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,Connected party
+venue_connectivity,venue_id,venue,venue_id,N:1,column_comment+relationship_matrix,yes,yes,Firm-venue connectivity
+venue_trading_session,holiday_schedule_id,holiday,,,column_comment,yes,no_such_entity,
+venue_trading_session,venue_id,venue,venue_id,N:1,column_comment+relationship_matrix,yes,yes,Venue sessions

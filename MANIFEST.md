@@ -114,6 +114,7 @@ Split-by-subject-area DDL (easier to review) lives under:
 - `ontology/cat-core.ttl` - seed module of the CAT Trade Lifecycle Ontology (base IRI `https://w3id.org/cat-tlc/`)
 - `shapes/cat-core-shapes.ttl` - SHACL shapes for the seed module
 - `validation/sample_data/` - one valid and three invalid SHACL fixtures
+- `extract/` - P0 inventory generated from the DDL and docs: the 90 concepts in scope, entities, attributes, relationships, enumerations, hub-concept attributes and links, all tables, summary and report
 - `imports/fibo/2026Q3/` - FIBO 2026Q3 production release, vendored unmodified (156 ontologies)
 - `imports/external/www.omg.org/spec/` - the OMG Commons, LCC and MVF ontologies FIBO imports (30 ontologies)
 - `imports/manifest.json` - IRI, version IRI and SHA-256 of every vendored ontology
@@ -124,10 +125,11 @@ Split-by-subject-area DDL (easier to review) lives under:
 ## scripts/ - ontology tooling
 
 - `validate_ontology.py` - validator run by the push gate and CI: syntax, imports, OWL 2 DL profile, reasoners, SHACL
+- `extract_model.py` - P0 extractor: writes `ontology/extract/` from the DDL, docs and primary sources
 - `vendor_imports.py` - index, check and fetch the vendored ontologies
 - `fetch_tools.py` - download the checksum-pinned ROBOT jar and, on request, Konclude into `.tools/`
 - `benchmark_reasoners.py` - time ELK, HermiT and Konclude on the whole vendored set
-- `test_validate_ontology.py`, `test_vendor_imports.py` - self-tests for the validator and the vendoring tool
+- `test_validate_ontology.py`, `test_vendor_imports.py`, `test_extract_model.py` - self-tests for the validator, the vendoring tool and the extractor
 
 ## .claude/ and .github/workflows/
 
