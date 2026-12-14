@@ -22,7 +22,9 @@ Comments and one pipeline list only. No column, type or constraint changed.
 - `ref-data-pipelines/ingestion/dlt_ref_isda_conventions.py`: the FpML code of `ACT_365_L` was `ACT/365.L`, a typo for `ACT/365L` in the pinned FpML scheme. Four rows carried an FpML code the scheme does not have (`ACT/365.25`, `30U/360`, `NL/365`, `SIMPLE`); their FpML code is now empty. Every FpML code the rows carry is in the pinned scheme: 11 of 11, where it was 10 of 15.
 - `scripts/build_taxonomy.py` reports a row with no standard value as "no equivalent in the standard", apart from a value that is not in the standard.
 - FIX versions of the order types. Eight of the 25 order types carry a FIX tag 40 value that FIX 4.4 does not have. Two more Orchestra files are pinned and extracted, `primary-sources/fix42_code_sets.csv` (29 codes) and `fixlatest_code_sets.csv` (43 codes), and each value is looked up in them. Six are FIX 4.2 values that FIX 4.4 dropped (`5`, `A`, `B`, `C`, `F`, `H`; FIX Latest marks each deprecated since FIX 4.3). One, `Q`, is only in FIX Latest. One, `Z`, is in none.
-- `dlt_ref_fix_enums.py`: each order-type row now carries the FIX version that has its value (17 FIX 4.4, 6 FIX 4.2, 1 FIX Latest, 1 none), and `ref_order_type.source_version` is set from it, where it was "FIX 4.4 SP2" for every row. `build_taxonomy.py` fails if a row's version is not the one the pinned files give. The comment on `ref_order_type.fix_tag_40_value` no longer says every value is FIX 4.4. Six DDL files.
+- By the owner's decision of 2026-12-14, the order type `ALGO` carries no FIX value, where it carried `Z`. It is the firm's own order type, and no FIX version has a tag 40 value for it.
+- By the owner's decision of 2026-12-14, the comment on `instrument.instrument_type` gives instrument types of `ref_instrument_type` (`COMMON_STOCK`, `ETF`, `CORPORATE_BOND` and others), where it listed eight asset classes of which six are not in the list. Seven DDL files.
+- `dlt_ref_fix_enums.py`: each order-type row now carries the FIX version that has its value (17 FIX 4.4, 6 FIX 4.2, 1 FIX Latest; `ALGO` has none), and `ref_order_type.source_version` is set from it, where it was "FIX 4.4 SP2" for every row. `build_taxonomy.py` fails if a row's version is not the one the pinned files give. The comment on `ref_order_type.fix_tag_40_value` no longer says every value is FIX 4.4. Six DDL files.
 - `ontology/alignment/second_pass/standards_alignment.csv`: the two rationales that said the DDL named a component that does not exist.
 
 ### Verified against the pinned specification
@@ -31,10 +33,8 @@ Comments and one pipeline list only. No column, type or constraint changed.
 
 ### Still open: needs an owner
 
-- `instrument.instrument_type`: its comment lists eight asset classes; `ref_instrument_type` holds 31 instrument types. Six of the eight are not in the list.
-- `party_role.role_type`: its comment names nine roles that the pipeline's party-role list does not have.
-- Gold `order_type` is mapped to the CAT field `orderType` in `ddl/gold/06_cat_field_mapping.csv`, and `dlt_fact_cat_order_events.py` copies the Silver value into it unchanged. The Silver value is the firm's code (`MARKET`), not a CAT value (`MKT`). A translation is needed; it belongs to P5 Mapping.
-- The order type `ALGO` carries the FIX tag 40 value `Z`, which is in none of the three pinned FIX versions. The pipeline calls the code firm-defined. Either the value is the firm's own and the column should say so, or the row should carry no FIX value.
+- `party_role.role_type`: its comment names nine roles that the pipeline's party-role list does not have. Left as it is for now, by the owner's decision.
+- Gold `order_type` is mapped to the CAT field `orderType` in `ddl/gold/06_cat_field_mapping.csv`, and `dlt_fact_cat_order_events.py` copies the Silver value into it unchanged. The Silver value is the firm's code (`MARKET`), not a CAT value (`MKT`). The owner decided on 2026-12-14 that P5 Mapping adds the translation.
 - `FIX_VERSION` in `dlt_ref_fix_enums.py` and three entries of `ref-data-pipelines/configs/source_registry.json` say "FIX 4.4 SP2". The pinned file is FIX 4.4; whether a service pack 2 of FIX 4.4 exists was not checked against a source, so the text is unchanged.
 
 ## [Unreleased] - Ontology: keys and lists closed before P5

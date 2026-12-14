@@ -173,11 +173,26 @@ def test_standard_values_are_checked_against_the_pinned_standard():
         bt.seed_rows = real
     assert any("ON_CLOSE: the row gives the version of 'A' as FIX 4.4, but the pinned code sets say FIX 4.2" in p
                for p in problems), problems
-    # A value the pipeline labels as FIX but that no pinned code set has is said so, not hidden.
-    value = str(next(g.objects(algo, standard_value)))
-    assert value not in fix40
-    assert "not in the pinned FIX 4.4 code set" in str(next(g.objects(algo, note)))
+    # The firm's own order type has no FIX value, and says so.
+    assert list(g.objects(algo, standard_value)) == []
+    assert "gives this code no value" in str(next(g.objects(algo, note)))
     assert "[VERIFIED]" not in str(next(g.objects(algo, note)))
+    # A value the pipeline labels as FIX but that no pinned code set has is said so, not hidden.
+
+    def invented(rel, variable):
+        found, line = real(rel, variable)
+        if variable == "ORDER_TYPES":
+            found = [r[:4] + ("Z",) + r[5:] if r[0] == "ALGO" else r for r in found]
+        return found, line
+    bt.seed_rows = invented
+    try:
+        problems, schemes, _ = bt.build()
+    finally:
+        bt.seed_rows = real
+    assert problems == [], problems
+    made_up = next(c for s in schemes if s["id"] == "order_type" for c in s["concepts"] if c["notation"] == "ALGO")
+    assert "nor in the pinned FIX 4.2 or FIX Latest code set" in made_up["note"] and "[VERIFIED]" not in made_up["note"]
+    assert "Z" not in fix40
     # A row may say the standard has no equivalent: no value is written, and the note says so.
     day_counts = _concepts_of("day_count")
     assert str(next(g.objects(day_counts["ACT_365_L"], standard_value))) == "ACT/365L"

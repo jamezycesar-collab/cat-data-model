@@ -419,7 +419,7 @@ indication_of_interest,20,record_source,STRING,no,,no,no,,ddl/CAT_PreTrade_DDL_D
 indication_of_interest,21,_created_at,TIMESTAMP,yes,,yes,yes,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2015,CDF audit
 indication_of_interest,22,_updated_at,TIMESTAMP,yes,,yes,yes,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2016,CDF audit
 instrument,1,instrument_id,STRING,no,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,593,UUID v4 - Instrument supertype primary key
-instrument,2,instrument_type,STRING,no,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,594,"Discriminator: EQUITY, OPTION, FIXED_INCOME, DIGITAL_ASSET, FX, COMMODITY, DERIVATIVE, STRUCTURED (FK-enforceable to ref_instrument_type)"
+instrument,2,instrument_type,STRING,no,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,594,"Discriminator: instrument type code of ref_instrument_type, for example COMMON_STOCK, ETF, CORPORATE_BOND, GOVERNMENT_BOND, OPTION, FUTURE, FX_SPOT, COMMODITY (FK-enforceable to ref_instrument_type)"
 instrument,3,instrument_group,STRING,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,595,"NEW - High-level group: CASH (spot securities), DERIVATIVE (OTC/listed contracts), STRUCTURED (multi-component products); drives capital treatment and trade reporting routing"
 instrument,4,primary_symbol,STRING,no,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,596,"Primary trading symbol (e.g., AAPL, SPY, ES= for futures)"
 instrument,5,instrument_name,STRING,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,597,"Full descriptive name (e.g., Apple Inc. Common Stock)"

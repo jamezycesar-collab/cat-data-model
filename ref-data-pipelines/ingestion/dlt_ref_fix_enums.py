@@ -38,7 +38,8 @@ ORDER_TYPES = [
  # (code, name, description, category, fix_value, requires_price, requires_stop, is_algo, fix_version)
  # fix_version is the pinned FIX code set that has the tag 40 value: FIX 4.4 where it has it, otherwise FIX 4.2
  # or FIX Latest (primary-sources/fix42_code_sets.csv, fix44_code_sets.csv, fixlatest_code_sets.csv). None
- # means no pinned FIX version has the value: it is the firm's own.
+ # means the row has no FIX value. ALGO is the firm's own order type: FIX tag 40 has no value for it, so
+ # fix_value is None as well.
  ("MARKET", "Market", "Buy/sell at best available price", "SIMPLE", "1", False, False, False, "FIX 4.4"),
  ("LIMIT", "Limit", "Buy at or below / sell at or above a specified limit", "SIMPLE", "2", True, False, False, "FIX 4.4"),
  ("STOP", "Stop", "Becomes a market order when stop trigger is hit", "CONDITIONAL", "3", False, True, False, "FIX 4.4"),
@@ -63,7 +64,7 @@ ORDER_TYPES = [
  ("NEXT_FUND_VALUATION", "Next Fund Valuation", "Fund trade at next NAV", "SIMPLE", "M", True, False, False, "FIX 4.4"),
  ("PEGGED", "Pegged", "Peg to best bid / offer", "PEGGED", "P", False, False, False, "FIX 4.4"),
  ("COUNTER_ORDER_SELECTION", "Counter Order Selection", "Counter order selection", "DISCRETIONARY", "Q", True, False, False, "FIX Latest"),
- ("ALGO", "Algo (firm-defined)", "Parent algorithmic order (VWAP, TWAP, IS, etc.)", "ALGO", "Z", True, False, True, None),
+ ("ALGO", "Algo (firm-defined)", "Parent algorithmic order (VWAP, TWAP, IS, etc.)", "ALGO", None, True, False, True, None),
 ]
 
 ORDER_TYPE_SCHEMA = StructType([

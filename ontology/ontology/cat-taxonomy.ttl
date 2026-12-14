@@ -27277,8 +27277,8 @@ cat:valuesHeldIn
     a owl:NamedIndividual , skos:ConceptScheme ;
     skos:prefLabel "Values of ref_handling_instruction"@en ;
     cat:valuesStatus "pipeline_seed" ;
-    dcterms:source "ref-data-pipelines/ingestion/dlt_ref_fix_enums.py: HANDLING (line 192; file SHA-256 9761bdfcfa169edf838a979d667a2ebdc381ebe31b5d241d684c04b8138e535d)" ;
-    skos:editorialNote "[VERIFIED] 3 rows read from the list HANDLING in ref-data-pipelines/ingestion/dlt_ref_fix_enums.py (line 192), which is what the reference pipeline loads into ref_handling_instruction. 3 of the 3 standard values the rows carry are in the pinned FIX 4.4 code set for tag 21."@en .
+    dcterms:source "ref-data-pipelines/ingestion/dlt_ref_fix_enums.py: HANDLING (line 193; file SHA-256 7f2579ae732d35fb5834cb708f9e8977ecce1b7fc7ced0846d1d86703befce70)" ;
+    skos:editorialNote "[VERIFIED] 3 rows read from the list HANDLING in ref-data-pipelines/ingestion/dlt_ref_fix_enums.py (line 193), which is what the reference pipeline loads into ref_handling_instruction. 3 of the 3 standard values the rows carry are in the pinned FIX 4.4 code set for tag 21."@en .
 
 <https://w3id.org/cat-tlc/code/handling_instruction/AUTOMATED_PRIVATE>
     a owl:NamedIndividual , skos:Concept ;
@@ -27314,8 +27314,8 @@ cat:valuesHeldIn
     a owl:NamedIndividual , skos:ConceptScheme ;
     skos:prefLabel "Values of ref_order_type"@en ;
     cat:valuesStatus "pipeline_seed" ;
-    dcterms:source "ref-data-pipelines/ingestion/dlt_ref_fix_enums.py: ORDER_TYPES (line 37; file SHA-256 9761bdfcfa169edf838a979d667a2ebdc381ebe31b5d241d684c04b8138e535d)" ;
-    skos:editorialNote "[VERIFIED] 25 rows read from the list ORDER_TYPES in ref-data-pipelines/ingestion/dlt_ref_fix_enums.py (line 37), which is what the reference pipeline loads into ref_order_type. 17 of the 25 standard values the rows carry are in the pinned FIX 4.4 code set for tag 40; 7 are in another pinned FIX version: MARKET_ON_CLOSE = '5' (FIX 4.2), ON_CLOSE = 'A' (FIX 4.2), LIMIT_ON_CLOSE = 'B' (FIX 4.2), FOREX_MARKET = 'C' (FIX 4.2), FOREX_LIMIT = 'F' (FIX 4.2), FOREX_PREVIOUSLY_QUOTED = 'H' (FIX 4.2), COUNTER_ORDER_SELECTION = 'Q' (FIX Latest); these are in none: ALGO = 'Z'."@en .
+    dcterms:source "ref-data-pipelines/ingestion/dlt_ref_fix_enums.py: ORDER_TYPES (line 37; file SHA-256 7f2579ae732d35fb5834cb708f9e8977ecce1b7fc7ced0846d1d86703befce70)" ;
+    skos:editorialNote "[VERIFIED] 25 rows read from the list ORDER_TYPES in ref-data-pipelines/ingestion/dlt_ref_fix_enums.py (line 37), which is what the reference pipeline loads into ref_order_type. 17 of the 24 standard values the rows carry are in the pinned FIX 4.4 code set for tag 40; 7 are in another pinned FIX version: MARKET_ON_CLOSE = '5' (FIX 4.2), ON_CLOSE = 'A' (FIX 4.2), LIMIT_ON_CLOSE = 'B' (FIX 4.2), FOREX_MARKET = 'C' (FIX 4.2), FOREX_LIMIT = 'F' (FIX 4.2), FOREX_PREVIOUSLY_QUOTED = 'H' (FIX 4.2), COUNTER_ORDER_SELECTION = 'Q' (FIX Latest). 1 rows carry none, because the standard has no equivalent: ALGO."@en .
 
 <https://w3id.org/cat-tlc/code/order_type/MARKET>
     a owl:NamedIndividual , skos:Concept ;
@@ -27563,16 +27563,15 @@ cat:valuesHeldIn
     skos:topConceptOf <https://w3id.org/cat-tlc/code/order_type> ;
     skos:notation "ALGO" ;
     skos:definition "Parent algorithmic order (VWAP, TWAP, IS, etc.)"@en ;
-    cat:standardValue "Z" ;
-    skos:editorialNote "The pipeline gives this code the standard value 'Z', which is not in the pinned FIX 4.4 code set for tag 40, nor in the pinned FIX 4.2 or FIX Latest code set."@en ;
+    skos:editorialNote "The pipeline gives this code no value of the pinned FIX 4.4 code set for tag 40."@en ;
     skos:prefLabel "Algo (firm-defined)"@en .
 
 <https://w3id.org/cat-tlc/code/time_in_force>
     a owl:NamedIndividual , skos:ConceptScheme ;
     skos:prefLabel "Values of ref_time_in_force"@en ;
     cat:valuesStatus "pipeline_seed" ;
-    dcterms:source "ref-data-pipelines/ingestion/dlt_ref_fix_enums.py: TIF_VALUES (line 128; file SHA-256 9761bdfcfa169edf838a979d667a2ebdc381ebe31b5d241d684c04b8138e535d)" ;
-    skos:editorialNote "[VERIFIED] 8 rows read from the list TIF_VALUES in ref-data-pipelines/ingestion/dlt_ref_fix_enums.py (line 128), which is what the reference pipeline loads into ref_time_in_force. 8 of the 8 standard values the rows carry are in the pinned FIX 4.4 code set for tag 59."@en .
+    dcterms:source "ref-data-pipelines/ingestion/dlt_ref_fix_enums.py: TIF_VALUES (line 129; file SHA-256 7f2579ae732d35fb5834cb708f9e8977ecce1b7fc7ced0846d1d86703befce70)" ;
+    skos:editorialNote "[VERIFIED] 8 rows read from the list TIF_VALUES in ref-data-pipelines/ingestion/dlt_ref_fix_enums.py (line 129), which is what the reference pipeline loads into ref_time_in_force. 8 of the 8 standard values the rows carry are in the pinned FIX 4.4 code set for tag 59."@en .
 
 <https://w3id.org/cat-tlc/code/time_in_force/DAY>
     a owl:NamedIndividual , skos:Concept ;

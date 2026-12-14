@@ -29,7 +29,7 @@
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS instrument (
  instrument_id STRING NOT NULL COMMENT 'UUID v4 - Instrument supertype primary key',
- instrument_type STRING NOT NULL COMMENT 'Discriminator: EQUITY, OPTION, FIXED_INCOME, DIGITAL_ASSET, FX, COMMODITY, DERIVATIVE, STRUCTURED (FK-enforceable to ref_instrument_type)',
+ instrument_type STRING NOT NULL COMMENT 'Discriminator: instrument type code of ref_instrument_type, for example COMMON_STOCK, ETF, CORPORATE_BOND, GOVERNMENT_BOND, OPTION, FUTURE, FX_SPOT, COMMODITY (FK-enforceable to ref_instrument_type)',
  instrument_group STRING COMMENT 'NEW - High-level group: CASH (spot securities), DERIVATIVE (OTC/listed contracts), STRUCTURED (multi-component products); drives capital treatment and trade reporting routing',
  primary_symbol STRING NOT NULL COMMENT 'Primary trading symbol (e.g., AAPL, SPY, ES= for futures)',
  instrument_name STRING COMMENT 'Full descriptive name (e.g., Apple Inc. Common Stock)',

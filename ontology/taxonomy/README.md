@@ -56,7 +56,7 @@ A FIX value that FIX 4.4 does not have is looked up in two more pinned versions,
 Latest (`fix42_code_sets.csv`, `fixlatest_code_sets.csv`). Of the 25 order types, 17 carry a FIX
 4.4 value; six carry a value that FIX 4.2 has and FIX 4.4 dropped (`5`, `A`, `B`, `C`, `F`, `H`,
 all marked deprecated since FIX 4.3 in FIX Latest); one, `Q`, is only in FIX Latest; and one,
-`ALGO = 'Z'`, is in no pinned version. Each order-type row in the pipeline says which version has
+`ALGO`, is the firm's own order type and carries no FIX value. Each order-type row in the pipeline says which version has
 its value, and the generator fails if the pinned files say otherwise.
 
 The published files themselves are not in the repository. `primary-sources/code_list_pins.json`

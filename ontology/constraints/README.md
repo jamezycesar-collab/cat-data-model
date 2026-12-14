@@ -121,19 +121,17 @@ Written by hand on 2026-12-14.
    changed to the list's codes: `order_event.order_type` and `order_leg.leg_order_type` (`MKT`,
    `LMT` became `MARKET`, `LIMIT`), `settlement_instruction.settlement_venue` (`FED` became
    `FED_RESERVE`) and `fixed_income_attributes.day_count_convention` (`ACT_365L` became
-   `ACT_365_L`). Three mismatches remain, because nothing in the repository says which side is right:
-   - `instrument.instrument_type`: the comment lists eight asset classes (`EQUITY`, `FIXED_INCOME`
-     and others); the list the pipeline loads has 31 instrument types (`COMMON_STOCK` and others).
-     Six of the eight are not in the list, so data that follows the comment is warned about.
+   `ACT_365_L`). By the owner's decision of 2026-12-14, the comment on `instrument.instrument_type`
+   now gives instrument types of the reference list (`COMMON_STOCK`, `ETF`) where it listed eight
+   asset classes (`EQUITY`, `FIXED_INCOME`), and the order type `ALGO` carries no FIX value where
+   it carried `Z`, which no FIX version has. Two mismatches remain:
    - `party_role.role_type`: the comment names nine roles the pipeline's list does not have
-     (`ACCOUNT_HOLDER`, `COUNTERPARTY`, `BENEFICIAL_OWNER` and others).
+     (`ACCOUNT_HOLDER`, `COUNTERPARTY`, `BENEFICIAL_OWNER` and others). Left as it is for now, by
+     the owner's decision.
    - The Gold `order_type` columns are mapped to the CAT field `orderType`, whose allowed values are
      `CAB`, `LMT` and `MKT` (CAT IM v4.1.0r15, data dictionary). The Gold pipeline copies the Silver
-     value, which is the firm's code (`MARKET`, `LIMIT`), with no translation. This belongs to P5
-     Mapping.
-
-   One more is recorded in `ontology/taxonomy/README.md`: the order type `ALGO` carries the FIX tag
-   40 value `Z`, which no pinned FIX version has.
+     value, which is the firm's code (`MARKET`, `LIMIT`), with no translation. The owner decided on
+     2026-12-14 that P5 Mapping adds the translation.
 4. **The country list is the alpha-2 list.** Ten of the eleven country columns say "ISO 3166-1
    alpha-2" in their comment; `party_address.country_code` only says it is checked against
    `ref_country`, and is held to the same list.

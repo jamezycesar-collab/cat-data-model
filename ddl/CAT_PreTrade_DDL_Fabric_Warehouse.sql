@@ -633,7 +633,7 @@ WITH (
 -- instrument: Instrument supertype (ISO 20022 Security) - enriched with instrument_group (CASH/DERIVATIVE/STRUCTURED), ISDA product taxonomy, notional currency, and OTC indicator for enterprise coverage
 CREATE TABLE IF NOT EXISTS instrument (
  instrument_id NVARCHAR(MAX) NOT NULL /* UUID v4 - Instrument supertype primary key */,
- instrument_type NVARCHAR(MAX) NOT NULL /* Discriminator: EQUITY, OPTION, FIXED_INCOME, DIGITAL_ASSET, FX, COMMODITY, DERIVATIVE, STRUCTURED (FK-enforceable to ref_instrument_type) */,
+ instrument_type NVARCHAR(MAX) NOT NULL /* Discriminator: instrument type code of ref_instrument_type, for example COMMON_STOCK, ETF, CORPORATE_BOND, GOVERNMENT_BOND, OPTION, FUTURE, FX_SPOT, COMMODITY (FK-enforceable to ref_instrument_type) */,
  instrument_group NVARCHAR(MAX) /* NEW - High-level group: CASH (spot securities), DERIVATIVE (OTC/listed contracts), STRUCTURED (multi-component products); drives capital treatment and trade reporting routing */,
  primary_symbol NVARCHAR(MAX) NOT NULL /* Primary trading symbol (e.g., AAPL, SPY, ES= for futures) */,
  instrument_name NVARCHAR(MAX) /* Full descriptive name (e.g., Apple Inc. Common Stock) */,
