@@ -60,18 +60,22 @@ Written by hand on 2026-12-14 from the report generated that day, after the enti
 relationship matrix were corrected. The counts are the report's.
 
 1. **Entity scope. Decided 2026-12-14: 90 concepts.** The DDL defines 83 transactional entities, in
-   all four dialects, and the entity catalog states 83. `README.md` says "about 93" and counts the
-   Multi-Leg and CAIS areas, which exist only as Data Vault and Gold structures. No source file
-   lists 93 entities. The ontology models the 83 plus the seven business concepts whose hubs have
-   no transactional entity; `scope.csv` is the list.
+   all four dialects, and the entity catalog states 83. `README.md` said "about 93", counting the
+   Multi-Leg and CAIS areas, which exist only as Data Vault and Gold structures; it now says 83. No
+   source file lists 93 entities. The ontology models the 83 plus the seven business concepts whose
+   hubs have no transactional entity; `scope.csv` is the list.
 2. **Entity names in the docs. Corrected 2026-12-14.** `docs/entity_catalog_expanded.md` and
    `docs/relationship_matrix.csv` used the same 14 entity names that are not in the DDL, and the
    catalog omitted 14 entities that are. Both now match the DDL: the catalog lists exactly the 83
    entities, and every matrix row resolves. The extract treats the DDL as the model.
-3. **Relationships without DDL backing. Open.** Of 171 stated foreign keys, 170 are stated in the DDL's own
-   comments and one only in the relationship matrix. One does not resolve: a column comment that
-   points at a holiday calendar the model does not have. Proposed rule for P3: build object
-   properties from the 169 that are stated in the DDL and resolve; treat the matrix-only one as
-   unverified.
-4. **Primary keys. Open.** Every entity has a key stated somewhere, and no two sources disagree, but the
-   catalog key for `venue_asset_class` names an attribute the entity does not have.
+3. **Relationships without DDL backing. Decided 2026-12-14.** Of 171 stated foreign keys, 170 are
+   stated in the DDL's own comments and one only in the relationship matrix. One does not resolve:
+   a column comment that points at a holiday calendar the model does not have. P3 builds object
+   properties from the 169 that are stated in the DDL and resolve, and carries the matrix-only one
+   as unverified.
+4. **Primary keys. Decided 2026-12-14.** No two sources disagree about a key. The catalog key for
+   `venue_asset_class` named an attribute the entity does not have, and the DDL states no key for
+   it, so the catalog now shows `-` and the ontology declares no key for that entity until an
+   owner supplies one. Every other entity has a key stated in the DDL, the catalog or both.
+
+All four items are settled; P1 Align can start.

@@ -488,7 +488,7 @@ def extract():
     codes = [r["message_type"] for r in events]
     pins = json.loads(read(SPEC_PINS))
     cais = csv_rows(CAIS_ENUMS)
-    readme = re.search(r"about (\d+) entities", read("README.md"))
+    readme = re.search(r"(?:about|has) (\d+) (?:transactional )?entities", read("README.md"))
     catalog_total = re.search(r"\*\*Total unique entities:\*\*\s*(\d+)", read(CATALOG))
 
     summary = {
@@ -614,7 +614,7 @@ def report(s):
         "",
         "| Check | Count |",
         "|---|---:|",
-        f"| Entities: README total minus DDL count | {(e['readme_stated_total'] or 0) - e['in_canonical_delta_ddl']} |",
+        f"| Entities: README total minus DDL count | {'not stated' if e['readme_stated_total'] is None else e['readme_stated_total'] - e['in_canonical_delta_ddl']} |",
         f"| Entities in the DDL that the entity catalog does not list | {len(e['in_ddl_not_in_catalog'])} |",
         f"| Entities the entity catalog lists that are not in the DDL | {len(e['in_catalog_not_in_ddl'])} |",
         f"| Entities whose columns differ between dialects | {sum(len(p['entities_with_different_columns']) + len(p['missing_entities']) + len(p['extra_entities']) for p in s['dialect_parity'].values())} |",
@@ -651,7 +651,7 @@ def report(s):
         f"| `{SPLIT_DIR}/NN_*.sql` (split by subject area) | {e['in_split_files']} |",
         f"| `{CATALOG}`, entities listed | {e['in_entity_catalog']} |",
         f"| `{CATALOG}`, stated total | {e['entity_catalog_stated_total']} |",
-        f"| `README.md`, stated total (\"about N entities\") | {e['readme_stated_total']} |",
+        f"| `README.md`, stated total | {'not stated' if e['readme_stated_total'] is None else e['readme_stated_total']} |",
         "",
         "In the DDL but not in the entity catalog:", bullets(e["in_ddl_not_in_catalog"]), "",
         "In the entity catalog but not in the DDL:", bullets(e["in_catalog_not_in_ddl"]), "",
