@@ -12,14 +12,14 @@ the model, and the other files as statements about it.
 | Check | Count |
 |---|---:|
 | Entities: README total minus DDL count | 10 |
-| Entities in the DDL that the entity catalog does not list | 14 |
-| Entities the entity catalog lists that are not in the DDL | 14 |
+| Entities in the DDL that the entity catalog does not list | 0 |
+| Entities the entity catalog lists that are not in the DDL | 0 |
 | Entities whose columns differ between dialects | 0 |
 | Entities whose split file differs from the canonical file | 0 |
 | Entities with no primary key stated anywhere | 0 |
 | Entities whose key differs between column comments and catalog | 0 |
 | Catalog keys naming an attribute the entity does not have | 1 |
-| Stated foreign keys that do not resolve | 29 |
+| Stated foreign keys that do not resolve | 1 |
 | CAT event codes: CSV rows minus pinned expected count | 0 |
 | Silver or Gold tables named for Position | 0 |
 
@@ -63,36 +63,10 @@ The transactional model has **83 entities**, counted as `CREATE TABLE` statement
 | `README.md`, stated total ("about N entities") | 93 |
 
 In the DDL but not in the entity catalog:
-- `beneficial_ownership`
-- `corporate_action_linkage`
-- `derivative_contract`
-- `digital_asset_attributes`
-- `equity_attributes`
-- `fixed_income_attributes`
-- `instrument_listing`
-- `instrument_risk_classification`
-- `instrument_underlying`
-- `option_attributes`
-- `party_classification`
-- `party_credit_rating`
-- `party_regulatory_status`
-- `structured_product`
+- none
 
 In the entity catalog but not in the DDL:
-- `beneficial_owner`
-- `control_relationship`
-- `corporate_action`
-- `debt_instrument`
-- `derivative_instrument`
-- `equity_instrument`
-- `fund_instrument`
-- `future_contract_details`
-- `information_barrier`
-- `instrument_relationship`
-- `option_contract_details`
-- `ownership_structure`
-- `swap_contract_details`
-- `underlying_reference`
+- none
 
 Split files whose column list differs from the canonical file:
 - none
@@ -143,9 +117,8 @@ catalog, or both.
 
 | Status | Entities |
 |---|---:|
-| agree | 52 |
+| agree | 66 |
 | catalog_only | 17 |
-| comment_only | 14 |
 
 Column comments and catalog name different keys:
 - none
@@ -161,45 +134,17 @@ Catalog keys that name an attribute the entity does not have:
 
 ## 4. Relationships
 
-**199 distinct foreign keys** are stated. The DDL declares none as an enforced constraint.
-`docs/relationship_matrix.csv` has 129 rows.
+**171 distinct foreign keys** are stated. The DDL declares none as an enforced constraint.
+`docs/relationship_matrix.csv` has 161 rows.
 
 | Stated in | Foreign keys |
 |---|---:|
-| column_comment | 53 |
-| column_comment+constraint_comment | 17 |
-| column_comment+relationship_matrix | 100 |
-| relationship_matrix | 29 |
+| column_comment | 10 |
+| column_comment+constraint_comment+relationship_matrix | 17 |
+| column_comment+relationship_matrix | 143 |
+| relationship_matrix | 1 |
 
 Stated foreign keys that point at an entity or attribute that does not exist:
-- `account.party_id -> party.party_id (relationship_matrix; source no_such_attribute, target yes)`
-- `beneficial_owner.beneficial_party_id -> party.party_id (relationship_matrix; source no_such_entity, target yes)`
-- `beneficial_owner.party_id -> party.party_id (relationship_matrix; source no_such_entity, target yes)`
-- `control_relationship.controlled_party_id -> party.party_id (relationship_matrix; source no_such_entity, target yes)`
-- `control_relationship.controlling_party_id -> party.party_id (relationship_matrix; source no_such_entity, target yes)`
-- `corporate_action.instrument_id -> instrument.instrument_id (relationship_matrix; source no_such_entity, target yes)`
-- `debt_instrument.instrument_id -> instrument.instrument_id (relationship_matrix; source no_such_entity, target yes)`
-- `derivative_instrument.instrument_id -> instrument.instrument_id (relationship_matrix; source no_such_entity, target yes)`
-- `equity_instrument.instrument_id -> instrument.instrument_id (relationship_matrix; source no_such_entity, target yes)`
-- `fund_instrument.instrument_id -> instrument.instrument_id (relationship_matrix; source no_such_entity, target yes)`
-- `future_contract_details.instrument_id -> derivative_instrument.instrument_id (relationship_matrix; source no_such_entity, target no_such_entity)`
-- `information_barrier.desk_a_id -> desk.desk_id (relationship_matrix; source no_such_entity, target yes)`
-- `information_barrier.desk_b_id -> desk.desk_id (relationship_matrix; source no_such_entity, target yes)`
-- `instrument_leg.parent_instrument_id -> instrument.instrument_id (relationship_matrix; source no_such_attribute, target yes)`
-- `instrument_leg.underlying_instrument_id -> instrument.instrument_id (relationship_matrix; source no_such_attribute, target yes)`
-- `instrument_relationship.child_instrument_id -> instrument.instrument_id (relationship_matrix; source no_such_entity, target yes)`
-- `instrument_relationship.parent_instrument_id -> instrument.instrument_id (relationship_matrix; source no_such_entity, target yes)`
-- `option_contract_details.instrument_id -> derivative_instrument.instrument_id (relationship_matrix; source no_such_entity, target no_such_entity)`
-- `order_event.account_id -> account.account_id (relationship_matrix; source no_such_attribute, target yes)`
-- `order_event.party_role_id -> party_role.party_role_id (relationship_matrix; source no_such_attribute, target yes)`
-- `order_leg.instrument_leg_id -> instrument_leg.leg_id (relationship_matrix; source no_such_attribute, target yes)`
-- `ownership_structure.parent_party_id -> party.party_id (relationship_matrix; source no_such_entity, target yes)`
-- `ownership_structure.subsidiary_party_id -> party.party_id (relationship_matrix; source no_such_entity, target yes)`
-- `party_relationship.child_party_id -> party.party_id (relationship_matrix; source no_such_attribute, target yes)`
-- `party_relationship.parent_party_id -> party.party_id (relationship_matrix; source no_such_attribute, target yes)`
-- `swap_contract_details.instrument_id -> derivative_instrument.instrument_id (relationship_matrix; source no_such_entity, target no_such_entity)`
-- `underlying_reference.derivative_instrument_id -> derivative_instrument.instrument_id (relationship_matrix; source no_such_entity, target no_such_entity)`
-- `underlying_reference.underlying_instrument_id -> instrument.instrument_id (relationship_matrix; source no_such_entity, target yes)`
 - `venue_trading_session.holiday_schedule_id -> holiday. (column_comment; source yes, target no_such_entity)`
 
 Commented-out `CONSTRAINT` lines whose column is not in the table above them:

@@ -56,20 +56,22 @@ Columns that describe the load (`load_dts`, `record_source`, `hash_diff`, hash k
 
 ## P0 gate
 
-Written by hand on 2026-12-14 from the report generated that day. The counts are the report's.
+Written by hand on 2026-12-14 from the report generated that day, after the entity catalog and the
+relationship matrix were corrected. The counts are the report's.
 
 1. **Entity scope. Decided 2026-12-14: 90 concepts.** The DDL defines 83 transactional entities, in
    all four dialects, and the entity catalog states 83. `README.md` says "about 93" and counts the
    Multi-Leg and CAIS areas, which exist only as Data Vault and Gold structures. No source file
    lists 93 entities. The ontology models the 83 plus the seven business concepts whose hubs have
    no transactional entity; `scope.csv` is the list.
-2. **Entity names in the docs. Being corrected in a separate pull request.** `docs/entity_catalog_expanded.md` and `docs/relationship_matrix.csv`
-   use the same 14 entity names that are not in the DDL, and the catalog omits 14 entities that are.
-   The extract treats the DDL as the model. The two documents need correcting separately.
-3. **Relationships without DDL backing. Open.** Of 199 stated foreign keys, 170 are stated in the DDL's own
-   comments and 29 only in the relationship matrix. 29 do not resolve to an existing entity and
-   attribute: 28 of the matrix-only ones, and one column comment that points at a holiday calendar
-   the model does not have. Proposed rule for P3: build object properties from the 169 that are
-   stated in the DDL and resolve, and carry the rest as unverified until the documents are corrected.
+2. **Entity names in the docs. Corrected 2026-12-14.** `docs/entity_catalog_expanded.md` and
+   `docs/relationship_matrix.csv` used the same 14 entity names that are not in the DDL, and the
+   catalog omitted 14 entities that are. Both now match the DDL: the catalog lists exactly the 83
+   entities, and every matrix row resolves. The extract treats the DDL as the model.
+3. **Relationships without DDL backing. Open.** Of 171 stated foreign keys, 170 are stated in the DDL's own
+   comments and one only in the relationship matrix. One does not resolve: a column comment that
+   points at a holiday calendar the model does not have. Proposed rule for P3: build object
+   properties from the 169 that are stated in the DDL and resolve; treat the matrix-only one as
+   unverified.
 4. **Primary keys. Open.** Every entity has a key stated somewhere, and no two sources disagree, but the
    catalog key for `venue_asset_class` names an attribute the entity does not have.

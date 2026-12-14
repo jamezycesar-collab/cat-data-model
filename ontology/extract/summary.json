@@ -29,38 +29,8 @@
     "in_entity_catalog": 83,
     "entity_catalog_stated_total": 83,
     "readme_stated_total": 93,
-    "in_ddl_not_in_catalog": [
-      "beneficial_ownership",
-      "corporate_action_linkage",
-      "derivative_contract",
-      "digital_asset_attributes",
-      "equity_attributes",
-      "fixed_income_attributes",
-      "instrument_listing",
-      "instrument_risk_classification",
-      "instrument_underlying",
-      "option_attributes",
-      "party_classification",
-      "party_credit_rating",
-      "party_regulatory_status",
-      "structured_product"
-    ],
-    "in_catalog_not_in_ddl": [
-      "beneficial_owner",
-      "control_relationship",
-      "corporate_action",
-      "debt_instrument",
-      "derivative_instrument",
-      "equity_instrument",
-      "fund_instrument",
-      "future_contract_details",
-      "information_barrier",
-      "instrument_relationship",
-      "option_contract_details",
-      "ownership_structure",
-      "swap_contract_details",
-      "underlying_reference"
-    ],
+    "in_ddl_not_in_catalog": [],
+    "in_catalog_not_in_ddl": [],
     "by_subject_area": {
       "agreement": 9,
       "allocation": 2,
@@ -95,9 +65,8 @@
   },
   "primary_keys": {
     "status": {
-      "agree": 52,
-      "catalog_only": 17,
-      "comment_only": 14
+      "agree": 66,
+      "catalog_only": 17
     },
     "differ": [],
     "none_stated": [],
@@ -107,43 +76,15 @@
     ]
   },
   "relationships": {
-    "total": 199,
+    "total": 171,
     "by_evidence": {
-      "column_comment": 53,
-      "column_comment+constraint_comment": 17,
-      "column_comment+relationship_matrix": 100,
-      "relationship_matrix": 29
+      "column_comment": 10,
+      "column_comment+constraint_comment+relationship_matrix": 17,
+      "column_comment+relationship_matrix": 143,
+      "relationship_matrix": 1
     },
-    "relationship_matrix_rows": 129,
+    "relationship_matrix_rows": 161,
     "unresolved": [
-      "account.party_id -> party.party_id (relationship_matrix; source no_such_attribute, target yes)",
-      "beneficial_owner.beneficial_party_id -> party.party_id (relationship_matrix; source no_such_entity, target yes)",
-      "beneficial_owner.party_id -> party.party_id (relationship_matrix; source no_such_entity, target yes)",
-      "control_relationship.controlled_party_id -> party.party_id (relationship_matrix; source no_such_entity, target yes)",
-      "control_relationship.controlling_party_id -> party.party_id (relationship_matrix; source no_such_entity, target yes)",
-      "corporate_action.instrument_id -> instrument.instrument_id (relationship_matrix; source no_such_entity, target yes)",
-      "debt_instrument.instrument_id -> instrument.instrument_id (relationship_matrix; source no_such_entity, target yes)",
-      "derivative_instrument.instrument_id -> instrument.instrument_id (relationship_matrix; source no_such_entity, target yes)",
-      "equity_instrument.instrument_id -> instrument.instrument_id (relationship_matrix; source no_such_entity, target yes)",
-      "fund_instrument.instrument_id -> instrument.instrument_id (relationship_matrix; source no_such_entity, target yes)",
-      "future_contract_details.instrument_id -> derivative_instrument.instrument_id (relationship_matrix; source no_such_entity, target no_such_entity)",
-      "information_barrier.desk_a_id -> desk.desk_id (relationship_matrix; source no_such_entity, target yes)",
-      "information_barrier.desk_b_id -> desk.desk_id (relationship_matrix; source no_such_entity, target yes)",
-      "instrument_leg.parent_instrument_id -> instrument.instrument_id (relationship_matrix; source no_such_attribute, target yes)",
-      "instrument_leg.underlying_instrument_id -> instrument.instrument_id (relationship_matrix; source no_such_attribute, target yes)",
-      "instrument_relationship.child_instrument_id -> instrument.instrument_id (relationship_matrix; source no_such_entity, target yes)",
-      "instrument_relationship.parent_instrument_id -> instrument.instrument_id (relationship_matrix; source no_such_entity, target yes)",
-      "option_contract_details.instrument_id -> derivative_instrument.instrument_id (relationship_matrix; source no_such_entity, target no_such_entity)",
-      "order_event.account_id -> account.account_id (relationship_matrix; source no_such_attribute, target yes)",
-      "order_event.party_role_id -> party_role.party_role_id (relationship_matrix; source no_such_attribute, target yes)",
-      "order_leg.instrument_leg_id -> instrument_leg.leg_id (relationship_matrix; source no_such_attribute, target yes)",
-      "ownership_structure.parent_party_id -> party.party_id (relationship_matrix; source no_such_entity, target yes)",
-      "ownership_structure.subsidiary_party_id -> party.party_id (relationship_matrix; source no_such_entity, target yes)",
-      "party_relationship.child_party_id -> party.party_id (relationship_matrix; source no_such_attribute, target yes)",
-      "party_relationship.parent_party_id -> party.party_id (relationship_matrix; source no_such_attribute, target yes)",
-      "swap_contract_details.instrument_id -> derivative_instrument.instrument_id (relationship_matrix; source no_such_entity, target no_such_entity)",
-      "underlying_reference.derivative_instrument_id -> derivative_instrument.instrument_id (relationship_matrix; source no_such_entity, target no_such_entity)",
-      "underlying_reference.underlying_instrument_id -> instrument.instrument_id (relationship_matrix; source no_such_entity, target yes)",
       "venue_trading_session.holiday_schedule_id -> holiday. (column_comment; source yes, target no_such_entity)"
     ],
     "constraint_comments_without_an_owner": []
