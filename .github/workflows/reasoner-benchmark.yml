@@ -1,0 +1,66 @@
+name: reasoner-benchmark
+
+# Times ELK, HermiT and Konclude on the CAT ontology plus every vendored ontology
+# (all of FIBO). Not a gate: it produces the numbers used to choose the reasoners
+# in scripts/validate_ontology.py. Run it by hand, or it runs when this file or
+# the benchmark script changes.
+
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: ["main"]
+    paths:
+      - ".github/workflows/reasoner-benchmark.yml"
+      - "scripts/benchmark_reasoners.py"
+      - "scripts/fetch_tools.py"
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    # Pinned: Konclude 0.7.0 needs libpcre3, which Ubuntu 24.04 still packages.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements-ontology.txt
+
+      # The "static" Konclude build still loads libpcre.so.3 and libglib-2.0.so.0
+      # at run time; the runner image has no libpcre3.
+      - name: Install the system libraries Konclude loads
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libpcre3 libglib2.0-0
+
+      - name: Fetch pinned tools (ROBOT and Konclude), checksum verified
+        run: python scripts/fetch_tools.py --with-konclude
+
+      - name: Check that Konclude starts
+        run: |
+          cd .tools/konclude/*/
+          ./Binaries/Konclude consistency -i Tests/galen.owl.xml > "$RUNNER_TEMP/konclude-check.log" 2>&1 || true
+          tail -n 5 "$RUNNER_TEMP/konclude-check.log"
+          grep -q "is consistent" "$RUNNER_TEMP/konclude-check.log"
+
+      # HermiT on the whole set did not finish in 3 hours (run 46176913835), so
+      # it gets 10 minutes here; raise --hermit-timeout to measure it again.
+      - name: Benchmark the reasoners on the whole vendored set
+        run: |
+          python scripts/benchmark_reasoners.py \
+            --timeout 1800 \
+            --hermit-timeout 600 \
+            --konclude "$(echo "$PWD"/.tools/konclude/*/Binaries/Konclude)"
