@@ -5,6 +5,10 @@ on:
     paths:
       - "ontology/**"
       - "ddl/**"
+      - "docs/**"
+      - "primary-sources/**"
+      - "guardrails/**"
+      - "README.md"
       - "scripts/**"
       - "requirements-ontology.txt"
       - ".github/workflows/ontology-ci.yml"
@@ -13,6 +17,10 @@ on:
     paths:
       - "ontology/**"
       - "ddl/**"
+      - "docs/**"
+      - "primary-sources/**"
+      - "guardrails/**"
+      - "README.md"
       - "scripts/**"
       - "requirements-ontology.txt"
       - ".github/workflows/ontology-ci.yml"
@@ -57,6 +65,12 @@ jobs:
 
       - name: Vendored ontologies match the manifest and every import resolves locally
         run: python scripts/vendor_imports.py check
+
+      - name: P0 extract self-tests
+        run: python scripts/test_extract_model.py
+
+      - name: Fail if the P0 extract is stale
+        run: python scripts/extract_model.py --check
 
       - name: Vendoring tool self-tests
         run: python scripts/test_vendor_imports.py

@@ -2,6 +2,25 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Ontology P0: extract of the data model
+
+### Added
+
+- `scripts/extract_model.py`: reads the DDL, the entity catalog, the relationship matrix and the primary-source CSVs, and writes the inventory the ontology is built from to `ontology/extract/` (the 90 concepts in scope, entities, attributes, relationships, enumerations, hub-concept attributes and links, every table, a summary and a report). `--check` fails when the committed files are stale.
+- `ontology/extract/`: the generated inventory, plus a hand-written `README.md` with the decisions needed before the next phase.
+- `scripts/test_extract_model.py` (15 tests).
+- `.github/workflows/ontology-ci.yml`: runs the extractor tests and the staleness check, and now also runs when `docs/`, `primary-sources/`, `guardrails/` or `README.md` change, because the extract reads them.
+
+### Changed
+
+- `CLAUDE.md` decisions log: the ontology scope is 90 concepts, the 83 transactional entities plus seven multi-leg, option and CAIS concepts that exist only as Data Vault hubs. This replaces "93 entities".
+
+### Found, not changed
+
+- The DDL defines 83 transactional entities in all four dialects with identical column sets; `README.md` says "about 93".
+- `docs/entity_catalog_expanded.md` and `docs/relationship_matrix.csv` use the same 14 entity names that are not in the DDL, and the catalog omits 14 entities that are.
+- 29 of the 199 stated foreign keys do not resolve to an existing entity and attribute.
+
 ## [Unreleased] - Ontology tooling: validation gate, vendored FIBO, seed ontology
 
 ### Added
