@@ -56,6 +56,8 @@ python3 scripts/build_ontology.py             # regenerate ontology/ontology/cat
 python3 scripts/build_ontology.py --probe     # validate it with the full FIBO and Commons imports
 python3 scripts/extract_code_lists.py --check # extracted code lists match their recorded checksums
 python3 scripts/align_standards.py --check    # the FINOS CDM and ISO 20022 crosswalk is current
+python3 scripts/build_shapes.py               # regenerate the SHACL shapes, ontology/constraints/ and the fixtures
+python3 scripts/test_build_shapes.py          # shape tests, including the bulk tests that every shape has teeth
 ```
 
 Each validator exits 0 on PASS. PASS-with-warning lines are intended: they list allowlisted gaps still open.
@@ -80,7 +82,7 @@ CI is `.github/workflows/validate-taxonomy.yml`: the eight validators on every p
 | `diagrams/` | Mermaid (`full_model_er.mmd` is the entry point) and draw.io |
 | `docs/` | Entity catalog, state machines, event coverage status, audit, branch-protection runbook |
 | `audit/`, `reference/` | Reconciliation CSVs; business dictionary and schema summary |
-| `ontology/` | The CAT ontology (`ontology/`), SHACL shapes (`shapes/`), fixtures (`validation/sample_data/`), vendored FIBO and OMG ontologies (`imports/`), generated P0 inventory (`extract/`), P1 alignment to FIBO and Commons (`alignment/`), P2 code lists (`taxonomy/`), P3 class and property lists (`core/`) |
+| `ontology/` | The CAT ontology (`ontology/`), SHACL shapes (`shapes/`), fixtures (`validation/sample_data/`), vendored FIBO and OMG ontologies (`imports/`), generated P0 inventory (`extract/`), P1 alignment to FIBO and Commons (`alignment/`), P2 code lists (`taxonomy/`), P3 class and property lists (`core/`), P4 shape reports and evidence tables (`constraints/`) |
 | `scripts/` | Ontology validator, vendoring and tool-fetch scripts, reasoner benchmark, and their tests |
 | `MANIFEST.md`, `CHANGELOG.md` | File inventory; per-change history |
 
@@ -115,7 +117,7 @@ Housekeeping:
 
 How to work:
 
-- Work through the phase gates in order, and stop at each gate for the decisions it raises: P0 Extract → P1 Align → P2 Taxonomy → P3 Ontology → P4 Constraints → P5 Mapping → P6 Generators → P7 Validate+Ship. P0 is done; its output is `ontology/extract/`. P1's output is `ontology/alignment/`, and its gate is in `ontology/alignment/README.md`. P2's output is `ontology/ontology/cat-taxonomy.ttl` and `ontology/taxonomy/`, and its gate is in `ontology/taxonomy/README.md`. P3's output is `ontology/ontology/cat-core.ttl` and `ontology/core/`, and its gate is in `ontology/core/README.md`. Both `.ttl` modules are generated: never edit them by hand.
+- Work through the phase gates in order, and stop at each gate for the decisions it raises: P0 Extract → P1 Align → P2 Taxonomy → P3 Ontology → P4 Constraints → P5 Mapping → P6 Generators → P7 Validate+Ship. P0 is done; its output is `ontology/extract/`. P1's output is `ontology/alignment/`, and its gate is in `ontology/alignment/README.md`. P2's output is `ontology/ontology/cat-taxonomy.ttl` and `ontology/taxonomy/`, and its gate is in `ontology/taxonomy/README.md`. P3's output is `ontology/ontology/cat-core.ttl` and `ontology/core/`, and its gate is in `ontology/core/README.md`. P4's output is `ontology/shapes/cat-core-shapes.ttl`, `ontology/constraints/` and the fixtures in `ontology/validation/sample_data/`, and its gate is in `ontology/constraints/README.md`. Both `.ttl` modules, the shapes and the fixtures are generated: never edit them by hand.
 - Each phase is run with a script under `scripts/` that writes under `ontology/`, with tests and a CI check. Earlier versions of this file named skills to drive the phases (`cat-ontology-builder`, `fin-standards-alignment`, `relational-to-ontology`, `shacl-dq-generator`, `ontology-validate`); they are not installed, and the work does not depend on them.
 - The model is read from the DDL by `scripts/extract_model.py`. Re-run it after any change to the DDL, the entity catalog or the relationship matrix.
 
@@ -144,6 +146,9 @@ Decisions log (fill in during P0, then keep):
 - Columns (decided 2026-12-14): audit columns (names starting with `_`) are left out; a foreign key the DDL states becomes an object property; every other column becomes a datatype property of its own table, named `<Class>.<column in camelCase>`. Names are converted mechanically from the DDL and nothing is renamed.
 - Shared properties (decided 2026-12-14): properties are per table. Eight validity and lineage column names get a shared parent property, and a column is attached only when its DDL comment is word for word the common one.
 - OWL and SHACL (decided 2026-12-14): OWL states what things are. `NOT NULL`, keys, allowed values, and the type of DATE columns (`xsd:date` is outside OWL 2 DL) are SHACL, in P4.
+- Shape severity (decided 2026-12-14): a constraint the DDL declares (type, `NOT NULL`, one value per column, foreign key, `CHECK`, primary key) is a SHACL violation. A constraint read from a DDL comment (a code list, a length, a hub's business key) is a warning, and needs a quoted row in `ontology/core/code_column_links.csv`, `ontology/constraints/format_constraints.csv` or `ontology/constraints/hub_keys.csv`.
+- Records and satellites (decided 2026-12-14): a record is one node. For a hub concept it is the hub row with its satellite rows, so a satellite column gets a type and a value list but no `sh:minCount` or `sh:maxCount`, even when the satellite says `NOT NULL`.
+- SHACL validation (decided 2026-12-14): no RDFS inference is applied, because an `rdfs:range` would make any referenced node a member of the expected class and `sh:class` could never fail. Fixture names carry the expected result: `valid*` raises nothing, `invalid*` raises a violation, `warning*` raises a warning and no violation.
 - Data Vault links (decided 2026-12-14): each link between hub concepts is a relationship class, with object properties to the concepts it connects and datatype properties for its own columns.
 - Code lists on columns (decided 2026-12-14): a property names its code list only with recorded evidence: a stated foreign key, a `CHECK` constraint, or a row of `ontology/core/code_column_links.csv` quoting the DDL comment that supports it. Links read from comments are labelled `[INFERRED]`.
 - Class names (decided 2026-12-14): names stay mechanical. An owner can rename a class through `ontology/core/name_overrides.csv`, with a reason.

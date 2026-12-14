@@ -1,0 +1,4 @@
+entity,attribute,min_length,max_length,quote,note
+legal_entity,lei,20,20,20-char globally unique code,ISO 17442. The comment gives one length.
+option_attributes,occ_symbol,21,21,21-char format: ROOT[6] + YYMMDD[6] + C/P[1] + STRIKE[8],The comment gives the length and the parts that add up to it.
+instrument_classification,fisn,,35,35-char abbreviation,ISO 18774. Read as a maximum: the comment's own example is shorter than 35 characters.

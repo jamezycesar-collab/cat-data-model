@@ -83,5 +83,6 @@ Written by hand on 2026-12-14. All five items raised at the gate are settled.
    pointing at `legal_entity`; that row is removed, so no relationship is stated only in the matrix.
 4. **Names. Closed by decision.** Names stay mechanical. `name_overrides.csv` lets an owner rename a
    class without touching the generator; it is empty.
-5. **Properties with no OWL range. Carried into P4 by design.** 211 DATE and ARRAY columns are typed
-   in SHACL, because `xsd:date` is outside OWL 2 DL.
+5. **Properties with no OWL range. Closed in P4.** The 212 DATE columns and 4 ARRAY columns have no
+   OWL range, because `xsd:date` is outside OWL 2 DL. Each now has an `sh:datatype` in
+   `ontology/shapes/cat-core-shapes.ttl`.

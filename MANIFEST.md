@@ -111,12 +111,13 @@ Split-by-subject-area DDL (easier to review) lives under:
 
 ## ontology/ - CAT ontology (OWL 2 DL, SHACL)
 
-- `ontology/cat-core.ttl` - generated core module of the CAT Trade Lifecycle Ontology (base IRI `https://w3id.org/cat-tlc/`): 90 classes and their properties
-- `core/` - P3: the generated class list, property list, code-column candidates and report, and the P3 gate
+- `ontology/cat-core.ttl` - generated core module of the CAT Trade Lifecycle Ontology (base IRI `https://w3id.org/cat-tlc/`): 99 classes (90 concepts and 9 Data Vault links) and their properties
+- `core/` - P3: the generated class list, property list, code-column list and report, the two hand-written tables (`code_column_links.csv`, `name_overrides.csv`), and the P3 gate
 - `ontology/cat-taxonomy.ttl` - generated SKOS module: the code lists as concept schemes, concepts and collections
 - `taxonomy/` - P2: the hand-written table saying where each reference entity's values come from, the generated scheme list and the report
-- `shapes/cat-core-shapes.ttl` - hand-written starter SHACL shapes; P4 generates the full set
-- `validation/sample_data/` - one valid and three invalid SHACL fixtures
+- `shapes/cat-core-shapes.ttl` - generated SHACL shapes: one node shape per class, one property shape per property, key shapes and lists of allowed values
+- `validation/sample_data/` - 11 generated SHACL fixtures: two valid data sets with a record of every class, seven invalid and two warning fixtures
+- `constraints/` - P4 reports (`property_shapes.csv`, `keys.csv`, `value_lists.csv`, `fixtures.csv`, `P4_CONSTRAINTS_REPORT.md`) and the two hand-written evidence tables (`format_constraints.csv`, `hub_keys.csv`)
 - `alignment/` - P1 alignment of the 90 concepts to FIBO and OMG Commons classes: the hand-written table, the resolved table and the report
 - `extract/` - P0 inventory generated from the DDL and docs: the 90 concepts in scope, entities, attributes, relationships, enumerations, hub-concept attributes and links, all tables, summary and report
 - `imports/fibo/2026Q3/` - FIBO 2026Q3 production release, vendored unmodified (156 ontologies)
@@ -133,13 +134,14 @@ Split-by-subject-area DDL (easier to review) lives under:
 - `align_concepts.py` - P1 checker: verifies every alignment target against the vendored files and probes the subclass matches with the reasoner
 - `extract_code_lists.py` - extracts the pinned published code lists (ISO 20275, FpML day count, FIX 4.4) into CSVs under `primary-sources/`, and checks them
 - `align_standards.py` - second alignment pass: checks the hand-written crosswalk to FINOS CDM and ISO 20022 against indexes of the pinned releases, and rebuilds those indexes
+- `build_shapes.py` - P4 generator: writes the SHACL shapes, `ontology/constraints/` and the fixtures from the core module's property list, the extract and the code lists
 - `build_ontology.py` - P3 generator: writes the core module and `ontology/core/` from the extract, the alignment and the schemes; `--probe` validates it with the full FIBO imports
 - `build_taxonomy.py` - P2 generator: writes the SKOS module and `ontology/taxonomy/` from the primary-source code lists, the CHECK constraints and the reference-scheme table
 - `extract_model.py` - P0 extractor: writes `ontology/extract/` from the DDL, docs and primary sources
 - `vendor_imports.py` - index, check and fetch the vendored ontologies
 - `fetch_tools.py` - download the checksum-pinned ROBOT jar and, on request, Konclude into `.tools/`
 - `benchmark_reasoners.py` - time ELK, HermiT and Konclude on the whole vendored set
-- `test_validate_ontology.py`, `test_vendor_imports.py`, `test_extract_model.py`, `test_align_concepts.py`, `test_build_taxonomy.py`, `test_build_ontology.py` - self-tests for the validator, the vendoring tool, the extractor, the alignment checker and the two generators
+- `test_validate_ontology.py`, `test_vendor_imports.py`, `test_extract_model.py`, `test_align_concepts.py`, `test_build_taxonomy.py`, `test_build_ontology.py`, `test_align_standards.py`, `test_build_shapes.py` - self-tests for the validator, the vendoring tool, the extractor, the two alignment checkers and the three generators
 
 ## .claude/ and .github/workflows/
 
