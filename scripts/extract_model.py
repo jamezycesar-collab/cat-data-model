@@ -18,6 +18,8 @@ source files, never typed in by hand:
                                       the satellites attached to them
   ontology/extract/hub_concept_links.csv        the links that connect them
   ontology/extract/hub_concept_references.csv   foreign keys a hub declares to another hub
+  ontology/extract/core_hubs.csv      the hubs of the core Data Vault (ddl/dv2/): hash key,
+                                      business key column and what its comment says it holds
   ontology/extract/hub_link_references.csv      which hub each key column of a link names
   ontology/extract/hub_link_attributes.csv      columns of each link and of its satellites
   ontology/extract/summary.json       counts and reconciliation results
@@ -198,6 +200,7 @@ def parse_column(item):
                         masked, re.I | re.S)
     return {
         "name": name.lower(),
+        "declared_name": name,      # as written in the DDL; eight hub columns are in mixed case
         "data_type": re.sub(r"\s+", " ", rest[:type_end]).strip(),
         "nullable": not re.search(r"\bNOT\s+NULL\b", masked, re.I),
         "default": re.sub(r"\s+", " ", rest[default.start(1):default.end(1)]).strip() if default else "",
@@ -463,7 +466,7 @@ def extract():
                     "nullable": "yes" if col["nullable"] else "no",
                     "technical": "yes" if col["name"] in _DV2_TECHNICAL or col["name"].endswith("_hk") else "no",
                     "source_file": t["file"], "line": col["line"], "comment": col["comment"],
-                    "inline_comment": col["inline_comment"],
+                    "inline_comment": col["inline_comment"], "declared_name": col["declared_name"],
                 })
         scope_rows.append({"concept": concept, "kind": "hub_concept", "source_table": hub,
                            "area": concept_hubs[hub]["file"].split("/")[1],
@@ -490,6 +493,23 @@ def extract():
                 "references_hub": target, "target_kind": kind, "target_concept": bare if kind != "none" else "",
                 "constraint": fk["constraint"], "source_file": t["file"], "line": fk["line"],
             })
+
+    # The hubs of the core Data Vault. A product link reaches an instrument, a venue or a party
+    # through one of them, so the mapping needs the hub's key columns and what the DDL says they hold.
+    core_hub_rows = []
+    for hub, t in sorted(core_dv2.items()):
+        if not hub.startswith("hub_") or not t["columns"]:
+            continue
+        business = [c for c in t["columns"][1:]
+                    if not c["name"].endswith("_hk") and c["name"] not in _DV2_TECHNICAL | {"load_date"}]
+        bare = hub[len("hub_"):]
+        core_hub_rows.append({
+            "hub": hub, "hash_key": t["columns"][0]["name"],
+            "business_key_columns": " ".join(c["name"] for c in business),
+            "business_key_comment": " | ".join(c["comment"] for c in business),
+            "entity_of_the_same_name": bare if bare in canonical else "",
+            "source_file": t["file"], "line": t["line"],
+        })
 
     hub_link_rows, hub_link_reference_rows, hub_link_attribute_rows = [], [], []
     for n, t in sorted(product.items()):
@@ -577,6 +597,7 @@ def extract():
             "hub_concepts": sorted(r["concept"] for r in scope_rows if r["kind"] == "hub_concept"),
             "hub_concept_attributes": sum(r["technical"] == "no" for r in hub_attribute_rows),
             "hub_concept_references": len(hub_reference_rows),
+            "core_hubs": len(core_hub_rows),
             "hub_concept_links": len(hub_link_rows),
             "links_referencing_a_hub_concept": sum(r["references_a_hub_concept"] == "yes" for r in hub_link_rows),
             "link_references": len(hub_link_reference_rows),
@@ -663,7 +684,7 @@ def extract():
         "tables.csv": table_rows, "entities.csv": entity_rows, "attributes.csv": attribute_rows,
         "relationships.csv": relationship_rows, "enumerations.csv": enumeration_rows,
         "scope.csv": scope_rows, "hub_concept_attributes.csv": hub_attribute_rows,
-        "hub_concept_references.csv": hub_reference_rows,
+        "hub_concept_references.csv": hub_reference_rows, "core_hubs.csv": core_hub_rows,
         "hub_concept_links.csv": hub_link_rows, "hub_link_references.csv": hub_link_reference_rows,
         "hub_link_attributes.csv": hub_link_attribute_rows,
     }, summary

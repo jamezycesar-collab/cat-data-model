@@ -111,6 +111,22 @@ def test_inline_comments_and_declared_foreign_keys_are_kept():
     assert summary["scope"]["hub_concept_references"] == len(references)
 
 
+def test_core_hubs_and_declared_names_are_extracted():
+    rendered, summary = em.render()
+    load = lambda name: list(csv.DictReader(io.StringIO(rendered[name])))  # noqa: E731
+    hubs = {h["hub"]: h for h in load("core_hubs.csv")}
+    assert summary["scope"]["core_hubs"] == len(hubs) and len(hubs) >= 20
+    assert (hubs["hub_instrument"]["hash_key"], hubs["hub_instrument"]["business_key_columns"]) == \
+        ("instrument_hk", "instrument_bk")
+    assert hubs["hub_instrument"]["entity_of_the_same_name"] == "instrument" and "ISIN" in hubs["hub_instrument"]["business_key_comment"]
+    assert all(h["hash_key"].endswith("_hk") and len(h["business_key_columns"].split()) == 1 for h in hubs.values())
+    # The name as the DDL writes it is kept beside the lower-case name the rest of the extract uses.
+    attributes = load("hub_concept_attributes.csv")
+    mixed = {a["attribute"]: a["declared_name"] for a in attributes if a["attribute"] != a["declared_name"]}
+    assert len(mixed) == 8 and mixed["cais_customer_bk_recordid"] == "cais_customer_bk_recordID"
+    assert all(a["declared_name"].lower() == a["attribute"] for a in attributes)
+
+
 def test_inline_comment_reads_only_a_real_comment():
     line = " leg_seq INT NOT NULL COMMENT 'a -- b', -- 1..N within the parent order\n next_col STRING -- other"
     assert em.inline_comment(line, 0) == "1..N within the parent order"

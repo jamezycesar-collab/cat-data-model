@@ -13,6 +13,8 @@ authored: nothing in the CSVs comes from anywhere but those files.
   fix42_code_sets.csv           the same for FIX 4.2, with the version each code was added in
   fixlatest_code_sets.csv       the same for FIX Latest, with the versions each code was added
                                 and deprecated in
+  fix_field_names.csv           tag number and name of every FIX Latest field
+  fix42_field_names.csv         the same for FIX 4.2, for names that later versions changed
 
 Usage:
   python3 scripts/extract_code_lists.py --sources DIR   extract from the pinned files in DIR
@@ -101,8 +103,20 @@ def extract_fix_history(data):
     return to_csv(["tag", "field", "value", "name", "added", "added_ep", "deprecated"], rows)
 
 
+def extract_fix_fields(data):
+    """Tag number and name of every field, in tag order."""
+    root = ET.fromstring(data)
+    ns = root.tag.split("}")[0] + "}"
+    rows = sorted(([f.attrib["id"], f.attrib["name"], f.attrib.get("added", "")] for f in root.iter(ns + "field")),
+                  key=lambda r: int(r[0]))
+    if len({r[0] for r in rows}) != len(rows):
+        raise ValueError("a FIX tag number is declared twice")
+    return to_csv(["tag", "name", "added"], rows)
+
+
 EXTRACTORS = {"iso20275_elf": extract_elf, "fpml_day_count_fraction": extract_fpml, "fix44_code_sets": extract_fix,
-              "fix42_code_sets": extract_fix_history, "fixlatest_code_sets": extract_fix_history}
+              "fix42_code_sets": extract_fix_history, "fixlatest_code_sets": extract_fix_history,
+              "fix_field_names": extract_fix_fields, "fix42_field_names": extract_fix_fields}
 
 
 def main(argv=None):

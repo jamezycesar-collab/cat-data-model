@@ -307,7 +307,7 @@ Two standards are compared with the data model in `ontology/alignment/second_pas
 | FINRA CAT | No | Fair-use, taxonomy as factual identifier set |
 | SEC Rule 613 | N/A | Public law |
 | ISDA | No | Factual identifier set (day-count codes). `primary-sources/fpml_day_count_fraction.csv` holds the 13 codes of the FpML day-count-fraction scheme; descriptions are not extracted |
-| FIX | No | Factual identifier set (tags + enums). `primary-sources/fix44_code_sets.csv`, `fix42_code_sets.csv` and `fixlatest_code_sets.csv` are extracted from the FIX Trading Community's Orchestra files for FIX 4.4, FIX 4.2 and FIX Latest, licensed under Apache-2.0 |
+| FIX | No | Factual identifier set (tags + enums). `primary-sources/fix44_code_sets.csv`, `fix42_code_sets.csv`, `fixlatest_code_sets.csv`, `fix_field_names.csv` and `fix42_field_names.csv` are extracted from the FIX Trading Community's Orchestra files for FIX 4.4, FIX 4.2 and FIX Latest, licensed under Apache-2.0 |
 | FpML | No | Conceptual reference only |
 | FINOS CDM | No | Index of names only, with attribution; release pinned by checksum |
 | ISO 20022 | No | Index of names only; e-Repository pinned by checksum |

@@ -1,148 +1,148 @@
-concept,source_table,structure,ordinal,attribute,data_type,nullable,technical,source_file,line,comment,inline_comment
-cais_customer,hub_cais_customer,hub,1,cais_customer_hk,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,38,,
-cais_customer,hub_cais_customer,hub,2,cais_customer_bk_recordid,STRING,no,no,ddl/cais/01_cais_silver_delta.sql,39,,"customerRecordID, unique per CAT Reporter CRD"
-cais_customer,hub_cais_customer,hub,3,cais_customer_bk_catreportercrd,BIGINT,no,no,ddl/cais/01_cais_silver_delta.sql,40,,
-cais_customer,hub_cais_customer,hub,4,customer_type,STRING,no,no,ddl/cais/01_cais_silver_delta.sql,41,,NATURAL_PERSON or LEGAL_ENTITY
-cais_customer,hub_cais_customer,hub,5,load_dts,TIMESTAMP,no,yes,ddl/cais/01_cais_silver_delta.sql,42,,
-cais_customer,hub_cais_customer,hub,6,record_source,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,43,,
-cais_customer,hub_cais_customer,hub,7,dv2_source_hk,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,44,,
-cais_customer,sat_cais_customer_address,satellite,1,cais_customer_hk,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,214,,
-cais_customer,sat_cais_customer_address,satellite,2,addr_type,STRING,no,no,ddl/cais/01_cais_silver_delta.sql,215,,
-cais_customer,sat_cais_customer_address,satellite,3,load_dts,TIMESTAMP,no,yes,ddl/cais/01_cais_silver_delta.sql,216,,
-cais_customer,sat_cais_customer_address,satellite,4,load_end_dts,TIMESTAMP,yes,yes,ddl/cais/01_cais_silver_delta.sql,217,,
-cais_customer,sat_cais_customer_address,satellite,5,hash_diff,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,218,,
-cais_customer,sat_cais_customer_address,satellite,6,addr_line_1,STRING,no,no,ddl/cais/01_cais_silver_delta.sql,219,,
-cais_customer,sat_cais_customer_address,satellite,7,addr_line_2,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,220,,
-cais_customer,sat_cais_customer_address,satellite,8,addr_line_3,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,221,,
-cais_customer,sat_cais_customer_address,satellite,9,addr_line_4,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,222,,
-cais_customer,sat_cais_customer_address,satellite,10,city,STRING,no,no,ddl/cais/01_cais_silver_delta.sql,223,,
-cais_customer,sat_cais_customer_address,satellite,11,region_code,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,224,,
-cais_customer,sat_cais_customer_address,satellite,12,country_code,STRING,no,no,ddl/cais/01_cais_silver_delta.sql,225,,
-cais_customer,sat_cais_customer_address,satellite,13,postal_code,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,226,,
-cais_customer,sat_cais_customer_address,satellite,14,record_source,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,227,,
-cais_customer,sat_cais_customer_state,satellite,1,cais_customer_hk,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,165,,
-cais_customer,sat_cais_customer_state,satellite,2,load_dts,TIMESTAMP,no,yes,ddl/cais/01_cais_silver_delta.sql,166,,
-cais_customer,sat_cais_customer_state,satellite,3,load_end_dts,TIMESTAMP,yes,yes,ddl/cais/01_cais_silver_delta.sql,167,,
-cais_customer,sat_cais_customer_state,satellite,4,hash_diff,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,168,,
-cais_customer,sat_cais_customer_state,satellite,5,year_of_birth,INT,yes,no,ddl/cais/01_cais_silver_delta.sql,170,,
-cais_customer,sat_cais_customer_state,satellite,6,has_discretion,BOOLEAN,yes,no,ddl/cais/01_cais_silver_delta.sql,171,,
-cais_customer,sat_cais_customer_state,satellite,7,ein,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,173,,Employer Identification Number
-cais_customer,sat_cais_customer_state,satellite,8,legal_entity_type,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,174,,
-cais_customer,sat_cais_customer_state,satellite,9,nationality_code,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,176,,
-cais_customer,sat_cais_customer_state,satellite,10,is_authorized_trader,BOOLEAN,yes,no,ddl/cais/01_cais_silver_delta.sql,177,,
-cais_customer,sat_cais_customer_state,satellite,11,correcting_customer_record_id,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,179,,
-cais_customer,sat_cais_customer_state,satellite,12,record_source,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,180,,
-cais_fdid,hub_cais_fdid,hub,1,cais_fdid_hk,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,25,,SHA-256(catReporterCRD || firmDesignatedID)
-cais_fdid,hub_cais_fdid,hub,2,cais_fdid_bk_firmdesignatedid,STRING,no,no,ddl/cais/01_cais_silver_delta.sql,26,,
-cais_fdid,hub_cais_fdid,hub,3,cais_fdid_bk_catreportercrd,BIGINT,no,no,ddl/cais/01_cais_silver_delta.sql,27,,
-cais_fdid,hub_cais_fdid,hub,4,load_dts,TIMESTAMP,no,yes,ddl/cais/01_cais_silver_delta.sql,28,,
-cais_fdid,hub_cais_fdid,hub,5,record_source,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,29,,
-cais_fdid,hub_cais_fdid,hub,6,dv2_source_hk,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,30,,
-cais_fdid,sat_cais_fdid_address,satellite,1,cais_fdid_hk,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,190,,
-cais_fdid,sat_cais_fdid_address,satellite,2,addr_type,STRING,no,no,ddl/cais/01_cais_silver_delta.sql,191,,"ADDRESS1, ADDRESS2, ADDRESS3, ADDRESS4"
-cais_fdid,sat_cais_fdid_address,satellite,3,load_dts,TIMESTAMP,no,yes,ddl/cais/01_cais_silver_delta.sql,192,,
-cais_fdid,sat_cais_fdid_address,satellite,4,load_end_dts,TIMESTAMP,yes,yes,ddl/cais/01_cais_silver_delta.sql,193,,
-cais_fdid,sat_cais_fdid_address,satellite,5,hash_diff,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,194,,
-cais_fdid,sat_cais_fdid_address,satellite,6,addr_line_1,STRING,no,no,ddl/cais/01_cais_silver_delta.sql,195,,
-cais_fdid,sat_cais_fdid_address,satellite,7,addr_line_2,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,196,,
-cais_fdid,sat_cais_fdid_address,satellite,8,addr_line_3,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,197,,
-cais_fdid,sat_cais_fdid_address,satellite,9,addr_line_4,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,198,,
-cais_fdid,sat_cais_fdid_address,satellite,10,city,STRING,no,no,ddl/cais/01_cais_silver_delta.sql,199,,
-cais_fdid,sat_cais_fdid_address,satellite,11,region_code,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,200,,
-cais_fdid,sat_cais_fdid_address,satellite,12,country_code,STRING,no,no,ddl/cais/01_cais_silver_delta.sql,201,,
-cais_fdid,sat_cais_fdid_address,satellite,13,postal_code,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,202,,
-cais_fdid,sat_cais_fdid_address,satellite,14,record_source,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,203,,
-cais_fdid,sat_cais_fdid_state,satellite,1,cais_fdid_hk,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,133,,
-cais_fdid,sat_cais_fdid_state,satellite,2,load_dts,TIMESTAMP,no,yes,ddl/cais/01_cais_silver_delta.sql,134,,
-cais_fdid,sat_cais_fdid_state,satellite,3,load_end_dts,TIMESTAMP,yes,yes,ddl/cais/01_cais_silver_delta.sql,135,,
-cais_fdid,sat_cais_fdid_state,satellite,4,hash_diff,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,136,,
-cais_fdid,sat_cais_fdid_state,satellite,5,fdid_type,STRING,no,no,ddl/cais/01_cais_silver_delta.sql,137,,"ACCOUNT, RELATIONSHIP, ENTITYID"
-cais_fdid,sat_cais_fdid_state,satellite,6,account_types_array,ARRAY<STRING>,yes,no,ddl/cais/01_cais_silver_delta.sql,138,,one or more accountType values
-cais_fdid,sat_cais_fdid_state,satellite,7,account_name_extended,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,139,,
-cais_fdid,sat_cais_fdid_state,satellite,8,dvp_custodian_ids,ARRAY<STRING>,yes,no,ddl/cais/01_cais_silver_delta.sql,140,,
-cais_fdid,sat_cais_fdid_state,satellite,9,clearing_broker_ids,ARRAY<STRING>,yes,no,ddl/cais/01_cais_silver_delta.sql,141,,
-cais_fdid,sat_cais_fdid_state,satellite,10,branch_office_crd,BIGINT,yes,no,ddl/cais/01_cais_silver_delta.sql,142,,
-cais_fdid,sat_cais_fdid_state,satellite,11,registered_rep_crds,ARRAY<BIGINT>,yes,no,ddl/cais/01_cais_silver_delta.sql,143,,
-cais_fdid,sat_cais_fdid_state,satellite,12,fdid_date,DATE,no,no,ddl/cais/01_cais_silver_delta.sql,144,,
-cais_fdid,sat_cais_fdid_state,satellite,13,fdid_end_date,DATE,yes,no,ddl/cais/01_cais_silver_delta.sql,145,,
-cais_fdid,sat_cais_fdid_state,satellite,14,fdid_end_reason,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,146,,CORRECTION ENDED INACTIVE REPLACED OTHER TRANSFER
-cais_fdid,sat_cais_fdid_state,satellite,15,replaced_by_fdid,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,147,,
-cais_fdid,sat_cais_fdid_state,satellite,16,prior_cat_reporter_crd,BIGINT,yes,no,ddl/cais/01_cais_silver_delta.sql,148,,
-cais_fdid,sat_cais_fdid_state,satellite,17,prior_cat_reporter_fdid,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,149,,
-cais_fdid,sat_cais_fdid_state,satellite,18,correspondent_crd,BIGINT,yes,no,ddl/cais/01_cais_silver_delta.sql,150,,
-cais_fdid,sat_cais_fdid_state,satellite,19,last_refresh_date,DATE,yes,no,ddl/cais/01_cais_silver_delta.sql,151,,Periodic refresh tracking per Section 3.8
-cais_fdid,sat_cais_fdid_state,satellite,20,record_source,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,152,,
-cais_large_trader,hub_cais_large_trader,hub,1,cais_large_trader_hk,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,53,,
-cais_large_trader,hub_cais_large_trader,hub,2,large_trader_id,STRING,no,no,ddl/cais/01_cais_silver_delta.sql,54,,LTID or ULTID
-cais_large_trader,hub_cais_large_trader,hub,3,large_trader_type,STRING,no,no,ddl/cais/01_cais_silver_delta.sql,55,,LTID or ULTID
-cais_large_trader,hub_cais_large_trader,hub,4,load_dts,TIMESTAMP,no,yes,ddl/cais/01_cais_silver_delta.sql,56,,
-cais_large_trader,hub_cais_large_trader,hub,5,record_source,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,57,,
-cais_large_trader,hub_cais_large_trader,hub,6,dv2_source_hk,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,58,,
-multileg_leg,hub_multileg_leg,hub,1,multileg_leg_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,44,,SHA-256(multileg_order_hk || leg_seq)
-multileg_leg,hub_multileg_leg,hub,2,multileg_order_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,45,,
-multileg_leg,hub_multileg_leg,hub,3,leg_seq,INT,no,no,ddl/multileg/01_multileg_silver_delta.sql,46,,1..N within the parent order
-multileg_leg,hub_multileg_leg,hub,4,load_dts,TIMESTAMP,no,yes,ddl/multileg/01_multileg_silver_delta.sql,47,,
-multileg_leg,hub_multileg_leg,hub,5,record_source,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,48,,
-multileg_leg,hub_multileg_leg,hub,6,dv2_source_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,49,,
-multileg_leg,sat_multileg_leg_state,satellite,1,multileg_leg_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,170,,
-multileg_leg,sat_multileg_leg_state,satellite,2,load_dts,TIMESTAMP,no,yes,ddl/multileg/01_multileg_silver_delta.sql,171,,
-multileg_leg,sat_multileg_leg_state,satellite,3,load_end_dts,TIMESTAMP,yes,yes,ddl/multileg/01_multileg_silver_delta.sql,172,,
-multileg_leg,sat_multileg_leg_state,satellite,4,hash_diff,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,173,,
-multileg_leg,sat_multileg_leg_state,satellite,5,leg_quantity,"DECIMAL(38, 18)",yes,no,ddl/multileg/01_multileg_silver_delta.sql,174,,
-multileg_leg,sat_multileg_leg_state,satellite,6,leg_price,"DECIMAL(38, 18)",yes,no,ddl/multileg/01_multileg_silver_delta.sql,175,,
-multileg_leg,sat_multileg_leg_state,satellite,7,leg_open_close,STRING,yes,no,ddl/multileg/01_multileg_silver_delta.sql,176,,
-multileg_leg,sat_multileg_leg_state,satellite,8,leg_ratio,"DECIMAL(10, 4)",yes,no,ddl/multileg/01_multileg_silver_delta.sql,177,,
-multileg_leg,sat_multileg_leg_state,satellite,9,leg_status,STRING,yes,no,ddl/multileg/01_multileg_silver_delta.sql,178,,
-multileg_leg,sat_multileg_leg_state,satellite,10,record_source,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,179,,
-multileg_order,hub_multileg_order,hub,1,multileg_order_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,29,,SHA-256(orderKeyDate || orderID || CATReporterIMID)
-multileg_order,hub_multileg_order,hub,2,multileg_order_bk_orderid,STRING,no,no,ddl/multileg/01_multileg_silver_delta.sql,30,,
-multileg_order,hub_multileg_order,hub,3,multileg_order_bk_keydate,DATE,no,no,ddl/multileg/01_multileg_silver_delta.sql,31,,
-multileg_order,hub_multileg_order,hub,4,multileg_order_bk_imid,STRING,no,no,ddl/multileg/01_multileg_silver_delta.sql,32,,
-multileg_order,hub_multileg_order,hub,5,load_dts,TIMESTAMP,no,yes,ddl/multileg/01_multileg_silver_delta.sql,33,,
-multileg_order,hub_multileg_order,hub,6,record_source,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,34,,
-multileg_order,hub_multileg_order,hub,7,dv2_source_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,35,,
-multileg_order,sat_multileg_order_state,satellite,1,multileg_order_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,148,,
-multileg_order,sat_multileg_order_state,satellite,2,load_dts,TIMESTAMP,no,yes,ddl/multileg/01_multileg_silver_delta.sql,149,,
-multileg_order,sat_multileg_order_state,satellite,3,load_end_dts,TIMESTAMP,yes,yes,ddl/multileg/01_multileg_silver_delta.sql,150,,
-multileg_order,sat_multileg_order_state,satellite,4,hash_diff,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,151,,
-multileg_order,sat_multileg_order_state,satellite,5,order_status,STRING,yes,no,ddl/multileg/01_multileg_silver_delta.sql,152,,
-multileg_order,sat_multileg_order_state,satellite,6,order_quantity,"DECIMAL(38, 18)",yes,no,ddl/multileg/01_multileg_silver_delta.sql,153,,
-multileg_order,sat_multileg_order_state,satellite,7,limit_price,"DECIMAL(38, 18)",yes,no,ddl/multileg/01_multileg_silver_delta.sql,154,,
-multileg_order,sat_multileg_order_state,satellite,8,net_price,"DECIMAL(38, 18)",yes,no,ddl/multileg/01_multileg_silver_delta.sql,155,,
-multileg_order,sat_multileg_order_state,satellite,9,time_in_force,STRING,yes,no,ddl/multileg/01_multileg_silver_delta.sql,156,,
-multileg_order,sat_multileg_order_state,satellite,10,handling_instructions,STRING,yes,no,ddl/multileg/01_multileg_silver_delta.sql,157,,
-multileg_order,sat_multileg_order_state,satellite,11,representative_ind,BOOLEAN,yes,no,ddl/multileg/01_multileg_silver_delta.sql,158,,
-multileg_order,sat_multileg_order_state,satellite,12,aggregated_orders_json,STRING,yes,no,ddl/multileg/01_multileg_silver_delta.sql,159,,
-multileg_order,sat_multileg_order_state,satellite,13,record_source,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,160,,
-option_instrument,hub_option_instrument,hub,1,option_instrument_hk,STRING,no,yes,ddl/option/01_option_silver_delta.sql,33,,
-option_instrument,hub_option_instrument,hub,2,option_id_bk,STRING,no,no,ddl/option/01_option_silver_delta.sql,34,,21-char OSI Symbol; 22-char with FLEX prefix
-option_instrument,hub_option_instrument,hub,3,is_flex,BOOLEAN,no,no,ddl/option/01_option_silver_delta.sql,35,,
-option_instrument,hub_option_instrument,hub,4,load_dts,TIMESTAMP,no,yes,ddl/option/01_option_silver_delta.sql,36,,
-option_instrument,hub_option_instrument,hub,5,record_source,STRING,no,yes,ddl/option/01_option_silver_delta.sql,37,,
-option_instrument,hub_option_instrument,hub,6,dv2_source_hk,STRING,no,yes,ddl/option/01_option_silver_delta.sql,38,,
-option_order,hub_option_order,hub,1,option_order_hk,STRING,no,yes,ddl/option/01_option_silver_delta.sql,18,,
-option_order,hub_option_order,hub,2,option_order_bk_orderid,STRING,no,no,ddl/option/01_option_silver_delta.sql,19,,
-option_order,hub_option_order,hub,3,option_order_bk_keydate,DATE,no,no,ddl/option/01_option_silver_delta.sql,20,,
-option_order,hub_option_order,hub,4,option_order_bk_imid,STRING,no,no,ddl/option/01_option_silver_delta.sql,21,,
-option_order,hub_option_order,hub,5,load_dts,TIMESTAMP,no,yes,ddl/option/01_option_silver_delta.sql,22,,
-option_order,hub_option_order,hub,6,record_source,STRING,no,yes,ddl/option/01_option_silver_delta.sql,23,,
-option_order,hub_option_order,hub,7,dv2_source_hk,STRING,no,yes,ddl/option/01_option_silver_delta.sql,24,,
-option_order,sat_option_order_state,satellite,1,option_order_hk,STRING,no,yes,ddl/option/01_option_silver_delta.sql,97,,
-option_order,sat_option_order_state,satellite,2,load_dts,TIMESTAMP,no,yes,ddl/option/01_option_silver_delta.sql,98,,
-option_order,sat_option_order_state,satellite,3,load_end_dts,TIMESTAMP,yes,yes,ddl/option/01_option_silver_delta.sql,99,,
-option_order,sat_option_order_state,satellite,4,hash_diff,STRING,no,yes,ddl/option/01_option_silver_delta.sql,100,,
-option_order,sat_option_order_state,satellite,5,side,STRING,yes,no,ddl/option/01_option_silver_delta.sql,101,,
-option_order,sat_option_order_state,satellite,6,order_status,STRING,yes,no,ddl/option/01_option_silver_delta.sql,102,,
-option_order,sat_option_order_state,satellite,7,order_quantity,"DECIMAL(38, 18)",yes,no,ddl/option/01_option_silver_delta.sql,103,,
-option_order,sat_option_order_state,satellite,8,leaves_quantity,"DECIMAL(38, 18)",yes,no,ddl/option/01_option_silver_delta.sql,104,,
-option_order,sat_option_order_state,satellite,9,limit_price,"DECIMAL(38, 18)",yes,no,ddl/option/01_option_silver_delta.sql,105,,
-option_order,sat_option_order_state,satellite,10,net_price,"DECIMAL(38, 18)",yes,no,ddl/option/01_option_silver_delta.sql,106,,
-option_order,sat_option_order_state,satellite,11,time_in_force,STRING,yes,no,ddl/option/01_option_silver_delta.sql,107,,
-option_order,sat_option_order_state,satellite,12,trading_session,STRING,yes,no,ddl/option/01_option_silver_delta.sql,108,,
-option_order,sat_option_order_state,satellite,13,handling_instructions,STRING,yes,no,ddl/option/01_option_silver_delta.sql,109,,
-option_order,sat_option_order_state,satellite,14,open_close_indicator,STRING,yes,no,ddl/option/01_option_silver_delta.sql,110,,
-option_order,sat_option_order_state,satellite,15,representative_ind,STRING,yes,no,ddl/option/01_option_silver_delta.sql,111,,
-option_order,sat_option_order_state,satellite,16,solicitation_flag,BOOLEAN,yes,no,ddl/option/01_option_silver_delta.sql,112,,
-option_order,sat_option_order_state,satellite,17,affiliate_flag,BOOLEAN,yes,no,ddl/option/01_option_silver_delta.sql,113,,
-option_order,sat_option_order_state,satellite,18,rfq_id,STRING,yes,no,ddl/option/01_option_silver_delta.sql,114,,
-option_order,sat_option_order_state,satellite,19,record_source,STRING,no,yes,ddl/option/01_option_silver_delta.sql,115,,
+concept,source_table,structure,ordinal,attribute,data_type,nullable,technical,source_file,line,comment,inline_comment,declared_name
+cais_customer,hub_cais_customer,hub,1,cais_customer_hk,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,38,,,cais_customer_hk
+cais_customer,hub_cais_customer,hub,2,cais_customer_bk_recordid,STRING,no,no,ddl/cais/01_cais_silver_delta.sql,39,,"customerRecordID, unique per CAT Reporter CRD",cais_customer_bk_recordID
+cais_customer,hub_cais_customer,hub,3,cais_customer_bk_catreportercrd,BIGINT,no,no,ddl/cais/01_cais_silver_delta.sql,40,,,cais_customer_bk_catReporterCRD
+cais_customer,hub_cais_customer,hub,4,customer_type,STRING,no,no,ddl/cais/01_cais_silver_delta.sql,41,,NATURAL_PERSON or LEGAL_ENTITY,customer_type
+cais_customer,hub_cais_customer,hub,5,load_dts,TIMESTAMP,no,yes,ddl/cais/01_cais_silver_delta.sql,42,,,load_dts
+cais_customer,hub_cais_customer,hub,6,record_source,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,43,,,record_source
+cais_customer,hub_cais_customer,hub,7,dv2_source_hk,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,44,,,dv2_source_hk
+cais_customer,sat_cais_customer_address,satellite,1,cais_customer_hk,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,214,,,cais_customer_hk
+cais_customer,sat_cais_customer_address,satellite,2,addr_type,STRING,no,no,ddl/cais/01_cais_silver_delta.sql,215,,,addr_type
+cais_customer,sat_cais_customer_address,satellite,3,load_dts,TIMESTAMP,no,yes,ddl/cais/01_cais_silver_delta.sql,216,,,load_dts
+cais_customer,sat_cais_customer_address,satellite,4,load_end_dts,TIMESTAMP,yes,yes,ddl/cais/01_cais_silver_delta.sql,217,,,load_end_dts
+cais_customer,sat_cais_customer_address,satellite,5,hash_diff,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,218,,,hash_diff
+cais_customer,sat_cais_customer_address,satellite,6,addr_line_1,STRING,no,no,ddl/cais/01_cais_silver_delta.sql,219,,,addr_line_1
+cais_customer,sat_cais_customer_address,satellite,7,addr_line_2,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,220,,,addr_line_2
+cais_customer,sat_cais_customer_address,satellite,8,addr_line_3,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,221,,,addr_line_3
+cais_customer,sat_cais_customer_address,satellite,9,addr_line_4,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,222,,,addr_line_4
+cais_customer,sat_cais_customer_address,satellite,10,city,STRING,no,no,ddl/cais/01_cais_silver_delta.sql,223,,,city
+cais_customer,sat_cais_customer_address,satellite,11,region_code,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,224,,,region_code
+cais_customer,sat_cais_customer_address,satellite,12,country_code,STRING,no,no,ddl/cais/01_cais_silver_delta.sql,225,,,country_code
+cais_customer,sat_cais_customer_address,satellite,13,postal_code,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,226,,,postal_code
+cais_customer,sat_cais_customer_address,satellite,14,record_source,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,227,,,record_source
+cais_customer,sat_cais_customer_state,satellite,1,cais_customer_hk,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,165,,,cais_customer_hk
+cais_customer,sat_cais_customer_state,satellite,2,load_dts,TIMESTAMP,no,yes,ddl/cais/01_cais_silver_delta.sql,166,,,load_dts
+cais_customer,sat_cais_customer_state,satellite,3,load_end_dts,TIMESTAMP,yes,yes,ddl/cais/01_cais_silver_delta.sql,167,,,load_end_dts
+cais_customer,sat_cais_customer_state,satellite,4,hash_diff,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,168,,,hash_diff
+cais_customer,sat_cais_customer_state,satellite,5,year_of_birth,INT,yes,no,ddl/cais/01_cais_silver_delta.sql,170,,,year_of_birth
+cais_customer,sat_cais_customer_state,satellite,6,has_discretion,BOOLEAN,yes,no,ddl/cais/01_cais_silver_delta.sql,171,,,has_discretion
+cais_customer,sat_cais_customer_state,satellite,7,ein,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,173,,Employer Identification Number,ein
+cais_customer,sat_cais_customer_state,satellite,8,legal_entity_type,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,174,,,legal_entity_type
+cais_customer,sat_cais_customer_state,satellite,9,nationality_code,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,176,,,nationality_code
+cais_customer,sat_cais_customer_state,satellite,10,is_authorized_trader,BOOLEAN,yes,no,ddl/cais/01_cais_silver_delta.sql,177,,,is_authorized_trader
+cais_customer,sat_cais_customer_state,satellite,11,correcting_customer_record_id,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,179,,,correcting_customer_record_id
+cais_customer,sat_cais_customer_state,satellite,12,record_source,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,180,,,record_source
+cais_fdid,hub_cais_fdid,hub,1,cais_fdid_hk,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,25,,SHA-256(catReporterCRD || firmDesignatedID),cais_fdid_hk
+cais_fdid,hub_cais_fdid,hub,2,cais_fdid_bk_firmdesignatedid,STRING,no,no,ddl/cais/01_cais_silver_delta.sql,26,,,cais_fdid_bk_firmDesignatedID
+cais_fdid,hub_cais_fdid,hub,3,cais_fdid_bk_catreportercrd,BIGINT,no,no,ddl/cais/01_cais_silver_delta.sql,27,,,cais_fdid_bk_catReporterCRD
+cais_fdid,hub_cais_fdid,hub,4,load_dts,TIMESTAMP,no,yes,ddl/cais/01_cais_silver_delta.sql,28,,,load_dts
+cais_fdid,hub_cais_fdid,hub,5,record_source,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,29,,,record_source
+cais_fdid,hub_cais_fdid,hub,6,dv2_source_hk,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,30,,,dv2_source_hk
+cais_fdid,sat_cais_fdid_address,satellite,1,cais_fdid_hk,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,190,,,cais_fdid_hk
+cais_fdid,sat_cais_fdid_address,satellite,2,addr_type,STRING,no,no,ddl/cais/01_cais_silver_delta.sql,191,,"ADDRESS1, ADDRESS2, ADDRESS3, ADDRESS4",addr_type
+cais_fdid,sat_cais_fdid_address,satellite,3,load_dts,TIMESTAMP,no,yes,ddl/cais/01_cais_silver_delta.sql,192,,,load_dts
+cais_fdid,sat_cais_fdid_address,satellite,4,load_end_dts,TIMESTAMP,yes,yes,ddl/cais/01_cais_silver_delta.sql,193,,,load_end_dts
+cais_fdid,sat_cais_fdid_address,satellite,5,hash_diff,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,194,,,hash_diff
+cais_fdid,sat_cais_fdid_address,satellite,6,addr_line_1,STRING,no,no,ddl/cais/01_cais_silver_delta.sql,195,,,addr_line_1
+cais_fdid,sat_cais_fdid_address,satellite,7,addr_line_2,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,196,,,addr_line_2
+cais_fdid,sat_cais_fdid_address,satellite,8,addr_line_3,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,197,,,addr_line_3
+cais_fdid,sat_cais_fdid_address,satellite,9,addr_line_4,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,198,,,addr_line_4
+cais_fdid,sat_cais_fdid_address,satellite,10,city,STRING,no,no,ddl/cais/01_cais_silver_delta.sql,199,,,city
+cais_fdid,sat_cais_fdid_address,satellite,11,region_code,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,200,,,region_code
+cais_fdid,sat_cais_fdid_address,satellite,12,country_code,STRING,no,no,ddl/cais/01_cais_silver_delta.sql,201,,,country_code
+cais_fdid,sat_cais_fdid_address,satellite,13,postal_code,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,202,,,postal_code
+cais_fdid,sat_cais_fdid_address,satellite,14,record_source,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,203,,,record_source
+cais_fdid,sat_cais_fdid_state,satellite,1,cais_fdid_hk,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,133,,,cais_fdid_hk
+cais_fdid,sat_cais_fdid_state,satellite,2,load_dts,TIMESTAMP,no,yes,ddl/cais/01_cais_silver_delta.sql,134,,,load_dts
+cais_fdid,sat_cais_fdid_state,satellite,3,load_end_dts,TIMESTAMP,yes,yes,ddl/cais/01_cais_silver_delta.sql,135,,,load_end_dts
+cais_fdid,sat_cais_fdid_state,satellite,4,hash_diff,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,136,,,hash_diff
+cais_fdid,sat_cais_fdid_state,satellite,5,fdid_type,STRING,no,no,ddl/cais/01_cais_silver_delta.sql,137,,"ACCOUNT, RELATIONSHIP, ENTITYID",fdid_type
+cais_fdid,sat_cais_fdid_state,satellite,6,account_types_array,ARRAY<STRING>,yes,no,ddl/cais/01_cais_silver_delta.sql,138,,one or more accountType values,account_types_array
+cais_fdid,sat_cais_fdid_state,satellite,7,account_name_extended,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,139,,,account_name_extended
+cais_fdid,sat_cais_fdid_state,satellite,8,dvp_custodian_ids,ARRAY<STRING>,yes,no,ddl/cais/01_cais_silver_delta.sql,140,,,dvp_custodian_ids
+cais_fdid,sat_cais_fdid_state,satellite,9,clearing_broker_ids,ARRAY<STRING>,yes,no,ddl/cais/01_cais_silver_delta.sql,141,,,clearing_broker_ids
+cais_fdid,sat_cais_fdid_state,satellite,10,branch_office_crd,BIGINT,yes,no,ddl/cais/01_cais_silver_delta.sql,142,,,branch_office_crd
+cais_fdid,sat_cais_fdid_state,satellite,11,registered_rep_crds,ARRAY<BIGINT>,yes,no,ddl/cais/01_cais_silver_delta.sql,143,,,registered_rep_crds
+cais_fdid,sat_cais_fdid_state,satellite,12,fdid_date,DATE,no,no,ddl/cais/01_cais_silver_delta.sql,144,,,fdid_date
+cais_fdid,sat_cais_fdid_state,satellite,13,fdid_end_date,DATE,yes,no,ddl/cais/01_cais_silver_delta.sql,145,,,fdid_end_date
+cais_fdid,sat_cais_fdid_state,satellite,14,fdid_end_reason,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,146,,CORRECTION ENDED INACTIVE REPLACED OTHER TRANSFER,fdid_end_reason
+cais_fdid,sat_cais_fdid_state,satellite,15,replaced_by_fdid,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,147,,,replaced_by_fdid
+cais_fdid,sat_cais_fdid_state,satellite,16,prior_cat_reporter_crd,BIGINT,yes,no,ddl/cais/01_cais_silver_delta.sql,148,,,prior_cat_reporter_crd
+cais_fdid,sat_cais_fdid_state,satellite,17,prior_cat_reporter_fdid,STRING,yes,no,ddl/cais/01_cais_silver_delta.sql,149,,,prior_cat_reporter_fdid
+cais_fdid,sat_cais_fdid_state,satellite,18,correspondent_crd,BIGINT,yes,no,ddl/cais/01_cais_silver_delta.sql,150,,,correspondent_crd
+cais_fdid,sat_cais_fdid_state,satellite,19,last_refresh_date,DATE,yes,no,ddl/cais/01_cais_silver_delta.sql,151,,Periodic refresh tracking per Section 3.8,last_refresh_date
+cais_fdid,sat_cais_fdid_state,satellite,20,record_source,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,152,,,record_source
+cais_large_trader,hub_cais_large_trader,hub,1,cais_large_trader_hk,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,53,,,cais_large_trader_hk
+cais_large_trader,hub_cais_large_trader,hub,2,large_trader_id,STRING,no,no,ddl/cais/01_cais_silver_delta.sql,54,,LTID or ULTID,large_trader_id
+cais_large_trader,hub_cais_large_trader,hub,3,large_trader_type,STRING,no,no,ddl/cais/01_cais_silver_delta.sql,55,,LTID or ULTID,large_trader_type
+cais_large_trader,hub_cais_large_trader,hub,4,load_dts,TIMESTAMP,no,yes,ddl/cais/01_cais_silver_delta.sql,56,,,load_dts
+cais_large_trader,hub_cais_large_trader,hub,5,record_source,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,57,,,record_source
+cais_large_trader,hub_cais_large_trader,hub,6,dv2_source_hk,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,58,,,dv2_source_hk
+multileg_leg,hub_multileg_leg,hub,1,multileg_leg_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,44,,SHA-256(multileg_order_hk || leg_seq),multileg_leg_hk
+multileg_leg,hub_multileg_leg,hub,2,multileg_order_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,45,,,multileg_order_hk
+multileg_leg,hub_multileg_leg,hub,3,leg_seq,INT,no,no,ddl/multileg/01_multileg_silver_delta.sql,46,,1..N within the parent order,leg_seq
+multileg_leg,hub_multileg_leg,hub,4,load_dts,TIMESTAMP,no,yes,ddl/multileg/01_multileg_silver_delta.sql,47,,,load_dts
+multileg_leg,hub_multileg_leg,hub,5,record_source,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,48,,,record_source
+multileg_leg,hub_multileg_leg,hub,6,dv2_source_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,49,,,dv2_source_hk
+multileg_leg,sat_multileg_leg_state,satellite,1,multileg_leg_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,170,,,multileg_leg_hk
+multileg_leg,sat_multileg_leg_state,satellite,2,load_dts,TIMESTAMP,no,yes,ddl/multileg/01_multileg_silver_delta.sql,171,,,load_dts
+multileg_leg,sat_multileg_leg_state,satellite,3,load_end_dts,TIMESTAMP,yes,yes,ddl/multileg/01_multileg_silver_delta.sql,172,,,load_end_dts
+multileg_leg,sat_multileg_leg_state,satellite,4,hash_diff,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,173,,,hash_diff
+multileg_leg,sat_multileg_leg_state,satellite,5,leg_quantity,"DECIMAL(38, 18)",yes,no,ddl/multileg/01_multileg_silver_delta.sql,174,,,leg_quantity
+multileg_leg,sat_multileg_leg_state,satellite,6,leg_price,"DECIMAL(38, 18)",yes,no,ddl/multileg/01_multileg_silver_delta.sql,175,,,leg_price
+multileg_leg,sat_multileg_leg_state,satellite,7,leg_open_close,STRING,yes,no,ddl/multileg/01_multileg_silver_delta.sql,176,,,leg_open_close
+multileg_leg,sat_multileg_leg_state,satellite,8,leg_ratio,"DECIMAL(10, 4)",yes,no,ddl/multileg/01_multileg_silver_delta.sql,177,,,leg_ratio
+multileg_leg,sat_multileg_leg_state,satellite,9,leg_status,STRING,yes,no,ddl/multileg/01_multileg_silver_delta.sql,178,,,leg_status
+multileg_leg,sat_multileg_leg_state,satellite,10,record_source,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,179,,,record_source
+multileg_order,hub_multileg_order,hub,1,multileg_order_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,29,,SHA-256(orderKeyDate || orderID || CATReporterIMID),multileg_order_hk
+multileg_order,hub_multileg_order,hub,2,multileg_order_bk_orderid,STRING,no,no,ddl/multileg/01_multileg_silver_delta.sql,30,,,multileg_order_bk_orderID
+multileg_order,hub_multileg_order,hub,3,multileg_order_bk_keydate,DATE,no,no,ddl/multileg/01_multileg_silver_delta.sql,31,,,multileg_order_bk_keyDate
+multileg_order,hub_multileg_order,hub,4,multileg_order_bk_imid,STRING,no,no,ddl/multileg/01_multileg_silver_delta.sql,32,,,multileg_order_bk_imid
+multileg_order,hub_multileg_order,hub,5,load_dts,TIMESTAMP,no,yes,ddl/multileg/01_multileg_silver_delta.sql,33,,,load_dts
+multileg_order,hub_multileg_order,hub,6,record_source,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,34,,,record_source
+multileg_order,hub_multileg_order,hub,7,dv2_source_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,35,,,dv2_source_hk
+multileg_order,sat_multileg_order_state,satellite,1,multileg_order_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,148,,,multileg_order_hk
+multileg_order,sat_multileg_order_state,satellite,2,load_dts,TIMESTAMP,no,yes,ddl/multileg/01_multileg_silver_delta.sql,149,,,load_dts
+multileg_order,sat_multileg_order_state,satellite,3,load_end_dts,TIMESTAMP,yes,yes,ddl/multileg/01_multileg_silver_delta.sql,150,,,load_end_dts
+multileg_order,sat_multileg_order_state,satellite,4,hash_diff,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,151,,,hash_diff
+multileg_order,sat_multileg_order_state,satellite,5,order_status,STRING,yes,no,ddl/multileg/01_multileg_silver_delta.sql,152,,,order_status
+multileg_order,sat_multileg_order_state,satellite,6,order_quantity,"DECIMAL(38, 18)",yes,no,ddl/multileg/01_multileg_silver_delta.sql,153,,,order_quantity
+multileg_order,sat_multileg_order_state,satellite,7,limit_price,"DECIMAL(38, 18)",yes,no,ddl/multileg/01_multileg_silver_delta.sql,154,,,limit_price
+multileg_order,sat_multileg_order_state,satellite,8,net_price,"DECIMAL(38, 18)",yes,no,ddl/multileg/01_multileg_silver_delta.sql,155,,,net_price
+multileg_order,sat_multileg_order_state,satellite,9,time_in_force,STRING,yes,no,ddl/multileg/01_multileg_silver_delta.sql,156,,,time_in_force
+multileg_order,sat_multileg_order_state,satellite,10,handling_instructions,STRING,yes,no,ddl/multileg/01_multileg_silver_delta.sql,157,,,handling_instructions
+multileg_order,sat_multileg_order_state,satellite,11,representative_ind,BOOLEAN,yes,no,ddl/multileg/01_multileg_silver_delta.sql,158,,,representative_ind
+multileg_order,sat_multileg_order_state,satellite,12,aggregated_orders_json,STRING,yes,no,ddl/multileg/01_multileg_silver_delta.sql,159,,,aggregated_orders_json
+multileg_order,sat_multileg_order_state,satellite,13,record_source,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,160,,,record_source
+option_instrument,hub_option_instrument,hub,1,option_instrument_hk,STRING,no,yes,ddl/option/01_option_silver_delta.sql,33,,,option_instrument_hk
+option_instrument,hub_option_instrument,hub,2,option_id_bk,STRING,no,no,ddl/option/01_option_silver_delta.sql,34,,21-char OSI Symbol; 22-char with FLEX prefix,option_id_bk
+option_instrument,hub_option_instrument,hub,3,is_flex,BOOLEAN,no,no,ddl/option/01_option_silver_delta.sql,35,,,is_flex
+option_instrument,hub_option_instrument,hub,4,load_dts,TIMESTAMP,no,yes,ddl/option/01_option_silver_delta.sql,36,,,load_dts
+option_instrument,hub_option_instrument,hub,5,record_source,STRING,no,yes,ddl/option/01_option_silver_delta.sql,37,,,record_source
+option_instrument,hub_option_instrument,hub,6,dv2_source_hk,STRING,no,yes,ddl/option/01_option_silver_delta.sql,38,,,dv2_source_hk
+option_order,hub_option_order,hub,1,option_order_hk,STRING,no,yes,ddl/option/01_option_silver_delta.sql,18,,,option_order_hk
+option_order,hub_option_order,hub,2,option_order_bk_orderid,STRING,no,no,ddl/option/01_option_silver_delta.sql,19,,,option_order_bk_orderID
+option_order,hub_option_order,hub,3,option_order_bk_keydate,DATE,no,no,ddl/option/01_option_silver_delta.sql,20,,,option_order_bk_keyDate
+option_order,hub_option_order,hub,4,option_order_bk_imid,STRING,no,no,ddl/option/01_option_silver_delta.sql,21,,,option_order_bk_imid
+option_order,hub_option_order,hub,5,load_dts,TIMESTAMP,no,yes,ddl/option/01_option_silver_delta.sql,22,,,load_dts
+option_order,hub_option_order,hub,6,record_source,STRING,no,yes,ddl/option/01_option_silver_delta.sql,23,,,record_source
+option_order,hub_option_order,hub,7,dv2_source_hk,STRING,no,yes,ddl/option/01_option_silver_delta.sql,24,,,dv2_source_hk
+option_order,sat_option_order_state,satellite,1,option_order_hk,STRING,no,yes,ddl/option/01_option_silver_delta.sql,97,,,option_order_hk
+option_order,sat_option_order_state,satellite,2,load_dts,TIMESTAMP,no,yes,ddl/option/01_option_silver_delta.sql,98,,,load_dts
+option_order,sat_option_order_state,satellite,3,load_end_dts,TIMESTAMP,yes,yes,ddl/option/01_option_silver_delta.sql,99,,,load_end_dts
+option_order,sat_option_order_state,satellite,4,hash_diff,STRING,no,yes,ddl/option/01_option_silver_delta.sql,100,,,hash_diff
+option_order,sat_option_order_state,satellite,5,side,STRING,yes,no,ddl/option/01_option_silver_delta.sql,101,,,side
+option_order,sat_option_order_state,satellite,6,order_status,STRING,yes,no,ddl/option/01_option_silver_delta.sql,102,,,order_status
+option_order,sat_option_order_state,satellite,7,order_quantity,"DECIMAL(38, 18)",yes,no,ddl/option/01_option_silver_delta.sql,103,,,order_quantity
+option_order,sat_option_order_state,satellite,8,leaves_quantity,"DECIMAL(38, 18)",yes,no,ddl/option/01_option_silver_delta.sql,104,,,leaves_quantity
+option_order,sat_option_order_state,satellite,9,limit_price,"DECIMAL(38, 18)",yes,no,ddl/option/01_option_silver_delta.sql,105,,,limit_price
+option_order,sat_option_order_state,satellite,10,net_price,"DECIMAL(38, 18)",yes,no,ddl/option/01_option_silver_delta.sql,106,,,net_price
+option_order,sat_option_order_state,satellite,11,time_in_force,STRING,yes,no,ddl/option/01_option_silver_delta.sql,107,,,time_in_force
+option_order,sat_option_order_state,satellite,12,trading_session,STRING,yes,no,ddl/option/01_option_silver_delta.sql,108,,,trading_session
+option_order,sat_option_order_state,satellite,13,handling_instructions,STRING,yes,no,ddl/option/01_option_silver_delta.sql,109,,,handling_instructions
+option_order,sat_option_order_state,satellite,14,open_close_indicator,STRING,yes,no,ddl/option/01_option_silver_delta.sql,110,,,open_close_indicator
+option_order,sat_option_order_state,satellite,15,representative_ind,STRING,yes,no,ddl/option/01_option_silver_delta.sql,111,,,representative_ind
+option_order,sat_option_order_state,satellite,16,solicitation_flag,BOOLEAN,yes,no,ddl/option/01_option_silver_delta.sql,112,,,solicitation_flag
+option_order,sat_option_order_state,satellite,17,affiliate_flag,BOOLEAN,yes,no,ddl/option/01_option_silver_delta.sql,113,,,affiliate_flag
+option_order,sat_option_order_state,satellite,18,rfq_id,STRING,yes,no,ddl/option/01_option_silver_delta.sql,114,,,rfq_id
+option_order,sat_option_order_state,satellite,19,record_source,STRING,no,yes,ddl/option/01_option_silver_delta.sql,115,,,record_source

@@ -2,6 +2,40 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Ontology P5: mapping
+
+### Added
+
+- `scripts/build_mappings.py` generates `ontology/mapping/cat-core-r2rml.ttl`, the physical mapping in W3C R2RML: 115 triples maps that place the 99 classes and 1,499 properties on 111 tables. The tables and columns come from the property list of the core module, the identifiers from the keys of P4.
+- Identifiers are relative IRIs, resolved against the base IRI the processor is given. An entity is identified by its primary key (77), a subtype by its parent's identifier (6), a hub concept (7) or link (9) by its hash key.
+- 1,313 properties are mapped as a column, 170 as a template on the key the column holds, 8 as a join to a reference table (every version of the code), and 8 as a join through a hub of the core Data Vault.
+- `scripts/r2rml_lite.py`: an evaluator for the subset of R2RML the mapping uses, for the tests.
+- `scripts/test_build_mappings.py`, 20 tests. The round trip turns the records of the two valid fixtures into table rows, runs them through the mapping and requires the fixtures back, for every property. It then breaks the mapping four ways and requires each break to be caught. What the mapping produces must satisfy the SHACL shapes.
+- Three crosswalks, each read from a source file and checked:
+  - `order_type_translation.csv`: the 25 order types of the firm as CAT `orderType` values. Four are stated by the specification, three are read from its wording, and 18 follow from the price rule alone. Six carry a CAT `handlingInstructions` code.
+  - `class_cat_events.csv`: the CAT event types the entity catalog names for nine entities, 47 statements, checked against the 99 event types.
+  - `fix_tags.csv`: the 73 rows of `docs/fix_tag_mappings.csv`, checked against the model's columns and the pinned FIX field names.
+- `ontology/mapping/cat_spec_quotes.csv` and `order_type_to_cat.csv`, written by hand: nine passages of the pinned CAT IM specification with their PDF pages, and what they say about an order type. The generator fails if a quote is not on its page.
+- `primary-sources/fix_field_names.csv` (6,205 fields of FIX Latest) and `fix42_field_names.csv` (405 fields of FIX 4.2): tag number and name, extracted from the two Orchestra files already pinned. No new download.
+- `scripts/extract_model.py` writes `core_hubs.csv` (the 23 hubs of the core Data Vault: hash key, business key column and its comment) and keeps each hub column's name as the DDL writes it (`declared_name`); eight are in mixed case.
+
+### Changed
+
+- `.github/workflows/ontology-ci.yml` runs the mapping tests and fails if the mapping is stale. It now installs `pypdf`, which the specification quotes need, and also runs when a file under `ref-data-pipelines/` or `dlt-pipelines/` changes: the taxonomy and the mapping read those files, and a pipeline-only change could leave them stale unnoticed.
+- `CLAUDE.md` records the P5 decisions.
+
+### Verified against the pinned specification
+
+- CAT IM Technical Specifications v4.1.0r15. `orderType` allows `CAB`, `LMT` and `MKT` (Appendix G, PDF page 471). A stop order is reported as `MKT` and a stop limit order as `LMT`, each with the handling instruction `STOP` (section 3.5.1, Table 14, PDF page 80). A price is required when `orderType` is `LMT` and must be blank when it is `MKT` (section 4.1, Table 16, field 19, PDF page 89). The handling instructions `MOC`, `LOC`, `MTL`, `PEG` and `ALG` are defined in Appendix G (PDF pages 462 and 464).
+
+### Found, not changed
+
+- The translation is not applied: `dlt_fact_cat_order_events.py` still copies the firm's order type into the column mapped to CAT `orderType`.
+- `ddl/dv2/dv2_mapping.md` gives the business key of `hub_instrument`, `hub_venue` and `hub_party` as the entity's own key. The hub DDL comments give ISIN, MIC and LEI. Eight references in the mapping depend on which is right.
+- The Gold pipelines read 40 Silver tables, 13 of which no DDL file defines, so a CAT field cannot be followed from Gold to a property.
+- `docs/fix_tag_mappings.csv`: 25 of 73 rows name a column the model does not have, and three rows have the wrong tag number (704, 728, 751).
+- `docs/entity_catalog_expanded.md` names three codes that are not CAT IM event types: `EOA`, `EOC`, `EOM`.
+
 ## [Unreleased] - Model: known mismatches corrected before P5
 
 Comments and one pipeline list only. No column, type or constraint changed.

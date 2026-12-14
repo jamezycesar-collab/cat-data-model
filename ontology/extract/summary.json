@@ -13,6 +13,7 @@
     ],
     "hub_concept_attributes": 83,
     "hub_concept_references": 1,
+    "core_hubs": 23,
     "hub_concept_links": 9,
     "links_referencing_a_hub_concept": 8,
     "link_references": 22,
