@@ -380,7 +380,7 @@ fixed_income_attributes,2,issuer_party_id,STRING,yes,,no,no,party.party_id,ddl/C
 fixed_income_attributes,3,coupon_rate,"DECIMAL(10,6)",yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,724,"Annual coupon rate as decimal (e.g., 0.052500 for 5.25%)"
 fixed_income_attributes,4,payment_frequency,STRING,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,725,"Renamed from coupon_frequency per : ANNUAL, SEMI_ANNUAL, QUARTERLY, MONTHLY, ZERO_COUPON, FLOATING, VARIABLE"
 fixed_income_attributes,5,face_value,"DECIMAL(18,4)",yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,726,Par / face value per unit (typically 1000 or 100)
-fixed_income_attributes,6,day_count_convention,STRING,yes,,no,no,ref_day_count,ddl/CAT_PreTrade_DDL_DeltaLake.sql,727,"ISDA 2006 day count (FK to ref_day_count): 30_360, ACT_360, ACT_365_FIXED, ACT_ACT_ISDA, ACT_365L, 30E_360, BUS_252"
+fixed_income_attributes,6,day_count_convention,STRING,yes,,no,no,ref_day_count,ddl/CAT_PreTrade_DDL_DeltaLake.sql,727,"ISDA 2006 day count (FK to ref_day_count): 30_360, ACT_360, ACT_365_FIXED, ACT_ACT_ISDA, ACT_365_L, 30E_360, BUS_252"
 fixed_income_attributes,7,accrued_interest_calc,STRING,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,728,"NEW - Method for accrued interest: LINEAR, COMPOUNDED, YIELD_BASED, MARKET_CONVENTION; interacts with day_count for settlement calc"
 fixed_income_attributes,8,credit_rating,STRING,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,729,Composite credit rating (denormalized snapshot; authoritative data in party_credit_rating/instrument rating)
 fixed_income_attributes,9,rating_agency,STRING,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,730,"Rating agency for credit_rating snapshot: SP, MOODYS, FITCH, DBRS, JCRA"
@@ -419,7 +419,7 @@ indication_of_interest,20,record_source,STRING,no,,no,no,,ddl/CAT_PreTrade_DDL_D
 indication_of_interest,21,_created_at,TIMESTAMP,yes,,yes,yes,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2015,CDF audit
 indication_of_interest,22,_updated_at,TIMESTAMP,yes,,yes,yes,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2016,CDF audit
 instrument,1,instrument_id,STRING,no,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,593,UUID v4 - Instrument supertype primary key
-instrument,2,instrument_type,STRING,no,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,594,"Discriminator: EQUITY, OPTION, FIXED_INCOME, DIGITAL_ASSET, FX, COMMODITY, DERIVATIVE, STRUCTURED (FK-enforceable to ref_instrument_type)"
+instrument,2,instrument_type,STRING,no,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,594,"Discriminator: instrument type code of ref_instrument_type, for example COMMON_STOCK, ETF, CORPORATE_BOND, GOVERNMENT_BOND, OPTION, FUTURE, FX_SPOT, COMMODITY (FK-enforceable to ref_instrument_type)"
 instrument,3,instrument_group,STRING,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,595,"NEW - High-level group: CASH (spot securities), DERIVATIVE (OTC/listed contracts), STRUCTURED (multi-component products); drives capital treatment and trade reporting routing"
 instrument,4,primary_symbol,STRING,no,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,596,"Primary trading symbol (e.g., AAPL, SPY, ES= for futures)"
 instrument,5,instrument_name,STRING,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,597,"Full descriptive name (e.g., Apple Inc. Common Stock)"
@@ -609,7 +609,7 @@ order_event,12,security_id,STRING,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql
 order_event,13,security_id_type,STRING,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2173,"Type of security_id: CUSIP, ISIN, OCC"
 order_event,14,asset_class,STRING,no,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2174,"Denormalized asset class (from instrument): EQUITY, OPTION, FIXED_INCOME, DIGITAL_ASSET, DERIVATIVE, STRUCTURED"
 order_event,15,side,STRING,no,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2175,"BUY, SELL, SELL_SHORT, SELL_SHORT_EXEMPT, CROSS, CROSS_SELL, BUY_MINUS, SELL_PLUS"
-order_event,16,order_type,STRING,no,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2176,"MKT, LMT, STP, STPLMT, PEG, MKT_ON_CLOSE, LMT_ON_CLOSE, VWAP, TWAP, ICEBERG, HIDDEN"
+order_event,16,order_type,STRING,no,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2176,"Order type code of ref_order_type: MARKET, LIMIT, STOP, STOP_LIMIT, PEGGED, MARKET_ON_CLOSE, LIMIT_ON_CLOSE, ALGO"
 order_event,17,price,"DECIMAL(18,8)",yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2177,Limit/stop price (null for market orders)
 order_event,18,stop_price,"DECIMAL(18,8)",yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2178,Stop trigger price (for stop/stop-limit orders)
 order_event,19,quantity,"DECIMAL(18,4)",no,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2179,Order quantity in shares/contracts/units
@@ -657,7 +657,7 @@ order_leg,5,leg_side,STRING,no,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2344,"
 order_leg,6,leg_quantity,"DECIMAL(18,4)",no,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2345,Leg quantity (usually same units as order.quantity × leg_ratio)
 order_leg,7,leg_ratio,"DECIMAL(10,4)",yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2346,"Leg ratio (e.g., 1:1 for vertical spread, 1:2:1 for butterfly); signed for buy/sell directionality"
 order_leg,8,leg_price,"DECIMAL(18,8)",yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2347,Leg-specific price (null for market legs)
-order_leg,9,leg_order_type,STRING,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2348,"MKT, LMT, STP (typically inherits from parent but can override)"
+order_leg,9,leg_order_type,STRING,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2348,"Order type code of ref_order_type: MARKET, LIMIT, STOP (typically inherits from parent but can override)"
 order_leg,10,leg_reference_id,STRING,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2349,FIX tag 654 LegRefID - reference ID from FIX leg definitions
 order_leg,11,settlement_currency,STRING,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2350,ISO 4217 settlement currency for this leg (may differ in FX legs)
 order_leg,12,strategy_code,STRING,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2351,"SPREAD, BUTTERFLY, STRADDLE, STRANGLE, CONDOR, CALENDAR, COLLAR, RISK_REVERSAL, CUSTOM"
@@ -1150,7 +1150,7 @@ ref_order_type,1,order_type_code,STRING,no,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLak
 ref_order_type,2,order_type_name,STRING,no,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,3373,Order type name
 ref_order_type,3,order_type_description,STRING,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,3374,Full description
 ref_order_type,4,category,STRING,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,3375,"SIMPLE, CONDITIONAL, PEGGED, ALGO, DISCRETIONARY"
-ref_order_type,5,fix_tag_40_value,STRING,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,3376,"FIX 4.4 tag 40 enum value (1=Market, 2=Limit, 3=Stop, 4=StopLimit, etc.)"
+ref_order_type,5,fix_tag_40_value,STRING,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,3376,"FIX tag 40 enum value (1=Market, 2=Limit, 3=Stop, 4=StopLimit, etc.); source_version gives the FIX version that has the value"
 ref_order_type,6,requires_price,BOOLEAN,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,3377,Requires a price field
 ref_order_type,7,requires_stop_price,BOOLEAN,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,3378,Requires a stop price
 ref_order_type,8,is_algo_order,BOOLEAN,yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,3379,Algorithmic order flag
@@ -1396,7 +1396,7 @@ settlement_instruction,1,settlement_id,STRING,no,,no,no,,ddl/CAT_PreTrade_DDL_De
 settlement_instruction,2,allocation_id,STRING,no,,no,no,allocation.allocation_id,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2686,FK to allocation.allocation_id
 settlement_instruction,3,clearing_id,STRING,yes,,no,no,clearing_record.clearing_id,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2687,FK to clearing_record.clearing_id (NULL for bilateral OTC settlements)
 settlement_instruction,4,settlement_type,STRING,no,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2688,"DVP (Delivery vs Payment), FOP (Free of Payment), DAP (Delivery against Payment), RVP (Receive vs Payment), RFP (Receive Free of Payment)"
-settlement_instruction,5,settlement_venue,STRING,no,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2689,"DTCC, EUROCLEAR, CLEARSTREAM, FED, CDS (Canada), JASDEC (Japan), HKSCC (HK)"
+settlement_instruction,5,settlement_venue,STRING,no,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2689,"Settlement venue code of ref_settlement_venue: DTCC, EUROCLEAR, CLEARSTREAM, FED_RESERVE, CDS_CANADA, JASDEC, HKSCC"
 settlement_instruction,6,settlement_currency,STRING,no,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2690,ISO 4217 settlement currency
 settlement_instruction,7,settlement_amount,"DECIMAL(18,2)",no,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2691,Principal amount to settle
 settlement_instruction,8,accrued_interest,"DECIMAL(18,4)",yes,,no,no,,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2692,Accrued interest component (fixed income)

@@ -48,8 +48,16 @@ with a value of an outside standard (a FIX tag value, an FpML code). The concept
 because that is what the reference table holds. The standard value is written on the concept as
 `cat:standardValue` and checked against the pinned copy of the standard
 (`primary-sources/fix44_code_sets.csv`, `primary-sources/fpml_day_count_fraction.csv`). A value that
-is in the standard is marked `[VERIFIED]`; one that is not is said to be not in it. The report lists
-them: 8 of the 25 order-type values and 5 of the 15 day-count codes are not in the pinned standards.
+is in the standard is marked `[VERIFIED]`; one that is not is said to be not in it. A row may carry
+no standard value, where the standard has no equivalent: four of the 15 day counts have no FpML
+code. Every day-count code the rows carry is in the pinned FpML scheme.
+
+A FIX value that FIX 4.4 does not have is looked up in two more pinned versions, FIX 4.2 and FIX
+Latest (`fix42_code_sets.csv`, `fixlatest_code_sets.csv`). Of the 25 order types, 17 carry a FIX
+4.4 value; six carry a value that FIX 4.2 has and FIX 4.4 dropped (`5`, `A`, `B`, `C`, `F`, `H`,
+all marked deprecated since FIX 4.3 in FIX Latest); one, `Q`, is only in FIX Latest; and one,
+`ALGO`, is the firm's own order type and carries no FIX value. Each order-type row in the pipeline says which version has
+its value, and the generator fails if the pinned files say otherwise.
 
 The published files themselves are not in the repository. `primary-sources/code_list_pins.json`
 pins each by URL and SHA-256, and `scripts/extract_code_lists.py` repeats the extraction from a

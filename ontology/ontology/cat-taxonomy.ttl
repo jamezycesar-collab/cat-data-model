@@ -27124,8 +27124,8 @@ cat:valuesHeldIn
     a owl:NamedIndividual , skos:ConceptScheme ;
     skos:prefLabel "Values of ref_day_count"@en ;
     cat:valuesStatus "pipeline_seed" ;
-    dcterms:source "ref-data-pipelines/ingestion/dlt_ref_isda_conventions.py: DAY_COUNTS (line 24; file SHA-256 7652d24a8bcb98724583f5244d6e91e91b4bdfac85433107e302f577dfeee6b7)" ;
-    skos:editorialNote "[VERIFIED] 15 rows read from the list DAY_COUNTS in ref-data-pipelines/ingestion/dlt_ref_isda_conventions.py (line 24), which is what the reference pipeline loads into ref_day_count. 10 of the 15 standard values are in the pinned FpML day-count-fraction scheme; these are not: ACT_365_25 = 'ACT/365.25', 30U_360 = '30U/360', ACT_365_L = 'ACT/365.L', NL_365 = 'NL/365', SIMPLE = 'SIMPLE'."@en .
+    dcterms:source "ref-data-pipelines/ingestion/dlt_ref_isda_conventions.py: DAY_COUNTS (line 24; file SHA-256 0a2881ef3fb58b1e46d7691cd177f98fce2f938bb12a6c18b49e2307fc8810fb)" ;
+    skos:editorialNote "[VERIFIED] 15 rows read from the list DAY_COUNTS in ref-data-pipelines/ingestion/dlt_ref_isda_conventions.py (line 24), which is what the reference pipeline loads into ref_day_count. 11 of the 11 standard values the rows carry are in the pinned FpML day-count-fraction scheme. 4 rows carry none, because the standard has no equivalent: ACT_365_25, 30U_360, NL_365, SIMPLE."@en .
 
 <https://w3id.org/cat-tlc/code/day_count/ACT_360>
     a owl:NamedIndividual , skos:Concept ;
@@ -27153,8 +27153,7 @@ cat:valuesHeldIn
     skos:topConceptOf <https://w3id.org/cat-tlc/code/day_count> ;
     skos:notation "ACT_365_25" ;
     skos:definition "Actual days in accrual / 365.25 (Julian year)"@en ;
-    cat:standardValue "ACT/365.25" ;
-    skos:editorialNote "The pipeline gives this code the standard value 'ACT/365.25', which is not in the pinned FpML day-count-fraction scheme."@en ;
+    skos:editorialNote "The pipeline gives this code no value of the pinned FpML day-count-fraction scheme."@en ;
     skos:prefLabel "Actual/365.25"@en .
 
 <https://w3id.org/cat-tlc/code/day_count/ACT_ACT_ISDA>
@@ -27213,8 +27212,7 @@ cat:valuesHeldIn
     skos:topConceptOf <https://w3id.org/cat-tlc/code/day_count> ;
     skos:notation "30U_360" ;
     skos:definition "US 30/360 with EOM rule"@en ;
-    cat:standardValue "30U/360" ;
-    skos:editorialNote "The pipeline gives this code the standard value '30U/360', which is not in the pinned FpML day-count-fraction scheme."@en ;
+    skos:editorialNote "The pipeline gives this code no value of the pinned FpML day-count-fraction scheme."@en ;
     skos:prefLabel "30U/360 US"@en .
 
 <https://w3id.org/cat-tlc/code/day_count/BUS_252>
@@ -27243,8 +27241,8 @@ cat:valuesHeldIn
     skos:topConceptOf <https://w3id.org/cat-tlc/code/day_count> ;
     skos:notation "ACT_365_L" ;
     skos:definition "Actual / 365 unless period crosses leap year (then 366)"@en ;
-    cat:standardValue "ACT/365.L" ;
-    skos:editorialNote "The pipeline gives this code the standard value 'ACT/365.L', which is not in the pinned FpML day-count-fraction scheme."@en ;
+    cat:standardValue "ACT/365L" ;
+    skos:editorialNote "[VERIFIED] The standard value 'ACT/365L' is in the pinned FpML day-count-fraction scheme."@en ;
     skos:prefLabel "Actual/365 Long"@en .
 
 <https://w3id.org/cat-tlc/code/day_count/ACT_ACT_AFB>
@@ -27263,8 +27261,7 @@ cat:valuesHeldIn
     skos:topConceptOf <https://w3id.org/cat-tlc/code/day_count> ;
     skos:notation "NL_365" ;
     skos:definition "Actual / 365 ignoring Feb 29"@en ;
-    cat:standardValue "NL/365" ;
-    skos:editorialNote "The pipeline gives this code the standard value 'NL/365', which is not in the pinned FpML day-count-fraction scheme."@en ;
+    skos:editorialNote "The pipeline gives this code no value of the pinned FpML day-count-fraction scheme."@en ;
     skos:prefLabel "NL/365"@en .
 
 <https://w3id.org/cat-tlc/code/day_count/SIMPLE>
@@ -27273,16 +27270,15 @@ cat:valuesHeldIn
     skos:topConceptOf <https://w3id.org/cat-tlc/code/day_count> ;
     skos:notation "SIMPLE" ;
     skos:definition "Simple arithmetic (deprecated, maintained for legacy CSAs)"@en ;
-    cat:standardValue "SIMPLE" ;
-    skos:editorialNote "The pipeline gives this code the standard value 'SIMPLE', which is not in the pinned FpML day-count-fraction scheme."@en ;
+    skos:editorialNote "The pipeline gives this code no value of the pinned FpML day-count-fraction scheme."@en ;
     skos:prefLabel "Simple"@en .
 
 <https://w3id.org/cat-tlc/code/handling_instruction>
     a owl:NamedIndividual , skos:ConceptScheme ;
     skos:prefLabel "Values of ref_handling_instruction"@en ;
     cat:valuesStatus "pipeline_seed" ;
-    dcterms:source "ref-data-pipelines/ingestion/dlt_ref_fix_enums.py: HANDLING (line 187; file SHA-256 7941ee5f734c456dae752cbfc88fc9e26f921fade3bcddcdbd0ba866a75f7087)" ;
-    skos:editorialNote "[VERIFIED] 3 rows read from the list HANDLING in ref-data-pipelines/ingestion/dlt_ref_fix_enums.py (line 187), which is what the reference pipeline loads into ref_handling_instruction. 3 of the 3 standard values are in the pinned FIX 4.4 code set for tag 21."@en .
+    dcterms:source "ref-data-pipelines/ingestion/dlt_ref_fix_enums.py: HANDLING (line 193; file SHA-256 7f2579ae732d35fb5834cb708f9e8977ecce1b7fc7ced0846d1d86703befce70)" ;
+    skos:editorialNote "[VERIFIED] 3 rows read from the list HANDLING in ref-data-pipelines/ingestion/dlt_ref_fix_enums.py (line 193), which is what the reference pipeline loads into ref_handling_instruction. 3 of the 3 standard values the rows carry are in the pinned FIX 4.4 code set for tag 21."@en .
 
 <https://w3id.org/cat-tlc/code/handling_instruction/AUTOMATED_PRIVATE>
     a owl:NamedIndividual , skos:Concept ;
@@ -27318,8 +27314,8 @@ cat:valuesHeldIn
     a owl:NamedIndividual , skos:ConceptScheme ;
     skos:prefLabel "Values of ref_order_type"@en ;
     cat:valuesStatus "pipeline_seed" ;
-    dcterms:source "ref-data-pipelines/ingestion/dlt_ref_fix_enums.py: ORDER_TYPES (line 37; file SHA-256 7941ee5f734c456dae752cbfc88fc9e26f921fade3bcddcdbd0ba866a75f7087)" ;
-    skos:editorialNote "[VERIFIED] 25 rows read from the list ORDER_TYPES in ref-data-pipelines/ingestion/dlt_ref_fix_enums.py (line 37), which is what the reference pipeline loads into ref_order_type. 17 of the 25 standard values are in the pinned FIX 4.4 code set for tag 40; these are not: MARKET_ON_CLOSE = '5', ON_CLOSE = 'A', LIMIT_ON_CLOSE = 'B', FOREX_MARKET = 'C', FOREX_LIMIT = 'F', FOREX_PREVIOUSLY_QUOTED = 'H', COUNTER_ORDER_SELECTION = 'Q', ALGO = 'Z'."@en .
+    dcterms:source "ref-data-pipelines/ingestion/dlt_ref_fix_enums.py: ORDER_TYPES (line 37; file SHA-256 7f2579ae732d35fb5834cb708f9e8977ecce1b7fc7ced0846d1d86703befce70)" ;
+    skos:editorialNote "[VERIFIED] 25 rows read from the list ORDER_TYPES in ref-data-pipelines/ingestion/dlt_ref_fix_enums.py (line 37), which is what the reference pipeline loads into ref_order_type. 17 of the 24 standard values the rows carry are in the pinned FIX 4.4 code set for tag 40; 7 are in another pinned FIX version: MARKET_ON_CLOSE = '5' (FIX 4.2), ON_CLOSE = 'A' (FIX 4.2), LIMIT_ON_CLOSE = 'B' (FIX 4.2), FOREX_MARKET = 'C' (FIX 4.2), FOREX_LIMIT = 'F' (FIX 4.2), FOREX_PREVIOUSLY_QUOTED = 'H' (FIX 4.2), COUNTER_ORDER_SELECTION = 'Q' (FIX Latest). 1 rows carry none, because the standard has no equivalent: ALGO."@en .
 
 <https://w3id.org/cat-tlc/code/order_type/MARKET>
     a owl:NamedIndividual , skos:Concept ;
@@ -27368,7 +27364,7 @@ cat:valuesHeldIn
     skos:notation "MARKET_ON_CLOSE" ;
     skos:definition "Executes at closing-auction price"@en ;
     cat:standardValue "5" ;
-    skos:editorialNote "The pipeline gives this code the standard value '5', which is not in the pinned FIX 4.4 code set for tag 40."@en ;
+    skos:editorialNote "[VERIFIED] The standard value '5' (MarketOnClose) is in the pinned FIX 4.2 code set for tag 40. It is not in the pinned FIX 4.4 code set for tag 40. FIX Latest marks it deprecated since FIX.4.3."@en ;
     skos:prefLabel "Market On Close"@en .
 
 <https://w3id.org/cat-tlc/code/order_type/WITH_OR_WITHOUT>
@@ -27418,7 +27414,7 @@ cat:valuesHeldIn
     skos:notation "ON_CLOSE" ;
     skos:definition "Execute at close"@en ;
     cat:standardValue "A" ;
-    skos:editorialNote "The pipeline gives this code the standard value 'A', which is not in the pinned FIX 4.4 code set for tag 40."@en ;
+    skos:editorialNote "[VERIFIED] The standard value 'A' (OnClose) is in the pinned FIX 4.2 code set for tag 40. It is not in the pinned FIX 4.4 code set for tag 40. FIX Latest marks it deprecated since FIX.4.3."@en ;
     skos:prefLabel "On Close"@en .
 
 <https://w3id.org/cat-tlc/code/order_type/LIMIT_ON_CLOSE>
@@ -27428,7 +27424,7 @@ cat:valuesHeldIn
     skos:notation "LIMIT_ON_CLOSE" ;
     skos:definition "Limit at closing auction"@en ;
     cat:standardValue "B" ;
-    skos:editorialNote "The pipeline gives this code the standard value 'B', which is not in the pinned FIX 4.4 code set for tag 40."@en ;
+    skos:editorialNote "[VERIFIED] The standard value 'B' (LimitOnClose) is in the pinned FIX 4.2 code set for tag 40. It is not in the pinned FIX 4.4 code set for tag 40. FIX Latest marks it deprecated since FIX.4.3."@en ;
     skos:prefLabel "Limit On Close"@en .
 
 <https://w3id.org/cat-tlc/code/order_type/FOREX_MARKET>
@@ -27438,7 +27434,7 @@ cat:valuesHeldIn
     skos:notation "FOREX_MARKET" ;
     skos:definition "FX market order"@en ;
     cat:standardValue "C" ;
-    skos:editorialNote "The pipeline gives this code the standard value 'C', which is not in the pinned FIX 4.4 code set for tag 40."@en ;
+    skos:editorialNote "[VERIFIED] The standard value 'C' (ForexMarket) is in the pinned FIX 4.2 code set for tag 40. It is not in the pinned FIX 4.4 code set for tag 40. FIX Latest marks it deprecated since FIX.4.3."@en ;
     skos:prefLabel "Forex Market"@en .
 
 <https://w3id.org/cat-tlc/code/order_type/PREVIOUSLY_QUOTED>
@@ -27468,7 +27464,7 @@ cat:valuesHeldIn
     skos:notation "FOREX_LIMIT" ;
     skos:definition "FX limit order"@en ;
     cat:standardValue "F" ;
-    skos:editorialNote "The pipeline gives this code the standard value 'F', which is not in the pinned FIX 4.4 code set for tag 40."@en ;
+    skos:editorialNote "[VERIFIED] The standard value 'F' (ForexLimit) is in the pinned FIX 4.2 code set for tag 40. It is not in the pinned FIX 4.4 code set for tag 40. FIX Latest marks it deprecated since FIX.4.3."@en ;
     skos:prefLabel "Forex Limit"@en .
 
 <https://w3id.org/cat-tlc/code/order_type/FOREX_SWAP>
@@ -27488,7 +27484,7 @@ cat:valuesHeldIn
     skos:notation "FOREX_PREVIOUSLY_QUOTED" ;
     skos:definition "FX previously quoted"@en ;
     cat:standardValue "H" ;
-    skos:editorialNote "The pipeline gives this code the standard value 'H', which is not in the pinned FIX 4.4 code set for tag 40."@en ;
+    skos:editorialNote "[VERIFIED] The standard value 'H' (ForexPreviouslyQuoted) is in the pinned FIX 4.2 code set for tag 40. It is not in the pinned FIX 4.4 code set for tag 40. FIX Latest marks it deprecated since FIX.4.3."@en ;
     skos:prefLabel "Forex Previously Quoted"@en .
 
 <https://w3id.org/cat-tlc/code/order_type/FUNARI>
@@ -27558,7 +27554,7 @@ cat:valuesHeldIn
     skos:notation "COUNTER_ORDER_SELECTION" ;
     skos:definition "Counter order selection"@en ;
     cat:standardValue "Q" ;
-    skos:editorialNote "The pipeline gives this code the standard value 'Q', which is not in the pinned FIX 4.4 code set for tag 40."@en ;
+    skos:editorialNote "[VERIFIED] The standard value 'Q' (CounterOrderSelection) is in the pinned FIX Latest code set for tag 40. It is not in the pinned FIX 4.4 code set for tag 40. FIX Latest gives it as added in FIX.4.4 by extension pack 22."@en ;
     skos:prefLabel "Counter Order Selection"@en .
 
 <https://w3id.org/cat-tlc/code/order_type/ALGO>
@@ -27567,16 +27563,15 @@ cat:valuesHeldIn
     skos:topConceptOf <https://w3id.org/cat-tlc/code/order_type> ;
     skos:notation "ALGO" ;
     skos:definition "Parent algorithmic order (VWAP, TWAP, IS, etc.)"@en ;
-    cat:standardValue "Z" ;
-    skos:editorialNote "The pipeline gives this code the standard value 'Z', which is not in the pinned FIX 4.4 code set for tag 40."@en ;
+    skos:editorialNote "The pipeline gives this code no value of the pinned FIX 4.4 code set for tag 40."@en ;
     skos:prefLabel "Algo (firm-defined)"@en .
 
 <https://w3id.org/cat-tlc/code/time_in_force>
     a owl:NamedIndividual , skos:ConceptScheme ;
     skos:prefLabel "Values of ref_time_in_force"@en ;
     cat:valuesStatus "pipeline_seed" ;
-    dcterms:source "ref-data-pipelines/ingestion/dlt_ref_fix_enums.py: TIF_VALUES (line 123; file SHA-256 7941ee5f734c456dae752cbfc88fc9e26f921fade3bcddcdbd0ba866a75f7087)" ;
-    skos:editorialNote "[VERIFIED] 8 rows read from the list TIF_VALUES in ref-data-pipelines/ingestion/dlt_ref_fix_enums.py (line 123), which is what the reference pipeline loads into ref_time_in_force. 8 of the 8 standard values are in the pinned FIX 4.4 code set for tag 59."@en .
+    dcterms:source "ref-data-pipelines/ingestion/dlt_ref_fix_enums.py: TIF_VALUES (line 129; file SHA-256 7f2579ae732d35fb5834cb708f9e8977ecce1b7fc7ced0846d1d86703befce70)" ;
+    skos:editorialNote "[VERIFIED] 8 rows read from the list TIF_VALUES in ref-data-pipelines/ingestion/dlt_ref_fix_enums.py (line 129), which is what the reference pipeline loads into ref_time_in_force. 8 of the 8 standard values the rows carry are in the pinned FIX 4.4 code set for tag 59."@en .
 
 <https://w3id.org/cat-tlc/code/time_in_force/DAY>
     a owl:NamedIndividual , skos:Concept ;

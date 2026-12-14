@@ -79,8 +79,10 @@ Written by hand on 2026-12-14. All five items raised at the gate are settled.
 2. **Columns that look coded. Closed.** 44 columns are tied to a code list on the strength of a DDL
    comment, each with the words quoted, and three are recorded as deliberately not tied (they hold
    several codes in one value). With the 8 stated foreign keys and 12 `CHECK`-constrained columns,
-   64 properties name a code list. Ten statements in reference-table comments name a column that
-   does not exist; the report lists them.
+   64 properties name a code list. Ten statements in reference-table comments named a column that
+   does not exist. They were corrected in the DDL on 2026-12-14: eight now name the column that
+   holds the value, and two were removed because the model has no such column
+   (`order_request.requested_order_type`, `party.tax_jurisdiction_code`). The report lists none.
 3. **`desk.legal_entity_id`. Closed.** The DDL comment states the foreign key, to `party.party_id`,
    and the property existed all along. The relationship matrix had a second row for the same column
    pointing at `legal_entity`; that row is removed, so no relationship is stated only in the matrix.

@@ -1,17 +1,17 @@
-entity,values,vendored_ontology,value_classes,source,code_column,standard_list,standard_position,note
-ref_cat_event_type,primary_source,,,primary-sources/cat_im_event_types.csv,message_type,,,Values come from primary-sources/cat_im_event_types.csv.
-ref_country,vendored_ontology,https://www.omg.org/spec/LCC/Countries/ISO3166-1-CountryCodes/,https://www.omg.org/spec/LCC/Countries/CountryRepresentation/Alpha2Code,,,,,ISO 3166-1. The pipeline loads the codes at run time; the repository holds no copy of its own.
-ref_currency,vendored_ontology,https://spec.edmcouncil.org/fibo/ontology/FND/Accounting/ISO4217-CurrencyCodes/,https://spec.edmcouncil.org/fibo/ontology/FND/Accounting/CurrencyAmount/CurrencyIdentifier,,,,,ISO 4217. The pipeline loads the codes at run time; the repository holds no copy of its own.
-ref_mic,vendored_ontology,https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/MarketsIndividuals/,https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/Markets/OperatingLevelMarketIdentifier https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/Markets/MarketSegmentLevelMarketIdentifier,,,,,ISO 10383. The pipeline loads the codes at run time; the repository holds no copy of its own.
-ref_entity_legal_form,primary_source,,,primary-sources/iso20275_elf_codes.csv,elf_code,,,ISO 20275. Codes extracted from the GLEIF code list pinned in primary-sources/code_list_pins.json.
-ref_cfi_category,not_pinned,,,,,,,ISO 10962 is a priced ISO standard. No copy of the code list is in the repository; FIBO vendors the equity part only.
-ref_credit_rating_scale,not_pinned,,,,,,,The pipeline reads a file that is not in the repository.
-ref_regulator,ddl_comment,,,ontology/taxonomy/comment_values.csv,,,,The pipeline reads regulators.csv from storage outside the repository. The entity catalog gives about 30 rows.
-ref_settlement_venue,ddl_comment,,,ontology/taxonomy/comment_values.csv,,,,The pipeline reads settlement_venues.csv from storage outside the repository. The entity catalog gives about 30 rows.
-ref_tax_jurisdiction,not_pinned,,,,,,,The pipeline reads a file that is not in the repository.
-ref_day_count,pipeline_seed,,,ref-data-pipelines/ingestion/dlt_ref_isda_conventions.py:DAY_COUNTS,,fpml_day_count_fraction,5,Each row's FpML code is checked against the pinned FpML day-count-fraction scheme.
-ref_handling_instruction,pipeline_seed,,,ref-data-pipelines/ingestion/dlt_ref_fix_enums.py:HANDLING,,fix44:21,4,Each row's FIX tag 21 value is checked against the pinned FIX 4.4 code set.
-ref_order_type,pipeline_seed,,,ref-data-pipelines/ingestion/dlt_ref_fix_enums.py:ORDER_TYPES,,fix44:40,4,Each row's FIX tag 40 value is checked against the pinned FIX 4.4 code set.
-ref_time_in_force,pipeline_seed,,,ref-data-pipelines/ingestion/dlt_ref_fix_enums.py:TIF_VALUES,,fix44:59,4,Each row's FIX tag 59 value is checked against the pinned FIX 4.4 code set.
-ref_instrument_type,pipeline_seed,,,ref-data-pipelines/ingestion/dlt_ref_firm_taxonomy.py:INSTRUMENT_TYPES,,,,Internal taxonomy: the firm's own list. There is no outside standard to check it against.
-ref_party_role,pipeline_seed,,,ref-data-pipelines/ingestion/dlt_ref_firm_taxonomy.py:PARTY_ROLES,,,,Internal taxonomy: the firm's own list. There is no outside standard to check it against.
+entity,values,vendored_ontology,value_classes,source,code_column,standard_list,standard_position,standard_version_position,note
+ref_cat_event_type,primary_source,,,primary-sources/cat_im_event_types.csv,message_type,,,,Values come from primary-sources/cat_im_event_types.csv.
+ref_country,vendored_ontology,https://www.omg.org/spec/LCC/Countries/ISO3166-1-CountryCodes/,https://www.omg.org/spec/LCC/Countries/CountryRepresentation/Alpha2Code,,,,,,ISO 3166-1. The pipeline loads the codes at run time; the repository holds no copy of its own.
+ref_currency,vendored_ontology,https://spec.edmcouncil.org/fibo/ontology/FND/Accounting/ISO4217-CurrencyCodes/,https://spec.edmcouncil.org/fibo/ontology/FND/Accounting/CurrencyAmount/CurrencyIdentifier,,,,,,ISO 4217. The pipeline loads the codes at run time; the repository holds no copy of its own.
+ref_mic,vendored_ontology,https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/MarketsIndividuals/,https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/Markets/OperatingLevelMarketIdentifier https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/Markets/MarketSegmentLevelMarketIdentifier,,,,,,ISO 10383. The pipeline loads the codes at run time; the repository holds no copy of its own.
+ref_entity_legal_form,primary_source,,,primary-sources/iso20275_elf_codes.csv,elf_code,,,,ISO 20275. Codes extracted from the GLEIF code list pinned in primary-sources/code_list_pins.json.
+ref_cfi_category,not_pinned,,,,,,,,ISO 10962 is a priced ISO standard. No copy of the code list is in the repository; FIBO vendors the equity part only.
+ref_credit_rating_scale,not_pinned,,,,,,,,The pipeline reads a file that is not in the repository.
+ref_regulator,ddl_comment,,,ontology/taxonomy/comment_values.csv,,,,,The pipeline reads regulators.csv from storage outside the repository. The entity catalog gives about 30 rows.
+ref_settlement_venue,ddl_comment,,,ontology/taxonomy/comment_values.csv,,,,,The pipeline reads settlement_venues.csv from storage outside the repository. The entity catalog gives about 30 rows.
+ref_tax_jurisdiction,not_pinned,,,,,,,,The pipeline reads a file that is not in the repository.
+ref_day_count,pipeline_seed,,,ref-data-pipelines/ingestion/dlt_ref_isda_conventions.py:DAY_COUNTS,,fpml_day_count_fraction,5,,Each row's FpML code is checked against the pinned FpML day-count-fraction scheme.
+ref_handling_instruction,pipeline_seed,,,ref-data-pipelines/ingestion/dlt_ref_fix_enums.py:HANDLING,,fix44:21,4,,Each row's FIX tag 21 value is checked against the pinned FIX 4.4 code set.
+ref_order_type,pipeline_seed,,,ref-data-pipelines/ingestion/dlt_ref_fix_enums.py:ORDER_TYPES,,fix44:40,4,8,"Each row's FIX tag 40 value is checked against the pinned FIX 4.4 code set, then against FIX 4.2 and FIX Latest, and the version the row gives must be the one that has it."
+ref_time_in_force,pipeline_seed,,,ref-data-pipelines/ingestion/dlt_ref_fix_enums.py:TIF_VALUES,,fix44:59,4,,Each row's FIX tag 59 value is checked against the pinned FIX 4.4 code set.
+ref_instrument_type,pipeline_seed,,,ref-data-pipelines/ingestion/dlt_ref_firm_taxonomy.py:INSTRUMENT_TYPES,,,,,Internal taxonomy: the firm's own list. There is no outside standard to check it against.
+ref_party_role,pipeline_seed,,,ref-data-pipelines/ingestion/dlt_ref_firm_taxonomy.py:PARTY_ROLES,,,,,Internal taxonomy: the firm's own list. There is no outside standard to check it against.

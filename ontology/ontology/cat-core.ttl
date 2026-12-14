@@ -366,7 +366,7 @@ cat:LegalEntity
     a owl:Class ;
     rdfs:subClassOf cat:Party , <https://www.omg.org/spec/Commons/Organizations/LegalEntity> ;
     rdfs:label "legal entity"@en ;
-    skos:definition "Legal entity subtype (ISO 20022 LegalEntity) - enhanced with ISO 20275 entity_legal_form, fiscal_year_end for Pillar 3, and gsib_indicator for G-SIB surcharge identification"@en ;
+    skos:definition "Legal entity subtype (ISO 20022 Organisation) - enhanced with ISO 20275 entity_legal_form, fiscal_year_end for Pillar 3, and gsib_indicator for G-SIB surcharge identification"@en ;
     cat:cdmCloseMatch "cdm.base.staticdata.party.LegalEntity" ;
     cat:iso20022CloseMatch "Organisation" ;
     skos:editorialNote "[VERIFIED] https://www.omg.org/spec/Commons/Organizations/LegalEntity ('legal entity') is a class defined in ontology/imports/external/www.omg.org/spec/Commons/Organizations.rdf (version https://www.omg.org/spec/Commons/20250801/Organizations/). [INFERRED] subclass match: The DDL describes a legal entity subtype of party with an LEI and a legal form; the target is a legal person that is an organization able to contract."@en ;
@@ -516,7 +516,7 @@ cat:PartyRole
     a owl:Class ;
     rdfs:subClassOf <https://www.omg.org/spec/Commons/PartiesAndSituations/PartyRole> ;
     rdfs:label "party role"@en ;
-    skos:definition "Party role assignments (ISO 20022 PartyRole) - polymorphic role-to-party mapping enhanced with FIX tag 528 role_capacity and desk linkage for MAR surveillance and information-barrier enforcement"@en ;
+    skos:definition "Party role assignments (ISO 20022 Role) - polymorphic role-to-party mapping enhanced with FIX tag 528 role_capacity and desk linkage for MAR surveillance and information-barrier enforcement"@en ;
     cat:cdmCloseMatch "cdm.base.staticdata.party.PartyRole" ;
     cat:iso20022CloseMatch "Role" ;
     skos:editorialNote "[VERIFIED] https://www.omg.org/spec/Commons/PartiesAndSituations/PartyRole ('party role') is a class defined in ontology/imports/external/www.omg.org/spec/Commons/PartiesAndSituations.rdf (version https://www.omg.org/spec/Commons/20250801/PartiesAndSituations/). [INFERRED] subclass match: Each row assigns a role to a party for a period; the target is a role played by an organization or individual that may be time bound."@en ;
@@ -575,7 +575,7 @@ cat:RefCatEventType
 cat:RefCfiCategory
     a owl:Class ;
     rdfs:label "ref cfi category"@en ;
-    skos:definition "ISO 10962 CFI (Classification of Financial Instruments) codes - 6-character codes classifying every instrument by category, group, and 4 attributes; enforces instrument.cfi_code across all equity/debt/derivative/fund instruments"@en ;
+    skos:definition "ISO 10962 CFI (Classification of Financial Instruments) codes - 6-character codes classifying every instrument by category, group, and 4 attributes; enforces instrument_classification.cfi_code across all equity/debt/derivative/fund instruments"@en ;
     cat:closeMatchClass <https://spec.edmcouncil.org/fibo/ontology/SEC/Securities/SecuritiesClassification/FinancialInstrumentClassifier> ;
     cat:iso20022CloseMatch "CFIOct2015Identifier" ;
     cat:codeList <https://w3id.org/cat-tlc/code/cfi_category> ;
@@ -585,7 +585,7 @@ cat:RefCfiCategory
 cat:RefCountry
     a owl:Class ;
     rdfs:label "ref country"@en ;
-    skos:definition "ISO 3166-1 country codes - alpha-2, alpha-3, numeric; enforces party.country_of_incorporation, address.country_code, tax_jurisdiction.country_code, and all country references; includes sanctions/AML compliance flags"@en ;
+    skos:definition "ISO 3166-1 country codes - alpha-2, alpha-3, numeric; enforces legal_entity.incorporation_country, party_address.country_code, ref_tax_jurisdiction.country_code, and all country references; includes sanctions/AML compliance flags"@en ;
     cat:closeMatchClass <https://www.omg.org/spec/LCC/Countries/CountryRepresentation/Country> ;
     cat:cdmCloseMatch "cdm.base.staticdata.asset.common.ISOCountryCodeEnum" ;
     cat:iso20022CloseMatch "Country" ;
@@ -596,7 +596,7 @@ cat:RefCountry
 cat:RefCreditRatingScale
     a owl:Class ;
     rdfs:label "ref credit rating scale"@en ;
-    skos:definition "Credit rating scales - S&P (AAA/AA+/AA/AA-/A+/A/A-/BBB+/BBB/BBB-/BB+/BB/BB-/B+/B/B-/CCC+/CCC/CCC-/CC/C/D), Moody's (Aaa/Aa1/Aa2/Aa3/A1/A2/A3/Baa1/Baa2/Baa3/Ba1/Ba2/Ba3/B1/B2/B3/Caa1/Caa2/Caa3/Ca/C), Fitch, DBRS; enforces party.credit_rating and instrument.credit_rating references; includes Basel risk weights"@en ;
+    skos:definition "Credit rating scales - S&P (AAA/AA+/AA/AA-/A+/A/A-/BBB+/BBB/BBB-/BB+/BB/BB-/B+/B/B-/CCC+/CCC/CCC-/CC/C/D), Moody's (Aaa/Aa1/Aa2/Aa3/A1/A2/A3/Baa1/Baa2/Baa3/Ba1/Ba2/Ba3/B1/B2/B3/Caa1/Caa2/Caa3/Ca/C), Fitch, DBRS; enforces party_credit_rating.rating and fixed_income_attributes.credit_rating references; includes Basel risk weights"@en ;
     cat:closeMatchClass <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Ratings/RatingScore> ;
     cat:iso20022CloseMatch "RatingValueIdentifier" ;
     cat:codeList <https://w3id.org/cat-tlc/code/credit_rating_scale> ;
@@ -628,7 +628,7 @@ cat:RefDayCount
 cat:RefEntityLegalForm
     a owl:Class ;
     rdfs:label "ref entity legal form"@en ;
-    skos:definition "ISO 20275 Entity Legal Forms - LLC, Corp, GmbH, SARL, PLC, LP, Trust, etc.; maintained by GLEIF; enforces party.legal_form_elf_code across all legal entities"@en ;
+    skos:definition "ISO 20275 Entity Legal Forms - LLC, Corp, GmbH, SARL, PLC, LP, Trust, etc.; maintained by GLEIF; enforces legal_entity.entity_legal_form across all legal entities"@en ;
     cat:closeMatchClass <https://spec.edmcouncil.org/fibo/ontology/BE/LegalEntities/LEIEntities/EntityLegalForm> ;
     cat:codeList <https://w3id.org/cat-tlc/code/entity_legal_form> ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/BE/LegalEntities/LEIEntities/EntityLegalForm ('entity legal form') is a class defined in ontology/imports/fibo/2026Q3/BE/LegalEntities/LEIEntities.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/BE/LegalEntities/LEIEntities/). [INFERRED] close match: Code list of ISO 20275 entity legal forms; the target is a classifier for a legal entity that indicates its nature from a legal perspective in its jurisdiction."@en ;
@@ -665,7 +665,7 @@ cat:RefMic
 cat:RefOrderType
     a owl:Class ;
     rdfs:label "ref order type"@en ;
-    skos:definition "FIX tag 40 OrdType enumeration - MARKET, LIMIT, STOP, STOP_LIMIT, MARKET_ON_CLOSE, LIMIT_ON_CLOSE, WITH_OR_WITHOUT, PEGGED, PREVIOUSLY_QUOTED, PREVIOUSLY_INDICATED, FUNARI, MARKET_IF_TOUCHED, NEXT_FUND_VALUATION_POINT, etc.; enforces order_event.order_type and order_request.requested_order_type"@en ;
+    skos:definition "FIX tag 40 OrdType enumeration - MARKET, LIMIT, STOP, STOP_LIMIT, MARKET_ON_CLOSE, LIMIT_ON_CLOSE, WITH_OR_WITHOUT, PEGGED, PREVIOUSLY_QUOTED, PREVIOUSLY_INDICATED, FUNARI, MARKET_IF_TOUCHED, NEXT_FUND_VALUATION_POINT, etc.; enforces order_event.order_type"@en ;
     cat:iso20022CloseMatch "OrderTypeCode" ;
     cat:codeList <https://w3id.org/cat-tlc/code/order_type> ;
     skos:editorialNote "[INFERRED] No FIBO or OMG Commons class was matched. Code list of FIX tag 40 order types. FIBO has no class for an order or its type."@en ;
@@ -685,7 +685,7 @@ cat:RefPartyRole
 cat:RefRegulator
     a owl:Class ;
     rdfs:label "ref regulator"@en ;
-    skos:definition "Regulator reference - SEC, FINRA, CFTC, OCC, ESMA, FCA, BaFin, AMF, MAS, HKMA, JFSA, ASIC, OSC, CSA, CNMV, Consob, AFM; enforces regulatory_report.regulator_code and regulatory_hold.regulator_code"@en ;
+    skos:definition "Regulator reference - SEC, FINRA, CFTC, OCC, ESMA, FCA, BaFin, AMF, MAS, HKMA, JFSA, ASIC, OSC, CSA, CNMV, Consob, AFM; enforces party_regulatory_status.regulator_code and regulatory_hold.regulator_code"@en ;
     cat:closeMatchClass <https://www.omg.org/spec/Commons/RegulatoryAgencies/RegulatoryAgency> ;
     cat:codeList <https://w3id.org/cat-tlc/code/regulator> ;
     skos:editorialNote "[VERIFIED] https://www.omg.org/spec/Commons/RegulatoryAgencies/RegulatoryAgency ('regulatory agency') is a class defined in ontology/imports/external/www.omg.org/spec/Commons/RegulatoryAgencies.rdf (version https://www.omg.org/spec/Commons/20250801/RegulatoryAgencies/). [INFERRED] close match: Code list of regulators (SEC, FINRA, CFTC, ESMA and others); the target is a public authority exercising authority in a regulatory or supervisory capacity. FINRA is a self-regulatory organization, not a public authority, so not every row fits."@en ;
@@ -704,7 +704,7 @@ cat:RefSettlementVenue
 cat:RefTaxJurisdiction
     a owl:Class ;
     rdfs:label "ref tax jurisdiction"@en ;
-    skos:definition "Tax jurisdiction reference - US federal+state, UK, Canadian federal+provincial, EU member states, LatAm, APAC; includes default and treaty withholding rates, FATCA/CRS participation; enforces party.tax_jurisdiction_code"@en ;
+    skos:definition "Tax jurisdiction reference - US federal+state, UK, Canadian federal+provincial, EU member states, LatAm, APAC; includes default and treaty withholding rates, FATCA/CRS participation; no column of the transactional model refers to it yet"@en ;
     cat:closeMatchClass <https://www.omg.org/spec/Commons/RegulatoryAgencies/Jurisdiction> ;
     cat:iso20022BroadMatch "Jurisdiction" ;
     cat:codeList <https://w3id.org/cat-tlc/code/tax_jurisdiction> ;
@@ -4057,7 +4057,7 @@ cat:lastUpdatedDate
     rdfs:domain cat:FixedIncomeAttributes ;
     rdfs:range cat:RefDayCount ;
     rdfs:label "day count convention"@en ;
-    skos:definition "ISDA 2006 day count (FK to ref_day_count): 30_360, ACT_360, ACT_365_FIXED, ACT_ACT_ISDA, ACT_365L, 30E_360, BUS_252"@en ;
+    skos:definition "ISDA 2006 day count (FK to ref_day_count): 30_360, ACT_360, ACT_365_FIXED, ACT_ACT_ISDA, ACT_365_L, 30E_360, BUS_252"@en ;
     cat:codeList <https://w3id.org/cat-tlc/code/day_count> ;
     skos:editorialNote "[VERIFIED] The DDL states a foreign key to ref_day_count, whose codes this list holds."@en ;
     cat:sqlType "STRING" ;
@@ -4376,7 +4376,7 @@ cat:lastUpdatedDate
     rdfs:domain cat:Instrument ;
     rdfs:range xsd:string ;
     rdfs:label "instrument type"@en ;
-    skos:definition "Discriminator: EQUITY, OPTION, FIXED_INCOME, DIGITAL_ASSET, FX, COMMODITY, DERIVATIVE, STRUCTURED (FK-enforceable to ref_instrument_type)"@en ;
+    skos:definition "Discriminator: instrument type code of ref_instrument_type, for example COMMON_STOCK, ETF, CORPORATE_BOND, GOVERNMENT_BOND, OPTION, FUTURE, FX_SPOT, COMMODITY (FK-enforceable to ref_instrument_type)"@en ;
     cat:codeList <https://w3id.org/cat-tlc/code/instrument_type> ;
     skos:editorialNote "[VERIFIED] The DDL comment of ref_instrument_type says: 'instrument.instrument_type'. [INFERRED] The column takes its values from this code list."@en ;
     cat:sqlType "STRING" ;
@@ -5874,9 +5874,9 @@ cat:lastUpdatedDate
     rdfs:domain cat:OrderEvent ;
     rdfs:range xsd:string ;
     rdfs:label "order type"@en ;
-    skos:definition "MKT, LMT, STP, STPLMT, PEG, MKT_ON_CLOSE, LMT_ON_CLOSE, VWAP, TWAP, ICEBERG, HIDDEN"@en ;
+    skos:definition "Order type code of ref_order_type: MARKET, LIMIT, STOP, STOP_LIMIT, PEGGED, MARKET_ON_CLOSE, LIMIT_ON_CLOSE, ALGO"@en ;
     cat:codeList <https://w3id.org/cat-tlc/code/order_type> ;
-    skos:editorialNote "[VERIFIED] The DDL comment of ref_order_type says: 'order_event.order_type'. [INFERRED] The column takes its values from this code list. The column's own comment lists MKT, LMT, STP and others, which are not the codes the reference pipeline loads (MARKET, LIMIT, STOP)."@en ;
+    skos:editorialNote "[VERIFIED] The DDL comment of ref_order_type says: 'order_event.order_type'. [INFERRED] The column takes its values from this code list. The column's own comment names the same list and gives its codes."@en ;
     cat:sqlType "STRING" ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: order_event.order_type (line 2176)" .
 
@@ -6294,7 +6294,7 @@ cat:lastUpdatedDate
     rdfs:domain cat:OrderLeg ;
     rdfs:range xsd:string ;
     rdfs:label "leg order type"@en ;
-    skos:definition "MKT, LMT, STP (typically inherits from parent but can override)"@en ;
+    skos:definition "Order type code of ref_order_type: MARKET, LIMIT, STOP (typically inherits from parent but can override)"@en ;
     cat:sqlType "STRING" ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: order_leg.leg_order_type (line 2348)" .
 
@@ -10261,7 +10261,7 @@ cat:lastUpdatedDate
     rdfs:domain cat:RefOrderType ;
     rdfs:range xsd:string ;
     rdfs:label "fix tag 40 value"@en ;
-    skos:definition "FIX 4.4 tag 40 enum value (1=Market, 2=Limit, 3=Stop, 4=StopLimit, etc.)"@en ;
+    skos:definition "FIX tag 40 enum value (1=Market, 2=Limit, 3=Stop, 4=StopLimit, etc.); source_version gives the FIX version that has the value"@en ;
     cat:sqlType "STRING" ;
     dcterms:source "ddl/CAT_PreTrade_DDL_DeltaLake.sql: ref_order_type.fix_tag_40_value (line 3376)" .
 
@@ -12275,7 +12275,7 @@ cat:lastUpdatedDate
     rdfs:domain cat:SettlementInstruction ;
     rdfs:range xsd:string ;
     rdfs:label "settlement venue"@en ;
-    skos:definition "DTCC, EUROCLEAR, CLEARSTREAM, FED, CDS (Canada), JASDEC (Japan), HKSCC (HK)"@en ;
+    skos:definition "Settlement venue code of ref_settlement_venue: DTCC, EUROCLEAR, CLEARSTREAM, FED_RESERVE, CDS_CANADA, JASDEC, HKSCC"@en ;
     cat:codeList <https://w3id.org/cat-tlc/code/settlement_venue> ;
     skos:editorialNote "[VERIFIED] The DDL comment of ref_settlement_venue says: 'settlement_instruction.settlement_venue'. [INFERRED] The column takes its values from this code list."@en ;
     cat:sqlType "STRING" ;

@@ -49,5 +49,39 @@
       "rows": 28,
       "sha256": "f1325e59c44715fa075c1c2708d3c6f4bab67f78f92d9002749ca5dc7294a51a"
     }
+  },
+  "fix42_code_sets": {
+    "title": "FIX 4.2 code sets for HandlInst (21), OrdType (40) and TimeInForce (59)",
+    "publisher": "FIX Trading Community (FIX Protocol Ltd.), Orchestra repository file for FIX.4.2, EP310",
+    "version": "FIX.4.2_EP310",
+    "licence": "Apache-2.0",
+    "source_page": "https://github.com/FIXTradingCommunity/orchestrations",
+    "source_url": "https://raw.githubusercontent.com/FIXTradingCommunity/orchestrations/ed111f1bd84b/FIX%20Standard/OrchestraFIX42.xml",
+    "source_filename": "OrchestraFIX42.xml",
+    "source_sha256": "a64db207c0510eb98b7e4950a055abeb9acb372ce0e847695428bfee2e499091",
+    "retrieved": "2026-12-14",
+    "extracted_columns": "Tag, field name, value and symbolic name of each code, for tags 21, 40 and 59, with the version the file says the code was added in, the extension pack that added it, and the version it was deprecated in.",
+    "csv": "primary-sources/fix42_code_sets.csv",
+    "extract": {
+      "rows": 29,
+      "sha256": "077e200f02e4e4283c09ae3d40ce13439fe7fb6543bf732b55d0db24ed905264"
+    }
+  },
+  "fixlatest_code_sets": {
+    "title": "FIX Latest code sets for HandlInst (21), OrdType (40) and TimeInForce (59)",
+    "publisher": "FIX Trading Community (FIX Protocol Ltd.), Orchestra repository file for FIX.Latest, EP313",
+    "version": "FIX.Latest_EP313",
+    "licence": "Apache-2.0",
+    "source_page": "https://github.com/FIXTradingCommunity/orchestrations",
+    "source_url": "https://raw.githubusercontent.com/FIXTradingCommunity/orchestrations/ed111f1bd84b/FIX%20Standard/OrchestraFIXLatest.xml",
+    "source_filename": "OrchestraFIXLatest.xml",
+    "source_sha256": "accfbd4c50c54cd517d6fcb74ac9dd8fb52a80b6d3359451a7f897cfab641638",
+    "retrieved": "2026-12-14",
+    "extracted_columns": "Tag, field name, value and symbolic name of each code, for tags 21, 40 and 59, with the version the file says the code was added in, the extension pack that added it, and the version it was deprecated in.",
+    "csv": "primary-sources/fixlatest_code_sets.csv",
+    "extract": {
+      "rows": 43,
+      "sha256": "9cd953ea0ba168e6feb46f402856aa9de419f92848499ca0b56270c7c03d4825"
+    }
   }
 }

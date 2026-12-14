@@ -109,6 +109,17 @@ def test_extracted_code_lists_match_their_pins():
         assert hashlib.sha256(data).hexdigest() == pin["extract"]["sha256"], f"{pin['csv']} was edited after extraction"
         assert len(data.decode("utf-8").splitlines()) - 1 == pin["extract"]["rows"], pin["csv"]
         assert len(pin["source_sha256"]) == 64 and pin["source_url"].startswith("https://"), key
+    # The FIX 4.2 and FIX Latest extracts also keep when the file says a code was added and deprecated.
+    orchestra = (b'<r:repository xmlns:r="urn:x"><r:codeSets><r:codeSet name="OrdTypeCodeSet">'
+                 b'<r:code name="Market" value="1" added="FIX.2.7"/>'
+                 b'<r:code name="OnClose" value="A" added="FIX.2.7" deprecated="FIX.4.3"/>'
+                 b'<r:code name="CounterOrderSelection" value="Q" added="FIX.4.4" addedEP="22"/></r:codeSet>'
+                 b'<r:codeSet name="Other"/></r:codeSets><r:fields><r:field id="40" name="OrdType" type="OrdTypeCodeSet"/>'
+                 b'<r:field id="21" name="HandlInst" type="Other"/><r:field id="59" name="TimeInForce" type="Other"/>'
+                 b'</r:fields></r:repository>')
+    assert ecl.extract_fix_history(orchestra).splitlines() == [
+        "tag,field,value,name,added,added_ep,deprecated", "40,OrdType,1,Market,FIX.2.7,,",
+        "40,OrdType,A,OnClose,FIX.2.7,,FIX.4.3", "40,OrdType,Q,CounterOrderSelection,FIX.4.4,22,"]
     # The extractors keep identifiers only where the publisher's terms are not established.
     assert ecl.extract_fpml(b"<CodeList><Row><Value><SimpleValue>ACT/360</SimpleValue></Value>"
                             b"<Value><SimpleValue>prose</SimpleValue></Value></Row></CodeList>") == "code\nACT/360\n"
@@ -137,11 +148,62 @@ def test_standard_values_are_checked_against_the_pinned_standard():
     market, algo = concepts["MARKET"], concepts["ALGO"]
     assert str(next(g.objects(market, standard_value))) == "1" and fix40["1"] == "Market"
     assert str(next(g.objects(market, note))).startswith("[VERIFIED]") and "(Market)" in str(next(g.objects(market, note)))
-    # A value the pipeline labels as FIX but that the pinned code set does not have is said so, not hidden.
-    value = str(next(g.objects(algo, standard_value)))
-    assert value not in fix40
-    assert "not in the pinned FIX 4.4 code set" in str(next(g.objects(algo, note)))
+    # A value FIX 4.4 dropped is looked up in the other pinned versions, and the note says which has it.
+    on_close, counter = concepts["ON_CLOSE"], concepts["COUNTER_ORDER_SELECTION"]
+    text = str(next(g.objects(on_close, note)))
+    assert text.startswith("[VERIFIED]") and "pinned FIX 4.2 code set" in text and "deprecated since FIX.4.3" in text, text
+    assert "It is not in the pinned FIX 4.4 code set" in text
+    text = str(next(g.objects(counter, note)))
+    assert text.startswith("[VERIFIED]") and "pinned FIX Latest code set" in text and "extension pack 22" in text, text
+    # The version each pipeline row gives for its value must be the one the pinned files give.
+    rows, _ = bt.seed_rows("ref-data-pipelines/ingestion/dlt_ref_fix_enums.py", "ORDER_TYPES")
+    versions = collections.Counter(r[8] for r in rows)
+    assert versions == {"FIX 4.4": 17, "FIX 4.2": 6, "FIX Latest": 1, None: 1}, versions
+    real = bt.seed_rows
+
+    def mislabelled(rel, variable):
+        found, line = real(rel, variable)
+        if variable == "ORDER_TYPES":
+            found = [r[:8] + ("FIX 4.4",) if r[0] == "ON_CLOSE" else r for r in found]
+        return found, line
+    bt.seed_rows = mislabelled
+    try:
+        problems = bt.build()[0]
+    finally:
+        bt.seed_rows = real
+    assert any("ON_CLOSE: the row gives the version of 'A' as FIX 4.4, but the pinned code sets say FIX 4.2" in p
+               for p in problems), problems
+    # The firm's own order type has no FIX value, and says so.
+    assert list(g.objects(algo, standard_value)) == []
+    assert "gives this code no value" in str(next(g.objects(algo, note)))
     assert "[VERIFIED]" not in str(next(g.objects(algo, note)))
+    # A value the pipeline labels as FIX but that no pinned code set has is said so, not hidden.
+
+    def invented(rel, variable):
+        found, line = real(rel, variable)
+        if variable == "ORDER_TYPES":
+            found = [r[:4] + ("Z",) + r[5:] if r[0] == "ALGO" else r for r in found]
+        return found, line
+    bt.seed_rows = invented
+    try:
+        problems, schemes, _ = bt.build()
+    finally:
+        bt.seed_rows = real
+    assert problems == [], problems
+    made_up = next(c for s in schemes if s["id"] == "order_type" for c in s["concepts"] if c["notation"] == "ALGO")
+    assert "nor in the pinned FIX 4.2 or FIX Latest code set" in made_up["note"] and "[VERIFIED]" not in made_up["note"]
+    assert "Z" not in fix40
+    # A row may say the standard has no equivalent: no value is written, and the note says so.
+    day_counts = _concepts_of("day_count")
+    assert str(next(g.objects(day_counts["ACT_365_L"], standard_value))) == "ACT/365L"
+    assert str(next(g.objects(day_counts["ACT_365_L"], note))).startswith("[VERIFIED]")
+    without = [code for code, c in day_counts.items() if not list(g.objects(c, standard_value))]
+    assert sorted(without) == ["30U_360", "ACT_365_25", "NL_365", "SIMPLE"], without
+    for code in without:
+        text = str(next(g.objects(day_counts[code], note)))
+        assert "gives this code no value" in text and "[VERIFIED]" not in text, text
+    assert all("is not in" not in str(next(g.objects(c, note))) for c in day_counts.values()), \
+        "every FpML code the day-count rows carry is in the pinned scheme"
     # Internal taxonomies have no outside standard and carry no standard value.
     assert list(g.objects(_concepts_of("party_role")["CUSTOMER"], standard_value)) == []
 

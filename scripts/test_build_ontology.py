@@ -320,6 +320,16 @@ def test_hub_concepts_get_business_attributes_only():
             assert (node, RDF.type, OWL.DatatypeProperty) in g, h["attribute"]
 
 
+def test_reference_table_comments_name_only_columns_that_exist():
+    # Each reference table's comment says which columns it enforces. Ten of those statements once
+    # named a column the model does not have; a new one must not slip in.
+    left_out = bo.build()[5]
+    assert left_out["dangling_reference_statements"] == [], left_out["dangling_reference_statements"]
+    entities = {e["entity"]: e["description"] for e in _rows(bo.ENTITIES)}
+    assert "enforces order_event.order_type" in entities["ref_order_type"]
+    assert "requested_order_type" not in entities["ref_order_type"]
+
+
 def test_a_foreign_key_one_hub_declares_to_another_is_an_object_property():
     from rdflib import OWL, RDF, RDFS
     g = _graph()

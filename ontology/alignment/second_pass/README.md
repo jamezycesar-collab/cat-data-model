@@ -75,7 +75,8 @@ Generated into `STANDARDS_ALIGNMENT_REPORT.md`; the notable ones:
   here, among them `allocation`, `margin_call`, `indication_of_interest` and `securities_loan`.
 - **Ten concepts have no match in any of the four standards**: they are specific to CAT reporting or
   to the firm's operations (`error_correction`, `position_break`, `venue_connectivity` and others).
-- **Two ISO 20022 names in the DDL do not exist.** The DDL describes `legal_entity` as "ISO 20022
-  LegalEntity" and `party_role` as "ISO 20022 PartyRole". The dictionary has no business component
-  of either name; the nearest are `Organisation` and `Role`. `Party` and `Security`, which the DDL
-  also names, do exist.
+- **Two ISO 20022 names in the DDL did not exist, and are corrected.** The DDL described
+  `legal_entity` as "ISO 20022 LegalEntity" and `party_role` as "ISO 20022 PartyRole". The dictionary
+  has no business component of either name. On 2026-12-14 the DDL comments were changed to the
+  components this pass found as close matches, `Organisation` and `Role`. All four names the DDL
+  gives now exist in the dictionary: `Party`, `Security`, `Organisation` and `Role`.

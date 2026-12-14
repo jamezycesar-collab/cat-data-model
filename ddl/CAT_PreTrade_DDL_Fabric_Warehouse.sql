@@ -73,7 +73,7 @@ WITH (
 -- fiscal_year_end, gsib_indicator, entity_legal_form (ISO 20275)
 -- (incorporation_date already present in source; retained for completeness)
 -- ----------------------------------------------------------------------------
--- legal_entity: Legal entity subtype (ISO 20022 LegalEntity) - enhanced with ISO 20275 entity_legal_form, fiscal_year_end for Pillar 3, and gsib_indicator for G-SIB surcharge identification
+-- legal_entity: Legal entity subtype (ISO 20022 Organisation) - enhanced with ISO 20275 entity_legal_form, fiscal_year_end for Pillar 3, and gsib_indicator for G-SIB surcharge identification
 CREATE TABLE IF NOT EXISTS legal_entity (
  party_id NVARCHAR(MAX) NOT NULL /* FK to party.party_id - PK of 1:1 subtype (inheritance from supertype) */,
  lei NVARCHAR(MAX) /* Legal Entity Identifier (ISO 17442) - 20-char globally unique code issued by LOU */,
@@ -162,7 +162,7 @@ WITH (
 -- Entity 4 of 5: party_role (enriched) - ENHANCED
 -- role_capacity (PRINCIPAL / AGENCY / RISKLESS_PRINCIPAL), desk_id
 -- ----------------------------------------------------------------------------
--- party_role: Party role assignments (ISO 20022 PartyRole) - polymorphic role-to-party mapping enhanced with FIX tag 528 role_capacity and desk linkage for MAR surveillance and information-barrier enforcement
+-- party_role: Party role assignments (ISO 20022 Role) - polymorphic role-to-party mapping enhanced with FIX tag 528 role_capacity and desk linkage for MAR surveillance and information-barrier enforcement
 CREATE TABLE IF NOT EXISTS party_role (
  party_role_id NVARCHAR(MAX) NOT NULL /* UUID v4 - Party role primary key */,
  party_id NVARCHAR(MAX) NOT NULL /* FK to party.party_id */,
@@ -633,7 +633,7 @@ WITH (
 -- instrument: Instrument supertype (ISO 20022 Security) - enriched with instrument_group (CASH/DERIVATIVE/STRUCTURED), ISDA product taxonomy, notional currency, and OTC indicator for enterprise coverage
 CREATE TABLE IF NOT EXISTS instrument (
  instrument_id NVARCHAR(MAX) NOT NULL /* UUID v4 - Instrument supertype primary key */,
- instrument_type NVARCHAR(MAX) NOT NULL /* Discriminator: EQUITY, OPTION, FIXED_INCOME, DIGITAL_ASSET, FX, COMMODITY, DERIVATIVE, STRUCTURED (FK-enforceable to ref_instrument_type) */,
+ instrument_type NVARCHAR(MAX) NOT NULL /* Discriminator: instrument type code of ref_instrument_type, for example COMMON_STOCK, ETF, CORPORATE_BOND, GOVERNMENT_BOND, OPTION, FUTURE, FX_SPOT, COMMODITY (FK-enforceable to ref_instrument_type) */,
  instrument_group NVARCHAR(MAX) /* NEW - High-level group: CASH (spot securities), DERIVATIVE (OTC/listed contracts), STRUCTURED (multi-component products); drives capital treatment and trade reporting routing */,
  primary_symbol NVARCHAR(MAX) NOT NULL /* Primary trading symbol (e.g., AAPL, SPY, ES= for futures) */,
  instrument_name NVARCHAR(MAX) /* Full descriptive name (e.g., Apple Inc. Common Stock) */,
@@ -771,7 +771,7 @@ CREATE TABLE IF NOT EXISTS fixed_income_attributes (
  coupon_rate DECIMAL(10,6) /* Annual coupon rate as decimal (e.g., 0.052500 for 5.25%) */,
  payment_frequency NVARCHAR(MAX) /* Renamed from coupon_frequency per : ANNUAL, SEMI_ANNUAL, QUARTERLY, MONTHLY, ZERO_COUPON, FLOATING, VARIABLE */,
  face_value DECIMAL(18,4) /* Par / face value per unit (typically 1000 or 100) */,
- day_count_convention NVARCHAR(MAX) /* ISDA 2006 day count (FK to ref_day_count): 30_360, ACT_360, ACT_365_FIXED, ACT_ACT_ISDA, ACT_365L, 30E_360, BUS_252 */,
+ day_count_convention NVARCHAR(MAX) /* ISDA 2006 day count (FK to ref_day_count): 30_360, ACT_360, ACT_365_FIXED, ACT_ACT_ISDA, ACT_365_L, 30E_360, BUS_252 */,
  accrued_interest_calc NVARCHAR(MAX) /* NEW - Method for accrued interest: LINEAR, COMPOUNDED, YIELD_BASED, MARKET_CONVENTION; interacts with day_count for settlement calc */,
  credit_rating NVARCHAR(MAX) /* Composite credit rating (denormalized snapshot; authoritative data in party_credit_rating/instrument rating) */,
  rating_agency NVARCHAR(MAX) /* Rating agency for credit_rating snapshot: SP, MOODYS, FITCH, DBRS, JCRA */,
@@ -2276,7 +2276,7 @@ CREATE TABLE IF NOT EXISTS order_event (
  security_id_type NVARCHAR(MAX) /* Type of security_id: CUSIP, ISIN, OCC */,
  asset_class NVARCHAR(MAX) NOT NULL /* Denormalized asset class (from instrument): EQUITY, OPTION, FIXED_INCOME, DIGITAL_ASSET, DERIVATIVE, STRUCTURED */,
  side NVARCHAR(MAX) NOT NULL /* BUY, SELL, SELL_SHORT, SELL_SHORT_EXEMPT, CROSS, CROSS_SELL, BUY_MINUS, SELL_PLUS */,
- order_type NVARCHAR(MAX) NOT NULL /* MKT, LMT, STP, STPLMT, PEG, MKT_ON_CLOSE, LMT_ON_CLOSE, VWAP, TWAP, ICEBERG, HIDDEN */,
+ order_type NVARCHAR(MAX) NOT NULL /* Order type code of ref_order_type: MARKET, LIMIT, STOP, STOP_LIMIT, PEGGED, MARKET_ON_CLOSE, LIMIT_ON_CLOSE, ALGO */,
  price DECIMAL(18,8) /* Limit/stop price (null for market orders) */,
  stop_price DECIMAL(18,8) /* Stop trigger price (for stop/stop-limit orders) */,
  quantity DECIMAL(18,4) NOT NULL /* Order quantity in shares/contracts/units */,
@@ -2451,7 +2451,7 @@ CREATE TABLE IF NOT EXISTS order_leg (
  leg_quantity DECIMAL(18,4) NOT NULL /* Leg quantity (usually same units as order.quantity × leg_ratio) */,
  leg_ratio DECIMAL(10,4) /* Leg ratio (e.g., 1:1 for vertical spread, 1:2:1 for butterfly); signed for buy/sell directionality */,
  leg_price DECIMAL(18,8) /* Leg-specific price (null for market legs) */,
- leg_order_type NVARCHAR(MAX) /* MKT, LMT, STP (typically inherits from parent but can override) */,
+ leg_order_type NVARCHAR(MAX) /* Order type code of ref_order_type: MARKET, LIMIT, STOP (typically inherits from parent but can override) */,
  leg_reference_id NVARCHAR(MAX) /* FIX tag 654 LegRefID - reference ID from FIX leg definitions */,
  settlement_currency NVARCHAR(MAX) /* ISO 4217 settlement currency for this leg (may differ in FX legs) */,
  strategy_code NVARCHAR(MAX) /* SPREAD, BUTTERFLY, STRADDLE, STRANGLE, CONDOR, CALENDAR, COLLAR, RISK_REVERSAL, CUSTOM */,
@@ -2804,7 +2804,7 @@ CREATE TABLE IF NOT EXISTS settlement_instruction (
  allocation_id NVARCHAR(MAX) NOT NULL /* FK to allocation.allocation_id */,
  clearing_id NVARCHAR(MAX) /* FK to clearing_record.clearing_id (NULL for bilateral OTC settlements) */,
  settlement_type NVARCHAR(MAX) NOT NULL /* DVP (Delivery vs Payment), FOP (Free of Payment), DAP (Delivery against Payment), RVP (Receive vs Payment), RFP (Receive Free of Payment) */,
- settlement_venue NVARCHAR(MAX) NOT NULL /* DTCC, EUROCLEAR, CLEARSTREAM, FED, CDS (Canada), JASDEC (Japan), HKSCC (HK) */,
+ settlement_venue NVARCHAR(MAX) NOT NULL /* Settlement venue code of ref_settlement_venue: DTCC, EUROCLEAR, CLEARSTREAM, FED_RESERVE, CDS_CANADA, JASDEC, HKSCC */,
  settlement_currency NVARCHAR(MAX) NOT NULL /* ISO 4217 settlement currency */,
  settlement_amount DECIMAL(18,2) NOT NULL /* Principal amount to settle */,
  accrued_interest DECIMAL(18,4) /* Accrued interest component (fixed income) */,
@@ -3331,7 +3331,7 @@ WITH (
 -- Entity 3 of 16: ref_country
 -- ISO 3166-1 country codes (~249 entries)
 -- ----------------------------------------------------------------------------
--- ref_country: ISO 3166-1 country codes - alpha-2, alpha-3, numeric; enforces party.country_of_incorporation, address.country_code, tax_jurisdiction.country_code, and all country references; includes sanctions/AML compliance flags
+-- ref_country: ISO 3166-1 country codes - alpha-2, alpha-3, numeric; enforces legal_entity.incorporation_country, party_address.country_code, ref_tax_jurisdiction.country_code, and all country references; includes sanctions/AML compliance flags
 CREATE TABLE IF NOT EXISTS ref_country (
  country_code NVARCHAR(MAX) NOT NULL /* ISO 3166-1 alpha-2 code (2 chars) */,
  country_name NVARCHAR(MAX) NOT NULL /* Official country short name */,
@@ -3421,7 +3421,7 @@ WITH (
 -- Entity 5 of 16: ref_cfi_category
 -- ISO 10962 CFI codes (~6 top-level categories, ~1000 full codes)
 -- ----------------------------------------------------------------------------
--- ref_cfi_category: ISO 10962 CFI (Classification of Financial Instruments) codes - 6-character codes classifying every instrument by category, group, and 4 attributes; enforces instrument.cfi_code across all equity/debt/derivative/fund instruments
+-- ref_cfi_category: ISO 10962 CFI (Classification of Financial Instruments) codes - 6-character codes classifying every instrument by category, group, and 4 attributes; enforces instrument_classification.cfi_code across all equity/debt/derivative/fund instruments
 CREATE TABLE IF NOT EXISTS ref_cfi_category (
  cfi_code NVARCHAR(MAX) NOT NULL /* ISO 10962 CFI code (6 chars) */,
  cfi_name NVARCHAR(MAX) NOT NULL /* Instrument classification name */,
@@ -3463,7 +3463,7 @@ WITH (
 -- Entity 6 of 16: ref_entity_legal_form
 -- ISO 20275 Entity Legal Forms (ELF) (~3000 entries)
 -- ----------------------------------------------------------------------------
--- ref_entity_legal_form: ISO 20275 Entity Legal Forms - LLC, Corp, GmbH, SARL, PLC, LP, Trust, etc.; maintained by GLEIF; enforces party.legal_form_elf_code across all legal entities
+-- ref_entity_legal_form: ISO 20275 Entity Legal Forms - LLC, Corp, GmbH, SARL, PLC, LP, Trust, etc.; maintained by GLEIF; enforces legal_entity.entity_legal_form across all legal entities
 CREATE TABLE IF NOT EXISTS ref_entity_legal_form (
  elf_code NVARCHAR(MAX) NOT NULL /* ISO 20275 ELF code (4 chars) */,
  elf_name NVARCHAR(MAX) NOT NULL /* Legal form name (e.g. Limited Liability Company) */,
@@ -3505,13 +3505,13 @@ WITH (
 -- Entity 7 of 16: ref_order_type
 -- FIX tag 40 OrdType enum
 -- ----------------------------------------------------------------------------
--- ref_order_type: FIX tag 40 OrdType enumeration - MARKET, LIMIT, STOP, STOP_LIMIT, MARKET_ON_CLOSE, LIMIT_ON_CLOSE, WITH_OR_WITHOUT, PEGGED, PREVIOUSLY_QUOTED, PREVIOUSLY_INDICATED, FUNARI, MARKET_IF_TOUCHED, NEXT_FUND_VALUATION_POINT, etc.; enforces order_event.order_type and order_request.requested_order_type
+-- ref_order_type: FIX tag 40 OrdType enumeration - MARKET, LIMIT, STOP, STOP_LIMIT, MARKET_ON_CLOSE, LIMIT_ON_CLOSE, WITH_OR_WITHOUT, PEGGED, PREVIOUSLY_QUOTED, PREVIOUSLY_INDICATED, FUNARI, MARKET_IF_TOUCHED, NEXT_FUND_VALUATION_POINT, etc.; enforces order_event.order_type
 CREATE TABLE IF NOT EXISTS ref_order_type (
  order_type_code NVARCHAR(MAX) NOT NULL /* Order type code (e.g. MARKET, LIMIT, STOP, STOP_LIMIT) */,
  order_type_name NVARCHAR(MAX) NOT NULL /* Order type name */,
  order_type_description NVARCHAR(MAX) /* Full description */,
  category NVARCHAR(MAX) /* SIMPLE, CONDITIONAL, PEGGED, ALGO, DISCRETIONARY */,
- fix_tag_40_value NVARCHAR(MAX) /* FIX 4.4 tag 40 enum value (1=Market, 2=Limit, 3=Stop, 4=StopLimit, etc.) */,
+ fix_tag_40_value NVARCHAR(MAX) /* FIX tag 40 enum value (1=Market, 2=Limit, 3=Stop, 4=StopLimit, etc.); source_version gives the FIX version that has the value */,
  requires_price BIT /* Requires a price field */,
  requires_stop_price BIT /* Requires a stop price */,
  is_algo_order BIT /* Algorithmic order flag */,
@@ -3798,7 +3798,7 @@ WITH (
 -- Entity 14 of 16: ref_regulator
 -- Global regulators (SEC, FINRA, ESMA, FCA, MAS, HKMA, JFSA, CFTC, OCC)
 -- ----------------------------------------------------------------------------
--- ref_regulator: Regulator reference - SEC, FINRA, CFTC, OCC, ESMA, FCA, BaFin, AMF, MAS, HKMA, JFSA, ASIC, OSC, CSA, CNMV, Consob, AFM; enforces regulatory_report.regulator_code and regulatory_hold.regulator_code
+-- ref_regulator: Regulator reference - SEC, FINRA, CFTC, OCC, ESMA, FCA, BaFin, AMF, MAS, HKMA, JFSA, ASIC, OSC, CSA, CNMV, Consob, AFM; enforces party_regulatory_status.regulator_code and regulatory_hold.regulator_code
 CREATE TABLE IF NOT EXISTS ref_regulator (
  regulator_code NVARCHAR(MAX) NOT NULL /* Regulator code (e.g. SEC, FINRA, CFTC, OCC, ESMA, FCA, BaFin, MAS, HKMA, JFSA, ASIC, OSC, CSA) */,
  regulator_name NVARCHAR(MAX) NOT NULL /* Regulator full name */,
@@ -3862,7 +3862,7 @@ CREATE TABLE IF NOT EXISTS ref_credit_rating_scale (
  _created_at DATETIME2(7) DEFAULT SYSUTCDATETIME /* CDF audit */,
  _updated_at DATETIME2(7) DEFAULT SYSUTCDATETIME /* CDF audit */
 )
-COMMENT 'Credit rating scales - S&P (AAA/AA+/AA/AA-/A+/A/A-/BBB+/BBB/BBB-/BB+/BB/BB-/B+/B/B-/CCC+/CCC/CCC-/CC/C/D), Moody''s (Aaa/Aa1/Aa2/Aa3/A1/A2/A3/Baa1/Baa2/Baa3/Ba1/Ba2/Ba3/B1/B2/B3/Caa1/Caa2/Caa3/Ca/C), Fitch, DBRS; enforces party.credit_rating and instrument.credit_rating references; includes Basel risk weights'
+COMMENT 'Credit rating scales - S&P (AAA/AA+/AA/AA-/A+/A/A-/BBB+/BBB/BBB-/BB+/BB/BB-/B+/B/B-/CCC+/CCC/CCC-/CC/C/D), Moody''s (Aaa/Aa1/Aa2/Aa3/A1/A2/A3/Baa1/Baa2/Baa3/Ba1/Ba2/Ba3/B1/B2/B3/Caa1/Caa2/Caa3/Ca/C), Fitch, DBRS; enforces party_credit_rating.rating and fixed_income_attributes.credit_rating references; includes Basel risk weights'
 WITH (
  DISTRIBUTION = HASH(effective_start_date)
 );
@@ -3883,7 +3883,7 @@ WITH (
 -- Entity 16 of 16: ref_tax_jurisdiction
 -- Tax jurisdictions and withholding treaty rates
 -- ----------------------------------------------------------------------------
--- ref_tax_jurisdiction: Tax jurisdiction reference - US federal+state, UK, Canadian federal+provincial, EU member states, LatAm, APAC; includes default and treaty withholding rates, FATCA/CRS participation; enforces party.tax_jurisdiction_code
+-- ref_tax_jurisdiction: Tax jurisdiction reference - US federal+state, UK, Canadian federal+provincial, EU member states, LatAm, APAC; includes default and treaty withholding rates, FATCA/CRS participation; no column of the transactional model refers to it yet
 CREATE TABLE IF NOT EXISTS ref_tax_jurisdiction (
  tax_jurisdiction_code NVARCHAR(MAX) NOT NULL /* Tax jurisdiction code */,
  tax_jurisdiction_name NVARCHAR(MAX) NOT NULL /* Jurisdiction name */,

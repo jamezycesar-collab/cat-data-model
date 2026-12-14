@@ -2,6 +2,41 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Model: known mismatches corrected before P5
+
+Comments and one pipeline list only. No column, type or constraint changed.
+
+### Changed
+
+- ISO 20022 names. The `legal_entity` comment said "ISO 20022 LegalEntity" and the `party_role` comment "ISO 20022 PartyRole". The ISO 20022 data dictionary (release 2026-09-04) has no business component of either name. They now say `Organisation` and `Role`, the components the second alignment pass found. Seven DDL files.
+- Order type. The comments on `order_event.order_type` and `order_leg.leg_order_type` listed `MKT`, `LMT`, `STP` and others. The reference table that enforces the column, and the pipeline that loads it, hold `MARKET`, `LIMIT`, `STOP`. The comments now give the reference codes. Six DDL files. The Data Vault satellite comment said `PEG | MOC`; it now says `PEGGED | MARKET_ON_CLOSE`. Three DDL files.
+- Settlement venue. The comment on `settlement_instruction.settlement_venue` said `FED` and `CDS (Canada)`; the reference table's codes are `FED_RESERVE` and `CDS_CANADA`. Six DDL files.
+- Day count. The comment on `fixed_income_attributes.day_count_convention` said `ACT_365L`; the pipeline's code is `ACT_365_L`. Seven DDL files.
+- Ten statements in reference-table comments named a column the model does not have. Six DDL files each.
+  - `ref_cfi_category`: `instrument.cfi_code` is `instrument_classification.cfi_code`.
+  - `ref_country`: `party.country_of_incorporation` is `legal_entity.incorporation_country`; `address.country_code` is `party_address.country_code`; `tax_jurisdiction.country_code` is `ref_tax_jurisdiction.country_code`.
+  - `ref_credit_rating_scale`: `party.credit_rating` is `party_credit_rating.rating`; `instrument.credit_rating` is `fixed_income_attributes.credit_rating`.
+  - `ref_entity_legal_form`: `party.legal_form_elf_code` is `legal_entity.entity_legal_form`.
+  - `ref_regulator`: `regulatory_report.regulator_code` is `party_regulatory_status.regulator_code`, whose own comment states the foreign key.
+  - Removed, because the model has no column of that meaning: `order_request.requested_order_type` (from `ref_order_type`) and `party.tax_jurisdiction_code` (from `ref_tax_jurisdiction`, which now says that no column refers to it yet).
+- `ref-data-pipelines/ingestion/dlt_ref_isda_conventions.py`: the FpML code of `ACT_365_L` was `ACT/365.L`, a typo for `ACT/365L` in the pinned FpML scheme. Four rows carried an FpML code the scheme does not have (`ACT/365.25`, `30U/360`, `NL/365`, `SIMPLE`); their FpML code is now empty. Every FpML code the rows carry is in the pinned scheme: 11 of 11, where it was 10 of 15.
+- `scripts/build_taxonomy.py` reports a row with no standard value as "no equivalent in the standard", apart from a value that is not in the standard.
+- FIX versions of the order types. Eight of the 25 order types carry a FIX tag 40 value that FIX 4.4 does not have. Two more Orchestra files are pinned and extracted, `primary-sources/fix42_code_sets.csv` (29 codes) and `fixlatest_code_sets.csv` (43 codes), and each value is looked up in them. Six are FIX 4.2 values that FIX 4.4 dropped (`5`, `A`, `B`, `C`, `F`, `H`; FIX Latest marks each deprecated since FIX 4.3). One, `Q`, is only in FIX Latest. One, `Z`, is in none.
+- By the owner's decision of 2026-12-14, the order type `ALGO` carries no FIX value, where it carried `Z`. It is the firm's own order type, and no FIX version has a tag 40 value for it.
+- By the owner's decision of 2026-12-14, the comment on `instrument.instrument_type` gives instrument types of `ref_instrument_type` (`COMMON_STOCK`, `ETF`, `CORPORATE_BOND` and others), where it listed eight asset classes of which six are not in the list. Seven DDL files.
+- `dlt_ref_fix_enums.py`: each order-type row now carries the FIX version that has its value (17 FIX 4.4, 6 FIX 4.2, 1 FIX Latest; `ALGO` has none), and `ref_order_type.source_version` is set from it, where it was "FIX 4.4 SP2" for every row. `build_taxonomy.py` fails if a row's version is not the one the pinned files give. The comment on `ref_order_type.fix_tag_40_value` no longer says every value is FIX 4.4. Six DDL files.
+- `ontology/alignment/second_pass/standards_alignment.csv`: the two rationales that said the DDL named a component that does not exist.
+
+### Verified against the pinned specification
+
+- The CAT field `orderType` allows `CAB`, `LMT` and `MKT` (CAT IM Technical Specifications v4.1.0r15, data dictionary entry for `orderType`; section 3.5.1 requires `MKT` for a stop order and `LMT` for a stop limit order). The Silver column `order_event.order_type` is not that field: it holds the firm's order type, which has stop, pegged and algorithmic types that CAT reports through `handlingInstructions`. So the specification does not decide between the two sets of firm codes, and the comment was changed to match the reference table.
+
+### Still open: needs an owner
+
+- `party_role.role_type`: its comment names nine roles that the pipeline's party-role list does not have. Left as it is for now, by the owner's decision.
+- Gold `order_type` is mapped to the CAT field `orderType` in `ddl/gold/06_cat_field_mapping.csv`, and `dlt_fact_cat_order_events.py` copies the Silver value into it unchanged. The Silver value is the firm's code (`MARKET`), not a CAT value (`MKT`). The owner decided on 2026-12-14 that P5 Mapping adds the translation.
+- `FIX_VERSION` in `dlt_ref_fix_enums.py` and three entries of `ref-data-pipelines/configs/source_registry.json` say "FIX 4.4 SP2". The pinned file is FIX 4.4; whether a service pack 2 of FIX 4.4 exists was not checked against a source, so the text is unchanged.
+
 ## [Unreleased] - Ontology: keys and lists closed before P5
 
 ### Added

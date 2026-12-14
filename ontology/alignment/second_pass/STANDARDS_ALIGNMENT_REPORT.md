@@ -23,9 +23,9 @@ Some entity descriptions in the DDL name an ISO 20022 component. Each name is lo
 | Concept | The DDL names | In the dictionary |
 |---|---|---|
 | `instrument` | `Security` | yes, as a BusinessComponent |
-| `legal_entity` | `LegalEntity` | **no business component, code set or identifier set of that name** |
+| `legal_entity` | `Organisation` | yes, as a BusinessComponent |
 | `party` | `Party` | yes, as a BusinessComponent |
-| `party_role` | `PartyRole` | **no business component, code set or identifier set of that name** |
+| `party_role` | `Role` | yes, as a BusinessComponent |
 
 ## The table, by subject area
 

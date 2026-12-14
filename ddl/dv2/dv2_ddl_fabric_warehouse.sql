@@ -2784,7 +2784,7 @@ CREATE TABLE IF NOT EXISTS sat_order_details (
  account_hk NVARCHAR(MAX),
  side NVARCHAR(MAX),
  order_quantity DECIMAL(20,4),
- order_type NVARCHAR(MAX) /* MARKET | LIMIT | STOP | STOP_LIMIT | PEG | MOC */,
+ order_type NVARCHAR(MAX) /* MARKET | LIMIT | STOP | STOP_LIMIT | PEGGED | MARKET_ON_CLOSE */,
  time_in_force NVARCHAR(MAX),
  limit_price DECIMAL(20,8),
  stop_price DECIMAL(20,8),

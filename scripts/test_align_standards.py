@@ -192,7 +192,9 @@ def test_committed_table_covers_the_scope_and_resolves():
     # What the report says about the DDL's own claims comes from the index, not from the table.
     claims = {c["named"]: c["found_as"] for c in summary["claims"]}
     assert claims["Party"] == "BusinessComponent" and claims["Security"] == "BusinessComponent"
-    assert claims["LegalEntity"] == "" and claims["PartyRole"] == ""
+    # The DDL named LegalEntity and PartyRole, which the dictionary does not have, until it was corrected.
+    assert claims["Organisation"] == "BusinessComponent" and claims["Role"] == "BusinessComponent"
+    assert all(claims.values()), "every ISO 20022 component the DDL names is in the dictionary"
 
 
 def test_committed_indexes_match_their_recorded_extraction():

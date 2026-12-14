@@ -81,7 +81,7 @@ CREATE TABLE IF NOT EXISTS legal_entity (
  _updated_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit'
 )
 USING DELTA
-COMMENT 'Legal entity subtype (ISO 20022 LegalEntity) - enhanced with ISO 20275 entity_legal_form, fiscal_year_end for Pillar 3, and gsib_indicator for G-SIB surcharge identification'
+COMMENT 'Legal entity subtype (ISO 20022 Organisation) - enhanced with ISO 20275 entity_legal_form, fiscal_year_end for Pillar 3, and gsib_indicator for G-SIB surcharge identification'
 PARTITIONED BY (incorporation_country)
 TBLPROPERTIES (
  'delta.autoOptimize.optimizeWrite' = 'true',
@@ -158,7 +158,7 @@ CREATE TABLE IF NOT EXISTS party_role (
  _updated_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit'
 )
 USING DELTA
-COMMENT 'Party role assignments (ISO 20022 PartyRole) - polymorphic role-to-party mapping enhanced with FIX tag 528 role_capacity and desk linkage for MAR surveillance and information-barrier enforcement'
+COMMENT 'Party role assignments (ISO 20022 Role) - polymorphic role-to-party mapping enhanced with FIX tag 528 role_capacity and desk linkage for MAR surveillance and information-barrier enforcement'
 PARTITIONED BY (role_type)
 TBLPROPERTIES (
  'delta.autoOptimize.optimizeWrite' = 'true',
@@ -591,7 +591,7 @@ TBLPROPERTIES (
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS instrument (
  instrument_id STRING NOT NULL COMMENT 'UUID v4 - Instrument supertype primary key',
- instrument_type STRING NOT NULL COMMENT 'Discriminator: EQUITY, OPTION, FIXED_INCOME, DIGITAL_ASSET, FX, COMMODITY, DERIVATIVE, STRUCTURED (FK-enforceable to ref_instrument_type)',
+ instrument_type STRING NOT NULL COMMENT 'Discriminator: instrument type code of ref_instrument_type, for example COMMON_STOCK, ETF, CORPORATE_BOND, GOVERNMENT_BOND, OPTION, FUTURE, FX_SPOT, COMMODITY (FK-enforceable to ref_instrument_type)',
  instrument_group STRING COMMENT 'NEW - High-level group: CASH (spot securities), DERIVATIVE (OTC/listed contracts), STRUCTURED (multi-component products); drives capital treatment and trade reporting routing',
  primary_symbol STRING NOT NULL COMMENT 'Primary trading symbol (e.g., AAPL, SPY, ES= for futures)',
  instrument_name STRING COMMENT 'Full descriptive name (e.g., Apple Inc. Common Stock)',
@@ -724,7 +724,7 @@ CREATE TABLE IF NOT EXISTS fixed_income_attributes (
  coupon_rate DECIMAL(10,6) COMMENT 'Annual coupon rate as decimal (e.g., 0.052500 for 5.25%)',
  payment_frequency STRING COMMENT 'Renamed from coupon_frequency per : ANNUAL, SEMI_ANNUAL, QUARTERLY, MONTHLY, ZERO_COUPON, FLOATING, VARIABLE',
  face_value DECIMAL(18,4) COMMENT 'Par / face value per unit (typically 1000 or 100)',
- day_count_convention STRING COMMENT 'ISDA 2006 day count (FK to ref_day_count): 30_360, ACT_360, ACT_365_FIXED, ACT_ACT_ISDA, ACT_365L, 30E_360, BUS_252',
+ day_count_convention STRING COMMENT 'ISDA 2006 day count (FK to ref_day_count): 30_360, ACT_360, ACT_365_FIXED, ACT_ACT_ISDA, ACT_365_L, 30E_360, BUS_252',
  accrued_interest_calc STRING COMMENT 'NEW - Method for accrued interest: LINEAR, COMPOUNDED, YIELD_BASED, MARKET_CONVENTION; interacts with day_count for settlement calc',
  credit_rating STRING COMMENT 'Composite credit rating (denormalized snapshot; authoritative data in party_credit_rating/instrument rating)',
  rating_agency STRING COMMENT 'Rating agency for credit_rating snapshot: SP, MOODYS, FITCH, DBRS, JCRA',
@@ -2173,7 +2173,7 @@ CREATE TABLE IF NOT EXISTS order_event (
  security_id_type STRING COMMENT 'Type of security_id: CUSIP, ISIN, OCC',
  asset_class STRING NOT NULL COMMENT 'Denormalized asset class (from instrument): EQUITY, OPTION, FIXED_INCOME, DIGITAL_ASSET, DERIVATIVE, STRUCTURED',
  side STRING NOT NULL COMMENT 'BUY, SELL, SELL_SHORT, SELL_SHORT_EXEMPT, CROSS, CROSS_SELL, BUY_MINUS, SELL_PLUS',
- order_type STRING NOT NULL COMMENT 'MKT, LMT, STP, STPLMT, PEG, MKT_ON_CLOSE, LMT_ON_CLOSE, VWAP, TWAP, ICEBERG, HIDDEN',
+ order_type STRING NOT NULL COMMENT 'Order type code of ref_order_type: MARKET, LIMIT, STOP, STOP_LIMIT, PEGGED, MARKET_ON_CLOSE, LIMIT_ON_CLOSE, ALGO',
  price DECIMAL(18,8) COMMENT 'Limit/stop price (null for market orders)',
  stop_price DECIMAL(18,8) COMMENT 'Stop trigger price (for stop/stop-limit orders)',
  quantity DECIMAL(18,4) NOT NULL COMMENT 'Order quantity in shares/contracts/units',
@@ -2345,7 +2345,7 @@ CREATE TABLE IF NOT EXISTS order_leg (
  leg_quantity DECIMAL(18,4) NOT NULL COMMENT 'Leg quantity (usually same units as order.quantity × leg_ratio)',
  leg_ratio DECIMAL(10,4) COMMENT 'Leg ratio (e.g., 1:1 for vertical spread, 1:2:1 for butterfly); signed for buy/sell directionality',
  leg_price DECIMAL(18,8) COMMENT 'Leg-specific price (null for market legs)',
- leg_order_type STRING COMMENT 'MKT, LMT, STP (typically inherits from parent but can override)',
+ leg_order_type STRING COMMENT 'Order type code of ref_order_type: MARKET, LIMIT, STOP (typically inherits from parent but can override)',
  leg_reference_id STRING COMMENT 'FIX tag 654 LegRefID - reference ID from FIX leg definitions',
  settlement_currency STRING COMMENT 'ISO 4217 settlement currency for this leg (may differ in FX legs)',
  strategy_code STRING COMMENT 'SPREAD, BUTTERFLY, STRADDLE, STRANGLE, CONDOR, CALENDAR, COLLAR, RISK_REVERSAL, CUSTOM',
@@ -2686,7 +2686,7 @@ CREATE TABLE IF NOT EXISTS settlement_instruction (
  allocation_id STRING NOT NULL COMMENT 'FK to allocation.allocation_id',
  clearing_id STRING COMMENT 'FK to clearing_record.clearing_id (NULL for bilateral OTC settlements)',
  settlement_type STRING NOT NULL COMMENT 'DVP (Delivery vs Payment), FOP (Free of Payment), DAP (Delivery against Payment), RVP (Receive vs Payment), RFP (Receive Free of Payment)',
- settlement_venue STRING NOT NULL COMMENT 'DTCC, EUROCLEAR, CLEARSTREAM, FED, CDS (Canada), JASDEC (Japan), HKSCC (HK)',
+ settlement_venue STRING NOT NULL COMMENT 'Settlement venue code of ref_settlement_venue: DTCC, EUROCLEAR, CLEARSTREAM, FED_RESERVE, CDS_CANADA, JASDEC, HKSCC',
  settlement_currency STRING NOT NULL COMMENT 'ISO 4217 settlement currency',
  settlement_amount DECIMAL(18,2) NOT NULL COMMENT 'Principal amount to settle',
  accrued_interest DECIMAL(18,4) COMMENT 'Accrued interest component (fixed income)',
@@ -3224,7 +3224,7 @@ CREATE TABLE IF NOT EXISTS ref_country (
  _updated_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit'
 )
 USING DELTA
-COMMENT 'ISO 3166-1 country codes - alpha-2, alpha-3, numeric; enforces party.country_of_incorporation, address.country_code, tax_jurisdiction.country_code, and all country references; includes sanctions/AML compliance flags'
+COMMENT 'ISO 3166-1 country codes - alpha-2, alpha-3, numeric; enforces legal_entity.incorporation_country, party_address.country_code, ref_tax_jurisdiction.country_code, and all country references; includes sanctions/AML compliance flags'
 PARTITIONED BY (effective_start_date)
 TBLPROPERTIES (
  'delta.autoOptimize.optimizeWrite' = 'true',
@@ -3308,7 +3308,7 @@ CREATE TABLE IF NOT EXISTS ref_cfi_category (
  _updated_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit'
 )
 USING DELTA
-COMMENT 'ISO 10962 CFI (Classification of Financial Instruments) codes - 6-character codes classifying every instrument by category, group, and 4 attributes; enforces instrument.cfi_code across all equity/debt/derivative/fund instruments'
+COMMENT 'ISO 10962 CFI (Classification of Financial Instruments) codes - 6-character codes classifying every instrument by category, group, and 4 attributes; enforces instrument_classification.cfi_code across all equity/debt/derivative/fund instruments'
 PARTITIONED BY (effective_start_date)
 TBLPROPERTIES (
  'delta.autoOptimize.optimizeWrite' = 'true',
@@ -3349,7 +3349,7 @@ CREATE TABLE IF NOT EXISTS ref_entity_legal_form (
  _updated_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit'
 )
 USING DELTA
-COMMENT 'ISO 20275 Entity Legal Forms - LLC, Corp, GmbH, SARL, PLC, LP, Trust, etc.; maintained by GLEIF; enforces party.legal_form_elf_code across all legal entities'
+COMMENT 'ISO 20275 Entity Legal Forms - LLC, Corp, GmbH, SARL, PLC, LP, Trust, etc.; maintained by GLEIF; enforces legal_entity.entity_legal_form across all legal entities'
 PARTITIONED BY (effective_start_date)
 TBLPROPERTIES (
  'delta.autoOptimize.optimizeWrite' = 'true',
@@ -3373,7 +3373,7 @@ CREATE TABLE IF NOT EXISTS ref_order_type (
  order_type_name STRING NOT NULL COMMENT 'Order type name',
  order_type_description STRING COMMENT 'Full description',
  category STRING COMMENT 'SIMPLE, CONDITIONAL, PEGGED, ALGO, DISCRETIONARY',
- fix_tag_40_value STRING COMMENT 'FIX 4.4 tag 40 enum value (1=Market, 2=Limit, 3=Stop, 4=StopLimit, etc.)',
+ fix_tag_40_value STRING COMMENT 'FIX tag 40 enum value (1=Market, 2=Limit, 3=Stop, 4=StopLimit, etc.); source_version gives the FIX version that has the value',
  requires_price BOOLEAN COMMENT 'Requires a price field',
  requires_stop_price BOOLEAN COMMENT 'Requires a stop price',
  is_algo_order BOOLEAN COMMENT 'Algorithmic order flag',
@@ -3389,7 +3389,7 @@ CREATE TABLE IF NOT EXISTS ref_order_type (
  _updated_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit'
 )
 USING DELTA
-COMMENT 'FIX tag 40 OrdType enumeration - MARKET, LIMIT, STOP, STOP_LIMIT, MARKET_ON_CLOSE, LIMIT_ON_CLOSE, WITH_OR_WITHOUT, PEGGED, PREVIOUSLY_QUOTED, PREVIOUSLY_INDICATED, FUNARI, MARKET_IF_TOUCHED, NEXT_FUND_VALUATION_POINT, etc.; enforces order_event.order_type and order_request.requested_order_type'
+COMMENT 'FIX tag 40 OrdType enumeration - MARKET, LIMIT, STOP, STOP_LIMIT, MARKET_ON_CLOSE, LIMIT_ON_CLOSE, WITH_OR_WITHOUT, PEGGED, PREVIOUSLY_QUOTED, PREVIOUSLY_INDICATED, FUNARI, MARKET_IF_TOUCHED, NEXT_FUND_VALUATION_POINT, etc.; enforces order_event.order_type'
 PARTITIONED BY (effective_start_date)
 TBLPROPERTIES (
  'delta.autoOptimize.optimizeWrite' = 'true',
@@ -3676,7 +3676,7 @@ CREATE TABLE IF NOT EXISTS ref_regulator (
  _updated_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit'
 )
 USING DELTA
-COMMENT 'Regulator reference - SEC, FINRA, CFTC, OCC, ESMA, FCA, BaFin, AMF, MAS, HKMA, JFSA, ASIC, OSC, CSA, CNMV, Consob, AFM; enforces regulatory_report.regulator_code and regulatory_hold.regulator_code'
+COMMENT 'Regulator reference - SEC, FINRA, CFTC, OCC, ESMA, FCA, BaFin, AMF, MAS, HKMA, JFSA, ASIC, OSC, CSA, CNMV, Consob, AFM; enforces party_regulatory_status.regulator_code and regulatory_hold.regulator_code'
 PARTITIONED BY (effective_start_date)
 TBLPROPERTIES (
  'delta.autoOptimize.optimizeWrite' = 'true',
@@ -3718,7 +3718,7 @@ CREATE TABLE IF NOT EXISTS ref_credit_rating_scale (
  _updated_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit'
 )
 USING DELTA
-COMMENT 'Credit rating scales - S&P (AAA/AA+/AA/AA-/A+/A/A-/BBB+/BBB/BBB-/BB+/BB/BB-/B+/B/B-/CCC+/CCC/CCC-/CC/C/D), Moody''s (Aaa/Aa1/Aa2/Aa3/A1/A2/A3/Baa1/Baa2/Baa3/Ba1/Ba2/Ba3/B1/B2/B3/Caa1/Caa2/Caa3/Ca/C), Fitch, DBRS; enforces party.credit_rating and instrument.credit_rating references; includes Basel risk weights'
+COMMENT 'Credit rating scales - S&P (AAA/AA+/AA/AA-/A+/A/A-/BBB+/BBB/BBB-/BB+/BB/BB-/B+/B/B-/CCC+/CCC/CCC-/CC/C/D), Moody''s (Aaa/Aa1/Aa2/Aa3/A1/A2/A3/Baa1/Baa2/Baa3/Ba1/Ba2/Ba3/B1/B2/B3/Caa1/Caa2/Caa3/Ca/C), Fitch, DBRS; enforces party_credit_rating.rating and fixed_income_attributes.credit_rating references; includes Basel risk weights'
 PARTITIONED BY (effective_start_date)
 TBLPROPERTIES (
  'delta.autoOptimize.optimizeWrite' = 'true',
@@ -3763,7 +3763,7 @@ CREATE TABLE IF NOT EXISTS ref_tax_jurisdiction (
  _updated_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit'
 )
 USING DELTA
-COMMENT 'Tax jurisdiction reference - US federal+state, UK, Canadian federal+provincial, EU member states, LatAm, APAC; includes default and treaty withholding rates, FATCA/CRS participation; enforces party.tax_jurisdiction_code'
+COMMENT 'Tax jurisdiction reference - US federal+state, UK, Canadian federal+provincial, EU member states, LatAm, APAC; includes default and treaty withholding rates, FATCA/CRS participation; no column of the transactional model refers to it yet'
 PARTITIONED BY (effective_start_date)
 TBLPROPERTIES (
  'delta.autoOptimize.optimizeWrite' = 'true',

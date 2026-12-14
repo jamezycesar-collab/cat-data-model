@@ -23,21 +23,23 @@ ISDA_URL = "https://www.isda.org/book/2021-isda-interest-rate-derivatives-defini
 
 DAY_COUNTS = [
  # (code, name, description, category, isda_code, fpml_code, numerator, denominator, typical_usage)
+ # fpml_code is None where the FpML day-count-fraction scheme (version 2-3, pinned in
+ # primary-sources/code_list_pins.json) has no code for the convention.
  ("ACT_360", "Actual/360", "Actual days in accrual / 360", "ACTUAL", "ACT/360", "ACT/360", "ACTUAL", "360", "USD money market, USD LIBOR, EUR money market"),
  ("ACT_365_FIXED", "Actual/365 (Fixed)", "Actual days in accrual / 365 (fixed)", "ACTUAL", "ACT/365 FIXED","ACT/365.FIXED","ACTUAL", "365", "GBP money market, GBP LIBOR, JPY LIBOR"),
- ("ACT_365_25", "Actual/365.25", "Actual days in accrual / 365.25 (Julian year)", "ACTUAL", "ACT/365.25", "ACT/365.25", "ACTUAL", "365.25", "Legacy inflation-linked bonds"),
+ ("ACT_365_25", "Actual/365.25", "Actual days in accrual / 365.25 (Julian year)", "ACTUAL", "ACT/365.25", None, "ACTUAL", "365.25", "Legacy inflation-linked bonds"),
  ("ACT_ACT_ISDA", "Actual/Actual ISDA", "Actual days in accrual / actual days in year (365 or 366)", "ACTUAL", "ACT/ACT", "ACT/ACT.ISDA", "ACTUAL", "ACTUAL", "US Treasury bonds, USD swaps"),
  ("ACT_ACT_ICMA", "Actual/Actual ICMA", "ICMA rule 251 - actual / periodic frequency", "ACTUAL", "ACT/ACT.ICMA", "ACT/ACT.ICMA", "ACTUAL", "ACTUAL", "Eurobonds, Italian government bonds"),
  ("30_360", "30/360 Bond Basis", "30-day month / 360-day year (US bond basis)", "30_360", "30/360", "30/360", "30", "360", "US corporate bonds, US muni bonds"),
  ("30E_360", "30E/360 Eurobond", "European 30/360 (30E / 360)", "30_360", "30E/360", "30E/360", "30E", "360", "Eurobonds, German bunds"),
  ("30E_360_ISDA", "30E/360 ISDA", "ISDA 30E/360 (German method, EOM handling)", "30_360", "30E/360.ISDA", "30E/360.ISDA", "30E", "360", "EUR swaps, German corporate bonds"),
- ("30U_360", "30U/360 US", "US 30/360 with EOM rule", "30_360", "30U/360", "30U/360", "30U", "360", "US corporate bonds (SIA standard)"),
+ ("30U_360", "30U/360 US", "US 30/360 with EOM rule", "30_360", "30U/360", None, "30U", "360", "US corporate bonds (SIA standard)"),
  ("BUS_252", "Business/252", "Business days / 252 (Brazilian convention)", "BUSINESS_252", "BUS/252", "BUS/252", "ACTUAL", "252", "Brazilian BRL markets, CDI rate"),
  ("1_1", "1/1", "One period per one period (zero-coupon)", "ACTUAL", "1/1", "1/1", "ACTUAL", "ACTUAL", "Zero-coupon notes"),
- ("ACT_365_L", "Actual/365 Long", "Actual / 365 unless period crosses leap year (then 366)", "ACTUAL", "ACT/365L", "ACT/365.L", "ACTUAL", "365", "UK gilts, some money-market"),
+ ("ACT_365_L", "Actual/365 Long", "Actual / 365 unless period crosses leap year (then 366)", "ACTUAL", "ACT/365L", "ACT/365L", "ACTUAL", "365", "UK gilts, some money-market"),
  ("ACT_ACT_AFB", "Actual/Actual AFB", "French AFB method (actual / 365 or 366 based on leap)", "ACTUAL", "ACT/ACT.AFB", "ACT/ACT.AFB", "ACTUAL", "ACTUAL", "French government bonds (OATs)"),
- ("NL_365", "NL/365", "Actual / 365 ignoring Feb 29", "ACTUAL", "NL/365", "NL/365", "ACTUAL", "365", "Select Asian money-markets"),
- ("SIMPLE", "Simple", "Simple arithmetic (deprecated, maintained for legacy CSAs)", "ACTUAL", "SIMPLE", "SIMPLE", "ACTUAL", "ACTUAL", "Legacy ISDA CSA collateral"),
+ ("NL_365", "NL/365", "Actual / 365 ignoring Feb 29", "ACTUAL", "NL/365", None, "ACTUAL", "365", "Select Asian money-markets"),
+ ("SIMPLE", "Simple", "Simple arithmetic (deprecated, maintained for legacy CSAs)", "ACTUAL", "SIMPLE", None, "ACTUAL", "ACTUAL", "Legacy ISDA CSA collateral"),
 ]
 
 SCHEMA = StructType([
