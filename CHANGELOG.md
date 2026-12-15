@@ -2,6 +2,25 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Test firmROEID uniqueness per Event Date and CAT Reporter IMID
+
+### Added
+
+- `dlt-pipelines/tests/test_referential_integrity.py::test_firm_roe_id_unique_per_event_date_and_reporter_imid`. CAT IM Technical Specifications v4.1.0r15, Section 2.3.3: "The firmROEID must be unique for the Event Date and CAT Reporter IMID". The test fails if a `firm_roe_id` is used by more than one record for the same `event_date` and reporter IMID, and its message lists the first few offenders with the facts they sit in.
+- The rule covers every record a reporter submits for a date, so `fact_cat_order_events`, `fact_cat_allocations` and `fact_cat_quotes` are checked together: one value used once in two different facts is a duplicate.
+- The facts carry no reporter IMID column. The reporter is the party behind `dim_party_sk`, which each fact documents as its reporting or quoting firm, and its IMID is `dim_party.cat_imid`. Rows whose reporter has no `cat_imid` are grouped together, so a duplicate among them is still reported.
+- `fact_cat_customer_records` is left out, as in the format test: its `firm_roe_id` is a CAIS submission identifier.
+
+### Open points
+
+- The merge key documented in `ddl/gold/05_etl_silver_to_gold.md`, `(firm_roe_id, cat_event_code, event_date)`, is looser than the specification's rule: it would admit one `firm_roe_id` under two event codes on the same date. The new test would report that. The merge key is not changed here.
+- The option, multi-leg and equity Gold facts under `ddl/option/`, `ddl/multileg/` and `ddl/equity/` are not in this check. The test covers the same three facts as the rest of this test file.
+- `ddl/gold/02_fact_tables.sql` and `05_etl_silver_to_gold.md` describe MEOJ as a correction. `primary-sources/cat_im_event_types.csv` lists MEOJ as Order Adjusted, Section 4.8. Those comments are not changed here.
+
+### Verification
+
+- Run locally on PySpark 4.3.0 against Gold tables built from the column lists in `ddl/gold/`. The test passes on empty tables, and when an identifier is reused by a different reporter or on a different date. It fails for a duplicate within one fact, for the same identifier in two facts, for the same identifier under two `dim_party` versions that share an IMID, and for a duplicate among reporters with no IMID. Not run on Databricks.
+
 ## [Unreleased] - Replace the firm_roe_id test that joined to dim_party
 
 ### Fixed
