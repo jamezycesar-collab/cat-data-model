@@ -2,6 +2,27 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Replace the test that looked up `firm_roe_id` in `dim_party`
+
+### Fixed
+
+- `dlt-pipelines/tests/test_referential_integrity.py::test_firm_roe_id_registered_in_dim_party` joined each fact to `dim_party` on `firm_roe_id`, a column `dim_party` does not have in either dialect (`ddl/gold/01_dim_tables.sql`, `ddl/gold/08_fabric_warehouse_variant.sql`) and `dlt_dim_party.py` does not produce. The test was wrong, not the model, and it is replaced. No DDL or pipeline changed.
+- [VERIFIED] `firmROEID` identifies a record, not a firm: "The Firm ROE ID is the internal identifier assigned by the Industry Member to uniquely represent a record in CAT" and "must be unique for the Event Date and CAT Reporter IMID" (CAT IM Technical Specifications v4.1.0r15, Section 2.3.3, PDF page 42). `ddl/gold/06_cat_field_mapping.csv` already maps `firm_roe_id` to `firmROEID` with that section. A party dimension cannot hold it.
+- [VERIFIED] The firm is identified by the CATReporterIMID, which "identifies the Industry Member whose data is represented in the CAT Event" (same specification, Section 2.4.1.1, PDF page 43).
+
+### Changed
+
+- The replacement is `test_reporting_firm_has_cat_imid`, over the three event facts: every `dim_party_sk` on a fact must be a `dim_party` row with a `cat_imid`. [INFERRED] The rule follows from Section 2.4.1.1 and from the model, where the fact's `dim_party_sk` is the reporting firm and `v_cat_order_reconstruction` reads the reporting IMID from `dim_party.cat_imid`; the specification does not state it in these words.
+- What the old test meant to check, that the fact's firm is a `dim_party` row effective on the event date, was already covered for all four facts by `test_critical_sks_not_null`, `test_sk_resolves_to_dim` and `test_point_in_time_correctness`.
+- `fact_cat_customer_records` is not in the new test: it is a CAIS snapshot and its DDL does not say that `dim_party_sk` is the reporting firm.
+- `CLAUDE.md`: the item is removed from "Known open issues". Three things found on the way are added there and not changed: the event facts have no CAT Reporter IMID column, the source of `fact_cat_customer_records.firm_roe_id` is not established, and two views select a `dim_party.legal_name` the DDL does not define.
+
+### Verification
+
+- Run locally on PySpark 4.3.0 against Gold tables created from the column lists in `ddl/gold/01_dim_tables.sql`, `02_fact_tables.sql` and `03_operational_tables.sql`. Before the change the old test failed for all four facts with `UNRESOLVED_COLUMN` on `firm_roe_id`. After it, the new test passes on empty tables and on rows whose reporting firm has a `cat_imid`, and fails for all three facts on rows whose reporting firm has none.
+- The whole of `dlt-pipelines/tests/` on empty tables: 114 of 115 pass. The one failure is the 99-row seed check on an empty `dim_event_type`, as before.
+- Not run on Databricks or Fabric.
+
 ## [Unreleased] - Restore missing call parentheses in pipelines and tests
 
 ### Fixed

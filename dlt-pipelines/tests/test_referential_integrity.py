@@ -157,30 +157,36 @@ def test_feedback_error_batch_id_resolves(spark):
 )
 
 # ---------------------------------------------------------------------------
-# 7. firm_roe_id uniformity - every fact row's firm must exist in dim_party
-# with party_type IN ('INDUSTRY_MEMBER','BROKER_DEALER')
+# 7. The reporting firm of every CAT event carries a CAT IMID
+#
+# firm_roe_id is not a firm identifier and is not looked up in dim_party. It is
+# the CAT field firmROEID, which identifies one record: "The firmROEID must be
+# unique for the Event Date and CAT Reporter IMID" (CAT IM Technical
+# Specifications v4.1.0r15, Section 2.3.3). The firm is the fact's
+# dim_party_sk. That it resolves to a dim_party row effective on the event
+# date is checked by tests 1 to 3 above, for all four facts.
+#
+# What those tests do not check is that the reporting firm can be named to CAT.
+# The CATReporterIMID "identifies the Industry Member whose data is represented
+# in the CAT Event" (Section 2.4.1.1). In Gold it is read from
+# dim_party.cat_imid through dim_party_sk (v_cat_order_reconstruction in
+# ddl/gold/04_consumption_views.sql), so a reporting firm without one is a
+# defect. fact_cat_customer_records is left out: it is a CAIS snapshot, and its
+# DDL does not say that dim_party_sk is the reporting firm.
 # ---------------------------------------------------------------------------
-@pytest.mark.parametrize("fact,date_col", [
- ("fact_cat_order_events", "event_date"),
- ("fact_cat_allocations", "event_date"),
- ("fact_cat_quotes", "event_date"),
- ("fact_cat_customer_records", "snapshot_date"),
+@pytest.mark.parametrize("fact", [
+ "fact_cat_order_events",
+ "fact_cat_allocations",
+ "fact_cat_quotes",
 ])
-def test_firm_roe_id_registered_in_dim_party(spark, fact, date_col):
- f = (
- spark.table(f"{GOLD_DB}.{fact}").select(F.col("firm_roe_id"), F.col(date_col).alias("evt_date")).distinct()
-)
+def test_reporting_firm_has_cat_imid(spark, fact):
+ f = spark.table(f"{GOLD_DB}.{fact}").select("dim_party_sk").distinct()
  p = (
- spark.table(f"{GOLD_DB}.dim_party").filter(F.col("firm_roe_id").isNotNull()).select("firm_roe_id", "effective_start_date", "effective_end_date")
+ spark.table(f"{GOLD_DB}.dim_party").filter(F.col("cat_imid").isNotNull()).select("dim_party_sk").distinct()
 )
- joined = (
- f.alias("f").join(p.alias("p"), "firm_roe_id", "left").filter(
- F.col("p.firm_roe_id").isNull()
- | (F.col("f.evt_date") < F.col("p.effective_start_date"))
- | (F.col("f.evt_date") > F.col("p.effective_end_date"))
-)
-)
- assert joined.count() == 0, (
- f"{fact}: {joined.count()} firm_roe_id / {date_col} combinations "
- f"are NOT registered in dim_party with the right effective window"
+ missing = f.join(p, "dim_party_sk", "left_anti")
+ assert missing.count() == 0, (
+ f"{fact}: {missing.count()} distinct dim_party_sk values are reporting "
+ f"firms with no dim_party.cat_imid - the events cannot be attributed "
+ f"to a CAT Reporter IMID"
 )
