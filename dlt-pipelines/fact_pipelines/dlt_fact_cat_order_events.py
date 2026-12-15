@@ -181,7 +181,12 @@ def v_order_events_enriched():
 )
 
 # ---------------------------------------------------------------------------
-# Target - append-only streaming table. CAT corrections are NEW events.
+# Target - append-only streaming table. Every row read from Silver is appended;
+# nothing here merges on a key. A CAT correction is a record with actionType
+# COR or RPR that reuses the firmROEID of the record it corrects (CAT IM Tech
+# Specs v4.1.0r15, Section 7.6), so if Silver delivers one it lands as a second
+# row with the same firm_roe_id. The intended key is in
+# ddl/gold/05_etl_silver_to_gold.md, Section 3.1.
 # ---------------------------------------------------------------------------
 @dlt.expect_all_or_fail(
  {

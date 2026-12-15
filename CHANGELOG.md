@@ -2,6 +2,32 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Correct the MEOJ "correction" comments and the documented merge key
+
+### Fixed
+
+- MEOJ was described as a correction. It is the Order Adjusted event, CAT IM Technical Specifications v4.1.0r15 Section 4.8: "Used to report simple order modifications including changes to the price or quantity of the order". Corrections are reported with the `actionType` field (Section 7.6): `RPR` repairs a record that drew a CAT error, `COR` is a firm initiated correction that must "assign the firmROEID equal to the firmROEID of the original submission", and `DEL` deletes a record. Corrected in:
+  - `ddl/gold/02_fact_tables.sql`: the comments on `fact_cat_order_events.original_event_ref` and `correction_reason`. Comment text only; no column changed.
+  - `ddl/gold/04_consumption_views.sql`: the header comment of `v_cat_order_reconstruction`.
+  - `dlt-pipelines/fact_pipelines/dlt_fact_cat_order_events.py`: the comment above the target table, which said "CAT corrections are NEW events".
+  - `diagrams/mermaid/trade_lifecycle_state.mmd` and `trade_lifecycle_sequence.mmd`: the label "MEOJ / MEOC correction" is now "COR / RPR / DEL record". MEOC is Order Cancelled (Section 4.9), also not a correction.
+- `ddl/gold/05_etl_silver_to_gold.md` gave the fact merge key as `(firm_roe_id, cat_event_code, event_date)`. The specification's rule is that firmROEID is unique for the Event Date and CAT Reporter IMID (Section 2.3.3), whatever the event type. The documented key is now `(event_date, reporter IMID, firm_roe_id)`, with `dim_party_sk` standing for the reporter in the `MERGE`, in Sections 3.1 and 7. This matches `test_firm_roe_id_unique_per_event_date_and_reporter_imid`.
+
+### Changed
+
+- `ddl/gold/05_etl_silver_to_gold.md` Section 3.1 now explains the key, describes how the specification reports corrections, and lists what is still open.
+- `CLAUDE.md`: the gap is added to "Known open issues".
+
+### Not changed
+
+- No table, column, constraint or pipeline logic. The `original_event_ref` and `correction_reason` columns stay; no CAT IM field corresponds to either, and their comments now say so.
+- The model still cannot represent a correction: the three event facts have no `action_type` column, the fact pipelines are append-only and do not implement the documented `MERGE`, and the `WHEN MATCHED` condition compares `event_timestamp`, which a correction need not change. These are listed as open points in Section 3.1 and need a design decision.
+
+### Verification
+
+- Each statement about the specification was read from the pinned PDF in this change: Sections 2.3.3, 4.8, 4.9, 7.6, 7.6.1, 7.6.2 and 7.6.3, and the `actionType` row of the event field tables.
+- All eight guardrail validators pass, `scripts/extract_model.py --check` reports the ontology extract up to date, and the two edited Mermaid diagrams render with mermaid-cli.
+
 ## [Unreleased] - Test firmROEID uniqueness per Event Date and CAT Reporter IMID
 
 ### Added
