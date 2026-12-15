@@ -157,22 +157,55 @@ def test_feedback_error_batch_id_resolves(spark):
 )
 
 # ---------------------------------------------------------------------------
-# 7. The reporting firm of every CAT event carries a CAT IMID
+# 7. firm_roe_id is a well-formed Firm ROE ID
 #
-# firm_roe_id is not a firm identifier and is not looked up in dim_party. It is
-# the CAT field firmROEID, which identifies one record: "The firmROEID must be
-# unique for the Event Date and CAT Reporter IMID" (CAT IM Technical
-# Specifications v4.1.0r15, Section 2.3.3). The firm is the fact's
-# dim_party_sk. That it resolves to a dim_party row effective on the event
-# date is checked by tests 1 to 3 above, for all four facts.
+# firmROEID identifies one record, not a firm: "the internal identifier
+# assigned by the Industry Member to uniquely represent a record in CAT"
+# (CAT IM Tech Specs v4.1.0r15, Section 2.3.3). It is Text (64), formatted as
+# <Event Date>_<firm ROE Identifier>, and "Event Date must represent the date
+# portion of the eventTimestamp reported in the record". dim_party has no such
+# column, so there is nothing to join on. That the reporting firm exists in
+# dim_party, and was effective on the event date, is covered by tests 2 and 3
+# through dim_party_sk.
 #
-# What those tests do not check is that the reporting firm can be named to CAT.
+# fact_cat_customer_records is left out: its firm_roe_id is a CAIS submission
+# identifier, not a CAT Firm ROE ID.
+# ---------------------------------------------------------------------------
+FIRM_ROE_ID_MAX_LENGTH = 64
+FIRM_ROE_ID_PATTERN = r"^[0-9]{8}_.+$"
+
+@pytest.mark.parametrize("fact,date_col", [
+ ("fact_cat_order_events", "event_date"),
+ ("fact_cat_allocations", "event_date"),
+ ("fact_cat_quotes", "event_date"),
+])
+def test_firm_roe_id_is_well_formed(spark, fact, date_col):
+ df = spark.table(f"{GOLD_DB}.{fact}").filter(F.col("firm_roe_id").isNotNull())
+ expected_prefix = F.concat(F.date_format(F.col(date_col), "yyyyMMdd"), F.lit("_"))
+ bad = df.filter(
+ ~F.col("firm_roe_id").rlike(FIRM_ROE_ID_PATTERN)
+ | (F.length(F.col("firm_roe_id")) > F.lit(FIRM_ROE_ID_MAX_LENGTH))
+ | ~F.coalesce(F.col("firm_roe_id").startswith(expected_prefix), F.lit(False))
+)
+ assert bad.count() == 0, (
+ f"{fact}: {bad.count()} rows have a firm_roe_id that is not "
+ f"<Event Date>_<firm ROE Identifier> for the row's {date_col}, "
+ f"or is longer than {FIRM_ROE_ID_MAX_LENGTH} characters"
+)
+
+# ---------------------------------------------------------------------------
+# 8. The reporting firm of every CAT event carries a CAT IMID
+#
 # The CATReporterIMID "identifies the Industry Member whose data is represented
-# in the CAT Event" (Section 2.4.1.1). In Gold it is read from
-# dim_party.cat_imid through dim_party_sk (v_cat_order_reconstruction in
-# ddl/gold/04_consumption_views.sql), so a reporting firm without one is a
-# defect. fact_cat_customer_records is left out: it is a CAIS snapshot, and its
-# DDL does not say that dim_party_sk is the reporting firm.
+# in the CAT Event" (CAT IM Tech Specs v4.1.0r15, Section 2.4.1.1), and
+# firmROEID is unique only within it (Section 2.3.3). In Gold the reporter's
+# IMID is read from dim_party.cat_imid through dim_party_sk
+# (v_cat_order_reconstruction in ddl/gold/04_consumption_views.sql), so a
+# reporting firm without one is a defect. Tests 1 to 3 check that the firm
+# resolves; this checks that it can be named to CAT.
+#
+# fact_cat_customer_records is left out: it is a CAIS snapshot, and its DDL
+# does not say that dim_party_sk is the reporting firm.
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize("fact", [
  "fact_cat_order_events",
