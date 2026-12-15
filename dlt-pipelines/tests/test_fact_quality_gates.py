@@ -45,9 +45,9 @@ def spark() -> SparkSession:
 @pytest.mark.parametrize("fact_name", ALL_FACTS)
 def test_firm_roe_id_not_null(spark, fact_name):
  df = spark.table(f"{GOLD_DB}.{fact_name}")
- bad = df.filter(F.col("firm_roe_id").isNull)
- assert bad.count == 0, (
- f"{fact_name}: {bad.count} rows have NULL firm_roe_id - "
+ bad = df.filter(F.col("firm_roe_id").isNull())
+ assert bad.count() == 0, (
+ f"{fact_name}: {bad.count()} rows have NULL firm_roe_id - "
  f"CAT submission will be rejected by FINRA"
 )
 
@@ -57,9 +57,9 @@ def test_firm_roe_id_not_null(spark, fact_name):
 @pytest.mark.parametrize("fact_name", ALL_FACTS)
 def test_dv2_source_hk_not_null(spark, fact_name):
  df = spark.table(f"{GOLD_DB}.{fact_name}")
- bad = df.filter(F.col("dv2_source_hk").isNull)
- assert bad.count == 0, (
- f"{fact_name}: {bad.count} rows have NULL dv2_source_hk - "
+ bad = df.filter(F.col("dv2_source_hk").isNull())
+ assert bad.count() == 0, (
+ f"{fact_name}: {bad.count()} rows have NULL dv2_source_hk - "
  f"BCBS 239 column-level lineage is broken"
 )
 
@@ -69,9 +69,9 @@ def test_dv2_source_hk_not_null(spark, fact_name):
 @pytest.mark.parametrize("fact_name", ALL_FACTS)
 def test_cat_event_code_not_null(spark, fact_name):
  df = spark.table(f"{GOLD_DB}.{fact_name}")
- bad = df.filter(F.col("cat_event_code").isNull)
- assert bad.count == 0, (
- f"{fact_name}: {bad.count} rows missing cat_event_code"
+ bad = df.filter(F.col("cat_event_code").isNull())
+ assert bad.count() == 0, (
+ f"{fact_name}: {bad.count()} rows missing cat_event_code"
 )
 
 # ---------------------------------------------------------------------------
@@ -82,9 +82,9 @@ def test_event_grain_timestamps(spark, fact_name):
  df = spark.table(f"{GOLD_DB}.{fact_name}")
 
  # Every event-grain fact carries an event_date partition column
- no_date = df.filter(F.col("event_date").isNull)
- assert no_date.count == 0, (
- f"{fact_name}: {no_date.count} rows missing event_date"
+ no_date = df.filter(F.col("event_date").isNull())
+ assert no_date.count() == 0, (
+ f"{fact_name}: {no_date.count()} rows missing event_date"
 )
 
  # Pick the right timestamp column based on the fact
@@ -94,9 +94,9 @@ def test_event_grain_timestamps(spark, fact_name):
  "fact_cat_quotes": "quote_timestamp",
  }
  ts_col = ts_col_map[fact_name]
- no_ts = df.filter(F.col(ts_col).isNull)
- assert no_ts.count == 0, (
- f"{fact_name}: {no_ts.count} rows missing {ts_col}"
+ no_ts = df.filter(F.col(ts_col).isNull())
+ assert no_ts.count() == 0, (
+ f"{fact_name}: {no_ts.count()} rows missing {ts_col}"
 )
 
 # ---------------------------------------------------------------------------
@@ -104,9 +104,9 @@ def test_event_grain_timestamps(spark, fact_name):
 # ---------------------------------------------------------------------------
 def test_cais_snapshot_date_populated(spark):
  df = spark.table(f"{GOLD_DB}.fact_cat_customer_records")
- bad = df.filter(F.col("snapshot_date").isNull)
- assert bad.count == 0, (
- f"fact_cat_customer_records: {bad.count} CAIS rows missing "
+ bad = df.filter(F.col("snapshot_date").isNull())
+ assert bad.count() == 0, (
+ f"fact_cat_customer_records: {bad.count()} CAIS rows missing "
  f"snapshot_date - daily snapshot grain is broken"
 )
 
@@ -115,12 +115,12 @@ def test_cais_snapshot_date_populated(spark):
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize("fact_name", ALL_FACTS)
 def test_cat_event_code_in_dim_event_type(spark, fact_name):
- fact = spark.table(f"{GOLD_DB}.{fact_name}").select("cat_event_code").distinct
- dim = spark.table(f"{GOLD_DB}.dim_event_type").select("cat_event_code").distinct
+ fact = spark.table(f"{GOLD_DB}.{fact_name}").select("cat_event_code").distinct()
+ dim = spark.table(f"{GOLD_DB}.dim_event_type").select("cat_event_code").distinct()
 
  orphans = fact.join(dim, "cat_event_code", "left_anti")
- assert orphans.count == 0, (
- f"{fact_name}: {orphans.count} distinct cat_event_code values "
+ assert orphans.count() == 0, (
+ f"{fact_name}: {orphans.count()} distinct cat_event_code values "
  f"are not registered in dim_event_type seed of 50"
 )
 
@@ -135,8 +135,8 @@ def test_cat_event_code_in_dim_event_type(spark, fact_name):
 def test_partition_date_alignment(spark, fact_name, ts_col):
  df = spark.table(f"{GOLD_DB}.{fact_name}")
  mis = df.filter(F.col("event_date") != F.to_date(F.col(ts_col)))
- assert mis.count == 0, (
- f"{fact_name}: {mis.count} rows have event_date ≠ DATE({ts_col}) - "
+ assert mis.count() == 0, (
+ f"{fact_name}: {mis.count()} rows have event_date ≠ DATE({ts_col}) - "
  f"partition pruning will be wrong for CAT submissions"
 )
 
@@ -146,9 +146,9 @@ def test_partition_date_alignment(spark, fact_name, ts_col):
 @pytest.mark.parametrize("fact_name", ALL_FACTS)
 def test_load_date_populated(spark, fact_name):
  df = spark.table(f"{GOLD_DB}.{fact_name}")
- bad = df.filter(F.col("load_date").isNull)
- assert bad.count == 0, (
- f"{fact_name}: {bad.count} rows missing load_date"
+ bad = df.filter(F.col("load_date").isNull())
+ assert bad.count() == 0, (
+ f"{fact_name}: {bad.count()} rows missing load_date"
 )
 
 # ---------------------------------------------------------------------------
@@ -162,48 +162,48 @@ def test_order_events_file_type_alignment(spark):
  dim = spark.table(f"{GOLD_DB}.dim_event_type")
 
  joined = (
- fact.alias("f").join(dim.alias("d"), "cat_event_code", "left").select(F.col("d.submission_file_type").alias("file_type")).distinct
+ fact.alias("f").join(dim.alias("d"), "cat_event_code", "left").select(F.col("d.submission_file_type").alias("file_type")).distinct()
 )
  offenders = joined.filter(
  ~F.col("file_type").isin("OrderEvents", "OptionsExtensions")
 )
- assert offenders.count == 0, (
+ assert offenders.count() == 0, (
  f"fact_cat_order_events contains events from non-OrderEvents "
- f"file types: {[r.file_type for r in offenders.collect]}"
+ f"file types: {[r.file_type for r in offenders.collect()]}"
 )
 
 def test_quotes_file_type_alignment(spark):
  fact = spark.table(f"{GOLD_DB}.fact_cat_quotes")
  dim = spark.table(f"{GOLD_DB}.dim_event_type")
  joined = (
- fact.alias("f").join(dim.alias("d"), "cat_event_code", "left").select(F.col("d.submission_file_type").alias("file_type")).distinct
+ fact.alias("f").join(dim.alias("d"), "cat_event_code", "left").select(F.col("d.submission_file_type").alias("file_type")).distinct()
 )
  offenders = joined.filter(F.col("file_type") != F.lit("QuoteEvents"))
- assert offenders.count == 0, (
+ assert offenders.count() == 0, (
  f"fact_cat_quotes contains non-QuoteEvents file types: "
- f"{[r.file_type for r in offenders.collect]}"
+ f"{[r.file_type for r in offenders.collect()]}"
 )
 
 def test_allocations_file_type_alignment(spark):
  fact = spark.table(f"{GOLD_DB}.fact_cat_allocations")
  dim = spark.table(f"{GOLD_DB}.dim_event_type")
  joined = (
- fact.alias("f").join(dim.alias("d"), "cat_event_code", "left").select(F.col("d.submission_file_type").alias("file_type")).distinct
+ fact.alias("f").join(dim.alias("d"), "cat_event_code", "left").select(F.col("d.submission_file_type").alias("file_type")).distinct()
 )
  offenders = joined.filter(F.col("file_type") != F.lit("Allocations"))
- assert offenders.count == 0, (
+ assert offenders.count() == 0, (
  f"fact_cat_allocations contains non-Allocations file types: "
- f"{[r.file_type for r in offenders.collect]}"
+ f"{[r.file_type for r in offenders.collect()]}"
 )
 
 def test_cais_file_type_alignment(spark):
  fact = spark.table(f"{GOLD_DB}.fact_cat_customer_records")
  dim = spark.table(f"{GOLD_DB}.dim_event_type")
  joined = (
- fact.alias("f").join(dim.alias("d"), "cat_event_code", "left").select(F.col("d.submission_file_type").alias("file_type")).distinct
+ fact.alias("f").join(dim.alias("d"), "cat_event_code", "left").select(F.col("d.submission_file_type").alias("file_type")).distinct()
 )
  offenders = joined.filter(F.col("file_type") != F.lit("CAIS"))
- assert offenders.count == 0, (
+ assert offenders.count() == 0, (
  f"fact_cat_customer_records contains non-CAIS file types: "
- f"{[r.file_type for r in offenders.collect]}"
+ f"{[r.file_type for r in offenders.collect()]}"
 )

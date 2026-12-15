@@ -43,10 +43,10 @@ def spark() -> SparkSession:
 def test_exactly_one_current_row_per_bk(spark, dim_name, bk_col):
  df = spark.table(f"{GOLD_DB}.{dim_name}")
  offenders = (
- df.filter(F.col("is_current") == F.lit(True)).groupBy(bk_col).count.filter(F.col("count") != F.lit(1))
+ df.filter(F.col("is_current") == F.lit(True)).groupBy(bk_col).count().filter(F.col("count") != F.lit(1))
 )
- assert offenders.count == 0, (
- f"{dim_name}: {offenders.count} business keys violate "
+ assert offenders.count() == 0, (
+ f"{dim_name}: {offenders.count()} business keys violate "
  f"exactly-one-current-row invariant"
 )
 
@@ -57,8 +57,8 @@ def test_exactly_one_current_row_per_bk(spark, dim_name, bk_col):
 def test_row_hash_sha256_length(spark, dim_name, _):
  df = spark.table(f"{GOLD_DB}.{dim_name}")
  bad = df.filter(F.length(F.col("row_hash")) != F.lit(64))
- assert bad.count == 0, (
- f"{dim_name}: {bad.count} rows have row_hash that is NOT 64 chars"
+ assert bad.count() == 0, (
+ f"{dim_name}: {bad.count()} rows have row_hash that is NOT 64 chars"
 )
 
 # ---------------------------------------------------------------------------
@@ -68,8 +68,8 @@ def test_row_hash_sha256_length(spark, dim_name, _):
 def test_effective_window_non_negative(spark, dim_name, _):
  df = spark.table(f"{GOLD_DB}.{dim_name}")
  bad = df.filter(F.col("effective_start_date") > F.col("effective_end_date"))
- assert bad.count == 0, (
- f"{dim_name}: {bad.count} rows have start > end date"
+ assert bad.count() == 0, (
+ f"{dim_name}: {bad.count()} rows have start > end date"
 )
 
 # ---------------------------------------------------------------------------
@@ -82,8 +82,8 @@ def test_non_current_bounded_end_date(spark, dim_name, _):
  (F.col("is_current") == F.lit(False))
  & (F.col("effective_end_date") >= F.lit("9999-12-31"))
 )
- assert bad.count == 0, (
- f"{dim_name}: {bad.count} non-current rows still have an "
+ assert bad.count() == 0, (
+ f"{dim_name}: {bad.count()} non-current rows still have an "
  f"open-ended effective_end_date"
 )
 
@@ -93,9 +93,9 @@ def test_non_current_bounded_end_date(spark, dim_name, _):
 @pytest.mark.parametrize("dim_name,bk_col", DIMS)
 def test_business_key_not_null(spark, dim_name, bk_col):
  df = spark.table(f"{GOLD_DB}.{dim_name}")
- bad = df.filter(F.col(bk_col).isNull)
- assert bad.count == 0, (
- f"{dim_name}: {bad.count} rows have NULL {bk_col}"
+ bad = df.filter(F.col(bk_col).isNull())
+ assert bad.count() == 0, (
+ f"{dim_name}: {bad.count()} rows have NULL {bk_col}"
 )
 
 # ---------------------------------------------------------------------------
@@ -104,9 +104,9 @@ def test_business_key_not_null(spark, dim_name, bk_col):
 @pytest.mark.parametrize("dim_name,_", DIMS)
 def test_dv2_source_hk_not_null(spark, dim_name, _):
  df = spark.table(f"{GOLD_DB}.{dim_name}")
- bad = df.filter(F.col("dv2_source_hk").isNull)
- assert bad.count == 0, (
- f"{dim_name}: {bad.count} rows have NULL dv2_source_hk - "
+ bad = df.filter(F.col("dv2_source_hk").isNull())
+ assert bad.count() == 0, (
+ f"{dim_name}: {bad.count()} rows have NULL dv2_source_hk - "
  f"BCBS 239 column-level lineage is broken"
 )
 
@@ -115,12 +115,12 @@ def test_dv2_source_hk_not_null(spark, dim_name, _):
 # ---------------------------------------------------------------------------
 def test_dim_event_type_seed_99_rows(spark):
  df = spark.table(f"{GOLD_DB}.dim_event_type")
- n = df.count
+ n = df.count()
  assert n == 99, (
  f"dim_event_type must seed exactly 99 CAT events, got {n}"
 )
  # Each cat_event_code must be distinct
- distinct = df.select("cat_event_code").distinct.count
+ distinct = df.select("cat_event_code").distinct().count()
  assert distinct == 99, (
  f"dim_event_type: {99 - distinct} duplicate cat_event_code values"
 )
@@ -135,8 +135,8 @@ def test_dim_date_trading_day_flag(spark):
  (F.col("day_of_week").isin(1, 7))
  & (F.col("is_trading_day") == F.lit(True))
 )
- assert weekend_trading.count == 0, (
- f"dim_date: {weekend_trading.count} weekend rows incorrectly "
+ assert weekend_trading.count() == 0, (
+ f"dim_date: {weekend_trading.count()} weekend rows incorrectly "
  f"flagged as trading days"
 )
  # US holiday rows must NEVER be trading days
@@ -144,6 +144,6 @@ def test_dim_date_trading_day_flag(spark):
  (F.col("holiday_flag") == F.lit(True))
  & (F.col("is_trading_day") == F.lit(True))
 )
- assert holiday_trading.count == 0, (
- f"dim_date: {holiday_trading.count} holidays flagged as trading"
+ assert holiday_trading.count() == 0, (
+ f"dim_date: {holiday_trading.count()} holidays flagged as trading"
 )

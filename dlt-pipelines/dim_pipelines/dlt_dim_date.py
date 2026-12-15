@@ -72,7 +72,7 @@ def dim_date():
 
  holidays_df = (
  spark.createDataFrame(
- [(k, v) for k, v in NYSE_HOLIDAYS.items],
+ [(k, v) for k, v in NYSE_HOLIDAYS.items()],
  schema="calendar_date STRING, holiday_name STRING",
 ).withColumn("calendar_date", F.to_date("calendar_date"))
 )
@@ -81,7 +81,7 @@ def dim_date():
  spark.sql(
  f"SELECT explode(sequence(to_date('{start_date}'), "
  f"to_date('{end_date}'), interval 1 day)) AS calendar_date"
-).join(holidays_df, "calendar_date", "left").withColumn("date_sk", F.date_format("calendar_date", "yyyyMMdd").cast("int")).withColumn("day_of_week", F.dayofweek("calendar_date")).withColumn("day_name", F.date_format("calendar_date", "EEEE")).withColumn("day_of_month", F.dayofmonth("calendar_date")).withColumn("day_of_year", F.dayofyear("calendar_date")).withColumn("week_of_year", F.weekofyear("calendar_date")).withColumn("month_number", F.month("calendar_date")).withColumn("month_name", F.date_format("calendar_date", "MMMM")).withColumn("quarter", F.quarter("calendar_date")).withColumn("year_number", F.year("calendar_date")).withColumn("fiscal_year", F.year("calendar_date")).withColumn("fiscal_quarter", F.quarter("calendar_date")).withColumn("holiday_flag", F.col("holiday_name").isNotNull).withColumn(
+).join(holidays_df, "calendar_date", "left").withColumn("date_sk", F.date_format("calendar_date", "yyyyMMdd").cast("int")).withColumn("day_of_week", F.dayofweek("calendar_date")).withColumn("day_name", F.date_format("calendar_date", "EEEE")).withColumn("day_of_month", F.dayofmonth("calendar_date")).withColumn("day_of_year", F.dayofyear("calendar_date")).withColumn("week_of_year", F.weekofyear("calendar_date")).withColumn("month_number", F.month("calendar_date")).withColumn("month_name", F.date_format("calendar_date", "MMMM")).withColumn("quarter", F.quarter("calendar_date")).withColumn("year_number", F.year("calendar_date")).withColumn("fiscal_year", F.year("calendar_date")).withColumn("fiscal_quarter", F.quarter("calendar_date")).withColumn("holiday_flag", F.col("holiday_name").isNotNull()).withColumn(
  "is_trading_day",
  (F.dayofweek("calendar_date").between(2, 6)) & (~F.col("holiday_flag")),
 ).withColumn("is_settlement_day", F.col("is_trading_day")).withColumn(

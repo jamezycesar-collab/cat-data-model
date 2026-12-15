@@ -37,7 +37,7 @@ def _sha256_key_cols(cols) -> F.Column:
 
 def _with_audit(df, authority: str, source_path: str):
  return (
- df.withColumn("effective_end_date", F.lit("9999-12-31").cast(DateType)).withColumn("is_active", F.lit(True)).withColumn("source_authority", F.lit(authority)).withColumn("record_source", F.lit(source_path)).withColumn("load_date", F.current_timestamp()).withColumn("cdc_sequence", F.col("load_date").cast("long")).withColumn("cdc_operation",
+ df.withColumn("effective_end_date", F.lit("9999-12-31").cast(DateType())).withColumn("is_active", F.lit(True)).withColumn("source_authority", F.lit(authority)).withColumn("record_source", F.lit(source_path)).withColumn("load_date", F.current_timestamp()).withColumn("cdc_sequence", F.col("load_date").cast("long")).withColumn("cdc_operation",
  F.when(F.col("status") == F.lit("DELETED"), F.lit("DELETE")).otherwise(F.lit("UPSERT")))
 )
 
@@ -67,7 +67,7 @@ def v_mic_curated():
  F.upper(F.col("STATUS")).alias("status"),
  F.to_date(F.col("LAST UPDATE DATE"), "yyyyMMdd").alias("last_updated_date"),
  F.coalesce(F.to_date(F.col("CREATION DATE"), "yyyyMMdd"),
- F.current_date).alias("effective_start_date"),
+ F.current_date()).alias("effective_start_date"),
  F.lit("ISO 10383 2026-03").alias("source_version"),
 ).transform(lambda df: _with_audit(df, "ISO_10383", f"{BRONZE_ROOT}/mic")).withColumn("row_hash", _sha256_key_cols([
  "mic_code", "mic_name", "operating_mic", "status",
@@ -129,13 +129,13 @@ def v_country_curated():
  F.col("numeric").alias("numeric_code"),
  F.col("iso_region").alias("iso_region"),
  F.col("un_region").alias("un_region"),
- F.col("is_eu").cast(BooleanType).alias("is_eu_member"),
- F.col("is_oecd").cast(BooleanType).alias("is_oecd_member"),
- F.col("is_fatf").cast(BooleanType).alias("is_fatf_member"),
- F.col("is_sanctioned").cast(BooleanType).alias("is_sanctioned"),
+ F.col("is_eu").cast(BooleanType()).alias("is_eu_member"),
+ F.col("is_oecd").cast(BooleanType()).alias("is_oecd_member"),
+ F.col("is_fatf").cast(BooleanType()).alias("is_fatf_member"),
+ F.col("is_sanctioned").cast(BooleanType()).alias("is_sanctioned"),
  F.upper(F.col("primary_currency")).alias("primary_currency"),
- F.current_date.alias("last_updated_date"),
- F.current_date.alias("effective_start_date"),
+ F.current_date().alias("last_updated_date"),
+ F.current_date().alias("effective_start_date"),
  F.lit("ISO 3166-1:2020").alias("source_version"),
  F.lit("ACTIVE").alias("status"),
 ).transform(lambda df: _with_audit(df, "ISO_3166", f"{BRONZE_ROOT}/country")).withColumn("row_hash", _sha256_key_cols([
@@ -186,14 +186,14 @@ def v_currency_curated():
  F.col("CcyNm").alias("currency_description"),
  F.lit("FIAT").alias("category"),
  F.col("CcyNbr").alias("numeric_code"),
- F.col("CcyMnrUnts").cast(IntegerType).alias("minor_unit"),
- F.lit(None).cast(StringType).alias("symbol"),
+ F.col("CcyMnrUnts").cast(IntegerType()).alias("minor_unit"),
+ F.lit(None).cast(StringType()).alias("symbol"),
  F.upper(F.col("CtryNm")).substr(1, 2).alias("country_code"),
  F.lit(False).alias("is_g10"),
  F.lit(False).alias("is_cls_eligible"),
  F.lit(False).alias("is_crypto"),
- F.current_date.alias("last_updated_date"),
- F.current_date.alias("effective_start_date"),
+ F.current_date().alias("last_updated_date"),
+ F.current_date().alias("effective_start_date"),
  F.lit("ISO 4217 2025-06").alias("source_version"),
  F.lit("ACTIVE").alias("status"),
 ).transform(lambda df: _with_audit(df, "ISO_4217", f"{BRONZE_ROOT}/currency")).withColumn("row_hash", _sha256_key_cols([
@@ -246,8 +246,8 @@ def v_cfi_curated():
  F.col("attr_2").alias("attribute_2"),
  F.col("attr_3").alias("attribute_3"),
  F.col("attr_4").alias("attribute_4"),
- F.current_date.alias("last_updated_date"),
- F.current_date.alias("effective_start_date"),
+ F.current_date().alias("last_updated_date"),
+ F.current_date().alias("effective_start_date"),
  F.lit("ISO 10962:2019").alias("source_version"),
  F.lit("ACTIVE").alias("status"),
 ).transform(lambda df: _with_audit(df, "ISO_10962", f"{BRONZE_ROOT}/cfi")).withColumn("row_hash", _sha256_key_cols([
@@ -300,11 +300,11 @@ def v_elf_curated():
  F.upper(F.col("Language Code (ISO 639-1)")).alias("local_name_language"),
  F.col("Country Of Formation").alias("elf_description"),
  F.lit(False).alias("is_regulated_entity"),
- F.current_date.alias("last_updated_date"),
- F.current_date.alias("effective_start_date"),
+ F.current_date().alias("last_updated_date"),
+ F.current_date().alias("effective_start_date"),
  F.lit("GLEIF 2026-Q1").alias("source_version"),
  F.col("ELF Status ACTV/INAC").alias("status"),
-).filter(F.col("elf_code").isNotNull).transform(lambda df: _with_audit(df, "ISO_20275", f"{BRONZE_ROOT}/elf")).withColumn("row_hash", _sha256_key_cols([
+).filter(F.col("elf_code").isNotNull()).transform(lambda df: _with_audit(df, "ISO_20275", f"{BRONZE_ROOT}/elf")).withColumn("row_hash", _sha256_key_cols([
  "elf_code", "elf_name", "abbreviation", "country_code", "status",
  ]))
 )

@@ -23,9 +23,9 @@ SEED_ROOT = "abfss://onelake@cat-prod.dfs.fabric.microsoft.com/ref/seeds"
 def _audit(df, authority: str, seed: str, version: str):
  return (
  df.withColumn("effective_start_date",
- F.coalesce(F.col("effective_start_date"), F.current_date)).withColumn("effective_end_date",
+ F.coalesce(F.col("effective_start_date"), F.current_date())).withColumn("effective_end_date",
  F.coalesce(F.col("effective_end_date"),
- F.lit("9999-12-31").cast(DateType))).withColumn("is_active", F.coalesce(F.col("is_active"), F.lit(True))).withColumn("source_authority", F.lit(authority)).withColumn("source_version", F.lit(version)).withColumn("last_updated_date", F.current_date).withColumn("record_source", F.lit(f"{SEED_ROOT}/{seed}")).withColumn("load_date", F.current_timestamp()).withColumn("cdc_sequence", F.col("load_date").cast("long")).withColumn("cdc_operation", F.lit("UPSERT"))
+ F.lit("9999-12-31").cast(DateType()))).withColumn("is_active", F.coalesce(F.col("is_active"), F.lit(True))).withColumn("source_authority", F.lit(authority)).withColumn("source_version", F.lit(version)).withColumn("last_updated_date", F.current_date()).withColumn("record_source", F.lit(f"{SEED_ROOT}/{seed}")).withColumn("load_date", F.current_timestamp()).withColumn("cdc_sequence", F.col("load_date").cast("long")).withColumn("cdc_operation", F.lit("UPSERT"))
 )
 
 def _hash_cols(cols):

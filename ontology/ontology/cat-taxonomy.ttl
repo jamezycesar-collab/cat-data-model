@@ -27124,7 +27124,7 @@ cat:valuesHeldIn
     a owl:NamedIndividual , skos:ConceptScheme ;
     skos:prefLabel "Values of ref_day_count"@en ;
     cat:valuesStatus "pipeline_seed" ;
-    dcterms:source "ref-data-pipelines/ingestion/dlt_ref_isda_conventions.py: DAY_COUNTS (line 24; file SHA-256 0a2881ef3fb58b1e46d7691cd177f98fce2f938bb12a6c18b49e2307fc8810fb)" ;
+    dcterms:source "ref-data-pipelines/ingestion/dlt_ref_isda_conventions.py: DAY_COUNTS (line 24; file SHA-256 66c285dcb0903615deb39e7d02bb892f26512738dbced38e132a9c46c34f27c8)" ;
     skos:editorialNote "[VERIFIED] 15 rows read from the list DAY_COUNTS in ref-data-pipelines/ingestion/dlt_ref_isda_conventions.py (line 24), which is what the reference pipeline loads into ref_day_count. 11 of the 11 standard values the rows carry are in the pinned FpML day-count-fraction scheme. 4 rows carry none, because the standard has no equivalent: ACT_365_25, 30U_360, NL_365, SIMPLE."@en .
 
 <https://w3id.org/cat-tlc/code/day_count/ACT_360>
@@ -27277,7 +27277,7 @@ cat:valuesHeldIn
     a owl:NamedIndividual , skos:ConceptScheme ;
     skos:prefLabel "Values of ref_handling_instruction"@en ;
     cat:valuesStatus "pipeline_seed" ;
-    dcterms:source "ref-data-pipelines/ingestion/dlt_ref_fix_enums.py: HANDLING (line 193; file SHA-256 7f2579ae732d35fb5834cb708f9e8977ecce1b7fc7ced0846d1d86703befce70)" ;
+    dcterms:source "ref-data-pipelines/ingestion/dlt_ref_fix_enums.py: HANDLING (line 193; file SHA-256 9b9601cfa35428176179c39098c1bafad4c35dabbb736fe15d912de2ce427e56)" ;
     skos:editorialNote "[VERIFIED] 3 rows read from the list HANDLING in ref-data-pipelines/ingestion/dlt_ref_fix_enums.py (line 193), which is what the reference pipeline loads into ref_handling_instruction. 3 of the 3 standard values the rows carry are in the pinned FIX 4.4 code set for tag 21."@en .
 
 <https://w3id.org/cat-tlc/code/handling_instruction/AUTOMATED_PRIVATE>
@@ -27314,7 +27314,7 @@ cat:valuesHeldIn
     a owl:NamedIndividual , skos:ConceptScheme ;
     skos:prefLabel "Values of ref_order_type"@en ;
     cat:valuesStatus "pipeline_seed" ;
-    dcterms:source "ref-data-pipelines/ingestion/dlt_ref_fix_enums.py: ORDER_TYPES (line 37; file SHA-256 7f2579ae732d35fb5834cb708f9e8977ecce1b7fc7ced0846d1d86703befce70)" ;
+    dcterms:source "ref-data-pipelines/ingestion/dlt_ref_fix_enums.py: ORDER_TYPES (line 37; file SHA-256 9b9601cfa35428176179c39098c1bafad4c35dabbb736fe15d912de2ce427e56)" ;
     skos:editorialNote "[VERIFIED] 25 rows read from the list ORDER_TYPES in ref-data-pipelines/ingestion/dlt_ref_fix_enums.py (line 37), which is what the reference pipeline loads into ref_order_type. 17 of the 24 standard values the rows carry are in the pinned FIX 4.4 code set for tag 40; 7 are in another pinned FIX version: MARKET_ON_CLOSE = '5' (FIX 4.2), ON_CLOSE = 'A' (FIX 4.2), LIMIT_ON_CLOSE = 'B' (FIX 4.2), FOREX_MARKET = 'C' (FIX 4.2), FOREX_LIMIT = 'F' (FIX 4.2), FOREX_PREVIOUSLY_QUOTED = 'H' (FIX 4.2), COUNTER_ORDER_SELECTION = 'Q' (FIX Latest). 1 rows carry none, because the standard has no equivalent: ALGO."@en .
 
 <https://w3id.org/cat-tlc/code/order_type/MARKET>
@@ -27570,7 +27570,7 @@ cat:valuesHeldIn
     a owl:NamedIndividual , skos:ConceptScheme ;
     skos:prefLabel "Values of ref_time_in_force"@en ;
     cat:valuesStatus "pipeline_seed" ;
-    dcterms:source "ref-data-pipelines/ingestion/dlt_ref_fix_enums.py: TIF_VALUES (line 129; file SHA-256 7f2579ae732d35fb5834cb708f9e8977ecce1b7fc7ced0846d1d86703befce70)" ;
+    dcterms:source "ref-data-pipelines/ingestion/dlt_ref_fix_enums.py: TIF_VALUES (line 129; file SHA-256 9b9601cfa35428176179c39098c1bafad4c35dabbb736fe15d912de2ce427e56)" ;
     skos:editorialNote "[VERIFIED] 8 rows read from the list TIF_VALUES in ref-data-pipelines/ingestion/dlt_ref_fix_enums.py (line 129), which is what the reference pipeline loads into ref_time_in_force. 8 of the 8 standard values the rows carry are in the pinned FIX 4.4 code set for tag 59."@en .
 
 <https://w3id.org/cat-tlc/code/time_in_force/DAY>
@@ -27657,7 +27657,7 @@ cat:valuesHeldIn
     a owl:NamedIndividual , skos:ConceptScheme ;
     skos:prefLabel "Values of ref_instrument_type"@en ;
     cat:valuesStatus "pipeline_seed" ;
-    dcterms:source "ref-data-pipelines/ingestion/dlt_ref_firm_taxonomy.py: INSTRUMENT_TYPES (line 112; file SHA-256 67a3ac226c06f25046cc0972bfe4ef9cef233bfbaa75a22c7ad99ace49a26e3e)" ;
+    dcterms:source "ref-data-pipelines/ingestion/dlt_ref_firm_taxonomy.py: INSTRUMENT_TYPES (line 112; file SHA-256 a33f4fc125dae7c90ed7136ba6446ef0d4e008f73ce1fc9028393600fa7a0312)" ;
     skos:editorialNote "[VERIFIED] 31 rows read from the list INSTRUMENT_TYPES in ref-data-pipelines/ingestion/dlt_ref_firm_taxonomy.py (line 112), which is what the reference pipeline loads into ref_instrument_type. Internal taxonomy: the firm's own list. There is no outside standard to check it against."@en .
 
 <https://w3id.org/cat-tlc/code/instrument_type/COMMON_STOCK>
@@ -27912,7 +27912,7 @@ cat:valuesHeldIn
     a owl:NamedIndividual , skos:ConceptScheme ;
     skos:prefLabel "Values of ref_party_role"@en ;
     cat:valuesStatus "pipeline_seed" ;
-    dcterms:source "ref-data-pipelines/ingestion/dlt_ref_firm_taxonomy.py: PARTY_ROLES (line 29; file SHA-256 67a3ac226c06f25046cc0972bfe4ef9cef233bfbaa75a22c7ad99ace49a26e3e)" ;
+    dcterms:source "ref-data-pipelines/ingestion/dlt_ref_firm_taxonomy.py: PARTY_ROLES (line 29; file SHA-256 a33f4fc125dae7c90ed7136ba6446ef0d4e008f73ce1fc9028393600fa7a0312)" ;
     skos:editorialNote "[VERIFIED] 22 rows read from the list PARTY_ROLES in ref-data-pipelines/ingestion/dlt_ref_firm_taxonomy.py (line 29), which is what the reference pipeline loads into ref_party_role. Internal taxonomy: the firm's own list. There is no outside standard to check it against."@en .
 
 <https://w3id.org/cat-tlc/code/party_role/CUSTOMER>
