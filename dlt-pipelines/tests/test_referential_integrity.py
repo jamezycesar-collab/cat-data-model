@@ -157,30 +157,38 @@ def test_feedback_error_batch_id_resolves(spark):
 )
 
 # ---------------------------------------------------------------------------
-# 7. firm_roe_id uniformity - every fact row's firm must exist in dim_party
-# with party_type IN ('INDUSTRY_MEMBER','BROKER_DEALER')
+# 7. firm_roe_id is a well-formed Firm ROE ID
+#
+# firmROEID identifies one record, not a firm: "the internal identifier
+# assigned by the Industry Member to uniquely represent a record in CAT"
+# (CAT IM Tech Specs v4.1.0r15, Section 2.3.3). It is Text (64), formatted as
+# <Event Date>_<firm ROE Identifier>, and "Event Date must represent the date
+# portion of the eventTimestamp reported in the record". dim_party has no such
+# column, so there is nothing to join on. That the reporting firm exists in
+# dim_party, and was effective on the event date, is covered by tests 2 and 3
+# through dim_party_sk.
+#
+# fact_cat_customer_records is left out: its firm_roe_id is a CAIS submission
+# identifier, not a CAT Firm ROE ID.
 # ---------------------------------------------------------------------------
+FIRM_ROE_ID_MAX_LENGTH = 64
+FIRM_ROE_ID_PATTERN = r"^[0-9]{8}_.+$"
+
 @pytest.mark.parametrize("fact,date_col", [
  ("fact_cat_order_events", "event_date"),
  ("fact_cat_allocations", "event_date"),
  ("fact_cat_quotes", "event_date"),
- ("fact_cat_customer_records", "snapshot_date"),
 ])
-def test_firm_roe_id_registered_in_dim_party(spark, fact, date_col):
- f = (
- spark.table(f"{GOLD_DB}.{fact}").select(F.col("firm_roe_id"), F.col(date_col).alias("evt_date")).distinct()
+def test_firm_roe_id_is_well_formed(spark, fact, date_col):
+ df = spark.table(f"{GOLD_DB}.{fact}").filter(F.col("firm_roe_id").isNotNull())
+ expected_prefix = F.concat(F.date_format(F.col(date_col), "yyyyMMdd"), F.lit("_"))
+ bad = df.filter(
+ ~F.col("firm_roe_id").rlike(FIRM_ROE_ID_PATTERN)
+ | (F.length(F.col("firm_roe_id")) > F.lit(FIRM_ROE_ID_MAX_LENGTH))
+ | ~F.coalesce(F.col("firm_roe_id").startswith(expected_prefix), F.lit(False))
 )
- p = (
- spark.table(f"{GOLD_DB}.dim_party").filter(F.col("firm_roe_id").isNotNull()).select("firm_roe_id", "effective_start_date", "effective_end_date")
-)
- joined = (
- f.alias("f").join(p.alias("p"), "firm_roe_id", "left").filter(
- F.col("p.firm_roe_id").isNull()
- | (F.col("f.evt_date") < F.col("p.effective_start_date"))
- | (F.col("f.evt_date") > F.col("p.effective_end_date"))
-)
-)
- assert joined.count() == 0, (
- f"{fact}: {joined.count()} firm_roe_id / {date_col} combinations "
- f"are NOT registered in dim_party with the right effective window"
+ assert bad.count() == 0, (
+ f"{fact}: {bad.count()} rows have a firm_roe_id that is not "
+ f"<Event Date>_<firm ROE Identifier> for the row's {date_col}, "
+ f"or is longer than {FIRM_ROE_ID_MAX_LENGTH} characters"
 )

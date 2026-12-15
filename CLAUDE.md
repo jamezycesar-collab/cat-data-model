@@ -181,7 +181,6 @@ Quality gate (enforced): a PreToolUse hook blocks `git push` when `scripts/valid
 
 The pipeline and reference-data configs were brought in line with the pinned specs, but nothing under `dlt-pipelines/` or `ref-data-pipelines/` has been deployed or run from this repo, and no code reads the JSON configs. Known gaps:
 
-- `dlt-pipelines/tests/test_referential_integrity.py::test_firm_roe_id_registered_in_dim_party` reads `dim_party.firm_roe_id`, which neither `ddl/gold/01_dim_tables.sql` nor `dlt_dim_party.py` defines. It fails with an unresolved-column error for all four facts.
 - The taxonomy files under `ontology/` record the SHA-256 of the reference pipeline files they read their seed lists from. After any edit to `dlt_ref_fix_enums.py`, `dlt_ref_firm_taxonomy.py` or `dlt_ref_isda_conventions.py`, re-run `python3 scripts/build_taxonomy.py` and commit the result.
 - `dlt_ref_cat_taxonomy.py` keeps SCD2 history in `ref_cat_event_type_history` through `dlt.apply_changes_from_snapshot`. That step has only been emulated locally, never run on Databricks. A full refresh would lose earlier spec versions, since the repo holds only the current spec's CSV. The pipeline sets `lifecycle_stage` to NULL because the primary source has no such attribute, and does not carry the spec section number, for which the DDL has no column.
 - The Mermaid diagrams show `ref_cat_event_type` with column names (`cat_event_code`, `event_phase`, `active_flag`) that differ from the DDL.
