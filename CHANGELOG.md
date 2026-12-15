@@ -2,6 +2,25 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Replace the firm_roe_id test that joined to dim_party
+
+### Fixed
+
+- `dlt-pipelines/tests/test_referential_integrity.py::test_firm_roe_id_registered_in_dim_party` joined the facts to `dim_party` on `firm_roe_id`. `dim_party` has no such column, in the DDL or in `dlt_dim_party.py`, so the test failed with an unresolved-column error for all four facts. The model is right and the test was wrong: firmROEID identifies a record, not a firm. CAT IM Technical Specifications v4.1.0r15, Section 2.3.3, calls it "the internal identifier assigned by the Industry Member to uniquely represent a record in CAT".
+
+### Changed
+
+- The test is replaced by `test_firm_roe_id_is_well_formed`, which checks what Section 2.3.3 and the event field tables state: the value is at most 64 characters (`Text (64)`), is formatted `<Event Date>_<firm ROE Identifier>`, and its date part is the date of the event ("Event Date must represent the date portion of the eventTimestamp reported in the record"). It runs on the three event facts. `fact_cat_customer_records` is left out because its `firm_roe_id` is a CAIS submission identifier.
+- What the old test's comment asked for, that the reporting firm exists in `dim_party` and was effective on the event date, is already covered by `test_sk_resolves_to_dim` and `test_point_in_time_correctness` through `dim_party_sk`.
+
+### Not covered
+
+- The specification also requires firmROEID to be unique for the Event Date and CAT Reporter IMID. That is not tested: the facts carry no reporter IMID column, and `ddl/gold/05_etl_silver_to_gold.md` models corrections as new events, so how uniqueness should be expressed in Gold is a design question.
+
+### Verification
+
+- Run locally on PySpark 4.3.0 against Gold tables built from the column lists in `ddl/gold/`. The new test passes on empty tables and on valid rows, including a 64-character value, and fails for each of four bad rows: a date prefix that is not the event date, no date prefix, an empty identifier, and 65 characters. Not run on Databricks.
+
 ## [Unreleased] - Restore missing call parentheses in pipelines and tests
 
 ### Fixed
