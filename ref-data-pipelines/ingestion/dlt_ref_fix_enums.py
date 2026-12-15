@@ -28,7 +28,7 @@ FIX_URL = "https://www.fixtrading.org/standards/fix-4-4/"
 # ===========================================================================
 def _audit(df, authority: str, subpath: str):
  return (
- df.withColumn("effective_start_date", F.current_date).withColumn("effective_end_date", F.lit("9999-12-31").cast(DateType)).withColumn("is_active", F.lit(True)).withColumn("source_authority", F.lit(authority)).withColumn("source_version", F.lit(FIX_VERSION)).withColumn("last_updated_date", F.current_date).withColumn("record_source", F.lit(f"{FIX_URL}#{subpath}")).withColumn("load_date", F.current_timestamp()).withColumn("cdc_sequence", F.col("load_date").cast("long")).withColumn("cdc_operation", F.lit("UPSERT"))
+ df.withColumn("effective_start_date", F.current_date()).withColumn("effective_end_date", F.lit("9999-12-31").cast(DateType())).withColumn("is_active", F.lit(True)).withColumn("source_authority", F.lit(authority)).withColumn("source_version", F.lit(FIX_VERSION)).withColumn("last_updated_date", F.current_date()).withColumn("record_source", F.lit(f"{FIX_URL}#{subpath}")).withColumn("load_date", F.current_timestamp()).withColumn("cdc_sequence", F.col("load_date").cast("long")).withColumn("cdc_operation", F.lit("UPSERT"))
 )
 
 # ===========================================================================
@@ -68,15 +68,15 @@ ORDER_TYPES = [
 ]
 
 ORDER_TYPE_SCHEMA = StructType([
- StructField("order_type_code", StringType, False),
- StructField("order_type_name", StringType, False),
- StructField("order_type_description", StringType, True),
- StructField("category", StringType, True),
- StructField("fix_tag_40_value", StringType, True),
- StructField("requires_price", BooleanType, True),
- StructField("requires_stop_price", BooleanType, True),
- StructField("is_algo_order", BooleanType, True),
- StructField("fix_version", StringType, True),
+ StructField("order_type_code", StringType(), False),
+ StructField("order_type_name", StringType(), False),
+ StructField("order_type_description", StringType(), True),
+ StructField("category", StringType(), True),
+ StructField("fix_tag_40_value", StringType(), True),
+ StructField("requires_price", BooleanType(), True),
+ StructField("requires_stop_price", BooleanType(), True),
+ StructField("is_algo_order", BooleanType(), True),
+ StructField("fix_version", StringType(), True),
 ])
 
 @dlt.view(name="v_order_type_seed")
@@ -139,13 +139,13 @@ TIF_VALUES = [
 ]
 
 TIF_SCHEMA = StructType([
- StructField("tif_code", StringType, False),
- StructField("tif_name", StringType, False),
- StructField("tif_description", StringType, True),
- StructField("category", StringType, True),
- StructField("fix_tag_59_value", StringType, True),
- StructField("requires_expire_date", BooleanType, True),
- StructField("auto_cancels_intraday", BooleanType, True),
+ StructField("tif_code", StringType(), False),
+ StructField("tif_name", StringType(), False),
+ StructField("tif_description", StringType(), True),
+ StructField("category", StringType(), True),
+ StructField("fix_tag_59_value", StringType(), True),
+ StructField("requires_expire_date", BooleanType(), True),
+ StructField("auto_cancels_intraday", BooleanType(), True),
 ])
 
 @dlt.view(name="v_tif_seed")
@@ -198,13 +198,13 @@ HANDLING = [
 ]
 
 HANDLING_SCHEMA = StructType([
- StructField("handling_instruction_code", StringType, False),
- StructField("handling_instruction_name", StringType, False),
- StructField("handling_instruction_description", StringType, True),
- StructField("category", StringType, True),
- StructField("fix_tag_21_value", StringType, True),
- StructField("requires_manual_intervention", BooleanType, True),
- StructField("triggers_cat_moot", BooleanType, True),
+ StructField("handling_instruction_code", StringType(), False),
+ StructField("handling_instruction_name", StringType(), False),
+ StructField("handling_instruction_description", StringType(), True),
+ StructField("category", StringType(), True),
+ StructField("fix_tag_21_value", StringType(), True),
+ StructField("requires_manual_intervention", BooleanType(), True),
+ StructField("triggers_cat_moot", BooleanType(), True),
 ])
 
 @dlt.view(name="v_handling_seed")

@@ -35,7 +35,7 @@ def v_instrument_cdc():
  F.col("si.figi").alias("figi"),
  F.col("sd.symbol").alias("symbol"),
  F.coalesce(F.col("si.isin"), F.col("si.cusip"), F.col("si.figi")).alias("security_id"),
- F.when(F.col("si.isin").isNotNull, F.lit("ISIN")).when(F.col("si.cusip").isNotNull, F.lit("CUSIP")).when(F.col("si.figi").isNotNull, F.lit("FIGI")).otherwise(F.lit(None)).alias("security_id_source"),
+ F.when(F.col("si.isin").isNotNull(), F.lit("ISIN")).when(F.col("si.cusip").isNotNull(), F.lit("CUSIP")).when(F.col("si.figi").isNotNull(), F.lit("FIGI")).otherwise(F.lit(None)).alias("security_id_source"),
  F.col("sc.asset_class").alias("asset_class"),
  F.col("sc.cfi_code").alias("cfi_code"),
  F.col("sd.issuer_party_id").alias("issuer_party_id"),

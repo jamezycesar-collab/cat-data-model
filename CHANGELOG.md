@@ -2,6 +2,23 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Restore missing call parentheses in pipelines and tests
+
+### Fixed
+
+- 179 calls had lost their `()` and were references to a class or method instead of calls: 63 PySpark type constructors (`StringType`, `BooleanType`, `DateType`, `IntegerType`), 19 `F.current_date`, 55 `.count`, 16 `.distinct`, 21 `.isNull` / `.isNotNull`, 4 `.collect` and 1 `dict.items`. The files parsed, so `validate_python_syntax.py` passed, but they failed when run. Fixed in the five reference pipelines `dlt_ref_fix_enums.py`, `dlt_ref_firm_taxonomy.py`, `dlt_ref_isda_conventions.py`, `dlt_ref_industry.py` and `dlt_ref_iso_codes.py`, in the three files under `dlt-pipelines/tests/`, and in `dlt_dim_date.py` and `dlt_dim_instrument.py`. No other change was made to these files.
+
+### Changed
+
+- `ontology/ontology/cat-taxonomy.ttl`, `ontology/taxonomy/P2_TAXONOMY_REPORT.md` and `ontology/taxonomy/schemes.csv` regenerated with `scripts/build_taxonomy.py`. They record the SHA-256 of the pipeline files the seed lists are read from; only those six hash values changed.
+
+### Verification
+
+- The sites were found from the syntax tree (an attribute or type name that is not the function of a call), not by text search. After the fix the same scan finds none in `dlt-pipelines/` or `ref-data-pipelines/`.
+- Run locally on PySpark 4.3.0 with a stubbed `dlt` module. Before the fix, three of the five reference pipelines failed on import and all 116 tests in `dlt-pipelines/tests/` failed. After it, all five load; the three seed-based pipelines build their views with the expected row counts (25, 8 and 3 FIX rows, 22 and 31 firm rows, 15 day-count rows); and the two feed-based pipelines build every view against an empty stand-in source, since Auto Loader is not available outside Databricks.
+- `dlt-pipelines/tests/` run against empty Gold tables created from the column lists in `ddl/gold/`: 111 of 116 pass. One failure is the 99-row seed check on an empty `dim_event_type`. The other four are `test_firm_roe_id_registered_in_dim_party`, which reads a `dim_party.firm_roe_id` column that the DDL and the pipeline do not have; that is a separate defect and is not changed here.
+- Not run on Databricks. The two dimension pipelines were not executed locally; their five fixes were checked by reading.
+
 ## [Unreleased] - Ontology P5: mapping
 
 ### Added

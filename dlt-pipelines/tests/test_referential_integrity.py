@@ -62,9 +62,9 @@ FACT_DIM_MATRIX = [
 ])
 def test_critical_sks_not_null(spark, fact, dim, fact_sk, dim_sk, date_col):
  df = spark.table(f"{GOLD_DB}.{fact}")
- bad = df.filter(F.col(fact_sk).isNull)
- assert bad.count == 0, (
- f"{fact}: {bad.count} rows have NULL {fact_sk} - "
+ bad = df.filter(F.col(fact_sk).isNull())
+ assert bad.count() == 0, (
+ f"{fact}: {bad.count()} rows have NULL {fact_sk} - "
  f"DLT hard-fail gate has been bypassed"
 )
 
@@ -74,12 +74,12 @@ def test_critical_sks_not_null(spark, fact, dim, fact_sk, dim_sk, date_col):
 @pytest.mark.parametrize("fact,dim,fact_sk,dim_sk,date_col", FACT_DIM_MATRIX)
 def test_sk_resolves_to_dim(spark, fact, dim, fact_sk, dim_sk, date_col):
  f = (
- spark.table(f"{GOLD_DB}.{fact}").filter(F.col(fact_sk).isNotNull).select(fact_sk).distinct
+ spark.table(f"{GOLD_DB}.{fact}").filter(F.col(fact_sk).isNotNull()).select(fact_sk).distinct()
 )
- d = spark.table(f"{GOLD_DB}.{dim}").select(dim_sk).distinct
+ d = spark.table(f"{GOLD_DB}.{dim}").select(dim_sk).distinct()
  orphans = f.join(d, f[fact_sk] == d[dim_sk], "left_anti")
- assert orphans.count == 0, (
- f"{fact}.{fact_sk}: {orphans.count} distinct values do NOT "
+ assert orphans.count() == 0, (
+ f"{fact}.{fact_sk}: {orphans.count()} distinct values do NOT "
  f"exist in {dim}.{dim_sk}"
 )
 
@@ -88,7 +88,7 @@ def test_sk_resolves_to_dim(spark, fact, dim, fact_sk, dim_sk, date_col):
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize("fact,dim,fact_sk,dim_sk,date_col", FACT_DIM_MATRIX)
 def test_point_in_time_correctness(spark, fact, dim, fact_sk, dim_sk, date_col):
- f = spark.table(f"{GOLD_DB}.{fact}").filter(F.col(fact_sk).isNotNull)
+ f = spark.table(f"{GOLD_DB}.{fact}").filter(F.col(fact_sk).isNotNull())
  d = spark.table(f"{GOLD_DB}.{dim}")
 
  joined = (
@@ -98,8 +98,8 @@ def test_point_in_time_correctness(spark, fact, dim, fact_sk, dim_sk, date_col):
  (F.col(f"f.{date_col}") < F.col("d.effective_start_date"))
  | (F.col(f"f.{date_col}") > F.col("d.effective_end_date"))
 )
- assert offenders.count == 0, (
- f"{fact} -> {dim}: {offenders.count} rows reference a dim "
+ assert offenders.count() == 0, (
+ f"{fact} -> {dim}: {offenders.count()} rows reference a dim "
  f"version NOT effective on {date_col} - point-in-time joins "
  f"are broken, late-arriving data handling is off"
 )
@@ -110,12 +110,12 @@ def test_point_in_time_correctness(spark, fact, dim, fact_sk, dim_sk, date_col):
 @pytest.mark.parametrize("fact", ["fact_cat_order_events", "fact_cat_quotes"])
 def test_counterparty_party_sk_resolves(spark, fact):
  f = (
- spark.table(f"{GOLD_DB}.{fact}").filter(F.col("counterparty_party_sk").isNotNull).select("counterparty_party_sk").distinct
+ spark.table(f"{GOLD_DB}.{fact}").filter(F.col("counterparty_party_sk").isNotNull()).select("counterparty_party_sk").distinct()
 )
- d = spark.table(f"{GOLD_DB}.dim_party").select("dim_party_sk").distinct
+ d = spark.table(f"{GOLD_DB}.dim_party").select("dim_party_sk").distinct()
  orphans = f.join(d, f.counterparty_party_sk == d.dim_party_sk, "left_anti")
- assert orphans.count == 0, (
- f"{fact}.counterparty_party_sk: {orphans.count} orphan references"
+ assert orphans.count() == 0, (
+ f"{fact}.counterparty_party_sk: {orphans.count()} orphan references"
 )
 
 # ---------------------------------------------------------------------------
@@ -123,18 +123,18 @@ def test_counterparty_party_sk_resolves(spark, fact):
 # ---------------------------------------------------------------------------
 def test_allocations_parent_execution_in_order_events(spark):
  a = (
- spark.table(f"{GOLD_DB}.fact_cat_allocations").filter(F.col("parent_execution_id").isNotNull).select(F.col("parent_execution_id").alias("exec_id"),
- F.col("cat_order_id")).distinct
+ spark.table(f"{GOLD_DB}.fact_cat_allocations").filter(F.col("parent_execution_id").isNotNull()).select(F.col("parent_execution_id").alias("exec_id"),
+ F.col("cat_order_id")).distinct()
 )
  o = (
- spark.table(f"{GOLD_DB}.fact_cat_order_events").select("cat_order_id").distinct
+ spark.table(f"{GOLD_DB}.fact_cat_order_events").select("cat_order_id").distinct()
 )
  orphans = a.join(o, "cat_order_id", "left_anti")
  # Allow a small tolerance - some allocations may arrive before the
  # matching order event in intraday windows; FINRA CAT permits
  # cross-file linkage completion within T+3.
- assert orphans.count == 0, (
- f"fact_cat_allocations: {orphans.count} parent_execution_id / "
+ assert orphans.count() == 0, (
+ f"fact_cat_allocations: {orphans.count()} parent_execution_id / "
  f"cat_order_id pairs have no matching order event - "
  f"late-arriving OR orphan allocation"
 )
@@ -144,14 +144,14 @@ def test_allocations_parent_execution_in_order_events(spark):
 # ---------------------------------------------------------------------------
 def test_feedback_error_batch_id_resolves(spark):
  e = (
- spark.table(f"{GOLD_DB}.cat_feedback_error").select("batch_id").distinct
+ spark.table(f"{GOLD_DB}.cat_feedback_error").select("batch_id").distinct()
 )
  b = (
- spark.table(f"{GOLD_DB}.cat_submission_batch").select("batch_id").distinct
+ spark.table(f"{GOLD_DB}.cat_submission_batch").select("batch_id").distinct()
 )
  orphans = e.join(b, "batch_id", "left_anti")
- assert orphans.count == 0, (
- f"cat_feedback_error: {orphans.count} distinct batch_id values "
+ assert orphans.count() == 0, (
+ f"cat_feedback_error: {orphans.count()} distinct batch_id values "
  f"do NOT exist in cat_submission_batch - FINRA feedback "
  f"reconciliation is broken"
 )
@@ -168,19 +168,19 @@ def test_feedback_error_batch_id_resolves(spark):
 ])
 def test_firm_roe_id_registered_in_dim_party(spark, fact, date_col):
  f = (
- spark.table(f"{GOLD_DB}.{fact}").select(F.col("firm_roe_id"), F.col(date_col).alias("evt_date")).distinct
+ spark.table(f"{GOLD_DB}.{fact}").select(F.col("firm_roe_id"), F.col(date_col).alias("evt_date")).distinct()
 )
  p = (
- spark.table(f"{GOLD_DB}.dim_party").filter(F.col("firm_roe_id").isNotNull).select("firm_roe_id", "effective_start_date", "effective_end_date")
+ spark.table(f"{GOLD_DB}.dim_party").filter(F.col("firm_roe_id").isNotNull()).select("firm_roe_id", "effective_start_date", "effective_end_date")
 )
  joined = (
  f.alias("f").join(p.alias("p"), "firm_roe_id", "left").filter(
- F.col("p.firm_roe_id").isNull
+ F.col("p.firm_roe_id").isNull()
  | (F.col("f.evt_date") < F.col("p.effective_start_date"))
  | (F.col("f.evt_date") > F.col("p.effective_end_date"))
 )
 )
- assert joined.count == 0, (
- f"{fact}: {joined.count} firm_roe_id / {date_col} combinations "
+ assert joined.count() == 0, (
+ f"{fact}: {joined.count()} firm_roe_id / {date_col} combinations "
  f"are NOT registered in dim_party with the right effective window"
 )

@@ -53,22 +53,22 @@ PARTY_ROLES = [
 ]
 
 PARTY_ROLE_SCHEMA = StructType([
- StructField("party_role_code", StringType, False),
- StructField("party_role_name", StringType, False),
- StructField("party_role_description", StringType, True),
- StructField("category", StringType, True),
- StructField("regulatory_capacity", StringType, True),
- StructField("requires_lei", BooleanType, True),
- StructField("requires_crd", BooleanType, True),
- StructField("is_regulated_role", BooleanType, True),
- StructField("fix_party_role_value", StringType, True),
+ StructField("party_role_code", StringType(), False),
+ StructField("party_role_name", StringType(), False),
+ StructField("party_role_description", StringType(), True),
+ StructField("category", StringType(), True),
+ StructField("regulatory_capacity", StringType(), True),
+ StructField("requires_lei", BooleanType(), True),
+ StructField("requires_crd", BooleanType(), True),
+ StructField("is_regulated_role", BooleanType(), True),
+ StructField("fix_party_role_value", StringType(), True),
 ])
 
 @dlt.view(name="v_party_role_seed")
 def v_party_role_seed():
  df = spark.createDataFrame(PARTY_ROLES, schema=PARTY_ROLE_SCHEMA)
  return (
- df.withColumn("effective_start_date", F.current_date).withColumn("effective_end_date", F.lit("9999-12-31").cast(DateType)).withColumn("is_active", F.lit(True)).withColumn("source_authority", F.lit("INTERNAL_TAXONOMY")).withColumn("source_version", F.lit(FIRM_VERSION)).withColumn("last_updated_date", F.current_date).withColumn("record_source", F.lit(FIRM_URL)).withColumn("load_date", F.current_timestamp()).withColumn("cdc_sequence", F.col("load_date").cast("long")).withColumn("cdc_operation", F.lit("UPSERT")).withColumn("row_hash",
+ df.withColumn("effective_start_date", F.current_date()).withColumn("effective_end_date", F.lit("9999-12-31").cast(DateType())).withColumn("is_active", F.lit(True)).withColumn("source_authority", F.lit("INTERNAL_TAXONOMY")).withColumn("source_version", F.lit(FIRM_VERSION)).withColumn("last_updated_date", F.current_date()).withColumn("record_source", F.lit(FIRM_URL)).withColumn("load_date", F.current_timestamp()).withColumn("cdc_sequence", F.col("load_date").cast("long")).withColumn("cdc_operation", F.lit("UPSERT")).withColumn("row_hash",
  F.sha2(F.concat_ws("|",
  F.col("party_role_code"), F.col("party_role_name"),
  F.coalesce(F.col("category"), F.lit("")),
@@ -145,23 +145,23 @@ INSTRUMENT_TYPES = [
 ]
 
 INSTRUMENT_TYPE_SCHEMA = StructType([
- StructField("instrument_type_code", StringType, False),
- StructField("instrument_type_name", StringType, False),
- StructField("instrument_type_description", StringType, True),
- StructField("category", StringType, True),
- StructField("asset_class", StringType, True),
- StructField("cfi_category_prefix", StringType, True),
- StructField("is_listed", BooleanType, True),
- StructField("is_cleared", BooleanType, True),
- StructField("is_otc", BooleanType, True),
- StructField("supports_fractional", BooleanType, True),
+ StructField("instrument_type_code", StringType(), False),
+ StructField("instrument_type_name", StringType(), False),
+ StructField("instrument_type_description", StringType(), True),
+ StructField("category", StringType(), True),
+ StructField("asset_class", StringType(), True),
+ StructField("cfi_category_prefix", StringType(), True),
+ StructField("is_listed", BooleanType(), True),
+ StructField("is_cleared", BooleanType(), True),
+ StructField("is_otc", BooleanType(), True),
+ StructField("supports_fractional", BooleanType(), True),
 ])
 
 @dlt.view(name="v_instrument_type_seed")
 def v_instrument_type_seed():
  df = spark.createDataFrame(INSTRUMENT_TYPES, schema=INSTRUMENT_TYPE_SCHEMA)
  return (
- df.withColumn("effective_start_date", F.current_date).withColumn("effective_end_date", F.lit("9999-12-31").cast(DateType)).withColumn("is_active", F.lit(True)).withColumn("source_authority", F.lit("INTERNAL_TAXONOMY")).withColumn("source_version", F.lit(FIRM_VERSION)).withColumn("last_updated_date", F.current_date).withColumn("record_source", F.lit(FIRM_URL)).withColumn("load_date", F.current_timestamp()).withColumn("cdc_sequence", F.col("load_date").cast("long")).withColumn("cdc_operation", F.lit("UPSERT")).withColumn("row_hash",
+ df.withColumn("effective_start_date", F.current_date()).withColumn("effective_end_date", F.lit("9999-12-31").cast(DateType())).withColumn("is_active", F.lit(True)).withColumn("source_authority", F.lit("INTERNAL_TAXONOMY")).withColumn("source_version", F.lit(FIRM_VERSION)).withColumn("last_updated_date", F.current_date()).withColumn("record_source", F.lit(FIRM_URL)).withColumn("load_date", F.current_timestamp()).withColumn("cdc_sequence", F.col("load_date").cast("long")).withColumn("cdc_operation", F.lit("UPSERT")).withColumn("row_hash",
  F.sha2(F.concat_ws("|",
  F.col("instrument_type_code"),
  F.col("instrument_type_name"),
