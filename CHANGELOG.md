@@ -30,12 +30,13 @@ All notable changes to the data model are documented here. The format is based o
 
 ### Changed
 
-- `CLAUDE.md`, "Known open issues": three items added and not otherwise acted on. The event facts have no CAT Reporter IMID column, while Section 2.4.1 says most Industry Members have several IMIDs. The source of `fact_cat_customer_records.firm_roe_id` is not established: the pinned CAIS specification does not use the term `firmROEID`. Two views in `ddl/gold/04_consumption_views.sql` select a `dim_party.legal_name` that the DDL does not define.
+- `CLAUDE.md`, "Known open issues": two items added and not otherwise acted on. The event facts have no CAT Reporter IMID column, while Section 2.4.1 says most Industry Members have several IMIDs. The source of `fact_cat_customer_records.firm_roe_id` is not established: the pinned CAIS specification does not use the term `firmROEID`.
 
 ### Verification
 
 - Run locally on PySpark 4.3.0 against Gold tables created from the column lists in `ddl/gold/01_dim_tables.sql`, `02_fact_tables.sql` and `03_operational_tables.sql`. The test passes on empty tables and on rows whose reporting firm has a `cat_imid`, and fails for all three facts on rows whose reporting firm has none.
 - Not run on Databricks or Fabric.
+- After `main` added the uniqueness test, the whole of `dlt-pipelines/tests/` on empty tables: 118 of 119 pass. The one failure is the 99-row seed check on an empty `dim_event_type`.
 
 ## [Unreleased] - Test firmROEID uniqueness per Event Date and CAT Reporter IMID
 
