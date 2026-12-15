@@ -2,6 +2,23 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Make the Gold consumption views resolve against the Gold DDL
+
+### Fixed
+
+- `ddl/gold/04_consumption_views.sql`: `v_cat_order_reconstruction` and `v_cat_best_execution_audit` selected `dim_party.legal_name`, a column `dim_party` does not have in either dialect and `dlt_dim_party.py` does not produce. The two output columns, `reporting_firm_name` and `executing_firm_name`, are removed. Nothing else in the repository reads them. The firm is still identified in both views by `cat_imid`, and in the first also by `party_id_bk`.
+- The same file: `ROW_NUMBER OVER (` in `v_cat_order_reconstruction` had lost its call parentheses and did not parse. It is `ROW_NUMBER() OVER (` again.
+
+### Not changed
+
+- No name column is added to `dim_party`. Silver has one, `sat_party_details.party_name`, but bringing it to Gold is a DDL change in both dialects and a pipeline change, and `dim_party` also holds natural persons. That is an owner decision.
+- `vw_multileg_option_lifecycle` in the four `ddl/multileg/` Gold files also selects `dim_party.legal_name`, and six more columns the Gold dimensions do not define. Removing one of seven would not make it work, so it is left as it is and recorded under "Known open issues" in `CLAUDE.md`.
+
+### Verification
+
+- Run locally on PySpark 4.3.0 against Gold tables created from the column lists in `ddl/gold/01_dim_tables.sql`, `02_fact_tables.sql` and `03_operational_tables.sql`. Before the change `v_cat_order_reconstruction` failed to parse and `v_cat_best_execution_audit` failed on `p.legal_name`. After it, all three views in the file are created.
+- The Spark SQL dialect only. Not run on Databricks, Hive or Fabric; the file has no other dialect copy.
+
 ## [Unreleased] - Check that the reporting firm of a CAT event has a CAT IMID
 
 ### Added
@@ -19,6 +36,25 @@ All notable changes to the data model are documented here. The format is based o
 
 - Run locally on PySpark 4.3.0 against Gold tables created from the column lists in `ddl/gold/01_dim_tables.sql`, `02_fact_tables.sql` and `03_operational_tables.sql`. The test passes on empty tables and on rows whose reporting firm has a `cat_imid`, and fails for all three facts on rows whose reporting firm has none.
 - Not run on Databricks or Fabric.
+
+## [Unreleased] - Test firmROEID uniqueness per Event Date and CAT Reporter IMID
+
+### Added
+
+- `dlt-pipelines/tests/test_referential_integrity.py::test_firm_roe_id_unique_per_event_date_and_reporter_imid`. CAT IM Technical Specifications v4.1.0r15, Section 2.3.3: "The firmROEID must be unique for the Event Date and CAT Reporter IMID". The test fails if a `firm_roe_id` is used by more than one record for the same `event_date` and reporter IMID, and its message lists the first few offenders with the facts they sit in.
+- The rule covers every record a reporter submits for a date, so `fact_cat_order_events`, `fact_cat_allocations` and `fact_cat_quotes` are checked together: one value used once in two different facts is a duplicate.
+- The facts carry no reporter IMID column. The reporter is the party behind `dim_party_sk`, which each fact documents as its reporting or quoting firm, and its IMID is `dim_party.cat_imid`. Rows whose reporter has no `cat_imid` are grouped together, so a duplicate among them is still reported.
+- `fact_cat_customer_records` is left out, as in the format test: its `firm_roe_id` is a CAIS submission identifier.
+
+### Open points
+
+- The merge key documented in `ddl/gold/05_etl_silver_to_gold.md`, `(firm_roe_id, cat_event_code, event_date)`, is looser than the specification's rule: it would admit one `firm_roe_id` under two event codes on the same date. The new test would report that. The merge key is not changed here.
+- The option, multi-leg and equity Gold facts under `ddl/option/`, `ddl/multileg/` and `ddl/equity/` are not in this check. The test covers the same three facts as the rest of this test file.
+- `ddl/gold/02_fact_tables.sql` and `05_etl_silver_to_gold.md` describe MEOJ as a correction. `primary-sources/cat_im_event_types.csv` lists MEOJ as Order Adjusted, Section 4.8. Those comments are not changed here.
+
+### Verification
+
+- Run locally on PySpark 4.3.0 against Gold tables built from the column lists in `ddl/gold/`. The test passes on empty tables, and when an identifier is reused by a different reporter or on a different date. It fails for a duplicate within one fact, for the same identifier in two facts, for the same identifier under two `dim_party` versions that share an IMID, and for a duplicate among reporters with no IMID. Not run on Databricks.
 
 ## [Unreleased] - Replace the firm_roe_id test that joined to dim_party
 
