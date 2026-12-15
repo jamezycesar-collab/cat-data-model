@@ -192,3 +192,42 @@ def test_firm_roe_id_is_well_formed(spark, fact, date_col):
  f"<Event Date>_<firm ROE Identifier> for the row's {date_col}, "
  f"or is longer than {FIRM_ROE_ID_MAX_LENGTH} characters"
 )
+
+# ---------------------------------------------------------------------------
+# 8. firm_roe_id is unique per Event Date and CAT Reporter IMID
+#
+# "The firmROEID must be unique for the Event Date and CAT Reporter IMID"
+# (CAT IM Tech Specs v4.1.0r15, Section 2.3.3). The rule covers every record a
+# reporter submits for a date, whatever its event type, so the three event
+# facts are checked together and a value used once in two different facts is
+# a duplicate.
+#
+# The facts carry no reporter IMID column. The reporter is the party behind
+# dim_party_sk, which each fact documents as its reporting (or quoting) firm,
+# and its IMID is dim_party.cat_imid. Rows whose reporter has no cat_imid are
+# grouped together under NULL, so a duplicate among them is still reported.
+#
+# fact_cat_customer_records is left out, as in test 7.
+# ---------------------------------------------------------------------------
+EVENT_FACTS = ["fact_cat_order_events", "fact_cat_allocations", "fact_cat_quotes"]
+
+def test_firm_roe_id_unique_per_event_date_and_reporter_imid(spark):
+ reporters = spark.table(f"{GOLD_DB}.dim_party").select("dim_party_sk", "cat_imid")
+ events = None
+ for fact in EVENT_FACTS:
+  rows = (
+  spark.table(f"{GOLD_DB}.{fact}").filter(F.col("firm_roe_id").isNotNull()).select("event_date", "dim_party_sk", "firm_roe_id", F.lit(fact).alias("fact"))
+ )
+  events = rows if events is None else events.unionByName(rows)
+ duplicates = (
+ events.join(reporters, "dim_party_sk", "left").groupBy("event_date", "cat_imid", "firm_roe_id").agg(F.count(F.lit(1)).alias("records"), F.collect_set("fact").alias("facts")).filter(F.col("records") > F.lit(1))
+)
+ sample = [
+ (str(r["event_date"]), r["cat_imid"], r["firm_roe_id"], r["records"], sorted(r["facts"]))
+ for r in duplicates.orderBy("event_date", "cat_imid", "firm_roe_id").limit(5).collect()
+ ]
+ assert duplicates.count() == 0, (
+ f"{duplicates.count()} firm_roe_id values are used by more than one "
+ f"record for the same event_date and reporter cat_imid; first few as "
+ f"(event_date, cat_imid, firm_roe_id, records, facts): {sample}"
+)
