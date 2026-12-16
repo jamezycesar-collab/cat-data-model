@@ -2,6 +2,23 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Diagrams and seed registry brought in line with the DDL and the pipelines
+
+### Fixed
+
+- `diagrams/mermaid/reference_tables_er.mmd`, `diagrams/mermaid/regulatory_reporting_er.mmd` and `diagrams/drawio/regulatory_reporting.drawio` showed `ref_cat_event_type` with columns the DDL does not have. They now show the DDL's names: `cat_event_type_code`, `cat_event_type_name`, `phase` and `is_active` in place of `cat_event_code`, `event_name`, `event_phase` and `active_flag`. `submission_file_type` is not a column of `ref_cat_event_type` (it is on `dim_event_type`), so its place is taken by `category`, which is. `phase` and `category` are shown as STRING, as the DDL types them.
+- `ref-data-pipelines/configs/source_registry.json`: ten entries gave a `seed_file` under `ingestion/seeds/`, a folder that is not in the repository. Each now says where its pipeline reads the rows from, in two new fields, `seed_source` and `seed_location`. Six are seed views in the pipeline code (`ref_order_type`, `ref_time_in_force`, `ref_handling_instruction`, `ref_day_count`, `ref_party_role`, `ref_instrument_type`). Four are folders read with Auto Loader (`ref_cfi_category`, `ref_settlement_venue`, `ref_regulator`, `ref_tax_jurisdiction`). The earlier note in `CLAUDE.md`, that all ten hold their rows inline, was wrong for those four. `seed_file` now always names a file that exists. Registry version 1.2.0.
+
+### Changed
+
+- `CLAUDE.md`: both items are removed from "Known open issues".
+
+### Verification
+
+- Every `seed_location` was checked against the code by script: the named seed view exists in the named pipeline file, or the named constant and subfolder are the path that file loads. Every remaining `seed_file` exists.
+- All eight validators pass, including `validate_diagrams.py`. The Mermaid and draw.io files were not rendered.
+- No code reads the registry, so nothing was run against it.
+
 ## [Unreleased] - Make the Gold consumption views resolve against the Gold DDL
 
 ### Fixed
