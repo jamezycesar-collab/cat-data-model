@@ -37,7 +37,6 @@ SELECT
  et.submission_file_type,
  p.party_id_bk AS reporting_firm_id,
  p.cat_imid AS reporting_firm_imid,
- p.legal_name AS reporting_firm_name,
  i.isin,
  i.cusip,
  i.symbol,
@@ -62,7 +61,7 @@ SELECT
  f.correction_reason,
  f.dv2_source_hk,
  -- Sequence the events inside the order
- ROW_NUMBER OVER (
+ ROW_NUMBER() OVER (
  PARTITION BY f.cat_order_id
  ORDER BY f.event_timestamp, COALESCE(f.event_nanos, 0)
 ) AS lifecycle_sequence,
@@ -212,7 +211,6 @@ SELECT
  f.routed_to_firm_imid,
  -- Dimension context
  p.cat_imid AS executing_firm_imid,
- p.legal_name AS executing_firm_name,
  t.cat_trader_id,
  d.desk_name,
  f.dv2_source_hk,

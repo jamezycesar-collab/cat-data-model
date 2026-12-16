@@ -2,6 +2,42 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Make the Gold consumption views resolve against the Gold DDL
+
+### Fixed
+
+- `ddl/gold/04_consumption_views.sql`: `v_cat_order_reconstruction` and `v_cat_best_execution_audit` selected `dim_party.legal_name`, a column `dim_party` does not have in either dialect and `dlt_dim_party.py` does not produce. The two output columns, `reporting_firm_name` and `executing_firm_name`, are removed. Nothing else in the repository reads them. The firm is still identified in both views by `cat_imid`, and in the first also by `party_id_bk`.
+- The same file: `ROW_NUMBER OVER (` in `v_cat_order_reconstruction` had lost its call parentheses and did not parse. It is `ROW_NUMBER() OVER (` again.
+
+### Not changed
+
+- No name column is added to `dim_party`. Silver has one, `sat_party_details.party_name`, but bringing it to Gold is a DDL change in both dialects and a pipeline change, and `dim_party` also holds natural persons. That is an owner decision.
+- `vw_multileg_option_lifecycle` in the four `ddl/multileg/` Gold files also selects `dim_party.legal_name`, and six more columns the Gold dimensions do not define. Removing one of seven would not make it work, so it is left as it is and recorded under "Known open issues" in `CLAUDE.md`.
+
+### Verification
+
+- Run locally on PySpark 4.3.0 against Gold tables created from the column lists in `ddl/gold/01_dim_tables.sql`, `02_fact_tables.sql` and `03_operational_tables.sql`. Before the change `v_cat_order_reconstruction` failed to parse and `v_cat_best_execution_audit` failed on `p.legal_name`. After it, all three views in the file are created.
+- The Spark SQL dialect only. Not run on Databricks, Hive or Fabric; the file has no other dialect copy.
+
+## [Unreleased] - Check that the reporting firm of a CAT event has a CAT IMID
+
+### Added
+
+- `dlt-pipelines/tests/test_referential_integrity.py::test_reporting_firm_has_cat_imid`, over the three event facts: every `dim_party_sk` on a fact must be a `dim_party` row with a `cat_imid`. It adds to `test_firm_roe_id_is_well_formed` (the entry below), which checks the identifier itself; the existing tests check that the firm resolves, not that it can be named to CAT.
+- [VERIFIED] The CATReporterIMID "identifies the Industry Member whose data is represented in the CAT Event" (CAT IM Technical Specifications v4.1.0r15, Section 2.4.1.1, PDF page 43).
+- [INFERRED] The rule follows from that section and from the model, where the fact's `dim_party_sk` is the reporting firm and `v_cat_order_reconstruction` reads the reporting IMID from `dim_party.cat_imid`. The specification does not state it in these words.
+- `fact_cat_customer_records` is not in the test: it is a CAIS snapshot and its DDL does not say that `dim_party_sk` is the reporting firm.
+
+### Changed
+
+- `CLAUDE.md`, "Known open issues": two items added and not otherwise acted on. The event facts have no CAT Reporter IMID column, while Section 2.4.1 says most Industry Members have several IMIDs. The source of `fact_cat_customer_records.firm_roe_id` is not established: the pinned CAIS specification does not use the term `firmROEID`.
+
+### Verification
+
+- Run locally on PySpark 4.3.0 against Gold tables created from the column lists in `ddl/gold/01_dim_tables.sql`, `02_fact_tables.sql` and `03_operational_tables.sql`. The test passes on empty tables and on rows whose reporting firm has a `cat_imid`, and fails for all three facts on rows whose reporting firm has none.
+- Not run on Databricks or Fabric.
+- After `main` added the uniqueness test, the whole of `dlt-pipelines/tests/` on empty tables: 118 of 119 pass. The one failure is the 99-row seed check on an empty `dim_event_type`.
+
 ## [Unreleased] - Test firmROEID uniqueness per Event Date and CAT Reporter IMID
 
 ### Added
