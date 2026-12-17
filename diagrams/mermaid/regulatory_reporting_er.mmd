@@ -47,11 +47,11 @@ classDiagram
 
  class ref_cat_event_type {
  <<reference taxonomy>>
- +cat_event_code : PK
- event_name : STRING
- event_phase : ENUM
- submission_file_type : ENUM
- active_flag : BOOLEAN
+ +cat_event_type_code : PK
+ cat_event_type_name : STRING
+ phase : STRING
+ category : STRING
+ is_active : BOOLEAN
  }
 
  class ref_regulator {
