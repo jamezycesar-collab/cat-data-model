@@ -164,7 +164,7 @@ CREATE TABLE IF NOT EXISTS gold.fact_order_events (
     venue_sk                    BIGINT,
     event_type_sk               BIGINT,
     -- equity order event specifics (CAT IM v4.1.0r15 sections 4.1 - 4.9 + 4.14)
-    action_type                 STRING COMMENT 'CHECK in (NEW, FRC, RPR)',
+    action_type                 STRING COMMENT 'CHECK in (NEW, COR, RPR)',
     error_roe_id                STRING,
     firm_roe_id                 STRING,
     event_type_code             STRING COMMENT 'CHECK in (MENO, MENOS, MEOR, MEORS, MEMR, MEMRS, MECR, MECRS, MEOA, MEIR, MEIM, MEIC, MEIMR, MEICR, MECO, MECOM, MECOC, MEOM, MEOMS, MEOMR, MEOJ, MEOC, MEOCR, MEOE)',

@@ -71,6 +71,7 @@ OUT_DIR = os.path.join("ontology", "taxonomy")
 CONFIG = os.path.join(OUT_DIR, "reference_schemes.csv")
 EVENTS = "primary-sources/cat_im_event_types.csv"
 CAIS = "primary-sources/cais_enumerations.csv"
+ACTIONS = "primary-sources/cat_im_action_types.csv"
 SPEC_PINS = "guardrails/spec_pins.json"
 ENUMERATIONS = os.path.join("ontology", "extract", "enumerations.csv")
 ENTITIES = os.path.join("ontology", "extract", "entities.csv")
@@ -223,6 +224,21 @@ def build():
                           "definition": r["description"], "section": ""} for r in by_field[field]],
         }
 
+    # --- CAT action types: one scheme, one concept per actionType value ---
+    actions = read_csv(ACTIONS)
+    action_codes = [a["action_type"] for a in actions]
+    if len(set(action_codes)) != len(action_codes):
+        problems.append(f"{ACTIONS}: duplicate action types")
+    schemes["cat_action_type"] = {
+        "id": "cat_action_type", "label": "CAT actionType values", "status": "primary_source", "entity": "",
+        "source": f"{ACTIONS} (SHA-256 {sha256(ACTIONS)}), extracted from {cat_spec}",
+        "note": f"[VERIFIED] {len(action_codes)} values of the CAT field actionType, read from {ACTIONS}, "
+                f"which is extracted from {cat_spec}. guardrails/validate_event_taxonomy.py checks them "
+                "against the values the specification's record examples use.",
+        "concepts": [{"notation": a["action_type"], "label": a["action_type"], "label_lang": None,
+                      "definition": a["description"], "section": a["section"]} for a in actions],
+    }
+
     # --- enforced CHECK lists ---
     allowed = collections.defaultdict(lambda: {"values": set(), "files": set()})
     for row in read_csv(ENUMERATIONS):
@@ -236,7 +252,11 @@ def build():
         if mapped is None:
             return column
         path, _, field, _ = mapped
-        return "cat_event_type" if path.name == os.path.basename(EVENTS) else f"cais_{field}"
+        if path.name == os.path.basename(EVENTS):
+            return "cat_event_type"
+        if path.name == os.path.basename(ACTIONS):
+            return "cat_action_type"
+        return f"cais_{field}"
 
     own = collections.defaultdict(lambda: {"values": set(), "files": set(), "tables": set()})
     for (table, column), info in allowed.items():

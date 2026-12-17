@@ -207,3 +207,41 @@ def test_cais_file_type_alignment(spark):
  f"fact_cat_customer_records contains non-CAIS file types: "
  f"{[r.file_type for r in offenders.collect()]}"
 )
+
+# ---------------------------------------------------------------------------
+# 10. action_type is a stored CAT actionType
+#
+# Gold holds the current state of each record, so action_type says how the
+# version held arrived: NEW, COR (firm initiated correction) or RPR (repair).
+# A DEL instruction removes the row and is never stored. Values are those of
+# primary-sources/cat_im_action_types.csv (CAT IM Tech Specs v4.1.0r15,
+# Section 7.6).
+# ---------------------------------------------------------------------------
+STORED_ACTION_TYPES = ["NEW", "COR", "RPR"]
+
+@pytest.mark.parametrize("fact_name", EVENT_GRAIN_FACTS)
+def test_action_type_is_a_stored_cat_action_type(spark, fact_name):
+ df = spark.table(f"{GOLD_DB}.{fact_name}")
+ bad = df.filter(F.col("action_type").isNull() | ~F.col("action_type").isin(STORED_ACTION_TYPES))
+ values = sorted(str(r["action_type"]) for r in bad.select("action_type").distinct().limit(10).collect())
+ assert bad.count() == 0, (
+ f"{fact_name}: {bad.count()} rows have an action_type outside "
+ f"{STORED_ACTION_TYPES}; found {values}"
+)
+
+# ---------------------------------------------------------------------------
+# 11. error_roe_id agrees with action_type
+#
+# errorROEID is "Required when actionType is 'RPR'. Must be blank when
+# actionType is 'NEW'" (CAT IM Tech Specs v4.1.0r15, event field tables, for
+# example Section 4.1).
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize("fact_name", EVENT_GRAIN_FACTS)
+def test_error_roe_id_agrees_with_action_type(spark, fact_name):
+ df = spark.table(f"{GOLD_DB}.{fact_name}")
+ repair_without = df.filter((F.col("action_type") == F.lit("RPR")) & F.col("error_roe_id").isNull())
+ new_with = df.filter((F.col("action_type") == F.lit("NEW")) & F.col("error_roe_id").isNotNull())
+ assert repair_without.count() == 0 and new_with.count() == 0, (
+ f"{fact_name}: {repair_without.count()} RPR rows have no error_roe_id "
+ f"and {new_with.count()} NEW rows have one"
+)

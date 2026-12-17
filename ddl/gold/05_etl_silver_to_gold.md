@@ -114,15 +114,17 @@ After the UPDATE closes the prior version, a follow-on INSERT opens the new vers
 
 ---
 
-## 3. Fact Load Pattern (append-only, event-grain)
+## 3. Fact Load Pattern (event-grain, current state)
 
-Facts are intraday append-only from Silver links. Example: `fact_cat_order_events`:
+Facts are loaded intraday from the Silver detail satellites and their links, one row per record. Example: `fact_cat_order_events`:
 
 | Gold column | Source | Notes |
 |-------------|--------|-------|
 | `order_event_fact_sk` | `monotonically_increasing_id` | surrogate |
 | `event_date` | `lnk_order_event.event_date` | partition key |
 | `firm_roe_id` | `lnk_order_event.firm_roe_id` | CAT firmROEID: unique for the Event Date and CAT Reporter IMID |
+| `action_type` | `sat_order_event_details.action_type` | CAT actionType of the version held: NEW, COR or RPR |
+| `error_roe_id` | `sat_order_event_details.error_roe_id` | CAT errorROEID; required for RPR, blank for NEW |
 | `cat_order_id` | `hub_order.order_id_bk` | via hub |
 | `cat_event_code` | `sat_order_event_details.cat_event_code` | FK to dim_event_type |
 | `dim_party_sk` | `dim_party` lookup on `hub_party.party_id_bk` | SCD2 current |
@@ -144,8 +146,9 @@ USING staging_order_events AS src
 ON tgt.event_date = src.event_date
 AND tgt.dim_party_sk = src.dim_party_sk -- the reporting firm; see below
 AND tgt.firm_roe_id = src.firm_roe_id
-WHEN NOT MATCHED THEN INSERT (...) -- append-only, idempotent
-WHEN MATCHED AND src.event_timestamp > tgt.event_timestamp THEN UPDATE SET...
+WHEN MATCHED AND src.action_type = 'DEL' THEN DELETE
+WHEN MATCHED THEN UPDATE SET... -- COR or RPR replaces the row
+WHEN NOT MATCHED AND src.action_type <> 'DEL' THEN INSERT (...)
 ;
 ```
 
@@ -160,14 +163,29 @@ WHEN MATCHED AND src.event_timestamp > tgt.event_timestamp THEN UPDATE SET...
 | `COR` | firm initiated correction (7.6.2) | "equal to the firmROEID of the original submission" |
 | `DEL` | delete instruction (7.6.3) | that of the original submission, or the `errorROEID` |
 
-A corrected record "will replace the original record for all further processing when the corrected record is received prior to T+4". So a `COR` record matches an existing row on the key above and should replace it, an `RPR` record is tied to the record it repairs by `errorROEID`, and a `DEL` should remove the row.
+A corrected record "will replace the original record for all further processing when the corrected record is received prior to T+4". So a `COR` record matches an existing row on the key above and replaces it, an `RPR` record is tied to the record it repairs by `errorROEID`, and a `DEL` removes the row.
 
-**Open points.** These are not settled by this document:
+**How Gold holds corrections (decided 2026-12-17).** Gold holds the current state: one row per record.
 
-- `fact_cat_order_events`, `fact_cat_allocations` and `fact_cat_quotes` have no `action_type` column, so a correction, a repair and a delete cannot be told apart in Gold.
-- `WHEN MATCHED AND src.event_timestamp > tgt.event_timestamp` does not detect a correction that leaves `eventTimestamp` unchanged, for example one that corrects only a price. A correct condition needs the order in which the versions arrived.
-- Section 7.6.3 allows a firmROEID to be reused after a delete instruction is processed.
-- The DLT pipelines under `dlt-pipelines/fact_pipelines/` are append-only streaming tables and do not implement this `MERGE`.
+- A `NEW` record inserts a row.
+- A `COR` or `RPR` record with the same key replaces the row. The row's `action_type` then says how the version held arrived, and `error_roe_id` carries the `errorROEID` a repair quoted.
+- A `DEL` instruction removes the row. `DEL` is never stored, so the facts' `CHECK` allows `NEW`, `COR` and `RPR`.
+- Versions are ordered by the time Silver received them (the detail satellite's `load_date`), not by `event_timestamp`, which a correction need not change. An older version that arrives late does not overwrite a newer one.
+- After a delete, the same firmROEID can be inserted again, as Section 7.6.3 allows.
+- Earlier versions and deleted records are not lost: they stay in the Silver satellite, and each fact has the Delta change data feed enabled.
+
+The DLT pipelines under `dlt-pipelines/fact_pipelines/` implement this for `fact_cat_order_events`, `fact_cat_allocations` and `fact_cat_quotes` with `dlt.apply_changes` (SCD type 1) on the key above, with `apply_as_deletes` for `DEL`. The `MERGE` above is the equivalent for a platform without DLT, where `src` is the latest version of each key in the batch. It is safe only if batches arrive in order: DLT keeps each key's sequence value itself, and a hand-written `MERGE` would have to store the version's Silver `load_date` on the fact to refuse an older version.
+
+The allowed values are in `primary-sources/cat_im_action_types.csv`, and `guardrails/validate_check_constraints.py` checks every `CHECK` on an `action_type` column against it.
+
+**What Silver must supply.** The detail satellites (`sat_order_event_details`, `sat_allocation_details`, `sat_quote_details`) must hold one row per submitted version, with `action_type`, `error_roe_id` and `load_date`. A `DEL` row must carry the firmROEID of the record it deletes; a delete that CAT feedback identifies only by `errorROEID` has to be resolved to its firmROEID before it reaches the satellite. The fact pipelines read Silver tables that `ddl/dv2/` does not define, so these columns are a stated requirement, not a checked one.
+
+**Limits.**
+
+- A repair that changes the record's firmROEID or the date of its `eventTimestamp` has a different key from the record it repairs, so it is inserted as a new row and the original stays. Section 7.6.1 says such errors must be repaired with the `errorROEID`; matching on `errorROEID` is not implemented. Until it is, the original needs a `DEL`.
+- The key uses `dim_party_sk`. If the reporting firm's `dim_party` history is restated after a record is loaded, a later correction can resolve to a different surrogate key and miss the row.
+- The timing rules of Section 7.6 (a correction after T+4 is "appended to the audit trail" and does not replace the record for CAT's processing) are not modelled. Gold always shows the firm's latest version.
+- File deletion (Section 7.6.4) is not modelled as such. It has to arrive as one `DEL` per record.
 
 ### 3.2 SCD2 dimension lookup (point-in-time correct)
 

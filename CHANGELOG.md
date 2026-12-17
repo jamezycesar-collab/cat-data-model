@@ -2,6 +2,43 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Action type on the Gold event facts; corrections held as current state
+
+### Fixed
+
+- The equity Gold fact `fact_order_events` allowed `action_type IN ('NEW','FRC','RPR')`. `FRC` does not occur anywhere in CAT IM Technical Specifications v4.1.0r15. The specification's values are `NEW`, `RPR` (Section 7.6.1), `COR` (Section 7.6.2: "A firm initiated correction record must contain the actionType 'COR'") and `DEL` (Section 7.6.3). The `CHECK` is now `('NEW','COR','RPR')` in `ddl/equity/02_equity_gold_delta.sql`, `05_equity_gold_fabric_lakehouse.sql` and `06_equity_gold_fabric_warehouse.sql`, and the comment in `04_equity_gold_hive.sql` is corrected. The description of the `action_type` row in `ddl/gold/06_cat_field_mapping.csv`, which was tagged VERIFIED, is corrected too.
+- `guardrails/validate_check_constraints.py` listed `action_type` as an unmapped internal enum, with a comment giving the values as NEW, FRC, RPR, so the wrong value was never checked. It is now mapped to a primary-source list and checked.
+
+### Added
+
+- `primary-sources/cat_im_action_types.csv`: the four `actionType` values with section and description. `guardrails/validate_event_taxonomy.py` now checks it against the `actionType` values used in the specification's record examples and fails on a value the specification does not use.
+- `action_type` (required) and `error_roe_id` on `fact_cat_order_events`, `fact_cat_allocations` and `fact_cat_quotes`, in `ddl/gold/02_fact_tables.sql` and `ddl/gold/08_fabric_warehouse_variant.sql`. The Delta file adds three `CHECK` constraints per fact: `action_type IN ('NEW','COR','RPR')`, a repair must have an `error_roe_id`, and a new record must not. The last two are from the `errorROEID` row of the event field tables: "Required when actionType is 'RPR'. Must be blank when actionType is 'NEW'".
+- Two Gold tests in `dlt-pipelines/tests/test_fact_quality_gates.py`: `test_action_type_is_a_stored_cat_action_type` and `test_error_roe_id_agrees_with_action_type`.
+- A `cat_action_type` scheme in the ontology taxonomy, built by `scripts/build_taxonomy.py` from the new CSV. It replaces the `action_type` scheme that was read from the `CHECK` constraint and held `FRC`.
+
+### Changed
+
+- Corrections are held as current state (owner decision, 2026-12-17). `dlt_fact_cat_order_events.py`, `dlt_fact_cat_allocations.py` and `dlt_fact_cat_quotes.py` no longer append every row. Each now streams the Silver detail satellite, one row per submitted version, and maintains the fact with `dlt.apply_changes` (SCD type 1) on `(event_date, dim_party_sk, firm_roe_id)`: `NEW` inserts, `COR` and `RPR` replace the row, `DEL` removes it. Versions are ordered by the satellite's `load_date`. Earlier versions remain in Silver and in each fact's change data feed.
+- The pipelines' quality gates now check the action type and the `error_roe_id` rules, and exempt delete instructions from the rules about fields a delete does not carry.
+- `ddl/gold/05_etl_silver_to_gold.md` Section 3.1 describes the model, what Silver must supply, and the limits. The open points it listed are closed or moved to the limits.
+- Generated ontology files regenerated: `ontology/extract/` and `ontology/taxonomy/`, and `ontology/ontology/cat-taxonomy.ttl`.
+
+### Limits
+
+- Not run on Databricks. `dlt.apply_changes` was emulated in the local test.
+- The Silver tables the fact pipelines read are not defined in `ddl/dv2/`. The pipelines require `action_type`, `error_roe_id` and `load_date` on the detail satellites, one row per submitted version, and a `DEL` row that carries the firmROEID.
+- A repair that changes the firmROEID or the event date is not matched to the record it repairs; matching on `errorROEID` is not implemented.
+- The timing rules of Section 7.6 (T+3, T+4) and file deletion (Section 7.6.4) are not modelled.
+- The option, multi-leg and CAIS facts are unchanged.
+
+### Verification
+
+- `FRC`: a search of the full text of the pinned PDF finds it on no page. The `actionType` values in the specification's JSON record examples are COR, DEL, NEW and RPR.
+- All eight guardrail validators pass. Before the DDL fix, `validate_check_constraints.py` with the new mapping failed on the three equity files that held `FRC`.
+- The three fact pipelines were run locally on PySpark 4.3.0 with a stubbed `dlt` module and fake Silver tables. Each was given 12 submitted versions of six records: a correction, a delete, a delete followed by reuse of the firmROEID, a repair, a correction that arrives before the original, and an untouched record. Each produced the five expected rows with the expected action type, value and `error_roe_id`, and every quality gate passed. A repair without an `error_roe_id`, a new record with one, and the action type `FRC` were each rejected by the intended gate.
+- The emulated output was loaded into Gold tables built from the DDL, and the repository's own tests for action type, firmROEID format and uniqueness, surrogate keys and point-in-time correctness passed on it (62 tests).
+- The ontology generators and their tests pass, `extract_model.py --check` is up to date, and `validate_ontology.py --strict` passes.
+
 ## [Unreleased] - Correct the MEOJ "correction" comments and the documented merge key
 
 ### Fixed

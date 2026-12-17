@@ -1,6 +1,6 @@
 # Primary Sources
 
-This directory holds extracts from the authoritative FINRA CAT specifications. Every value in `cat_im_event_types.csv` and `cais_enumerations.csv` is sourced from these PDFs and pinned by SHA-256 hash.
+This directory holds extracts from the authoritative FINRA CAT specifications. Every value in `cat_im_event_types.csv`, `cat_im_action_types.csv` and `cais_enumerations.csv` is sourced from these PDFs and pinned by SHA-256 hash.
 
 ## Spec PDFs
 
@@ -16,6 +16,7 @@ The PDFs themselves are intentionally NOT committed to git (they are FINRA-distr
 | File | Source | Contents |
 |------|--------|----------|
 | `cat_im_event_types.csv` | CAT spec Tables 15, 60, 61 | 99 reportable event types with section, name, message-type code, category, phase, description |
+| `cat_im_action_types.csv` | CAT spec Section 7.6 and the `actionType` row of the event field tables | 4 `actionType` values (NEW, RPR, COR, DEL) with section and description |
 | `cais_enumerations.csv` | CAIS spec Sections 4.1, 5.1.3 | Reference enumerations for fdidType, accountType, fdidEndReason, addrType, customerType, customerRole, fileType, submissionAction |
 
 ## Provenance

@@ -248,7 +248,7 @@ CREATE TABLE IF NOT EXISTS gold.fact_order_events (
     venue_sk                    BIGINT,
     event_type_sk               BIGINT NOT NULL,
     -- equity order event specifics (CAT IM v4.1.0r15 sections 4.1 - 4.9 + 4.14)
-    action_type                 STRING NOT NULL,          -- Section 4.1 row 1 (NEW/FRC/RPR)
+    action_type                 STRING NOT NULL,          -- Section 4.1 row 1 (NEW/COR/RPR)
     error_roe_id                STRING,                   -- Section 4.1 row 2 (required when RPR)
     firm_roe_id                 STRING NOT NULL,          -- Section 2.3.3
     event_type_code             STRING NOT NULL,          -- Section 6.1.5: message type code (CHECK)
@@ -319,7 +319,7 @@ CREATE TABLE IF NOT EXISTS gold.fact_order_events (
         'MECO','MECOM','MECOC','MEOM','MEOMS','MEOMR',
         'MEOJ','MEOC','MEOCR','MEOE'
     )),
-    CONSTRAINT chk_fact_order_action CHECK (action_type IN ('NEW','FRC','RPR')),
+    CONSTRAINT chk_fact_order_action CHECK (action_type IN ('NEW','COR','RPR')),
     CONSTRAINT fk_fact_oe_date     FOREIGN KEY (date_sk)
         REFERENCES gold.dim_date (date_sk),
     CONSTRAINT fk_fact_oe_instr    FOREIGN KEY (instrument_sk)

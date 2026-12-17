@@ -243,5 +243,5 @@ CREATE TABLE gold.fact_order_events (
         'MECO','MECOM','MECOC','MEOM','MEOMS','MEOMR',
         'MEOJ','MEOC','MEOCR','MEOE'
     )),
-    CONSTRAINT chk_fact_order_action CHECK (action_type IN ('NEW','FRC','RPR'))
+    CONSTRAINT chk_fact_order_action CHECK (action_type IN ('NEW','COR','RPR'))
 );

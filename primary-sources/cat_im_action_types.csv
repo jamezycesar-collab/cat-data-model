@@ -1,0 +1,5 @@
+action_type,section,description
+NEW,4.1,A new event. The actionType field indicates whether the event is a new event or a firm initiated correction or a repair of a CAT error.
+RPR,7.6.1,Repair of an event for which a CAT Error was provided in feedback. Must populate the errorROEID provided by CAT in the error feedback.
+COR,7.6.2,Firm initiated correction of an event for which there is no associated CAT error feedback. Must assign the firmROEID of the original submission.
+DEL,7.6.3,Record delete instruction removing an erroneous event. Carries only actionType with the errorROEID or the firmROEID of the original submission.

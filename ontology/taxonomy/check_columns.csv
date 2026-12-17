@@ -10,13 +10,16 @@ fact_cais_outstanding_rejection,affected_record_type,affected_record_type,https:
 fact_cais_outstanding_rejection,severity,severity,https://w3id.org/cat-tlc/code/severity,https://w3id.org/cat-tlc/collection/allowed_values/fact_cais_outstanding_rejection.severity,4
 fact_cais_submission,file_type,cais_fileType,https://w3id.org/cat-tlc/code/cais_fileType,https://w3id.org/cat-tlc/collection/allowed_values/fact_cais_submission.file_type,2
 fact_cais_submission,submission_action,cais_submissionAction,https://w3id.org/cat-tlc/code/cais_submissionAction,https://w3id.org/cat-tlc/collection/allowed_values/fact_cais_submission.submission_action,7
+fact_cat_allocations,action_type,cat_action_type,https://w3id.org/cat-tlc/code/cat_action_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_cat_allocations.action_type,3
+fact_cat_order_events,action_type,cat_action_type,https://w3id.org/cat-tlc/code/cat_action_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_cat_order_events.action_type,3
+fact_cat_quotes,action_type,cat_action_type,https://w3id.org/cat-tlc/code/cat_action_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_cat_quotes.action_type,3
 fact_execution_events,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_execution_events.cat_event_code,2
 fact_multileg_option_events,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_multileg_option_events.cat_event_code,25
 fact_multileg_option_legs,leg_side,leg_side,https://w3id.org/cat-tlc/code/leg_side,https://w3id.org/cat-tlc/collection/allowed_values/fact_multileg_option_legs.leg_side,2
 fact_option_allocations,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_option_allocations.cat_event_code,2
 fact_option_executions,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_option_executions.cat_event_code,4
 fact_option_order_events,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_option_order_events.cat_event_code,29
-fact_order_events,action_type,action_type,https://w3id.org/cat-tlc/code/action_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_order_events.action_type,3
+fact_order_events,action_type,cat_action_type,https://w3id.org/cat-tlc/code/cat_action_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_order_events.action_type,3
 fact_order_events,event_type_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_order_events.event_type_code,24
 fact_quotes,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_quotes.cat_event_code,8
 hub_cais_customer,customer_type,cais_customerType,https://w3id.org/cat-tlc/code/cais_customerType,https://w3id.org/cat-tlc/collection/allowed_values/hub_cais_customer.customer_type,2

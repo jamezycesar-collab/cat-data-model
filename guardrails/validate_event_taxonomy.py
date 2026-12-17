@@ -89,6 +89,24 @@ def extract_cat_codes_from_csv(csv_path: Path) -> set[str]:
         return {row["message_type"] for row in csv.DictReader(f)}
 
 
+def extract_action_types_from_csv(csv_path: Path) -> set[str]:
+    with csv_path.open() as f:
+        return {row["action_type"].strip() for row in csv.DictReader(f)}
+
+
+def extract_action_types_from_pdf(pdf_path: Path) -> set[str]:
+    """actionType values used in the spec's JSON record examples.
+
+    The spec has no single table listing the values, so this reads every
+    `"actionType": "<value>"` in the examples (Sections 7.3 to 7.6 and
+    Appendix examples). It is a cross-check on the hand-extracted CSV.
+    """
+    from pypdf import PdfReader
+    reader = PdfReader(str(pdf_path))
+    text = "".join((p.extract_text() or "") for p in reader.pages)
+    return set(re.findall(r'"actionType"\s*:\s*"([A-Z]+)"', text))
+
+
 def extract_cais_enums_from_csv(csv_path: Path) -> dict[str, set[str]]:
     enums: dict[str, set[str]] = {}
     with csv_path.open() as f:
@@ -206,6 +224,30 @@ def main() -> int:
                             f"Codes in PDF but NOT in CSV (potential "
                             f"missing entries): {sorted(real_looking)}"
                         )
+
+    # ----- CAT actionType CSV vs PDF reconciliation -----
+    action_csv = REPO_ROOT / "primary-sources" / "cat_im_action_types.csv"
+    if not action_csv.exists():
+        errors.append(f"CSV missing: {action_csv}")
+    elif cat_pdf.exists():
+        csv_actions = extract_action_types_from_csv(action_csv)
+        try:
+            pdf_actions = extract_action_types_from_pdf(cat_pdf)
+        except Exception as e:
+            warnings.append(f"PDF actionType extraction failed: {e}")
+        else:
+            only_in_csv = csv_actions - pdf_actions
+            only_in_pdf = pdf_actions - csv_actions
+            if only_in_csv:
+                errors.append(
+                    f"actionType values in CSV but NOT used in the PDF "
+                    f"(potential fabrications): {sorted(only_in_csv)}"
+                )
+            if only_in_pdf:
+                warnings.append(
+                    f"actionType values used in the PDF but NOT in CSV "
+                    f"(potential missing entries): {sorted(only_in_pdf)}"
+                )
 
     # ----- CAIS spec pin check -----
     cais_pin = pins["cais_spec"]

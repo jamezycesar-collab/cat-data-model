@@ -46,6 +46,15 @@ fact_cais_submission,submission_action,REFRESH,ddl/cais/02_cais_gold_delta.sql d
 fact_cais_submission,submission_action,REPAIR,ddl/cais/02_cais_gold_delta.sql ddl/cais/04_cais_fabric_warehouse.sql ddl/cais/05_cais_fabric_lakehouse.sql
 fact_cais_submission,submission_action,REPLACEMENT,ddl/cais/02_cais_gold_delta.sql ddl/cais/04_cais_fabric_warehouse.sql ddl/cais/05_cais_fabric_lakehouse.sql
 fact_cais_submission,submission_action,UPDATE,ddl/cais/02_cais_gold_delta.sql ddl/cais/04_cais_fabric_warehouse.sql ddl/cais/05_cais_fabric_lakehouse.sql
+fact_cat_allocations,action_type,COR,ddl/gold/02_fact_tables.sql
+fact_cat_allocations,action_type,NEW,ddl/gold/02_fact_tables.sql
+fact_cat_allocations,action_type,RPR,ddl/gold/02_fact_tables.sql
+fact_cat_order_events,action_type,COR,ddl/gold/02_fact_tables.sql
+fact_cat_order_events,action_type,NEW,ddl/gold/02_fact_tables.sql
+fact_cat_order_events,action_type,RPR,ddl/gold/02_fact_tables.sql
+fact_cat_quotes,action_type,COR,ddl/gold/02_fact_tables.sql
+fact_cat_quotes,action_type,NEW,ddl/gold/02_fact_tables.sql
+fact_cat_quotes,action_type,RPR,ddl/gold/02_fact_tables.sql
 fact_execution_events,cat_event_code,MEOT,ddl/equity/02_equity_gold_delta.sql ddl/equity/05_equity_gold_fabric_lakehouse.sql ddl/equity/06_equity_gold_fabric_warehouse.sql
 fact_execution_events,cat_event_code,MEOTS,ddl/equity/02_equity_gold_delta.sql ddl/equity/05_equity_gold_fabric_lakehouse.sql ddl/equity/06_equity_gold_fabric_warehouse.sql
 fact_multileg_option_events,cat_event_code,MLCO,ddl/multileg/02_multileg_gold_delta.sql ddl/multileg/04_multileg_fabric_warehouse.sql ddl/multileg/05_multileg_gold_fabric_lakehouse.sql
@@ -110,7 +119,7 @@ fact_option_order_events,cat_event_code,MOQC,ddl/option/02_option_gold_delta.sql
 fact_option_order_events,cat_event_code,MOQM,ddl/option/02_option_gold_delta.sql ddl/option/06_option_fabric_warehouse.sql
 fact_option_order_events,cat_event_code,MOQR,ddl/option/02_option_gold_delta.sql ddl/option/06_option_fabric_warehouse.sql
 fact_option_order_events,cat_event_code,MORQ,ddl/option/02_option_gold_delta.sql ddl/option/06_option_fabric_warehouse.sql
-fact_order_events,action_type,FRC,ddl/equity/02_equity_gold_delta.sql ddl/equity/05_equity_gold_fabric_lakehouse.sql ddl/equity/06_equity_gold_fabric_warehouse.sql
+fact_order_events,action_type,COR,ddl/equity/02_equity_gold_delta.sql ddl/equity/05_equity_gold_fabric_lakehouse.sql ddl/equity/06_equity_gold_fabric_warehouse.sql
 fact_order_events,action_type,NEW,ddl/equity/02_equity_gold_delta.sql ddl/equity/05_equity_gold_fabric_lakehouse.sql ddl/equity/06_equity_gold_fabric_warehouse.sql
 fact_order_events,action_type,RPR,ddl/equity/02_equity_gold_delta.sql ddl/equity/05_equity_gold_fabric_lakehouse.sql ddl/equity/06_equity_gold_fabric_warehouse.sql
 fact_order_events,event_type_code,MECO,ddl/equity/02_equity_gold_delta.sql ddl/equity/05_equity_gold_fabric_lakehouse.sql ddl/equity/06_equity_gold_fabric_warehouse.sql

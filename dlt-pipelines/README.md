@@ -77,7 +77,7 @@ Two DLT pipelines are defined:
 | Pipeline | Purpose | Trigger | Edition | Channel |
 |----------|---------|---------|---------|---------|
 | `gold_dim_pipeline` | SCD2 merge of 6 dims + seed of 2 static dims | Nightly 02:00 ET | Advanced | Current |
-| `gold_fact_pipeline` | Append-only merge of the facts listed in the config | Every 15 min intraday | Advanced | Current |
+| `gold_fact_pipeline` | Current-state load of the facts listed in the config; the three CAT event facts apply corrections, repairs and deletes with `apply_changes` | Every 15 min intraday | Advanced | Current |
 
 `gold_fact_pipeline` in `config/pipeline_config.json` lists nine notebooks:
 the three CAT equity facts, the three simple-option facts and the three CAIS

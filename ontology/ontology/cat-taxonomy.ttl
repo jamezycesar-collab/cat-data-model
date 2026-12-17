@@ -1439,33 +1439,48 @@ cat:valuesHeldIn
     skos:definition "Mass Transfer of FDIDs across Industry Members (per Section 3.3)."@en ;
     skos:prefLabel "MASS_TRANSFER" .
 
-<https://w3id.org/cat-tlc/code/action_type>
+<https://w3id.org/cat-tlc/code/cat_action_type>
     a owl:NamedIndividual , skos:ConceptScheme ;
-    skos:prefLabel "Values allowed in action_type columns"@en ;
-    cat:valuesStatus "check_constraint" ;
-    dcterms:source "CHECK constraints on fact_order_events.action_type in ddl/equity/02_equity_gold_delta.sql, ddl/equity/05_equity_gold_fabric_lakehouse.sql, ddl/equity/06_equity_gold_fabric_warehouse.sql" ;
-    skos:editorialNote "[VERIFIED] 3 values read from the CHECK constraints the DDL declares. No primary-source list is pinned for them."@en .
+    skos:prefLabel "CAT actionType values"@en ;
+    cat:valuesStatus "primary_source" ;
+    dcterms:source "primary-sources/cat_im_action_types.csv (SHA-256 23fb6749db20b4cf415e36a6026503ec7525c25e531d3d38c44ba00ae35faa3d), extracted from CAT Reporting Technical Specifications for Industry Members v4.1.0r15" ;
+    skos:editorialNote "[VERIFIED] 4 values of the CAT field actionType, read from primary-sources/cat_im_action_types.csv, which is extracted from CAT Reporting Technical Specifications for Industry Members v4.1.0r15. guardrails/validate_event_taxonomy.py checks them against the values the specification's record examples use."@en .
 
-<https://w3id.org/cat-tlc/code/action_type/FRC>
+<https://w3id.org/cat-tlc/code/cat_action_type/NEW>
     a owl:NamedIndividual , skos:Concept ;
-    skos:inScheme <https://w3id.org/cat-tlc/code/action_type> ;
-    skos:topConceptOf <https://w3id.org/cat-tlc/code/action_type> ;
-    skos:notation "FRC" ;
-    skos:prefLabel "FRC" .
-
-<https://w3id.org/cat-tlc/code/action_type/NEW>
-    a owl:NamedIndividual , skos:Concept ;
-    skos:inScheme <https://w3id.org/cat-tlc/code/action_type> ;
-    skos:topConceptOf <https://w3id.org/cat-tlc/code/action_type> ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/cat_action_type> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/cat_action_type> ;
     skos:notation "NEW" ;
+    cat:specSection "4.1" ;
+    skos:definition "A new event. The actionType field indicates whether the event is a new event or a firm initiated correction or a repair of a CAT error."@en ;
     skos:prefLabel "NEW" .
 
-<https://w3id.org/cat-tlc/code/action_type/RPR>
+<https://w3id.org/cat-tlc/code/cat_action_type/RPR>
     a owl:NamedIndividual , skos:Concept ;
-    skos:inScheme <https://w3id.org/cat-tlc/code/action_type> ;
-    skos:topConceptOf <https://w3id.org/cat-tlc/code/action_type> ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/cat_action_type> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/cat_action_type> ;
     skos:notation "RPR" ;
+    cat:specSection "7.6.1" ;
+    skos:definition "Repair of an event for which a CAT Error was provided in feedback. Must populate the errorROEID provided by CAT in the error feedback."@en ;
     skos:prefLabel "RPR" .
+
+<https://w3id.org/cat-tlc/code/cat_action_type/COR>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/cat_action_type> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/cat_action_type> ;
+    skos:notation "COR" ;
+    cat:specSection "7.6.2" ;
+    skos:definition "Firm initiated correction of an event for which there is no associated CAT error feedback. Must assign the firmROEID of the original submission."@en ;
+    skos:prefLabel "COR" .
+
+<https://w3id.org/cat-tlc/code/cat_action_type/DEL>
+    a owl:NamedIndividual , skos:Concept ;
+    skos:inScheme <https://w3id.org/cat-tlc/code/cat_action_type> ;
+    skos:topConceptOf <https://w3id.org/cat-tlc/code/cat_action_type> ;
+    skos:notation "DEL" ;
+    cat:specSection "7.6.3" ;
+    skos:definition "Record delete instruction removing an erroneous event. Carries only actionType with the errorROEID or the firmROEID of the original submission."@en ;
+    skos:prefLabel "DEL" .
 
 <https://w3id.org/cat-tlc/code/affected_record_type>
     a owl:NamedIndividual , skos:ConceptScheme ;
@@ -28491,6 +28506,30 @@ cat:valuesHeldIn
         <https://w3id.org/cat-tlc/code/cais_submissionAction/REPLACEMENT> ,
         <https://w3id.org/cat-tlc/code/cais_submissionAction/UPDATE> .
 
+<https://w3id.org/cat-tlc/collection/allowed_values/fact_cat_allocations.action_type>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in fact_cat_allocations.action_type"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_cat_allocations.action_type allows, read from ddl/gold/02_fact_tables.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_action_type/COR> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/NEW> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/RPR> .
+
+<https://w3id.org/cat-tlc/collection/allowed_values/fact_cat_order_events.action_type>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in fact_cat_order_events.action_type"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_cat_order_events.action_type allows, read from ddl/gold/02_fact_tables.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_action_type/COR> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/NEW> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/RPR> .
+
+<https://w3id.org/cat-tlc/collection/allowed_values/fact_cat_quotes.action_type>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in fact_cat_quotes.action_type"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_cat_quotes.action_type allows, read from ddl/gold/02_fact_tables.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_action_type/COR> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/NEW> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/RPR> .
+
 <https://w3id.org/cat-tlc/collection/allowed_values/fact_execution_events.cat_event_code>
     a owl:NamedIndividual , skos:Collection ;
     skos:prefLabel "Values allowed in fact_execution_events.cat_event_code"@en ;
@@ -28589,9 +28628,9 @@ cat:valuesHeldIn
     a owl:NamedIndividual , skos:Collection ;
     skos:prefLabel "Values allowed in fact_order_events.action_type"@en ;
     skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_order_events.action_type allows, read from ddl/equity/02_equity_gold_delta.sql, ddl/equity/05_equity_gold_fabric_lakehouse.sql, ddl/equity/06_equity_gold_fabric_warehouse.sql."@en ;
-    skos:member <https://w3id.org/cat-tlc/code/action_type/FRC> ,
-        <https://w3id.org/cat-tlc/code/action_type/NEW> ,
-        <https://w3id.org/cat-tlc/code/action_type/RPR> .
+    skos:member <https://w3id.org/cat-tlc/code/cat_action_type/COR> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/NEW> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/RPR> .
 
 <https://w3id.org/cat-tlc/collection/allowed_values/fact_order_events.event_type_code>
     a owl:NamedIndividual , skos:Collection ;
