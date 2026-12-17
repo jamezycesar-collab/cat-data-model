@@ -122,7 +122,7 @@ Facts are intraday append-only from Silver links. Example: `fact_cat_order_event
 |-------------|--------|-------|
 | `order_event_fact_sk` | `monotonically_increasing_id` | surrogate |
 | `event_date` | `lnk_order_event.event_date` | partition key |
-| `firm_roe_id` | `lnk_order_event.firm_roe_id` | CAT unique-per-day-IMID |
+| `firm_roe_id` | `lnk_order_event.firm_roe_id` | CAT firmROEID: unique for the Event Date and CAT Reporter IMID |
 | `cat_order_id` | `hub_order.order_id_bk` | via hub |
 | `cat_event_code` | `sat_order_event_details.cat_event_code` | FK to dim_event_type |
 | `dim_party_sk` | `dim_party` lookup on `hub_party.party_id_bk` | SCD2 current |
@@ -141,15 +141,33 @@ Facts are intraday append-only from Silver links. Example: `fact_cat_order_event
 ```sql
 MERGE INTO gold.fact_cat_order_events AS tgt
 USING staging_order_events AS src
-ON tgt.firm_roe_id = src.firm_roe_id
-AND tgt.cat_event_code = src.cat_event_code
-AND tgt.event_date = src.event_date
+ON tgt.event_date = src.event_date
+AND tgt.dim_party_sk = src.dim_party_sk -- the reporting firm; see below
+AND tgt.firm_roe_id = src.firm_roe_id
 WHEN NOT MATCHED THEN INSERT (...) -- append-only, idempotent
 WHEN MATCHED AND src.event_timestamp > tgt.event_timestamp THEN UPDATE SET...
 ;
 ```
 
-Because CAT corrections (MEOJ) are modeled as **new events** (not updates), the merge only inserts when `(firm_roe_id, cat_event_code, event_date)` is new.
+**The key.** CAT IM Technical Specifications v4.1.0r15, Section 2.3.3: "The firmROEID must be unique for the Event Date and CAT Reporter IMID". The key is therefore `(event_date, reporter IMID, firm_roe_id)`. The event code is not part of it: one reporter cannot use the same firmROEID for two records on a date, whatever their event types. The facts carry no IMID column, so the `MERGE` uses `dim_party_sk`, the reporting firm, whose IMID is `dim_party.cat_imid`. The dimension lookup is point-in-time and the dimension's validity windows are dates, so every row for one event date resolves to the same `dim_party` version. `test_firm_roe_id_unique_per_event_date_and_reporter_imid` checks the rule on `cat_imid`, across the three event facts together. This holds one IMID per party. A firm that reports under several IMIDs is treated as one reporter, so the key is stricter than the specification for such a firm; whether the facts need their own reporter IMID column is an open decision recorded in `CLAUDE.md`.
+
+**Corrections.** MEOJ is not a correction. It is the Order Adjusted event (Section 4.8), "used to report simple order modifications including changes to the price or quantity of the order", and it is a new record with its own firmROEID. Corrections are reported with the `actionType` field (Section 7.6):
+
+| actionType | Meaning | firmROEID |
+|---|---|---|
+| `NEW` | a new record | new |
+| `RPR` | repair of a record for which CAT returned an error (7.6.1) | identified by the `errorROEID` from the feedback |
+| `COR` | firm initiated correction (7.6.2) | "equal to the firmROEID of the original submission" |
+| `DEL` | delete instruction (7.6.3) | that of the original submission, or the `errorROEID` |
+
+A corrected record "will replace the original record for all further processing when the corrected record is received prior to T+4". So a `COR` record matches an existing row on the key above and should replace it, an `RPR` record is tied to the record it repairs by `errorROEID`, and a `DEL` should remove the row.
+
+**Open points.** These are not settled by this document:
+
+- `fact_cat_order_events`, `fact_cat_allocations` and `fact_cat_quotes` have no `action_type` column, so a correction, a repair and a delete cannot be told apart in Gold.
+- `WHEN MATCHED AND src.event_timestamp > tgt.event_timestamp` does not detect a correction that leaves `eventTimestamp` unchanged, for example one that corrects only a price. A correct condition needs the order in which the versions arrived.
+- Section 7.6.3 allows a firmROEID to be reused after a delete instruction is processed.
+- The DLT pipelines under `dlt-pipelines/fact_pipelines/` are append-only streaming tables and do not implement this `MERGE`.
 
 ### 3.2 SCD2 dimension lookup (point-in-time correct)
 
@@ -203,7 +221,7 @@ Each load enforces GE expectations before commit:
 ## 7. Idempotency
 
 All fact loads are idempotent via Delta MERGE on the unique key
-`(firm_roe_id, cat_event_code, event_date)` - replays are safe.
+`(event_date, reporter IMID, firm_roe_id)` (Section 3.1) - replays are safe.
 All SCD2 dim loads are idempotent via the `row_hash` check - no-op when source unchanged.
 
 ---
