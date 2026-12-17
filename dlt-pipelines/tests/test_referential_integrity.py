@@ -231,3 +231,35 @@ def test_firm_roe_id_unique_per_event_date_and_reporter_imid(spark):
  f"record for the same event_date and reporter cat_imid; first few as "
  f"(event_date, cat_imid, firm_roe_id, records, facts): {sample}"
 )
+
+# ---------------------------------------------------------------------------
+# 9. The reporting firm of every CAT event carries a CAT IMID
+#
+# The CATReporterIMID "identifies the Industry Member whose data is represented
+# in the CAT Event" (CAT IM Tech Specs v4.1.0r15, Section 2.4.1.1), and
+# firmROEID is unique only within it (Section 2.3.3). In Gold the reporter's
+# IMID is read from dim_party.cat_imid through dim_party_sk
+# (v_cat_order_reconstruction in ddl/gold/04_consumption_views.sql), so a
+# reporting firm without one is a defect. Tests 1 to 3 check that the firm
+# resolves; this checks that it can be named to CAT. Test 8 groups reporters
+# with no cat_imid together, so it does not report them.
+#
+# fact_cat_customer_records is left out: it is a CAIS snapshot, and its DDL
+# does not say that dim_party_sk is the reporting firm.
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize("fact", [
+ "fact_cat_order_events",
+ "fact_cat_allocations",
+ "fact_cat_quotes",
+])
+def test_reporting_firm_has_cat_imid(spark, fact):
+ f = spark.table(f"{GOLD_DB}.{fact}").select("dim_party_sk").distinct()
+ p = (
+ spark.table(f"{GOLD_DB}.dim_party").filter(F.col("cat_imid").isNotNull()).select("dim_party_sk").distinct()
+)
+ missing = f.join(p, "dim_party_sk", "left_anti")
+ assert missing.count() == 0, (
+ f"{fact}: {missing.count()} distinct dim_party_sk values are reporting "
+ f"firms with no dim_party.cat_imid - the events cannot be attributed "
+ f"to a CAT Reporter IMID"
+)
