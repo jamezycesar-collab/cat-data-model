@@ -38,6 +38,27 @@ All notable changes to the data model are documented here. The format is based o
 - The three fact pipelines were run locally on PySpark 4.3.0 with a stubbed `dlt` module and fake Silver tables. Each was given 12 submitted versions of six records: a correction, a delete, a delete followed by reuse of the firmROEID, a repair, a correction that arrives before the original, and an untouched record. Each produced the five expected rows with the expected action type, value and `error_roe_id`, and every quality gate passed. A repair without an `error_roe_id`, a new record with one, and the action type `FRC` were each rejected by the intended gate.
 - The emulated output was loaded into Gold tables built from the DDL, and the repository's own tests for action type, firmROEID format and uniqueness, surrogate keys and point-in-time correctness passed on it (62 tests).
 - The ontology generators and their tests pass, `extract_model.py --check` is up to date, and `validate_ontology.py --strict` passes.
+## [Unreleased] - Make the multi-leg lifecycle view resolve against the Gold dimensions
+
+### Fixed
+
+- `vw_multileg_option_lifecycle`, in `ddl/multileg/02_multileg_gold_delta.sql`, `04_multileg_fabric_warehouse.sql`, `05_multileg_gold_fabric_lakehouse.sql` and `06_multileg_gold_hive.sql`, joined and selected seven dimension columns the Gold DDL does not define. The same change is made in all four files:
+  - the joins use the dimensions' keys: `h.party_sk = p.dim_party_sk`, `h.event_type_sk = et.dim_event_type_sk`, `l.instrument_sk = i.dim_instrument_sk`;
+  - `p.party_bk` is `p.party_id_bk AS party_bk`, `et.event_code` is `et.cat_event_code AS event_code`, and `i.instrument_bk AS leg_instrument` is `i.instrument_id_bk AS leg_instrument`, so those three output columns keep their names;
+  - `p.legal_name AS party_name` is removed, as in the Gold consumption views: `dim_party` has no name column.
+- No table changed. The fact's own columns (`party_sk`, `event_type_sk`, `instrument_sk`) are as they were.
+
+### Not changed
+
+- `dlt_fact_multileg_option_events.py`. It was to be fixed with the view, but it cannot be made to run by a code change alone. It joins the dimensions on columns they do not have, produces 24 of the 76 columns of `fact_multileg_option_events` (12 of the 51 it leaves out are `NOT NULL` with no column in the Silver multi-leg tables to read them from), and reads a `multileg_event_sk` that nothing generates. The entry under "Known open issues" in `CLAUDE.md` now says this; it said only that the notebook used `dlt.read(...)`.
+- Two things found on the way and added to "Known open issues": no pipeline generates a surrogate key, including the `dim_*_sk` keys the three CAT fact pipelines select; and the Gold facts for equity, options, multi-leg and CAIS declare foreign keys to dimension columns named `party_sk`, `event_type_sk` and `instrument_sk`, which the dimensions name `dim_party_sk`, `dim_event_type_sk` and `dim_instrument_sk`.
+
+### Verification
+
+- Run locally on PySpark 4.3.0. The Gold dimensions and the two multi-leg facts were created from the column lists in `ddl/gold/01_dim_tables.sql` and `ddl/multileg/02_multileg_gold_delta.sql`, with one party, one event type, two instruments, one event and two legs. Before the change the view from each of the four files failed on `p.party_sk`. After it, each is created and returns the two leg rows with the party key, event code, event name and instrument key expected.
+- The view text of the Hive and Fabric Warehouse files was run as Spark SQL, with the `CREATE` line replaced. That shows the columns resolve; it does not show that Hive or T-SQL accept the statement. Not run on Databricks, Hive or Fabric.
+- The column counts are from a script that compares the notebook's select list with the DDL's column list.
+- All eight validators pass; `scripts/extract_model.py --check` reports `ontology/extract/` up to date.
 
 ## [Unreleased] - Correct the MEOJ "correction" comments and the documented merge key
 
