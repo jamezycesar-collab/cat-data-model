@@ -175,9 +175,8 @@ SELECT
  h.leg_count,
  h.net_price,
  h.order_quantity,
- p.party_bk,
- p.legal_name AS party_name,
- et.event_code,
+ p.party_id_bk AS party_bk,
+ et.cat_event_code AS event_code,
  et.event_name,
  l.leg_seq,
  l.leg_ref_id,
@@ -188,9 +187,9 @@ SELECT
  l.leg_quantity,
  l.leg_price,
  l.leg_ratio_quantity,
- i.instrument_bk AS leg_instrument
+ i.instrument_id_bk AS leg_instrument
 FROM gold.fact_multileg_option_events h
 JOIN gold.fact_multileg_option_legs l ON h.multileg_event_sk = l.multileg_event_sk
-JOIN gold.dim_party p ON h.party_sk = p.party_sk
-JOIN gold.dim_event_type et ON h.event_type_sk = et.event_type_sk
-JOIN gold.dim_instrument i ON l.instrument_sk = i.instrument_sk;
+JOIN gold.dim_party p ON h.party_sk = p.dim_party_sk
+JOIN gold.dim_event_type et ON h.event_type_sk = et.dim_event_type_sk
+JOIN gold.dim_instrument i ON l.instrument_sk = i.dim_instrument_sk;
