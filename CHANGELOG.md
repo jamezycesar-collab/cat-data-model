@@ -2,6 +2,15 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Show action_type and error_roe_id in the Gold star-schema diagram
+
+### Changed
+
+- `diagrams/mermaid/gold_star_schema_er.mmd`: `fact_cat_order_events`, `fact_cat_allocations` and `fact_cat_quotes` now show `action_type` and `error_roe_id`, the two columns added to those facts in `ddl/gold/02_fact_tables.sql`. No other part of the diagram changes.
+
+### Verification
+
+- The diagram renders with mermaid-cli, and all eight guardrail validators pass.
 ## [Unreleased] - Multi-leg field requirements extracted from the specification
 
 ### Added
