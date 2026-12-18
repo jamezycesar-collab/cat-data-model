@@ -104,8 +104,11 @@ def parse_file(path: Path) -> dict[str, set[str]]:
     for tbl_name, body, _body_start, body_end, _kw in find_create_tables(text):
         tbl = tbl_name.lower()
         cols = extract_columns_from_body(body)
-        # Look at PARTITIONED BY clause starting after the body close
+        # Look at PARTITIONED BY clause starting after the body close, and
+        # no further than the end of this statement: a table with no
+        # partition clause must not pick up the clause of the table after it.
         tail = text[body_end:body_end + 400]
+        tail = tail.split(";", 1)[0]
         pm = _PARTITIONED_BY_RE.search(tail)
         if pm:
             for line in pm.group(1).splitlines():

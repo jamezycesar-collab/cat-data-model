@@ -282,7 +282,7 @@ def test_identifiers_come_from_the_keys_and_are_never_null():
         else:
             assert ident["columns"] == [s["column"] for s in keys[name]["properties"]], name
             assert all((ident["table"], c) in required for c in ident["columns"]), f"{name}: a nullable identifier"
-    assert subtypes == 6 and len(model["identity"]) == len(model["classes"]) == 99
+    assert subtypes == 6 and len(model["identity"]) == len(model["classes"]) == 103
 
 
 # ---------------------------------------------------------------- the round trip
@@ -422,7 +422,7 @@ def test_a_link_reaches_an_entity_through_the_core_hub():
                                            "instrument_bk": store.identifier(instrument)[0]}
     model = _model()
     assert sorted(model["auxiliary"]) == ["hub_instrument", "hub_party", "hub_venue"]
-    assert sum(1 for r in model["rows"] if r[6] == "core_hub") == 8
+    assert sum(1 for r in model["rows"] if r[6] == "core_hub") == 10
 
 
 def test_the_evidence_the_mapping_rests_on_is_checked():

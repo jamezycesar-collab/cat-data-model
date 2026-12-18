@@ -871,7 +871,7 @@ cat:MultilegLeg
     rdfs:label "multileg leg"@en ;
     skos:definition "DV2 Hub: Individual legs of a multi-leg order."@en ;
     skos:editorialNote "[INFERRED] No FIBO or OMG Commons class was matched. Individual legs of a multi-leg order. FIBO has no class for an order or its legs."@en ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: table hub_multileg_leg (line 43)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: table hub_multileg_leg (line 55)" .
 
 cat:MultilegOrder
     a owl:Class ;
@@ -879,7 +879,15 @@ cat:MultilegOrder
     skos:definition "DV2 Hub: Multi-leg / complex option orders. Business key is (orderID, orderKeyDate, CATReporterIMID)."@en ;
     cat:iso20022BroadMatch "Order" ;
     skos:editorialNote "[INFERRED] No FIBO or OMG Commons class was matched. Multi-leg and complex option orders. FIBO has no class for an order; OptionTradingStrategy describes the strategy an order may express."@en ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: table hub_multileg_order (line 28)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: table hub_multileg_order (line 40)" .
+
+cat:MultilegQuote
+    a owl:Class ;
+    rdfs:label "multileg quote"@en ;
+    skos:definition "DV2 Hub: Multi-leg quotes. Business key is (quoteID, quoteKeyDate, CATReporterIMID, RFQID), the Quote Key of CAT IM Section 5.2.8."@en ;
+    cat:iso20022CloseMatch "Quote" ;
+    skos:editorialNote "[INFERRED] No FIBO or OMG Commons class was matched. Multi-leg quotes: a net bid and offer for a strategy of two or more legs, given in answer to a request for quote. QuotedPrice is a single price for one instrument; no vendored class describes a quote for a strategy."@en ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: table hub_multileg_quote (line 70)" .
 
 cat:OptionInstrument
     a owl:Class ;
@@ -898,6 +906,14 @@ cat:OptionOrder
     cat:iso20022BroadMatch "Order" ;
     skos:editorialNote "[INFERRED] No FIBO or OMG Commons class was matched. Simple option orders. FIBO has no class for an order."@en ;
     dcterms:source "ddl/option/01_option_silver_delta.sql: table hub_option_order (line 17)" .
+
+cat:Rfq
+    a owl:Class ;
+    rdfs:label "rfq"@en ;
+    skos:definition "DV2 Hub: Requests for quote and other solicitations. Business key is (rfq_bk), the RFQID as reported on CAT order and quote events. The specification does not state how widely an RFQID is unique."@en ;
+    cat:closeMatchClass <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting/Request> ;
+    skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting/Request ('request') is a class defined in ontology/imports/fibo/2026Q3/FND/Arrangements/Reporting.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FND/Arrangements/Reporting/). [INFERRED] close match: The identifier of a request for quote or other solicitation, as the responses to it report it. The target is the event in which a party asks another for something; the request itself is not reported to CAT, so a row is a reference to a request, not the request."@en ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: table hub_rfq (line 86)" .
 
 cat:LinkCaisFdidCustomer
     a owl:Class ;
@@ -925,28 +941,42 @@ cat:LinkMultilegChildOrder
     rdfs:label "link multileg child order"@en ;
     skos:definition "DV2 Link: Parent / child relationship for multi-leg child orders (MLCO family)."@en ;
     skos:editorialNote "Relationship class for a Data Vault link: it connects the classes its object properties point at and carries the link's own columns. It is not one of the concepts aligned in P1."@en ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: table link_multileg_child_order (line 130)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: table link_multileg_child_order (line 209)" .
 
 cat:LinkMultilegEvent
     a owl:Class ;
     rdfs:label "link multileg event"@en ;
-    skos:definition "DV2 Link: First-class event for every Section 5.2 (Multi-Leg) CAT event."@en ;
+    skos:definition "DV2 Link: First-class event for each of the 19 multi-leg order events of CAT IM Section 5.2. The six quote events are in link_multileg_quote_event."@en ;
     skos:editorialNote "Relationship class for a Data Vault link: it connects the classes its object properties point at and carries the link's own columns. It is not one of the concepts aligned in P1."@en ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: table link_multileg_event (line 81)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: table link_multileg_event (line 121)" .
 
 cat:LinkMultilegOrderLeg
     a owl:Class ;
     rdfs:label "link multileg order leg"@en ;
     skos:definition "DV2 Link: Connects a multi-leg order to its legs and their underlying instruments."@en ;
     skos:editorialNote "Relationship class for a Data Vault link: it connects the classes its object properties point at and carries the link's own columns. It is not one of the concepts aligned in P1."@en ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: table link_multileg_order_leg (line 58)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: table link_multileg_order_leg (line 98)" .
 
-cat:LinkMultilegQuote
+cat:LinkMultilegOrderRfq
     a owl:Class ;
-    rdfs:label "link multileg quote"@en ;
-    skos:definition "DV2 Link: Multi-leg quote events."@en ;
+    rdfs:label "link multileg order rfq"@en ;
+    skos:definition "DV2 Link: A multi-leg order that responds to, or results from, a request for quote. From the RFQID of the Multi-Leg New Order event."@en ;
     skos:editorialNote "Relationship class for a Data Vault link: it connects the classes its object properties point at and carries the link's own columns. It is not one of the concepts aligned in P1."@en ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: table link_multileg_quote (line 110)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: table link_multileg_order_rfq (line 175)" .
+
+cat:LinkMultilegQuoteEvent
+    a owl:Class ;
+    rdfs:label "link multileg quote event"@en ;
+    skos:definition "DV2 Link: First-class event for each of the six multi-leg quote events (CAT IM Section 5.2.8). A quote event belongs to a quote, not to an order."@en ;
+    skos:editorialNote "Relationship class for a Data Vault link: it connects the classes its object properties point at and carries the link's own columns. It is not one of the concepts aligned in P1."@en ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: table link_multileg_quote_event (line 150)" .
+
+cat:LinkMultilegQuoteRfq
+    a owl:Class ;
+    rdfs:label "link multileg quote rfq"@en ;
+    skos:definition "DV2 Link: A multi-leg quote and the request for quote it responds to. From the RFQID every multi-leg quote event carries."@en ;
+    skos:editorialNote "Relationship class for a Data Vault link: it connects the classes its object properties point at and carries the link's own columns. It is not one of the concepts aligned in P1."@en ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: table link_multileg_quote_rfq (line 192)" .
 
 cat:LinkOptionChildOrder
     a owl:Class ;
@@ -13611,7 +13641,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:integer ;
     rdfs:label "leg seq"@en ;
     cat:sqlType "INT" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: hub_multileg_leg.leg_seq (line 46)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: hub_multileg_leg.leg_seq (line 58)" .
 
 <https://w3id.org/cat-tlc/MultilegLeg.legQuantity>
     a owl:DatatypeProperty ;
@@ -13619,7 +13649,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:decimal ;
     rdfs:label "leg quantity"@en ;
     cat:sqlType "DECIMAL(38, 18)" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_leg_state.leg_quantity (line 174)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_leg_state.leg_quantity (line 253)" .
 
 <https://w3id.org/cat-tlc/MultilegLeg.legPrice>
     a owl:DatatypeProperty ;
@@ -13627,7 +13657,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:decimal ;
     rdfs:label "leg price"@en ;
     cat:sqlType "DECIMAL(38, 18)" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_leg_state.leg_price (line 175)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_leg_state.leg_price (line 254)" .
 
 <https://w3id.org/cat-tlc/MultilegLeg.legOpenClose>
     a owl:DatatypeProperty ;
@@ -13635,7 +13665,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "leg open close"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_leg_state.leg_open_close (line 176)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_leg_state.leg_open_close (line 255)" .
 
 <https://w3id.org/cat-tlc/MultilegLeg.legRatio>
     a owl:DatatypeProperty ;
@@ -13643,7 +13673,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:decimal ;
     rdfs:label "leg ratio"@en ;
     cat:sqlType "DECIMAL(10, 4)" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_leg_state.leg_ratio (line 177)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_leg_state.leg_ratio (line 256)" .
 
 <https://w3id.org/cat-tlc/MultilegLeg.legStatus>
     a owl:DatatypeProperty ;
@@ -13651,7 +13681,31 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "leg status"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_leg_state.leg_status (line 178)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_leg_state.leg_status (line 257)" .
+
+<https://w3id.org/cat-tlc/MultilegLeg.legRefId>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:MultilegLeg ;
+    rdfs:range xsd:string ;
+    rdfs:label "leg ref id"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_leg_state.leg_ref_id (line 258)" .
+
+<https://w3id.org/cat-tlc/MultilegLeg.legSymbol>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:MultilegLeg ;
+    rdfs:range xsd:string ;
+    rdfs:label "leg symbol"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_leg_state.leg_symbol (line 259)" .
+
+<https://w3id.org/cat-tlc/MultilegLeg.legOptionId>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:MultilegLeg ;
+    rdfs:range xsd:string ;
+    rdfs:label "leg option id"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_leg_state.leg_option_id (line 260)" .
 
 <https://w3id.org/cat-tlc/MultilegOrder.multilegOrderBkOrderid>
     a owl:DatatypeProperty ;
@@ -13659,14 +13713,14 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "multileg order bk orderid"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: hub_multileg_order.multileg_order_bk_orderid (line 30)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: hub_multileg_order.multileg_order_bk_orderid (line 42)" .
 
 <https://w3id.org/cat-tlc/MultilegOrder.multilegOrderBkKeydate>
     a owl:DatatypeProperty ;
     rdfs:domain cat:MultilegOrder ;
     rdfs:label "multileg order bk keydate"@en ;
     cat:sqlType "DATE" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: hub_multileg_order.multileg_order_bk_keydate (line 31)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: hub_multileg_order.multileg_order_bk_keydate (line 43)" .
 
 <https://w3id.org/cat-tlc/MultilegOrder.multilegOrderBkImid>
     a owl:DatatypeProperty ;
@@ -13674,7 +13728,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "multileg order bk imid"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: hub_multileg_order.multileg_order_bk_imid (line 32)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: hub_multileg_order.multileg_order_bk_imid (line 44)" .
 
 <https://w3id.org/cat-tlc/MultilegOrder.orderStatus>
     a owl:DatatypeProperty ;
@@ -13682,7 +13736,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "order status"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_order_state.order_status (line 152)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_order_state.order_status (line 231)" .
 
 <https://w3id.org/cat-tlc/MultilegOrder.orderQuantity>
     a owl:DatatypeProperty ;
@@ -13690,7 +13744,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:decimal ;
     rdfs:label "order quantity"@en ;
     cat:sqlType "DECIMAL(38, 18)" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_order_state.order_quantity (line 153)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_order_state.order_quantity (line 232)" .
 
 <https://w3id.org/cat-tlc/MultilegOrder.limitPrice>
     a owl:DatatypeProperty ;
@@ -13698,7 +13752,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:decimal ;
     rdfs:label "limit price"@en ;
     cat:sqlType "DECIMAL(38, 18)" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_order_state.limit_price (line 154)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_order_state.limit_price (line 233)" .
 
 <https://w3id.org/cat-tlc/MultilegOrder.netPrice>
     a owl:DatatypeProperty ;
@@ -13706,7 +13760,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:decimal ;
     rdfs:label "net price"@en ;
     cat:sqlType "DECIMAL(38, 18)" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_order_state.net_price (line 155)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_order_state.net_price (line 234)" .
 
 <https://w3id.org/cat-tlc/MultilegOrder.timeInForce>
     a owl:DatatypeProperty ;
@@ -13714,7 +13768,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "time in force"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_order_state.time_in_force (line 156)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_order_state.time_in_force (line 235)" .
 
 <https://w3id.org/cat-tlc/MultilegOrder.handlingInstructions>
     a owl:DatatypeProperty ;
@@ -13722,7 +13776,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "handling instructions"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_order_state.handling_instructions (line 157)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_order_state.handling_instructions (line 236)" .
 
 <https://w3id.org/cat-tlc/MultilegOrder.representativeInd>
     a owl:DatatypeProperty ;
@@ -13730,7 +13784,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:boolean ;
     rdfs:label "representative ind"@en ;
     cat:sqlType "BOOLEAN" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_order_state.representative_ind (line 158)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_order_state.representative_ind (line 237)" .
 
 <https://w3id.org/cat-tlc/MultilegOrder.aggregatedOrdersJson>
     a owl:DatatypeProperty ;
@@ -13738,7 +13792,38 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "aggregated orders json"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_order_state.aggregated_orders_json (line 159)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_order_state.aggregated_orders_json (line 238)" .
+
+<https://w3id.org/cat-tlc/MultilegQuote.multilegQuoteBkQuoteid>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:MultilegQuote ;
+    rdfs:range xsd:string ;
+    rdfs:label "multileg quote bk quoteid"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: hub_multileg_quote.multileg_quote_bk_quoteid (line 72)" .
+
+<https://w3id.org/cat-tlc/MultilegQuote.multilegQuoteBkKeydate>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:MultilegQuote ;
+    rdfs:label "multileg quote bk keydate"@en ;
+    cat:sqlType "DATE" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: hub_multileg_quote.multileg_quote_bk_keydate (line 73)" .
+
+<https://w3id.org/cat-tlc/MultilegQuote.multilegQuoteBkImid>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:MultilegQuote ;
+    rdfs:range xsd:string ;
+    rdfs:label "multileg quote bk imid"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: hub_multileg_quote.multileg_quote_bk_imid (line 74)" .
+
+<https://w3id.org/cat-tlc/MultilegQuote.multilegQuoteBkRfqid>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:MultilegQuote ;
+    rdfs:range xsd:string ;
+    rdfs:label "multileg quote bk rfqid"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: hub_multileg_quote.multileg_quote_bk_rfqid (line 75)" .
 
 <https://w3id.org/cat-tlc/OptionInstrument.optionIdBk>
     a owl:DatatypeProperty ;
@@ -13891,6 +13976,14 @@ cat:lastUpdatedDate
     cat:sqlType "STRING" ;
     dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.rfq_id (line 114)" .
 
+<https://w3id.org/cat-tlc/Rfq.rfqBk>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:Rfq ;
+    rdfs:range xsd:string ;
+    rdfs:label "rfq bk"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: hub_rfq.rfq_bk (line 88)" .
+
 <https://w3id.org/cat-tlc/MultilegLeg.multilegOrderHk>
     a owl:ObjectProperty ;
     rdfs:domain cat:MultilegLeg ;
@@ -13898,7 +13991,7 @@ cat:lastUpdatedDate
     rdfs:label "multileg order hk"@en ;
     skos:definition "The multileg order this multileg leg belongs to, through the hash key of hub_multileg_order. The DDL declares the foreign key (fk_hub_multileg_leg_order)."@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: hub_multileg_leg.multileg_order_hk (line 51)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: hub_multileg_leg.multileg_order_hk (line 63)" .
 
 <https://w3id.org/cat-tlc/LinkCaisFdidCustomer.caisFdidHk>
     a owl:ObjectProperty ;
@@ -13943,7 +14036,7 @@ cat:lastUpdatedDate
     rdfs:label "parent multileg order hk"@en ;
     skos:definition "The multileg order this link refers to, through the hash key of hub_multileg_order."@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_child_order.parent_multileg_order_hk (line 132)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_child_order.parent_multileg_order_hk (line 211)" .
 
 <https://w3id.org/cat-tlc/LinkMultilegChildOrder.childMultilegOrderHk>
     a owl:ObjectProperty ;
@@ -13952,7 +14045,7 @@ cat:lastUpdatedDate
     rdfs:label "child multileg order hk"@en ;
     skos:definition "The multileg order this link refers to, through the hash key of hub_multileg_order."@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_child_order.child_multileg_order_hk (line 133)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_child_order.child_multileg_order_hk (line 212)" .
 
 <https://w3id.org/cat-tlc/LinkMultilegEvent.multilegOrderHk>
     a owl:ObjectProperty ;
@@ -13961,7 +14054,7 @@ cat:lastUpdatedDate
     rdfs:label "multileg order hk"@en ;
     skos:definition "The multileg order this link refers to, through the hash key of hub_multileg_order."@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_event.multileg_order_hk (line 83)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_event.multileg_order_hk (line 123)" .
 
 <https://w3id.org/cat-tlc/LinkMultilegEvent.venueHk>
     a owl:ObjectProperty ;
@@ -13970,7 +14063,7 @@ cat:lastUpdatedDate
     rdfs:label "venue hk"@en ;
     skos:definition "The venue this link refers to, through the hash key of hub_venue."@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_event.venue_hk (line 87)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_event.venue_hk (line 128)" .
 
 <https://w3id.org/cat-tlc/LinkMultilegEvent.senderPartyHk>
     a owl:ObjectProperty ;
@@ -13979,7 +14072,7 @@ cat:lastUpdatedDate
     rdfs:label "sender party hk"@en ;
     skos:definition "The party this link refers to, through the hash key of hub_party."@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_event.sender_party_hk (line 88)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_event.sender_party_hk (line 129)" .
 
 <https://w3id.org/cat-tlc/LinkMultilegEvent.receiverPartyHk>
     a owl:ObjectProperty ;
@@ -13988,7 +14081,7 @@ cat:lastUpdatedDate
     rdfs:label "receiver party hk"@en ;
     skos:definition "The party this link refers to, through the hash key of hub_party."@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_event.receiver_party_hk (line 89)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_event.receiver_party_hk (line 130)" .
 
 <https://w3id.org/cat-tlc/LinkMultilegOrderLeg.multilegOrderHk>
     a owl:ObjectProperty ;
@@ -13997,7 +14090,7 @@ cat:lastUpdatedDate
     rdfs:label "multileg order hk"@en ;
     skos:definition "The multileg order this link refers to, through the hash key of hub_multileg_order."@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_order_leg.multileg_order_hk (line 60)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_order_leg.multileg_order_hk (line 100)" .
 
 <https://w3id.org/cat-tlc/LinkMultilegOrderLeg.multilegLegHk>
     a owl:ObjectProperty ;
@@ -14006,7 +14099,7 @@ cat:lastUpdatedDate
     rdfs:label "multileg leg hk"@en ;
     skos:definition "The multileg leg this link refers to, through the hash key of hub_multileg_leg."@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_order_leg.multileg_leg_hk (line 61)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_order_leg.multileg_leg_hk (line 101)" .
 
 <https://w3id.org/cat-tlc/LinkMultilegOrderLeg.instrumentHk>
     a owl:ObjectProperty ;
@@ -14015,25 +14108,79 @@ cat:lastUpdatedDate
     rdfs:label "instrument hk"@en ;
     skos:definition "The instrument this link refers to, through the hash key of hub_instrument."@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_order_leg.instrument_hk (line 62)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_order_leg.instrument_hk (line 102)" .
 
-<https://w3id.org/cat-tlc/LinkMultilegQuote.multilegOrderHk>
+<https://w3id.org/cat-tlc/LinkMultilegOrderRfq.multilegOrderHk>
     a owl:ObjectProperty ;
-    rdfs:domain cat:LinkMultilegQuote ;
+    rdfs:domain cat:LinkMultilegOrderRfq ;
     rdfs:range cat:MultilegOrder ;
     rdfs:label "multileg order hk"@en ;
     skos:definition "The multileg order this link refers to, through the hash key of hub_multileg_order."@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_quote.multileg_order_hk (line 112)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_order_rfq.multileg_order_hk (line 177)" .
 
-<https://w3id.org/cat-tlc/LinkMultilegQuote.venueHk>
+<https://w3id.org/cat-tlc/LinkMultilegOrderRfq.rfqHk>
     a owl:ObjectProperty ;
-    rdfs:domain cat:LinkMultilegQuote ;
+    rdfs:domain cat:LinkMultilegOrderRfq ;
+    rdfs:range cat:Rfq ;
+    rdfs:label "rfq hk"@en ;
+    skos:definition "The rfq this link refers to, through the hash key of hub_rfq."@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_order_rfq.rfq_hk (line 178)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.multilegQuoteHk>
+    a owl:ObjectProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range cat:MultilegQuote ;
+    rdfs:label "multileg quote hk"@en ;
+    skos:definition "The multileg quote this link refers to, through the hash key of hub_multileg_quote."@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_quote_event.multileg_quote_hk (line 152)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.venueHk>
+    a owl:ObjectProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
     rdfs:range cat:Venue ;
     rdfs:label "venue hk"@en ;
     skos:definition "The venue this link refers to, through the hash key of hub_venue."@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_quote.venue_hk (line 115)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_quote_event.venue_hk (line 157)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.senderPartyHk>
+    a owl:ObjectProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range cat:Party ;
+    rdfs:label "sender party hk"@en ;
+    skos:definition "The party this link refers to, through the hash key of hub_party."@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_quote_event.sender_party_hk (line 158)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.receiverPartyHk>
+    a owl:ObjectProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range cat:Party ;
+    rdfs:label "receiver party hk"@en ;
+    skos:definition "The party this link refers to, through the hash key of hub_party."@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_quote_event.receiver_party_hk (line 159)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteRfq.multilegQuoteHk>
+    a owl:ObjectProperty ;
+    rdfs:domain cat:LinkMultilegQuoteRfq ;
+    rdfs:range cat:MultilegQuote ;
+    rdfs:label "multileg quote hk"@en ;
+    skos:definition "The multileg quote this link refers to, through the hash key of hub_multileg_quote."@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_quote_rfq.multileg_quote_hk (line 194)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteRfq.rfqHk>
+    a owl:ObjectProperty ;
+    rdfs:domain cat:LinkMultilegQuoteRfq ;
+    rdfs:range cat:Rfq ;
+    rdfs:label "rfq hk"@en ;
+    skos:definition "The rfq this link refers to, through the hash key of hub_rfq."@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_quote_rfq.rfq_hk (line 195)" .
 
 <https://w3id.org/cat-tlc/LinkOptionChildOrder.parentOptionOrderHk>
     a owl:ObjectProperty ;
@@ -14230,6 +14377,14 @@ cat:lastUpdatedDate
     cat:sqlType "STRING" ;
     dcterms:source "ddl/cais/01_cais_silver_delta.sql: link_cais_submission.paired_filename (line 118)" .
 
+<https://w3id.org/cat-tlc/LinkMultilegEvent.firmRoeId>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "firm roe id"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_event.firm_roe_id (line 124)" .
+
 <https://w3id.org/cat-tlc/LinkMultilegEvent.eventCode>
     a owl:DatatypeProperty ;
     rdfs:domain cat:LinkMultilegEvent ;
@@ -14237,9 +14392,9 @@ cat:lastUpdatedDate
     rdfs:label "event code"@en ;
     cat:codeList <https://w3id.org/cat-tlc/code/cat_event_type> ;
     cat:allowedValues <https://w3id.org/cat-tlc/collection/allowed_values/link_multileg_event.event_code> ;
-    skos:editorialNote "[VERIFIED] A CHECK constraint on link_multileg_event.event_code allows 25 values of this code list."@en ;
+    skos:editorialNote "[VERIFIED] A CHECK constraint on link_multileg_event.event_code allows 19 values of this code list."@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_event.event_code (line 84)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_event.event_code (line 125)" .
 
 <https://w3id.org/cat-tlc/LinkMultilegEvent.eventTimestamp>
     a owl:DatatypeProperty ;
@@ -14247,7 +14402,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:dateTime ;
     rdfs:label "event timestamp"@en ;
     cat:sqlType "TIMESTAMP" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_event.event_timestamp (line 85)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_event.event_timestamp (line 126)" .
 
 <https://w3id.org/cat-tlc/LinkMultilegEvent.eventQty>
     a owl:DatatypeProperty ;
@@ -14255,7 +14410,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:decimal ;
     rdfs:label "event qty"@en ;
     cat:sqlType "DECIMAL(38, 18)" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.event_qty (line 193)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.event_qty (line 275)" .
 
 <https://w3id.org/cat-tlc/LinkMultilegEvent.eventPrice>
     a owl:DatatypeProperty ;
@@ -14263,7 +14418,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:decimal ;
     rdfs:label "event price"@en ;
     cat:sqlType "DECIMAL(38, 18)" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.event_price (line 194)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.event_price (line 276)" .
 
 <https://w3id.org/cat-tlc/LinkMultilegEvent.routeDestImid>
     a owl:DatatypeProperty ;
@@ -14271,7 +14426,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "route dest imid"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.route_dest_imid (line 195)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.route_dest_imid (line 277)" .
 
 <https://w3id.org/cat-tlc/LinkMultilegEvent.rejectedFlag>
     a owl:DatatypeProperty ;
@@ -14279,7 +14434,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:boolean ;
     rdfs:label "rejected flag"@en ;
     cat:sqlType "BOOLEAN" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.rejected_flag (line 196)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.rejected_flag (line 278)" .
 
 <https://w3id.org/cat-tlc/LinkMultilegEvent.cancelReason>
     a owl:DatatypeProperty ;
@@ -14287,7 +14442,407 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "cancel reason"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.cancel_reason (line 197)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.cancel_reason (line 279)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.actionType>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "action type"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.action_type (line 280)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.errorRoeId>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "error roe id"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.error_roe_id (line 281)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.underlying>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "underlying"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.underlying (line 282)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.manualFlag>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "manual flag"@en ;
+    cat:sqlType "BOOLEAN" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.manual_flag (line 283)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.manualOrderKeyDate>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:dateTime ;
+    rdfs:label "manual order key date"@en ;
+    cat:sqlType "TIMESTAMP" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.manual_order_key_date (line 284)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.manualOrderId>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "manual order id"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.manual_order_id (line 285)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.electronicDupFlag>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "electronic dup flag"@en ;
+    cat:sqlType "BOOLEAN" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.electronic_dup_flag (line 286)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.electronicTimestamp>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:dateTime ;
+    rdfs:label "electronic timestamp"@en ;
+    cat:sqlType "TIMESTAMP" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.electronic_timestamp (line 287)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.deptType>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "dept type"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.dept_type (line 288)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.price>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "price"@en ;
+    cat:sqlType "DECIMAL(38, 18)" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.price (line 289)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.quantity>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "quantity"@en ;
+    cat:sqlType "DECIMAL(38, 18)" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.quantity (line 290)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.minQty>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "min qty"@en ;
+    cat:sqlType "DECIMAL(38, 18)" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.min_qty (line 291)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.orderType>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "order type"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.order_type (line 292)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.timeInForce>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "time in force"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.time_in_force (line 293)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.tradingSession>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "trading session"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.trading_session (line 294)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.handlingInstructions>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "handling instructions"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.handling_instructions (line 295)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.firmDesignatedId>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "firm designated id"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.firm_designated_id (line 296)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.accountHolderType>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "account holder type"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.account_holder_type (line 297)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.affiliateFlag>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "affiliate flag"@en ;
+    cat:sqlType "BOOLEAN" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.affiliate_flag (line 298)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.representativeInd>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "representative ind"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.representative_ind (line 299)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.solicitationFlag>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "solicitation flag"@en ;
+    cat:sqlType "BOOLEAN" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.solicitation_flag (line 300)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.rfqId>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "rfq id"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.rfq_id (line 301)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.numberOfLegs>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:integer ;
+    rdfs:label "number of legs"@en ;
+    cat:sqlType "INT" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.number_of_legs (line 302)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.priceType>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "price type"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.price_type (line 303)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.senderImid>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "sender imid"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.sender_imid (line 304)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.destination>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "destination"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.destination (line 305)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.destinationType>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "destination type"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.destination_type (line 306)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.routedOrderId>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "routed order id"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.routed_order_id (line 307)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.session>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "session"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.session (line 308)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.routeRejectedFlag>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "route rejected flag"@en ;
+    cat:sqlType "BOOLEAN" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.route_rejected_flag (line 309)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.exchOriginCode>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "exch origin code"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.exch_origin_code (line 310)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.pairedOrderId>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "paired order id"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.paired_order_id (line 311)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.originatingImid>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "originating imid"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.originating_imid (line 312)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.priorRoutedOrderId>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "prior routed order id"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.prior_routed_order_id (line 313)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.dupRoidCond>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "dup roid cond"@en ;
+    cat:sqlType "BOOLEAN" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.dup_roid_cond (line 314)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.cancelQty>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "cancel qty"@en ;
+    cat:sqlType "DECIMAL(38, 18)" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.cancel_qty (line 315)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.receiverImid>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "receiver imid"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.receiver_imid (line 316)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.senderType>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "sender type"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.sender_type (line 317)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.parentOrderKeyDate>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:dateTime ;
+    rdfs:label "parent order key date"@en ;
+    cat:sqlType "TIMESTAMP" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.parent_order_key_date (line 318)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.parentOrderId>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "parent order id"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.parent_order_id (line 319)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.receivingDeskType>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "receiving desk type"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.receiving_desk_type (line 320)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.deskOrderId>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "desk order id"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.desk_order_id (line 321)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.priorOrderKeyDate>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:dateTime ;
+    rdfs:label "prior order key date"@en ;
+    cat:sqlType "TIMESTAMP" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.prior_order_key_date (line 322)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.priorOrderId>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "prior order id"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.prior_order_id (line 323)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.initiator>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "initiator"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.initiator (line 324)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.leavesQty>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "leaves qty"@en ;
+    cat:sqlType "DECIMAL(38, 18)" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.leaves_qty (line 325)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.requestTimestamp>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:dateTime ;
+    rdfs:label "request timestamp"@en ;
+    cat:sqlType "TIMESTAMP" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.request_timestamp (line 326)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.priorDeskOrderId>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "prior desk order id"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.prior_desk_order_id (line 327)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.triggerPrice>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "trigger price"@en ;
+    cat:sqlType "DECIMAL(38, 18)" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.trigger_price (line 328)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegEvent.aggregatedOrdersJson>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "aggregated orders json"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.aggregated_orders_json (line 329)" .
 
 <https://w3id.org/cat-tlc/LinkMultilegEvent.rawPayloadJson>
     a owl:DatatypeProperty ;
@@ -14295,7 +14850,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "raw payload json"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.raw_payload_json (line 198)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_event_state.raw_payload_json (line 330)" .
 
 <https://w3id.org/cat-tlc/LinkMultilegOrderLeg.legSide>
     a owl:DatatypeProperty ;
@@ -14303,7 +14858,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "leg side"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_order_leg.leg_side (line 63)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_order_leg.leg_side (line 103)" .
 
 <https://w3id.org/cat-tlc/LinkMultilegOrderLeg.legOpenCloseIndicator>
     a owl:DatatypeProperty ;
@@ -14311,7 +14866,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "leg open close indicator"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_order_leg.leg_open_close_indicator (line 64)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_order_leg.leg_open_close_indicator (line 104)" .
 
 <https://w3id.org/cat-tlc/LinkMultilegOrderLeg.legRatio>
     a owl:DatatypeProperty ;
@@ -14319,26 +14874,305 @@ cat:lastUpdatedDate
     rdfs:range xsd:decimal ;
     rdfs:label "leg ratio"@en ;
     cat:sqlType "DECIMAL(10, 4)" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_order_leg.leg_ratio (line 65)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_order_leg.leg_ratio (line 105)" .
 
-<https://w3id.org/cat-tlc/LinkMultilegQuote.quoteId>
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.firmRoeId>
     a owl:DatatypeProperty ;
-    rdfs:domain cat:LinkMultilegQuote ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
     rdfs:range xsd:string ;
-    rdfs:label "quote id"@en ;
+    rdfs:label "firm roe id"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_quote.quote_id (line 113)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_quote_event.firm_roe_id (line 153)" .
 
-<https://w3id.org/cat-tlc/LinkMultilegQuote.quoteEventCode>
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.eventCode>
     a owl:DatatypeProperty ;
-    rdfs:domain cat:LinkMultilegQuote ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
     rdfs:range xsd:string ;
-    rdfs:label "quote event code"@en ;
+    rdfs:label "event code"@en ;
     cat:codeList <https://w3id.org/cat-tlc/code/cat_event_type> ;
-    cat:allowedValues <https://w3id.org/cat-tlc/collection/allowed_values/link_multileg_quote.quote_event_code> ;
-    skos:editorialNote "[VERIFIED] A CHECK constraint on link_multileg_quote.quote_event_code allows 6 values of this code list."@en ;
+    cat:allowedValues <https://w3id.org/cat-tlc/collection/allowed_values/link_multileg_quote_event.event_code> ;
+    skos:editorialNote "[VERIFIED] A CHECK constraint on link_multileg_quote_event.event_code allows 6 values of this code list."@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_quote.quote_event_code (line 114)" .
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_quote_event.event_code (line 154)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.eventTimestamp>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:dateTime ;
+    rdfs:label "event timestamp"@en ;
+    cat:sqlType "TIMESTAMP" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_quote_event.event_timestamp (line 155)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.eventDate>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:label "event date"@en ;
+    cat:sqlType "DATE" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: link_multileg_quote_event.event_date (line 156)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.actionType>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "action type"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_event_state.action_type (line 345)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.errorRoeId>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "error roe id"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_event_state.error_roe_id (line 346)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.underlying>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "underlying"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_event_state.underlying (line 347)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.onlyOneQuoteFlag>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "only one quote flag"@en ;
+    cat:sqlType "BOOLEAN" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_event_state.only_one_quote_flag (line 348)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.bidPrice>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "bid price"@en ;
+    cat:sqlType "DECIMAL(38, 18)" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_event_state.bid_price (line 349)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.bidQty>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "bid qty"@en ;
+    cat:sqlType "DECIMAL(38, 18)" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_event_state.bid_qty (line 350)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.askPrice>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "ask price"@en ;
+    cat:sqlType "DECIMAL(38, 18)" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_event_state.ask_price (line 351)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.askQty>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "ask qty"@en ;
+    cat:sqlType "DECIMAL(38, 18)" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_event_state.ask_qty (line 352)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.firmDesignatedId>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "firm designated id"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_event_state.firm_designated_id (line 353)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.accountHolderType>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "account holder type"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_event_state.account_holder_type (line 354)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.numberOfLegs>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:integer ;
+    rdfs:label "number of legs"@en ;
+    cat:sqlType "INT" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_event_state.number_of_legs (line 355)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.rfqId>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "rfq id"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_event_state.rfq_id (line 356)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.rfqFlag>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "rfq flag"@en ;
+    cat:sqlType "BOOLEAN" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_event_state.rfq_flag (line 357)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.quotePriceType>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "quote price type"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_event_state.quote_price_type (line 358)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.validUntilDuration>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "valid until duration"@en ;
+    cat:sqlType "DECIMAL(38, 18)" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_event_state.valid_until_duration (line 359)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.senderImid>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "sender imid"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_event_state.sender_imid (line 360)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.destination>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "destination"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_event_state.destination (line 361)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.routedQuoteId>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "routed quote id"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_event_state.routed_quote_id (line 362)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.dupRoidCond>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "dup roid cond"@en ;
+    cat:sqlType "BOOLEAN" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_event_state.dup_roid_cond (line 363)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.quoteRejectedFlag>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "quote rejected flag"@en ;
+    cat:sqlType "BOOLEAN" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_event_state.quote_rejected_flag (line 364)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.destinationType>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "destination type"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_event_state.destination_type (line 365)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.receivedQuoteId>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "received quote id"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_event_state.received_quote_id (line 366)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.receiverImid>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "receiver imid"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_event_state.receiver_imid (line 367)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.senderType>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "sender type"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_event_state.sender_type (line 368)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.priorQuoteKeyDate>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:dateTime ;
+    rdfs:label "prior quote key date"@en ;
+    cat:sqlType "TIMESTAMP" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_event_state.prior_quote_key_date (line 369)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.priorQuoteId>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "prior quote id"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_event_state.prior_quote_id (line 370)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.rawPayloadJson>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "raw payload json"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_event_state.raw_payload_json (line 371)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.legSeq>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:integer ;
+    rdfs:label "leg seq"@en ;
+    cat:sqlType "INT" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_leg.leg_seq (line 383)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.legRefId>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "leg ref id"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_leg.leg_ref_id (line 387)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.legSymbol>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "leg symbol"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_leg.leg_symbol (line 388)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.legOptionId>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "leg option id"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_leg.leg_option_id (line 389)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.legSide>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:string ;
+    rdfs:label "leg side"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_leg.leg_side (line 390)" .
+
+<https://w3id.org/cat-tlc/LinkMultilegQuoteEvent.legRatioQuantity>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:LinkMultilegQuoteEvent ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "leg ratio quantity"@en ;
+    cat:sqlType "DECIMAL(38, 18)" ;
+    dcterms:source "ddl/multileg/01_multileg_silver_delta.sql: sat_multileg_quote_leg.leg_ratio_quantity (line 391)" .
 
 <https://w3id.org/cat-tlc/LinkOptionEvent.eventCode>
     a owl:DatatypeProperty ;
