@@ -19,6 +19,6 @@ allowed.hub_cais_large_trader.large_trader_type,2,Violation,https://w3id.org/cat
 allowed.link_cais_fdid_customer.customer_role,3,Violation,https://w3id.org/cat-tlc/code/cais_customerRole,1,[VERIFIED] the CHECK constraint on link_cais_fdid_customer.customer_role
 allowed.link_cais_submission.submission_action,7,Violation,https://w3id.org/cat-tlc/code/cais_submissionAction,1,[VERIFIED] the CHECK constraint on link_cais_submission.submission_action
 allowed.link_cais_submission.file_type,2,Violation,https://w3id.org/cat-tlc/code/cais_fileType,1,[VERIFIED] the CHECK constraint on link_cais_submission.file_type
-allowed.link_multileg_event.event_code,25,Violation,https://w3id.org/cat-tlc/code/cat_event_type,1,[VERIFIED] the CHECK constraint on link_multileg_event.event_code
-allowed.link_multileg_quote.quote_event_code,6,Violation,https://w3id.org/cat-tlc/code/cat_event_type,1,[VERIFIED] the CHECK constraint on link_multileg_quote.quote_event_code
+allowed.link_multileg_event.event_code,19,Violation,https://w3id.org/cat-tlc/code/cat_event_type,1,[VERIFIED] the CHECK constraint on link_multileg_event.event_code
+allowed.link_multileg_quote_event.event_code,6,Violation,https://w3id.org/cat-tlc/code/cat_event_type,1,[VERIFIED] the CHECK constraint on link_multileg_quote_event.event_code
 allowed.link_option_event.event_code,35,Violation,https://w3id.org/cat-tlc/code/cat_event_type,1,[VERIFIED] the CHECK constraint on link_option_event.event_code

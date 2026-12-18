@@ -102,7 +102,11 @@ classDiagram
  class hub_multileg_leg
  class link_multileg_order_leg
  class link_multileg_event
- class link_multileg_quote
+ class hub_multileg_quote
+ class hub_rfq
+ class link_multileg_quote_event
+ class link_multileg_order_rfq
+ class link_multileg_quote_rfq
  class link_multileg_child_order
  class fact_multileg_option_events
  class fact_multileg_option_legs
@@ -202,7 +206,11 @@ classDiagram
  %% Multi-leg option module (CAT IM Section 5.2)
  hub_multileg_order "1" --> "*" hub_multileg_leg : has_legs
  hub_multileg_order "1" --> "*" link_multileg_event : produces
- hub_multileg_order "1" --> "*" link_multileg_quote : quotes
+ hub_multileg_quote "1" --> "*" link_multileg_quote_event : produces
+ hub_multileg_order "1" --> "*" link_multileg_order_rfq : responds_to
+ hub_rfq "1" --> "*" link_multileg_order_rfq : answered_by_order
+ hub_multileg_quote "1" --> "*" link_multileg_quote_rfq : responds_to
+ hub_rfq "1" --> "*" link_multileg_quote_rfq : answered_by_quote
  hub_multileg_order "1" --> "*" link_multileg_child_order : sliced_into
  link_multileg_event "*" --> "1" fact_multileg_option_events : header
  link_multileg_order_leg "*" --> "1" fact_multileg_option_legs : per_leg

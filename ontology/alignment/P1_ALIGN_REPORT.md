@@ -13,11 +13,11 @@ ontologies. Do not edit by hand; edit the table and re-run the script.
 
 ## Summary
 
-90 concepts: **35 subclass**, **35 close match**, **20 no match**. They use 56 distinct target classes.
+92 concepts: **35 subclass**, **36 close match**, **21 no match**. They use 56 distinct target classes.
 
 | Concept kind | Subclass | Close match | No match |
 |---|---:|---:|---:|
-| hub_concept | 1 | 3 | 3 |
+| hub_concept | 1 | 4 | 4 |
 | transactional_entity | 34 | 32 | 17 |
 
 | Match kind | Meaning |
@@ -190,6 +190,8 @@ ontologies. Do not edit by hand; edit the table and re-run the script.
 |---|---|---|---|---|
 | `multileg_leg` | none | - | - | Individual legs of a multi-leg order. FIBO has no class for an order or its legs. |
 | `multileg_order` | none | - | - | Multi-leg and complex option orders. FIBO has no class for an order; OptionTradingStrategy describes the strategy an order may express. |
+| `multileg_quote` | none | - | - | Multi-leg quotes: a net bid and offer for a strategy of two or more legs, given in answer to a request for quote. QuotedPrice is a single price for one instrument; no vendored class describes a quote for a strategy. |
+| `rfq` | close | `fibo:FND/Arrangements/Reporting/Request` | request | The identifier of a request for quote or other solicitation, as the responses to it report it. The target is the event in which a party asks another for something; the request itself is not reported to CAT, so a row is a reference to a request, not the request. |
 
 ### option
 
@@ -221,6 +223,7 @@ These need a class of their own in P3, with no parent from FIBO or Commons:
 - `venue_connectivity`
 - `multileg_leg`
 - `multileg_order`
+- `multileg_quote`
 - `option_order`
 
 ## Where the targets come from
@@ -250,7 +253,7 @@ These need a class of their own in P3, with no parent from FIBO or Commons:
 | `fibo:FND/AgentsAndPeople/People/` | 1 |
 | `fibo:FND/Agreements/Contracts/` | 4 |
 | `fibo:FND/Arrangements/Ratings/` | 2 |
-| `fibo:FND/Arrangements/Reporting/` | 3 |
+| `fibo:FND/Arrangements/Reporting/` | 4 |
 | `fibo:FND/DatesAndTimes/Occurrences/` | 4 |
 | `fibo:FND/Law/LegalCapacity/` | 2 |
 | `fibo:FND/OwnershipAndControl/Ownership/` | 1 |

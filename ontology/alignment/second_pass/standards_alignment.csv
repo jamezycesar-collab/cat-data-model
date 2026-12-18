@@ -175,7 +175,11 @@ multileg_leg,cdm,none,,CDM begins at execution. No CDM type describes an order.
 multileg_leg,iso20022,none,,Leg describes the transactions that form a trade. No business component describes a leg of an order.
 multileg_order,cdm,none,,CDM begins at execution. No CDM type describes an order.
 multileg_order,iso20022,broader,Order,An order placed by an investor to buy or sell an asset.
+multileg_quote,cdm,none,,No CDM type describes a quote or a request for one.
+multileg_quote,iso20022,close,Quote,"A bid, offer or mid quote of a security, commodity or currency, with its quantity and validity. The hub holds quotes for a strategy of two or more legs."
 option_instrument,cdm,broader,ListedDerivative,"A securitised derivative on another asset. The hub holds listed options, keyed on the OSI symbol."
 option_instrument,iso20022,broader,Option,A contract granting the holder the privilege to buy or sell assets at a set price at or within a future time.
 option_order,cdm,none,,CDM begins at execution. No CDM type describes an order.
 option_order,iso20022,broader,Order,An order placed by an investor to buy or sell an asset.
+rfq,cdm,none,,No CDM type describes a quote or a request for one.
+rfq,iso20022,none,,QuoteRequestor is a party role. No business component describes a request for a quote.

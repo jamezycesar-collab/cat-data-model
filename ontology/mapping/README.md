@@ -8,7 +8,7 @@ tags. Everything is generated from source files of the repository and checked ag
 
 | File | Written by | What it holds |
 |---|---|---|
-| `cat-core-r2rml.ttl` | `scripts/build_mappings.py` | the physical mapping in W3C R2RML: 115 triples maps for 99 classes and 1,499 properties on 111 tables |
+| `cat-core-r2rml.ttl` | `scripts/build_mappings.py` | the physical mapping in W3C R2RML: 121 triples maps for 103 classes and 1,599 properties on 117 tables |
 | `physical_map.csv` | `scripts/build_mappings.py` | one row per property: table, column, how it is mapped, and why |
 | `identifiers.csv` | `scripts/build_mappings.py` | one row per class: the columns that identify a record |
 | `order_type_translation.csv` | `scripts/build_mappings.py` | the firm's 25 order types as CAT `orderType` values, each with its basis |

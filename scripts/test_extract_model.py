@@ -123,7 +123,7 @@ def test_core_hubs_and_declared_names_are_extracted():
     # The name as the DDL writes it is kept beside the lower-case name the rest of the extract uses.
     attributes = load("hub_concept_attributes.csv")
     mixed = {a["attribute"]: a["declared_name"] for a in attributes if a["attribute"] != a["declared_name"]}
-    assert len(mixed) == 8 and mixed["cais_customer_bk_recordid"] == "cais_customer_bk_recordID"
+    assert len(mixed) == 11 and mixed["cais_customer_bk_recordid"] == "cais_customer_bk_recordID"
     assert all(a["declared_name"].lower() == a["attribute"] for a in attributes)
 
 

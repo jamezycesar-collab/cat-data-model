@@ -118,11 +118,11 @@ cat-sh:allowed.link_cais_submission.file_type
 cat-sh:allowed.link_multileg_event.event_code
     a sh:NodeShape ;
     rdfs:comment "[VERIFIED] the CHECK constraint on link_multileg_event.event_code"@en ;
-    sh:in ( "MLCO" "MLCOC" "MLCOM" "MLCR" "MLIC" "MLICR" "MLIM" "MLIMR" "MLIR" "MLMR" "MLNO" "MLNQ" "MLOA" "MLOC" "MLOCR" "MLOE" "MLOM" "MLOMR" "MLOR" "MLOS" "MLQC" "MLQM" "MLQR" "MLQS" "MLRQ" ) .
+    sh:in ( "MLCO" "MLCOC" "MLCOM" "MLCR" "MLIC" "MLICR" "MLIM" "MLIMR" "MLIR" "MLMR" "MLNO" "MLOA" "MLOC" "MLOCR" "MLOE" "MLOM" "MLOMR" "MLOR" "MLOS" ) .
 
-cat-sh:allowed.link_multileg_quote.quote_event_code
+cat-sh:allowed.link_multileg_quote_event.event_code
     a sh:NodeShape ;
-    rdfs:comment "[VERIFIED] the CHECK constraint on link_multileg_quote.quote_event_code"@en ;
+    rdfs:comment "[VERIFIED] the CHECK constraint on link_multileg_quote_event.event_code"@en ;
     sh:in ( "MLNQ" "MLQC" "MLQM" "MLQR" "MLQS" "MLRQ" ) .
 
 cat-sh:allowed.link_option_event.event_code
@@ -14607,6 +14607,9 @@ cat-sh:MultilegLegShape
         cat-sh:MultilegLeg.legOpenClose ,
         cat-sh:MultilegLeg.legRatio ,
         cat-sh:MultilegLeg.legStatus ,
+        cat-sh:MultilegLeg.legRefId ,
+        cat-sh:MultilegLeg.legSymbol ,
+        cat-sh:MultilegLeg.legOptionId ,
         cat-sh:MultilegLeg.multilegOrderHk .
 
 cat-sh:MultilegLeg.legSeq
@@ -14617,7 +14620,7 @@ cat-sh:MultilegLeg.legSeq
     sh:maxInclusive 2147483647 ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "hub_multileg_leg.leg_seq: INT, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 46)."@en .
+    sh:description "hub_multileg_leg.leg_seq: INT, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 58)."@en .
 
 cat-sh:MultilegLeg.legQuantity
     a sh:PropertyShape ;
@@ -14625,7 +14628,7 @@ cat-sh:MultilegLeg.legQuantity
     sh:datatype xsd:decimal ;
     sh:minExclusive "-100000000000000000000.0"^^xsd:decimal ;
     sh:maxExclusive "100000000000000000000.0"^^xsd:decimal ;
-    sh:description "sat_multileg_leg_state.leg_quantity: DECIMAL(38, 18), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 174). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_multileg_leg_state.leg_quantity: DECIMAL(38, 18), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 253). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:MultilegLeg.legPrice
     a sh:PropertyShape ;
@@ -14633,13 +14636,13 @@ cat-sh:MultilegLeg.legPrice
     sh:datatype xsd:decimal ;
     sh:minExclusive "-100000000000000000000.0"^^xsd:decimal ;
     sh:maxExclusive "100000000000000000000.0"^^xsd:decimal ;
-    sh:description "sat_multileg_leg_state.leg_price: DECIMAL(38, 18), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 175). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_multileg_leg_state.leg_price: DECIMAL(38, 18), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 254). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:MultilegLeg.legOpenClose
     a sh:PropertyShape ;
     sh:path cat:MultilegLeg.legOpenClose ;
     sh:datatype xsd:string ;
-    sh:description "sat_multileg_leg_state.leg_open_close: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 176). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_multileg_leg_state.leg_open_close: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 255). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:MultilegLeg.legRatio
     a sh:PropertyShape ;
@@ -14647,13 +14650,31 @@ cat-sh:MultilegLeg.legRatio
     sh:datatype xsd:decimal ;
     sh:minExclusive "-1000000.0"^^xsd:decimal ;
     sh:maxExclusive "1000000.0"^^xsd:decimal ;
-    sh:description "sat_multileg_leg_state.leg_ratio: DECIMAL(10, 4), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 177). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_multileg_leg_state.leg_ratio: DECIMAL(10, 4), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 256). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:MultilegLeg.legStatus
     a sh:PropertyShape ;
     sh:path cat:MultilegLeg.legStatus ;
     sh:datatype xsd:string ;
-    sh:description "sat_multileg_leg_state.leg_status: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 178). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_multileg_leg_state.leg_status: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 257). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:MultilegLeg.legRefId
+    a sh:PropertyShape ;
+    sh:path cat:MultilegLeg.legRefId ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_leg_state.leg_ref_id: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 258). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:MultilegLeg.legSymbol
+    a sh:PropertyShape ;
+    sh:path cat:MultilegLeg.legSymbol ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_leg_state.leg_symbol: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 259). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:MultilegLeg.legOptionId
+    a sh:PropertyShape ;
+    sh:path cat:MultilegLeg.legOptionId ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_leg_state.leg_option_id: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 260). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:MultilegLeg.multilegOrderHk
     a sh:PropertyShape ;
@@ -14662,7 +14683,7 @@ cat-sh:MultilegLeg.multilegOrderHk
     sh:nodeKind sh:IRI ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "hub_multileg_leg.multileg_order_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 51)."@en .
+    sh:description "hub_multileg_leg.multileg_order_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 63)."@en .
 
 cat-sh:MultilegLegKeyShape
     a sh:NodeShape ;
@@ -14703,7 +14724,7 @@ cat-sh:MultilegOrder.multilegOrderBkOrderid
     sh:datatype xsd:string ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "hub_multileg_order.multileg_order_bk_orderid: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 30)."@en .
+    sh:description "hub_multileg_order.multileg_order_bk_orderid: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 42)."@en .
 
 cat-sh:MultilegOrder.multilegOrderBkKeydate
     a sh:PropertyShape ;
@@ -14711,7 +14732,7 @@ cat-sh:MultilegOrder.multilegOrderBkKeydate
     sh:datatype xsd:date ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "hub_multileg_order.multileg_order_bk_keydate: DATE, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 31)."@en .
+    sh:description "hub_multileg_order.multileg_order_bk_keydate: DATE, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 43)."@en .
 
 cat-sh:MultilegOrder.multilegOrderBkImid
     a sh:PropertyShape ;
@@ -14719,13 +14740,13 @@ cat-sh:MultilegOrder.multilegOrderBkImid
     sh:datatype xsd:string ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "hub_multileg_order.multileg_order_bk_imid: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 32)."@en .
+    sh:description "hub_multileg_order.multileg_order_bk_imid: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 44)."@en .
 
 cat-sh:MultilegOrder.orderStatus
     a sh:PropertyShape ;
     sh:path cat:MultilegOrder.orderStatus ;
     sh:datatype xsd:string ;
-    sh:description "sat_multileg_order_state.order_status: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 152). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_multileg_order_state.order_status: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 231). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:MultilegOrder.orderQuantity
     a sh:PropertyShape ;
@@ -14733,7 +14754,7 @@ cat-sh:MultilegOrder.orderQuantity
     sh:datatype xsd:decimal ;
     sh:minExclusive "-100000000000000000000.0"^^xsd:decimal ;
     sh:maxExclusive "100000000000000000000.0"^^xsd:decimal ;
-    sh:description "sat_multileg_order_state.order_quantity: DECIMAL(38, 18), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 153). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_multileg_order_state.order_quantity: DECIMAL(38, 18), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 232). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:MultilegOrder.limitPrice
     a sh:PropertyShape ;
@@ -14741,7 +14762,7 @@ cat-sh:MultilegOrder.limitPrice
     sh:datatype xsd:decimal ;
     sh:minExclusive "-100000000000000000000.0"^^xsd:decimal ;
     sh:maxExclusive "100000000000000000000.0"^^xsd:decimal ;
-    sh:description "sat_multileg_order_state.limit_price: DECIMAL(38, 18), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 154). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_multileg_order_state.limit_price: DECIMAL(38, 18), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 233). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:MultilegOrder.netPrice
     a sh:PropertyShape ;
@@ -14749,31 +14770,31 @@ cat-sh:MultilegOrder.netPrice
     sh:datatype xsd:decimal ;
     sh:minExclusive "-100000000000000000000.0"^^xsd:decimal ;
     sh:maxExclusive "100000000000000000000.0"^^xsd:decimal ;
-    sh:description "sat_multileg_order_state.net_price: DECIMAL(38, 18), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 155). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_multileg_order_state.net_price: DECIMAL(38, 18), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 234). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:MultilegOrder.timeInForce
     a sh:PropertyShape ;
     sh:path cat:MultilegOrder.timeInForce ;
     sh:datatype xsd:string ;
-    sh:description "sat_multileg_order_state.time_in_force: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 156). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_multileg_order_state.time_in_force: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 235). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:MultilegOrder.handlingInstructions
     a sh:PropertyShape ;
     sh:path cat:MultilegOrder.handlingInstructions ;
     sh:datatype xsd:string ;
-    sh:description "sat_multileg_order_state.handling_instructions: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 157). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_multileg_order_state.handling_instructions: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 236). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:MultilegOrder.representativeInd
     a sh:PropertyShape ;
     sh:path cat:MultilegOrder.representativeInd ;
     sh:datatype xsd:boolean ;
-    sh:description "sat_multileg_order_state.representative_ind: BOOLEAN, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 158). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_multileg_order_state.representative_ind: BOOLEAN, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 237). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:MultilegOrder.aggregatedOrdersJson
     a sh:PropertyShape ;
     sh:path cat:MultilegOrder.aggregatedOrdersJson ;
     sh:datatype xsd:string ;
-    sh:description "sat_multileg_order_state.aggregated_orders_json: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 159). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_multileg_order_state.aggregated_orders_json: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 238). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:MultilegOrderKeyShape
     a sh:NodeShape ;
@@ -14792,6 +14813,68 @@ cat-sh:MultilegOrder-key
     ?other <https://w3id.org/cat-tlc/MultilegOrder.multilegOrderBkKeydate> ?k2 .
     $this <https://w3id.org/cat-tlc/MultilegOrder.multilegOrderBkImid> ?k3 .
     ?other <https://w3id.org/cat-tlc/MultilegOrder.multilegOrderBkImid> ?k3 .
+    FILTER (?other != $this)
+}""" .
+
+cat-sh:MultilegQuoteShape
+    a sh:NodeShape ;
+    sh:targetClass cat:MultilegQuote ;
+    sh:property cat-sh:MultilegQuote.multilegQuoteBkQuoteid ,
+        cat-sh:MultilegQuote.multilegQuoteBkKeydate ,
+        cat-sh:MultilegQuote.multilegQuoteBkImid ,
+        cat-sh:MultilegQuote.multilegQuoteBkRfqid .
+
+cat-sh:MultilegQuote.multilegQuoteBkQuoteid
+    a sh:PropertyShape ;
+    sh:path cat:MultilegQuote.multilegQuoteBkQuoteid ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:description "hub_multileg_quote.multileg_quote_bk_quoteid: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 72)."@en .
+
+cat-sh:MultilegQuote.multilegQuoteBkKeydate
+    a sh:PropertyShape ;
+    sh:path cat:MultilegQuote.multilegQuoteBkKeydate ;
+    sh:datatype xsd:date ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:description "hub_multileg_quote.multileg_quote_bk_keydate: DATE, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 73)."@en .
+
+cat-sh:MultilegQuote.multilegQuoteBkImid
+    a sh:PropertyShape ;
+    sh:path cat:MultilegQuote.multilegQuoteBkImid ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:description "hub_multileg_quote.multileg_quote_bk_imid: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 74)."@en .
+
+cat-sh:MultilegQuote.multilegQuoteBkRfqid
+    a sh:PropertyShape ;
+    sh:path cat:MultilegQuote.multilegQuoteBkRfqid ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:description "hub_multileg_quote.multileg_quote_bk_rfqid: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 75)."@en .
+
+cat-sh:MultilegQuoteKeyShape
+    a sh:NodeShape ;
+    sh:targetClass cat:MultilegQuote ;
+    sh:severity sh:Warning ;
+    rdfs:comment "[VERIFIED] the hub's DDL comment says: 'Business key is (quoteID, quoteKeyDate, CATReporterIMID, RFQID)'. [INFERRED] the columns that hold it are multileg_quote_bk_quoteid, multileg_quote_bk_keydate, multileg_quote_bk_imid, multileg_quote_bk_rfqid."@en ;
+    sh:sparql cat-sh:MultilegQuote-key .
+
+cat-sh:MultilegQuote-key
+    a sh:SPARQLConstraint ;
+    sh:message "Another record of MultilegQuote has the same key (multileg_quote_bk_quoteid, multileg_quote_bk_keydate, multileg_quote_bk_imid, multileg_quote_bk_rfqid)."@en ;
+    sh:select """SELECT $this WHERE {
+    $this <https://w3id.org/cat-tlc/MultilegQuote.multilegQuoteBkQuoteid> ?k1 .
+    ?other <https://w3id.org/cat-tlc/MultilegQuote.multilegQuoteBkQuoteid> ?k1 .
+    $this <https://w3id.org/cat-tlc/MultilegQuote.multilegQuoteBkKeydate> ?k2 .
+    ?other <https://w3id.org/cat-tlc/MultilegQuote.multilegQuoteBkKeydate> ?k2 .
+    $this <https://w3id.org/cat-tlc/MultilegQuote.multilegQuoteBkImid> ?k3 .
+    ?other <https://w3id.org/cat-tlc/MultilegQuote.multilegQuoteBkImid> ?k3 .
+    $this <https://w3id.org/cat-tlc/MultilegQuote.multilegQuoteBkRfqid> ?k4 .
+    ?other <https://w3id.org/cat-tlc/MultilegQuote.multilegQuoteBkRfqid> ?k4 .
     FILTER (?other != $this)
 }""" .
 
@@ -14987,6 +15070,35 @@ cat-sh:OptionOrder-key
     ?other <https://w3id.org/cat-tlc/OptionOrder.optionOrderBkKeydate> ?k2 .
     $this <https://w3id.org/cat-tlc/OptionOrder.optionOrderBkImid> ?k3 .
     ?other <https://w3id.org/cat-tlc/OptionOrder.optionOrderBkImid> ?k3 .
+    FILTER (?other != $this)
+}""" .
+
+cat-sh:RfqShape
+    a sh:NodeShape ;
+    sh:targetClass cat:Rfq ;
+    sh:property cat-sh:Rfq.rfqBk .
+
+cat-sh:Rfq.rfqBk
+    a sh:PropertyShape ;
+    sh:path cat:Rfq.rfqBk ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:description "hub_rfq.rfq_bk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 88)."@en .
+
+cat-sh:RfqKeyShape
+    a sh:NodeShape ;
+    sh:targetClass cat:Rfq ;
+    sh:severity sh:Warning ;
+    rdfs:comment "[VERIFIED] the hub's DDL comment says: 'Business key is (rfq_bk)'. [INFERRED] the columns that hold it are rfq_bk."@en ;
+    sh:sparql cat-sh:Rfq-key .
+
+cat-sh:Rfq-key
+    a sh:SPARQLConstraint ;
+    sh:message "Another record of Rfq has the same key (rfq_bk)."@en ;
+    sh:select """SELECT $this WHERE {
+    $this <https://w3id.org/cat-tlc/Rfq.rfqBk> ?k1 .
+    ?other <https://w3id.org/cat-tlc/Rfq.rfqBk> ?k1 .
     FILTER (?other != $this)
 }""" .
 
@@ -15225,7 +15337,7 @@ cat-sh:LinkMultilegChildOrder.parentMultilegOrderHk
     sh:nodeKind sh:IRI ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "link_multileg_child_order.parent_multileg_order_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 132)."@en .
+    sh:description "link_multileg_child_order.parent_multileg_order_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 211)."@en .
 
 cat-sh:LinkMultilegChildOrder.childMultilegOrderHk
     a sh:PropertyShape ;
@@ -15234,7 +15346,7 @@ cat-sh:LinkMultilegChildOrder.childMultilegOrderHk
     sh:nodeKind sh:IRI ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "link_multileg_child_order.child_multileg_order_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 133)."@en .
+    sh:description "link_multileg_child_order.child_multileg_order_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 212)."@en .
 
 cat-sh:LinkMultilegEventShape
     a sh:NodeShape ;
@@ -15243,6 +15355,7 @@ cat-sh:LinkMultilegEventShape
         cat-sh:LinkMultilegEvent.venueHk ,
         cat-sh:LinkMultilegEvent.senderPartyHk ,
         cat-sh:LinkMultilegEvent.receiverPartyHk ,
+        cat-sh:LinkMultilegEvent.firmRoeId ,
         cat-sh:LinkMultilegEvent.eventCode ,
         cat-sh:LinkMultilegEvent.eventTimestamp ,
         cat-sh:LinkMultilegEvent.eventQty ,
@@ -15250,6 +15363,56 @@ cat-sh:LinkMultilegEventShape
         cat-sh:LinkMultilegEvent.routeDestImid ,
         cat-sh:LinkMultilegEvent.rejectedFlag ,
         cat-sh:LinkMultilegEvent.cancelReason ,
+        cat-sh:LinkMultilegEvent.actionType ,
+        cat-sh:LinkMultilegEvent.errorRoeId ,
+        cat-sh:LinkMultilegEvent.underlying ,
+        cat-sh:LinkMultilegEvent.manualFlag ,
+        cat-sh:LinkMultilegEvent.manualOrderKeyDate ,
+        cat-sh:LinkMultilegEvent.manualOrderId ,
+        cat-sh:LinkMultilegEvent.electronicDupFlag ,
+        cat-sh:LinkMultilegEvent.electronicTimestamp ,
+        cat-sh:LinkMultilegEvent.deptType ,
+        cat-sh:LinkMultilegEvent.price ,
+        cat-sh:LinkMultilegEvent.quantity ,
+        cat-sh:LinkMultilegEvent.minQty ,
+        cat-sh:LinkMultilegEvent.orderType ,
+        cat-sh:LinkMultilegEvent.timeInForce ,
+        cat-sh:LinkMultilegEvent.tradingSession ,
+        cat-sh:LinkMultilegEvent.handlingInstructions ,
+        cat-sh:LinkMultilegEvent.firmDesignatedId ,
+        cat-sh:LinkMultilegEvent.accountHolderType ,
+        cat-sh:LinkMultilegEvent.affiliateFlag ,
+        cat-sh:LinkMultilegEvent.representativeInd ,
+        cat-sh:LinkMultilegEvent.solicitationFlag ,
+        cat-sh:LinkMultilegEvent.rfqId ,
+        cat-sh:LinkMultilegEvent.numberOfLegs ,
+        cat-sh:LinkMultilegEvent.priceType ,
+        cat-sh:LinkMultilegEvent.senderImid ,
+        cat-sh:LinkMultilegEvent.destination ,
+        cat-sh:LinkMultilegEvent.destinationType ,
+        cat-sh:LinkMultilegEvent.routedOrderId ,
+        cat-sh:LinkMultilegEvent.session ,
+        cat-sh:LinkMultilegEvent.routeRejectedFlag ,
+        cat-sh:LinkMultilegEvent.exchOriginCode ,
+        cat-sh:LinkMultilegEvent.pairedOrderId ,
+        cat-sh:LinkMultilegEvent.originatingImid ,
+        cat-sh:LinkMultilegEvent.priorRoutedOrderId ,
+        cat-sh:LinkMultilegEvent.dupRoidCond ,
+        cat-sh:LinkMultilegEvent.cancelQty ,
+        cat-sh:LinkMultilegEvent.receiverImid ,
+        cat-sh:LinkMultilegEvent.senderType ,
+        cat-sh:LinkMultilegEvent.parentOrderKeyDate ,
+        cat-sh:LinkMultilegEvent.parentOrderId ,
+        cat-sh:LinkMultilegEvent.receivingDeskType ,
+        cat-sh:LinkMultilegEvent.deskOrderId ,
+        cat-sh:LinkMultilegEvent.priorOrderKeyDate ,
+        cat-sh:LinkMultilegEvent.priorOrderId ,
+        cat-sh:LinkMultilegEvent.initiator ,
+        cat-sh:LinkMultilegEvent.leavesQty ,
+        cat-sh:LinkMultilegEvent.requestTimestamp ,
+        cat-sh:LinkMultilegEvent.priorDeskOrderId ,
+        cat-sh:LinkMultilegEvent.triggerPrice ,
+        cat-sh:LinkMultilegEvent.aggregatedOrdersJson ,
         cat-sh:LinkMultilegEvent.rawPayloadJson ,
         cat-sh:LinkMultilegEvent.eventCode-codes .
 
@@ -15260,7 +15423,7 @@ cat-sh:LinkMultilegEvent.multilegOrderHk
     sh:nodeKind sh:IRI ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "link_multileg_event.multileg_order_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 83)."@en .
+    sh:description "link_multileg_event.multileg_order_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 123)."@en .
 
 cat-sh:LinkMultilegEvent.venueHk
     a sh:PropertyShape ;
@@ -15269,7 +15432,7 @@ cat-sh:LinkMultilegEvent.venueHk
     sh:nodeKind sh:IRI ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "link_multileg_event.venue_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 87)."@en .
+    sh:description "link_multileg_event.venue_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 128)."@en .
 
 cat-sh:LinkMultilegEvent.senderPartyHk
     a sh:PropertyShape ;
@@ -15278,7 +15441,7 @@ cat-sh:LinkMultilegEvent.senderPartyHk
     sh:nodeKind sh:IRI ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "link_multileg_event.sender_party_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 88)."@en .
+    sh:description "link_multileg_event.sender_party_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 129)."@en .
 
 cat-sh:LinkMultilegEvent.receiverPartyHk
     a sh:PropertyShape ;
@@ -15287,7 +15450,15 @@ cat-sh:LinkMultilegEvent.receiverPartyHk
     sh:nodeKind sh:IRI ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "link_multileg_event.receiver_party_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 89)."@en .
+    sh:description "link_multileg_event.receiver_party_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 130)."@en .
+
+cat-sh:LinkMultilegEvent.firmRoeId
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.firmRoeId ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:description "link_multileg_event.firm_roe_id: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 124)."@en .
 
 cat-sh:LinkMultilegEvent.eventCode
     a sh:PropertyShape ;
@@ -15295,14 +15466,14 @@ cat-sh:LinkMultilegEvent.eventCode
     sh:datatype xsd:string ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "link_multileg_event.event_code: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 84)."@en .
+    sh:description "link_multileg_event.event_code: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 125)."@en .
 
 cat-sh:LinkMultilegEvent.eventCode-codes
     a sh:PropertyShape ;
     sh:path cat:LinkMultilegEvent.eventCode ;
     sh:node cat-sh:allowed.link_multileg_event.event_code ;
     sh:severity sh:Violation ;
-    sh:message "The value is not one of the 25 values the CHECK constraint on link_multileg_event.event_code allows."@en ;
+    sh:message "The value is not one of the 19 values the CHECK constraint on link_multileg_event.event_code allows."@en ;
     sh:description "[VERIFIED] the CHECK constraint on link_multileg_event.event_code"@en .
 
 cat-sh:LinkMultilegEvent.eventTimestamp
@@ -15311,7 +15482,7 @@ cat-sh:LinkMultilegEvent.eventTimestamp
     sh:datatype xsd:dateTime ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "link_multileg_event.event_timestamp: TIMESTAMP, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 85)."@en .
+    sh:description "link_multileg_event.event_timestamp: TIMESTAMP, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 126)."@en .
 
 cat-sh:LinkMultilegEvent.eventQty
     a sh:PropertyShape ;
@@ -15319,7 +15490,7 @@ cat-sh:LinkMultilegEvent.eventQty
     sh:datatype xsd:decimal ;
     sh:minExclusive "-100000000000000000000.0"^^xsd:decimal ;
     sh:maxExclusive "100000000000000000000.0"^^xsd:decimal ;
-    sh:description "sat_multileg_event_state.event_qty: DECIMAL(38, 18), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 193). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_multileg_event_state.event_qty: DECIMAL(38, 18), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 275). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:LinkMultilegEvent.eventPrice
     a sh:PropertyShape ;
@@ -15327,31 +15498,345 @@ cat-sh:LinkMultilegEvent.eventPrice
     sh:datatype xsd:decimal ;
     sh:minExclusive "-100000000000000000000.0"^^xsd:decimal ;
     sh:maxExclusive "100000000000000000000.0"^^xsd:decimal ;
-    sh:description "sat_multileg_event_state.event_price: DECIMAL(38, 18), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 194). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_multileg_event_state.event_price: DECIMAL(38, 18), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 276). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:LinkMultilegEvent.routeDestImid
     a sh:PropertyShape ;
     sh:path cat:LinkMultilegEvent.routeDestImid ;
     sh:datatype xsd:string ;
-    sh:description "sat_multileg_event_state.route_dest_imid: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 195). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_multileg_event_state.route_dest_imid: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 277). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:LinkMultilegEvent.rejectedFlag
     a sh:PropertyShape ;
     sh:path cat:LinkMultilegEvent.rejectedFlag ;
     sh:datatype xsd:boolean ;
-    sh:description "sat_multileg_event_state.rejected_flag: BOOLEAN, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 196). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_multileg_event_state.rejected_flag: BOOLEAN, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 278). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:LinkMultilegEvent.cancelReason
     a sh:PropertyShape ;
     sh:path cat:LinkMultilegEvent.cancelReason ;
     sh:datatype xsd:string ;
-    sh:description "sat_multileg_event_state.cancel_reason: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 197). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_multileg_event_state.cancel_reason: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 279). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.actionType
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.actionType ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.action_type: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 280). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.errorRoeId
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.errorRoeId ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.error_roe_id: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 281). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.underlying
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.underlying ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.underlying: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 282). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.manualFlag
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.manualFlag ;
+    sh:datatype xsd:boolean ;
+    sh:description "sat_multileg_event_state.manual_flag: BOOLEAN, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 283). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.manualOrderKeyDate
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.manualOrderKeyDate ;
+    sh:datatype xsd:dateTime ;
+    sh:description "sat_multileg_event_state.manual_order_key_date: TIMESTAMP, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 284). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.manualOrderId
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.manualOrderId ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.manual_order_id: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 285). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.electronicDupFlag
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.electronicDupFlag ;
+    sh:datatype xsd:boolean ;
+    sh:description "sat_multileg_event_state.electronic_dup_flag: BOOLEAN, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 286). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.electronicTimestamp
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.electronicTimestamp ;
+    sh:datatype xsd:dateTime ;
+    sh:description "sat_multileg_event_state.electronic_timestamp: TIMESTAMP, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 287). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.deptType
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.deptType ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.dept_type: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 288). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.price
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.price ;
+    sh:datatype xsd:decimal ;
+    sh:minExclusive "-100000000000000000000.0"^^xsd:decimal ;
+    sh:maxExclusive "100000000000000000000.0"^^xsd:decimal ;
+    sh:description "sat_multileg_event_state.price: DECIMAL(38, 18), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 289). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.quantity
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.quantity ;
+    sh:datatype xsd:decimal ;
+    sh:minExclusive "-100000000000000000000.0"^^xsd:decimal ;
+    sh:maxExclusive "100000000000000000000.0"^^xsd:decimal ;
+    sh:description "sat_multileg_event_state.quantity: DECIMAL(38, 18), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 290). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.minQty
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.minQty ;
+    sh:datatype xsd:decimal ;
+    sh:minExclusive "-100000000000000000000.0"^^xsd:decimal ;
+    sh:maxExclusive "100000000000000000000.0"^^xsd:decimal ;
+    sh:description "sat_multileg_event_state.min_qty: DECIMAL(38, 18), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 291). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.orderType
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.orderType ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.order_type: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 292). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.timeInForce
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.timeInForce ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.time_in_force: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 293). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.tradingSession
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.tradingSession ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.trading_session: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 294). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.handlingInstructions
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.handlingInstructions ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.handling_instructions: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 295). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.firmDesignatedId
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.firmDesignatedId ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.firm_designated_id: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 296). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.accountHolderType
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.accountHolderType ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.account_holder_type: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 297). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.affiliateFlag
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.affiliateFlag ;
+    sh:datatype xsd:boolean ;
+    sh:description "sat_multileg_event_state.affiliate_flag: BOOLEAN, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 298). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.representativeInd
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.representativeInd ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.representative_ind: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 299). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.solicitationFlag
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.solicitationFlag ;
+    sh:datatype xsd:boolean ;
+    sh:description "sat_multileg_event_state.solicitation_flag: BOOLEAN, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 300). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.rfqId
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.rfqId ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.rfq_id: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 301). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.numberOfLegs
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.numberOfLegs ;
+    sh:datatype xsd:integer ;
+    sh:minInclusive -2147483648 ;
+    sh:maxInclusive 2147483647 ;
+    sh:description "sat_multileg_event_state.number_of_legs: INT, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 302). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.priceType
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.priceType ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.price_type: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 303). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.senderImid
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.senderImid ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.sender_imid: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 304). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.destination
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.destination ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.destination: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 305). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.destinationType
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.destinationType ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.destination_type: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 306). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.routedOrderId
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.routedOrderId ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.routed_order_id: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 307). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.session
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.session ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.session: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 308). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.routeRejectedFlag
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.routeRejectedFlag ;
+    sh:datatype xsd:boolean ;
+    sh:description "sat_multileg_event_state.route_rejected_flag: BOOLEAN, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 309). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.exchOriginCode
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.exchOriginCode ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.exch_origin_code: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 310). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.pairedOrderId
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.pairedOrderId ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.paired_order_id: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 311). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.originatingImid
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.originatingImid ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.originating_imid: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 312). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.priorRoutedOrderId
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.priorRoutedOrderId ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.prior_routed_order_id: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 313). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.dupRoidCond
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.dupRoidCond ;
+    sh:datatype xsd:boolean ;
+    sh:description "sat_multileg_event_state.dup_roid_cond: BOOLEAN, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 314). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.cancelQty
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.cancelQty ;
+    sh:datatype xsd:decimal ;
+    sh:minExclusive "-100000000000000000000.0"^^xsd:decimal ;
+    sh:maxExclusive "100000000000000000000.0"^^xsd:decimal ;
+    sh:description "sat_multileg_event_state.cancel_qty: DECIMAL(38, 18), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 315). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.receiverImid
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.receiverImid ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.receiver_imid: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 316). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.senderType
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.senderType ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.sender_type: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 317). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.parentOrderKeyDate
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.parentOrderKeyDate ;
+    sh:datatype xsd:dateTime ;
+    sh:description "sat_multileg_event_state.parent_order_key_date: TIMESTAMP, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 318). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.parentOrderId
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.parentOrderId ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.parent_order_id: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 319). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.receivingDeskType
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.receivingDeskType ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.receiving_desk_type: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 320). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.deskOrderId
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.deskOrderId ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.desk_order_id: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 321). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.priorOrderKeyDate
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.priorOrderKeyDate ;
+    sh:datatype xsd:dateTime ;
+    sh:description "sat_multileg_event_state.prior_order_key_date: TIMESTAMP, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 322). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.priorOrderId
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.priorOrderId ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.prior_order_id: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 323). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.initiator
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.initiator ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.initiator: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 324). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.leavesQty
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.leavesQty ;
+    sh:datatype xsd:decimal ;
+    sh:minExclusive "-100000000000000000000.0"^^xsd:decimal ;
+    sh:maxExclusive "100000000000000000000.0"^^xsd:decimal ;
+    sh:description "sat_multileg_event_state.leaves_qty: DECIMAL(38, 18), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 325). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.requestTimestamp
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.requestTimestamp ;
+    sh:datatype xsd:dateTime ;
+    sh:description "sat_multileg_event_state.request_timestamp: TIMESTAMP, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 326). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.priorDeskOrderId
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.priorDeskOrderId ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.prior_desk_order_id: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 327). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.triggerPrice
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.triggerPrice ;
+    sh:datatype xsd:decimal ;
+    sh:minExclusive "-100000000000000000000.0"^^xsd:decimal ;
+    sh:maxExclusive "100000000000000000000.0"^^xsd:decimal ;
+    sh:description "sat_multileg_event_state.trigger_price: DECIMAL(38, 18), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 328). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegEvent.aggregatedOrdersJson
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegEvent.aggregatedOrdersJson ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_event_state.aggregated_orders_json: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 329). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:LinkMultilegEvent.rawPayloadJson
     a sh:PropertyShape ;
     sh:path cat:LinkMultilegEvent.rawPayloadJson ;
     sh:datatype xsd:string ;
-    sh:description "sat_multileg_event_state.raw_payload_json: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 198). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_multileg_event_state.raw_payload_json: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 330). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:LinkMultilegOrderLegShape
     a sh:NodeShape ;
@@ -15370,7 +15855,7 @@ cat-sh:LinkMultilegOrderLeg.multilegOrderHk
     sh:nodeKind sh:IRI ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "link_multileg_order_leg.multileg_order_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 60)."@en .
+    sh:description "link_multileg_order_leg.multileg_order_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 100)."@en .
 
 cat-sh:LinkMultilegOrderLeg.multilegLegHk
     a sh:PropertyShape ;
@@ -15379,7 +15864,7 @@ cat-sh:LinkMultilegOrderLeg.multilegLegHk
     sh:nodeKind sh:IRI ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "link_multileg_order_leg.multileg_leg_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 61)."@en .
+    sh:description "link_multileg_order_leg.multileg_leg_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 101)."@en .
 
 cat-sh:LinkMultilegOrderLeg.instrumentHk
     a sh:PropertyShape ;
@@ -15388,7 +15873,7 @@ cat-sh:LinkMultilegOrderLeg.instrumentHk
     sh:nodeKind sh:IRI ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "link_multileg_order_leg.instrument_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 62)."@en .
+    sh:description "link_multileg_order_leg.instrument_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 102)."@en .
 
 cat-sh:LinkMultilegOrderLeg.legSide
     a sh:PropertyShape ;
@@ -15396,14 +15881,14 @@ cat-sh:LinkMultilegOrderLeg.legSide
     sh:datatype xsd:string ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "link_multileg_order_leg.leg_side: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 63)."@en .
+    sh:description "link_multileg_order_leg.leg_side: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 103)."@en .
 
 cat-sh:LinkMultilegOrderLeg.legOpenCloseIndicator
     a sh:PropertyShape ;
     sh:path cat:LinkMultilegOrderLeg.legOpenCloseIndicator ;
     sh:datatype xsd:string ;
     sh:maxCount 1 ;
-    sh:description "link_multileg_order_leg.leg_open_close_indicator: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 64)."@en .
+    sh:description "link_multileg_order_leg.leg_open_close_indicator: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 104)."@en .
 
 cat-sh:LinkMultilegOrderLeg.legRatio
     a sh:PropertyShape ;
@@ -15412,58 +15897,391 @@ cat-sh:LinkMultilegOrderLeg.legRatio
     sh:minExclusive "-1000000.0"^^xsd:decimal ;
     sh:maxExclusive "1000000.0"^^xsd:decimal ;
     sh:maxCount 1 ;
-    sh:description "link_multileg_order_leg.leg_ratio: DECIMAL(10, 4), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 65)."@en .
+    sh:description "link_multileg_order_leg.leg_ratio: DECIMAL(10, 4), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 105)."@en .
 
-cat-sh:LinkMultilegQuoteShape
+cat-sh:LinkMultilegOrderRfqShape
     a sh:NodeShape ;
-    sh:targetClass cat:LinkMultilegQuote ;
-    sh:property cat-sh:LinkMultilegQuote.multilegOrderHk ,
-        cat-sh:LinkMultilegQuote.venueHk ,
-        cat-sh:LinkMultilegQuote.quoteId ,
-        cat-sh:LinkMultilegQuote.quoteEventCode ,
-        cat-sh:LinkMultilegQuote.quoteEventCode-codes .
+    sh:targetClass cat:LinkMultilegOrderRfq ;
+    sh:property cat-sh:LinkMultilegOrderRfq.multilegOrderHk ,
+        cat-sh:LinkMultilegOrderRfq.rfqHk .
 
-cat-sh:LinkMultilegQuote.multilegOrderHk
+cat-sh:LinkMultilegOrderRfq.multilegOrderHk
     a sh:PropertyShape ;
-    sh:path cat:LinkMultilegQuote.multilegOrderHk ;
+    sh:path cat:LinkMultilegOrderRfq.multilegOrderHk ;
     sh:class cat:MultilegOrder ;
     sh:nodeKind sh:IRI ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "link_multileg_quote.multileg_order_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 112)."@en .
+    sh:description "link_multileg_order_rfq.multileg_order_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 177)."@en .
 
-cat-sh:LinkMultilegQuote.venueHk
+cat-sh:LinkMultilegOrderRfq.rfqHk
     a sh:PropertyShape ;
-    sh:path cat:LinkMultilegQuote.venueHk ;
+    sh:path cat:LinkMultilegOrderRfq.rfqHk ;
+    sh:class cat:Rfq ;
+    sh:nodeKind sh:IRI ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:description "link_multileg_order_rfq.rfq_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 178)."@en .
+
+cat-sh:LinkMultilegQuoteEventShape
+    a sh:NodeShape ;
+    sh:targetClass cat:LinkMultilegQuoteEvent ;
+    sh:property cat-sh:LinkMultilegQuoteEvent.multilegQuoteHk ,
+        cat-sh:LinkMultilegQuoteEvent.venueHk ,
+        cat-sh:LinkMultilegQuoteEvent.senderPartyHk ,
+        cat-sh:LinkMultilegQuoteEvent.receiverPartyHk ,
+        cat-sh:LinkMultilegQuoteEvent.firmRoeId ,
+        cat-sh:LinkMultilegQuoteEvent.eventCode ,
+        cat-sh:LinkMultilegQuoteEvent.eventTimestamp ,
+        cat-sh:LinkMultilegQuoteEvent.eventDate ,
+        cat-sh:LinkMultilegQuoteEvent.actionType ,
+        cat-sh:LinkMultilegQuoteEvent.errorRoeId ,
+        cat-sh:LinkMultilegQuoteEvent.underlying ,
+        cat-sh:LinkMultilegQuoteEvent.onlyOneQuoteFlag ,
+        cat-sh:LinkMultilegQuoteEvent.bidPrice ,
+        cat-sh:LinkMultilegQuoteEvent.bidQty ,
+        cat-sh:LinkMultilegQuoteEvent.askPrice ,
+        cat-sh:LinkMultilegQuoteEvent.askQty ,
+        cat-sh:LinkMultilegQuoteEvent.firmDesignatedId ,
+        cat-sh:LinkMultilegQuoteEvent.accountHolderType ,
+        cat-sh:LinkMultilegQuoteEvent.numberOfLegs ,
+        cat-sh:LinkMultilegQuoteEvent.rfqId ,
+        cat-sh:LinkMultilegQuoteEvent.rfqFlag ,
+        cat-sh:LinkMultilegQuoteEvent.quotePriceType ,
+        cat-sh:LinkMultilegQuoteEvent.validUntilDuration ,
+        cat-sh:LinkMultilegQuoteEvent.senderImid ,
+        cat-sh:LinkMultilegQuoteEvent.destination ,
+        cat-sh:LinkMultilegQuoteEvent.routedQuoteId ,
+        cat-sh:LinkMultilegQuoteEvent.dupRoidCond ,
+        cat-sh:LinkMultilegQuoteEvent.quoteRejectedFlag ,
+        cat-sh:LinkMultilegQuoteEvent.destinationType ,
+        cat-sh:LinkMultilegQuoteEvent.receivedQuoteId ,
+        cat-sh:LinkMultilegQuoteEvent.receiverImid ,
+        cat-sh:LinkMultilegQuoteEvent.senderType ,
+        cat-sh:LinkMultilegQuoteEvent.priorQuoteKeyDate ,
+        cat-sh:LinkMultilegQuoteEvent.priorQuoteId ,
+        cat-sh:LinkMultilegQuoteEvent.rawPayloadJson ,
+        cat-sh:LinkMultilegQuoteEvent.legSeq ,
+        cat-sh:LinkMultilegQuoteEvent.legRefId ,
+        cat-sh:LinkMultilegQuoteEvent.legSymbol ,
+        cat-sh:LinkMultilegQuoteEvent.legOptionId ,
+        cat-sh:LinkMultilegQuoteEvent.legSide ,
+        cat-sh:LinkMultilegQuoteEvent.legRatioQuantity ,
+        cat-sh:LinkMultilegQuoteEvent.eventCode-codes .
+
+cat-sh:LinkMultilegQuoteEvent.multilegQuoteHk
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.multilegQuoteHk ;
+    sh:class cat:MultilegQuote ;
+    sh:nodeKind sh:IRI ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:description "link_multileg_quote_event.multileg_quote_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 152)."@en .
+
+cat-sh:LinkMultilegQuoteEvent.venueHk
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.venueHk ;
     sh:class cat:Venue ;
     sh:nodeKind sh:IRI ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "link_multileg_quote.venue_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 115)."@en .
+    sh:description "link_multileg_quote_event.venue_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 157)."@en .
 
-cat-sh:LinkMultilegQuote.quoteId
+cat-sh:LinkMultilegQuoteEvent.senderPartyHk
     a sh:PropertyShape ;
-    sh:path cat:LinkMultilegQuote.quoteId ;
+    sh:path cat:LinkMultilegQuoteEvent.senderPartyHk ;
+    sh:class cat:Party ;
+    sh:nodeKind sh:IRI ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:description "link_multileg_quote_event.sender_party_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 158)."@en .
+
+cat-sh:LinkMultilegQuoteEvent.receiverPartyHk
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.receiverPartyHk ;
+    sh:class cat:Party ;
+    sh:nodeKind sh:IRI ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:description "link_multileg_quote_event.receiver_party_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 159)."@en .
+
+cat-sh:LinkMultilegQuoteEvent.firmRoeId
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.firmRoeId ;
     sh:datatype xsd:string ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "link_multileg_quote.quote_id: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 113)."@en .
+    sh:description "link_multileg_quote_event.firm_roe_id: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 153)."@en .
 
-cat-sh:LinkMultilegQuote.quoteEventCode
+cat-sh:LinkMultilegQuoteEvent.eventCode
     a sh:PropertyShape ;
-    sh:path cat:LinkMultilegQuote.quoteEventCode ;
+    sh:path cat:LinkMultilegQuoteEvent.eventCode ;
     sh:datatype xsd:string ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "link_multileg_quote.quote_event_code: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 114)."@en .
+    sh:description "link_multileg_quote_event.event_code: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 154)."@en .
 
-cat-sh:LinkMultilegQuote.quoteEventCode-codes
+cat-sh:LinkMultilegQuoteEvent.eventCode-codes
     a sh:PropertyShape ;
-    sh:path cat:LinkMultilegQuote.quoteEventCode ;
-    sh:node cat-sh:allowed.link_multileg_quote.quote_event_code ;
+    sh:path cat:LinkMultilegQuoteEvent.eventCode ;
+    sh:node cat-sh:allowed.link_multileg_quote_event.event_code ;
     sh:severity sh:Violation ;
-    sh:message "The value is not one of the 6 values the CHECK constraint on link_multileg_quote.quote_event_code allows."@en ;
-    sh:description "[VERIFIED] the CHECK constraint on link_multileg_quote.quote_event_code"@en .
+    sh:message "The value is not one of the 6 values the CHECK constraint on link_multileg_quote_event.event_code allows."@en ;
+    sh:description "[VERIFIED] the CHECK constraint on link_multileg_quote_event.event_code"@en .
+
+cat-sh:LinkMultilegQuoteEvent.eventTimestamp
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.eventTimestamp ;
+    sh:datatype xsd:dateTime ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:description "link_multileg_quote_event.event_timestamp: TIMESTAMP, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 155)."@en .
+
+cat-sh:LinkMultilegQuoteEvent.eventDate
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.eventDate ;
+    sh:datatype xsd:date ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:description "link_multileg_quote_event.event_date: DATE, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 156)."@en .
+
+cat-sh:LinkMultilegQuoteEvent.actionType
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.actionType ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_quote_event_state.action_type: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 345). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.errorRoeId
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.errorRoeId ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_quote_event_state.error_roe_id: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 346). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.underlying
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.underlying ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_quote_event_state.underlying: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 347). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.onlyOneQuoteFlag
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.onlyOneQuoteFlag ;
+    sh:datatype xsd:boolean ;
+    sh:description "sat_multileg_quote_event_state.only_one_quote_flag: BOOLEAN, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 348). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.bidPrice
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.bidPrice ;
+    sh:datatype xsd:decimal ;
+    sh:minExclusive "-100000000000000000000.0"^^xsd:decimal ;
+    sh:maxExclusive "100000000000000000000.0"^^xsd:decimal ;
+    sh:description "sat_multileg_quote_event_state.bid_price: DECIMAL(38, 18), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 349). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.bidQty
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.bidQty ;
+    sh:datatype xsd:decimal ;
+    sh:minExclusive "-100000000000000000000.0"^^xsd:decimal ;
+    sh:maxExclusive "100000000000000000000.0"^^xsd:decimal ;
+    sh:description "sat_multileg_quote_event_state.bid_qty: DECIMAL(38, 18), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 350). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.askPrice
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.askPrice ;
+    sh:datatype xsd:decimal ;
+    sh:minExclusive "-100000000000000000000.0"^^xsd:decimal ;
+    sh:maxExclusive "100000000000000000000.0"^^xsd:decimal ;
+    sh:description "sat_multileg_quote_event_state.ask_price: DECIMAL(38, 18), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 351). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.askQty
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.askQty ;
+    sh:datatype xsd:decimal ;
+    sh:minExclusive "-100000000000000000000.0"^^xsd:decimal ;
+    sh:maxExclusive "100000000000000000000.0"^^xsd:decimal ;
+    sh:description "sat_multileg_quote_event_state.ask_qty: DECIMAL(38, 18), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 352). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.firmDesignatedId
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.firmDesignatedId ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_quote_event_state.firm_designated_id: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 353). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.accountHolderType
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.accountHolderType ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_quote_event_state.account_holder_type: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 354). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.numberOfLegs
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.numberOfLegs ;
+    sh:datatype xsd:integer ;
+    sh:minInclusive -2147483648 ;
+    sh:maxInclusive 2147483647 ;
+    sh:description "sat_multileg_quote_event_state.number_of_legs: INT, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 355). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.rfqId
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.rfqId ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_quote_event_state.rfq_id: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 356). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.rfqFlag
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.rfqFlag ;
+    sh:datatype xsd:boolean ;
+    sh:description "sat_multileg_quote_event_state.rfq_flag: BOOLEAN, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 357). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.quotePriceType
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.quotePriceType ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_quote_event_state.quote_price_type: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 358). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.validUntilDuration
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.validUntilDuration ;
+    sh:datatype xsd:decimal ;
+    sh:minExclusive "-100000000000000000000.0"^^xsd:decimal ;
+    sh:maxExclusive "100000000000000000000.0"^^xsd:decimal ;
+    sh:description "sat_multileg_quote_event_state.valid_until_duration: DECIMAL(38, 18), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 359). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.senderImid
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.senderImid ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_quote_event_state.sender_imid: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 360). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.destination
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.destination ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_quote_event_state.destination: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 361). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.routedQuoteId
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.routedQuoteId ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_quote_event_state.routed_quote_id: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 362). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.dupRoidCond
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.dupRoidCond ;
+    sh:datatype xsd:boolean ;
+    sh:description "sat_multileg_quote_event_state.dup_roid_cond: BOOLEAN, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 363). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.quoteRejectedFlag
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.quoteRejectedFlag ;
+    sh:datatype xsd:boolean ;
+    sh:description "sat_multileg_quote_event_state.quote_rejected_flag: BOOLEAN, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 364). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.destinationType
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.destinationType ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_quote_event_state.destination_type: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 365). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.receivedQuoteId
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.receivedQuoteId ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_quote_event_state.received_quote_id: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 366). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.receiverImid
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.receiverImid ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_quote_event_state.receiver_imid: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 367). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.senderType
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.senderType ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_quote_event_state.sender_type: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 368). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.priorQuoteKeyDate
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.priorQuoteKeyDate ;
+    sh:datatype xsd:dateTime ;
+    sh:description "sat_multileg_quote_event_state.prior_quote_key_date: TIMESTAMP, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 369). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.priorQuoteId
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.priorQuoteId ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_quote_event_state.prior_quote_id: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 370). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.rawPayloadJson
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.rawPayloadJson ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_quote_event_state.raw_payload_json: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 371). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.legSeq
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.legSeq ;
+    sh:datatype xsd:integer ;
+    sh:minInclusive -2147483648 ;
+    sh:maxInclusive 2147483647 ;
+    sh:description "sat_multileg_quote_leg.leg_seq: INT, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 383). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.legRefId
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.legRefId ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_quote_leg.leg_ref_id: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 387). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.legSymbol
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.legSymbol ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_quote_leg.leg_symbol: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 388). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.legOptionId
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.legOptionId ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_quote_leg.leg_option_id: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 389). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.legSide
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.legSide ;
+    sh:datatype xsd:string ;
+    sh:description "sat_multileg_quote_leg.leg_side: STRING, nullable (ddl/multileg/01_multileg_silver_delta.sql, line 390). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteEvent.legRatioQuantity
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteEvent.legRatioQuantity ;
+    sh:datatype xsd:decimal ;
+    sh:minExclusive "-100000000000000000000.0"^^xsd:decimal ;
+    sh:maxExclusive "100000000000000000000.0"^^xsd:decimal ;
+    sh:description "sat_multileg_quote_leg.leg_ratio_quantity: DECIMAL(38, 18), nullable (ddl/multileg/01_multileg_silver_delta.sql, line 391). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+
+cat-sh:LinkMultilegQuoteRfqShape
+    a sh:NodeShape ;
+    sh:targetClass cat:LinkMultilegQuoteRfq ;
+    sh:property cat-sh:LinkMultilegQuoteRfq.multilegQuoteHk ,
+        cat-sh:LinkMultilegQuoteRfq.rfqHk .
+
+cat-sh:LinkMultilegQuoteRfq.multilegQuoteHk
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteRfq.multilegQuoteHk ;
+    sh:class cat:MultilegQuote ;
+    sh:nodeKind sh:IRI ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:description "link_multileg_quote_rfq.multileg_quote_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 194)."@en .
+
+cat-sh:LinkMultilegQuoteRfq.rfqHk
+    a sh:PropertyShape ;
+    sh:path cat:LinkMultilegQuoteRfq.rfqHk ;
+    sh:class cat:Rfq ;
+    sh:nodeKind sh:IRI ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:description "link_multileg_quote_rfq.rfq_hk: STRING, NOT NULL (ddl/multileg/01_multileg_silver_delta.sql, line 195)."@en .
 
 cat-sh:LinkOptionChildOrderShape
     a sh:NodeShape ;

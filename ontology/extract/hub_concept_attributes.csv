@@ -78,42 +78,53 @@ cais_large_trader,hub_cais_large_trader,hub,3,large_trader_type,STRING,no,no,ddl
 cais_large_trader,hub_cais_large_trader,hub,4,load_dts,TIMESTAMP,no,yes,ddl/cais/01_cais_silver_delta.sql,56,,,load_dts
 cais_large_trader,hub_cais_large_trader,hub,5,record_source,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,57,,,record_source
 cais_large_trader,hub_cais_large_trader,hub,6,dv2_source_hk,STRING,no,yes,ddl/cais/01_cais_silver_delta.sql,58,,,dv2_source_hk
-multileg_leg,hub_multileg_leg,hub,1,multileg_leg_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,44,,SHA-256(multileg_order_hk || leg_seq),multileg_leg_hk
-multileg_leg,hub_multileg_leg,hub,2,multileg_order_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,45,,,multileg_order_hk
-multileg_leg,hub_multileg_leg,hub,3,leg_seq,INT,no,no,ddl/multileg/01_multileg_silver_delta.sql,46,,1..N within the parent order,leg_seq
-multileg_leg,hub_multileg_leg,hub,4,load_dts,TIMESTAMP,no,yes,ddl/multileg/01_multileg_silver_delta.sql,47,,,load_dts
-multileg_leg,hub_multileg_leg,hub,5,record_source,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,48,,,record_source
-multileg_leg,hub_multileg_leg,hub,6,dv2_source_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,49,,,dv2_source_hk
-multileg_leg,sat_multileg_leg_state,satellite,1,multileg_leg_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,170,,,multileg_leg_hk
-multileg_leg,sat_multileg_leg_state,satellite,2,load_dts,TIMESTAMP,no,yes,ddl/multileg/01_multileg_silver_delta.sql,171,,,load_dts
-multileg_leg,sat_multileg_leg_state,satellite,3,load_end_dts,TIMESTAMP,yes,yes,ddl/multileg/01_multileg_silver_delta.sql,172,,,load_end_dts
-multileg_leg,sat_multileg_leg_state,satellite,4,hash_diff,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,173,,,hash_diff
-multileg_leg,sat_multileg_leg_state,satellite,5,leg_quantity,"DECIMAL(38, 18)",yes,no,ddl/multileg/01_multileg_silver_delta.sql,174,,,leg_quantity
-multileg_leg,sat_multileg_leg_state,satellite,6,leg_price,"DECIMAL(38, 18)",yes,no,ddl/multileg/01_multileg_silver_delta.sql,175,,,leg_price
-multileg_leg,sat_multileg_leg_state,satellite,7,leg_open_close,STRING,yes,no,ddl/multileg/01_multileg_silver_delta.sql,176,,,leg_open_close
-multileg_leg,sat_multileg_leg_state,satellite,8,leg_ratio,"DECIMAL(10, 4)",yes,no,ddl/multileg/01_multileg_silver_delta.sql,177,,,leg_ratio
-multileg_leg,sat_multileg_leg_state,satellite,9,leg_status,STRING,yes,no,ddl/multileg/01_multileg_silver_delta.sql,178,,,leg_status
-multileg_leg,sat_multileg_leg_state,satellite,10,record_source,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,179,,,record_source
-multileg_order,hub_multileg_order,hub,1,multileg_order_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,29,,SHA-256(orderKeyDate || orderID || CATReporterIMID),multileg_order_hk
-multileg_order,hub_multileg_order,hub,2,multileg_order_bk_orderid,STRING,no,no,ddl/multileg/01_multileg_silver_delta.sql,30,,,multileg_order_bk_orderID
-multileg_order,hub_multileg_order,hub,3,multileg_order_bk_keydate,DATE,no,no,ddl/multileg/01_multileg_silver_delta.sql,31,,,multileg_order_bk_keyDate
-multileg_order,hub_multileg_order,hub,4,multileg_order_bk_imid,STRING,no,no,ddl/multileg/01_multileg_silver_delta.sql,32,,,multileg_order_bk_imid
-multileg_order,hub_multileg_order,hub,5,load_dts,TIMESTAMP,no,yes,ddl/multileg/01_multileg_silver_delta.sql,33,,,load_dts
-multileg_order,hub_multileg_order,hub,6,record_source,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,34,,,record_source
-multileg_order,hub_multileg_order,hub,7,dv2_source_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,35,,,dv2_source_hk
-multileg_order,sat_multileg_order_state,satellite,1,multileg_order_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,148,,,multileg_order_hk
-multileg_order,sat_multileg_order_state,satellite,2,load_dts,TIMESTAMP,no,yes,ddl/multileg/01_multileg_silver_delta.sql,149,,,load_dts
-multileg_order,sat_multileg_order_state,satellite,3,load_end_dts,TIMESTAMP,yes,yes,ddl/multileg/01_multileg_silver_delta.sql,150,,,load_end_dts
-multileg_order,sat_multileg_order_state,satellite,4,hash_diff,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,151,,,hash_diff
-multileg_order,sat_multileg_order_state,satellite,5,order_status,STRING,yes,no,ddl/multileg/01_multileg_silver_delta.sql,152,,,order_status
-multileg_order,sat_multileg_order_state,satellite,6,order_quantity,"DECIMAL(38, 18)",yes,no,ddl/multileg/01_multileg_silver_delta.sql,153,,,order_quantity
-multileg_order,sat_multileg_order_state,satellite,7,limit_price,"DECIMAL(38, 18)",yes,no,ddl/multileg/01_multileg_silver_delta.sql,154,,,limit_price
-multileg_order,sat_multileg_order_state,satellite,8,net_price,"DECIMAL(38, 18)",yes,no,ddl/multileg/01_multileg_silver_delta.sql,155,,,net_price
-multileg_order,sat_multileg_order_state,satellite,9,time_in_force,STRING,yes,no,ddl/multileg/01_multileg_silver_delta.sql,156,,,time_in_force
-multileg_order,sat_multileg_order_state,satellite,10,handling_instructions,STRING,yes,no,ddl/multileg/01_multileg_silver_delta.sql,157,,,handling_instructions
-multileg_order,sat_multileg_order_state,satellite,11,representative_ind,BOOLEAN,yes,no,ddl/multileg/01_multileg_silver_delta.sql,158,,,representative_ind
-multileg_order,sat_multileg_order_state,satellite,12,aggregated_orders_json,STRING,yes,no,ddl/multileg/01_multileg_silver_delta.sql,159,,,aggregated_orders_json
-multileg_order,sat_multileg_order_state,satellite,13,record_source,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,160,,,record_source
+multileg_leg,hub_multileg_leg,hub,1,multileg_leg_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,56,,SHA-256(multileg_order_hk || leg_seq),multileg_leg_hk
+multileg_leg,hub_multileg_leg,hub,2,multileg_order_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,57,,,multileg_order_hk
+multileg_leg,hub_multileg_leg,hub,3,leg_seq,INT,no,no,ddl/multileg/01_multileg_silver_delta.sql,58,,1..N within the parent order,leg_seq
+multileg_leg,hub_multileg_leg,hub,4,load_dts,TIMESTAMP,no,yes,ddl/multileg/01_multileg_silver_delta.sql,59,,,load_dts
+multileg_leg,hub_multileg_leg,hub,5,record_source,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,60,,,record_source
+multileg_leg,hub_multileg_leg,hub,6,dv2_source_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,61,,,dv2_source_hk
+multileg_leg,sat_multileg_leg_state,satellite,1,multileg_leg_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,249,,,multileg_leg_hk
+multileg_leg,sat_multileg_leg_state,satellite,2,load_dts,TIMESTAMP,no,yes,ddl/multileg/01_multileg_silver_delta.sql,250,,,load_dts
+multileg_leg,sat_multileg_leg_state,satellite,3,load_end_dts,TIMESTAMP,yes,yes,ddl/multileg/01_multileg_silver_delta.sql,251,,,load_end_dts
+multileg_leg,sat_multileg_leg_state,satellite,4,hash_diff,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,252,,,hash_diff
+multileg_leg,sat_multileg_leg_state,satellite,5,leg_quantity,"DECIMAL(38, 18)",yes,no,ddl/multileg/01_multileg_silver_delta.sql,253,,,leg_quantity
+multileg_leg,sat_multileg_leg_state,satellite,6,leg_price,"DECIMAL(38, 18)",yes,no,ddl/multileg/01_multileg_silver_delta.sql,254,,,leg_price
+multileg_leg,sat_multileg_leg_state,satellite,7,leg_open_close,STRING,yes,no,ddl/multileg/01_multileg_silver_delta.sql,255,,,leg_open_close
+multileg_leg,sat_multileg_leg_state,satellite,8,leg_ratio,"DECIMAL(10, 4)",yes,no,ddl/multileg/01_multileg_silver_delta.sql,256,,,leg_ratio
+multileg_leg,sat_multileg_leg_state,satellite,9,leg_status,STRING,yes,no,ddl/multileg/01_multileg_silver_delta.sql,257,,,leg_status
+multileg_leg,sat_multileg_leg_state,satellite,10,leg_ref_id,STRING,yes,no,ddl/multileg/01_multileg_silver_delta.sql,258,,CAT legRefID,leg_ref_id
+multileg_leg,sat_multileg_leg_state,satellite,11,leg_symbol,STRING,yes,no,ddl/multileg/01_multileg_silver_delta.sql,259,,CAT symbol of an equity leg,leg_symbol
+multileg_leg,sat_multileg_leg_state,satellite,12,leg_option_id,STRING,yes,no,ddl/multileg/01_multileg_silver_delta.sql,260,,CAT optionID of an option leg,leg_option_id
+multileg_leg,sat_multileg_leg_state,satellite,13,record_source,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,261,,,record_source
+multileg_order,hub_multileg_order,hub,1,multileg_order_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,41,,SHA-256(orderKeyDate || orderID || CATReporterIMID),multileg_order_hk
+multileg_order,hub_multileg_order,hub,2,multileg_order_bk_orderid,STRING,no,no,ddl/multileg/01_multileg_silver_delta.sql,42,,,multileg_order_bk_orderID
+multileg_order,hub_multileg_order,hub,3,multileg_order_bk_keydate,DATE,no,no,ddl/multileg/01_multileg_silver_delta.sql,43,,,multileg_order_bk_keyDate
+multileg_order,hub_multileg_order,hub,4,multileg_order_bk_imid,STRING,no,no,ddl/multileg/01_multileg_silver_delta.sql,44,,,multileg_order_bk_imid
+multileg_order,hub_multileg_order,hub,5,load_dts,TIMESTAMP,no,yes,ddl/multileg/01_multileg_silver_delta.sql,45,,,load_dts
+multileg_order,hub_multileg_order,hub,6,record_source,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,46,,,record_source
+multileg_order,hub_multileg_order,hub,7,dv2_source_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,47,,,dv2_source_hk
+multileg_order,sat_multileg_order_state,satellite,1,multileg_order_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,227,,,multileg_order_hk
+multileg_order,sat_multileg_order_state,satellite,2,load_dts,TIMESTAMP,no,yes,ddl/multileg/01_multileg_silver_delta.sql,228,,,load_dts
+multileg_order,sat_multileg_order_state,satellite,3,load_end_dts,TIMESTAMP,yes,yes,ddl/multileg/01_multileg_silver_delta.sql,229,,,load_end_dts
+multileg_order,sat_multileg_order_state,satellite,4,hash_diff,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,230,,,hash_diff
+multileg_order,sat_multileg_order_state,satellite,5,order_status,STRING,yes,no,ddl/multileg/01_multileg_silver_delta.sql,231,,,order_status
+multileg_order,sat_multileg_order_state,satellite,6,order_quantity,"DECIMAL(38, 18)",yes,no,ddl/multileg/01_multileg_silver_delta.sql,232,,,order_quantity
+multileg_order,sat_multileg_order_state,satellite,7,limit_price,"DECIMAL(38, 18)",yes,no,ddl/multileg/01_multileg_silver_delta.sql,233,,,limit_price
+multileg_order,sat_multileg_order_state,satellite,8,net_price,"DECIMAL(38, 18)",yes,no,ddl/multileg/01_multileg_silver_delta.sql,234,,,net_price
+multileg_order,sat_multileg_order_state,satellite,9,time_in_force,STRING,yes,no,ddl/multileg/01_multileg_silver_delta.sql,235,,,time_in_force
+multileg_order,sat_multileg_order_state,satellite,10,handling_instructions,STRING,yes,no,ddl/multileg/01_multileg_silver_delta.sql,236,,,handling_instructions
+multileg_order,sat_multileg_order_state,satellite,11,representative_ind,BOOLEAN,yes,no,ddl/multileg/01_multileg_silver_delta.sql,237,,,representative_ind
+multileg_order,sat_multileg_order_state,satellite,12,aggregated_orders_json,STRING,yes,no,ddl/multileg/01_multileg_silver_delta.sql,238,,,aggregated_orders_json
+multileg_order,sat_multileg_order_state,satellite,13,record_source,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,239,,,record_source
+multileg_quote,hub_multileg_quote,hub,1,multileg_quote_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,71,,SHA-256(quoteKeyDate || quoteID || CATReporterIMID || RFQID),multileg_quote_hk
+multileg_quote,hub_multileg_quote,hub,2,multileg_quote_bk_quoteid,STRING,no,no,ddl/multileg/01_multileg_silver_delta.sql,72,,,multileg_quote_bk_quoteID
+multileg_quote,hub_multileg_quote,hub,3,multileg_quote_bk_keydate,DATE,no,no,ddl/multileg/01_multileg_silver_delta.sql,73,,,multileg_quote_bk_keyDate
+multileg_quote,hub_multileg_quote,hub,4,multileg_quote_bk_imid,STRING,no,no,ddl/multileg/01_multileg_silver_delta.sql,74,,,multileg_quote_bk_imid
+multileg_quote,hub_multileg_quote,hub,5,multileg_quote_bk_rfqid,STRING,no,no,ddl/multileg/01_multileg_silver_delta.sql,75,,,multileg_quote_bk_rfqID
+multileg_quote,hub_multileg_quote,hub,6,load_dts,TIMESTAMP,no,yes,ddl/multileg/01_multileg_silver_delta.sql,76,,,load_dts
+multileg_quote,hub_multileg_quote,hub,7,record_source,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,77,,,record_source
+multileg_quote,hub_multileg_quote,hub,8,dv2_source_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,78,,,dv2_source_hk
 option_instrument,hub_option_instrument,hub,1,option_instrument_hk,STRING,no,yes,ddl/option/01_option_silver_delta.sql,33,,,option_instrument_hk
 option_instrument,hub_option_instrument,hub,2,option_id_bk,STRING,no,no,ddl/option/01_option_silver_delta.sql,34,,21-char OSI Symbol; 22-char with FLEX prefix,option_id_bk
 option_instrument,hub_option_instrument,hub,3,is_flex,BOOLEAN,no,no,ddl/option/01_option_silver_delta.sql,35,,,is_flex
@@ -146,3 +157,8 @@ option_order,sat_option_order_state,satellite,16,solicitation_flag,BOOLEAN,yes,n
 option_order,sat_option_order_state,satellite,17,affiliate_flag,BOOLEAN,yes,no,ddl/option/01_option_silver_delta.sql,113,,,affiliate_flag
 option_order,sat_option_order_state,satellite,18,rfq_id,STRING,yes,no,ddl/option/01_option_silver_delta.sql,114,,,rfq_id
 option_order,sat_option_order_state,satellite,19,record_source,STRING,no,yes,ddl/option/01_option_silver_delta.sql,115,,,record_source
+rfq,hub_rfq,hub,1,rfq_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,87,,SHA-256(RFQID),rfq_hk
+rfq,hub_rfq,hub,2,rfq_bk,STRING,no,no,ddl/multileg/01_multileg_silver_delta.sql,88,,"CAT RFQID, as reported",rfq_bk
+rfq,hub_rfq,hub,3,load_dts,TIMESTAMP,no,yes,ddl/multileg/01_multileg_silver_delta.sql,89,,,load_dts
+rfq,hub_rfq,hub,4,record_source,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,90,,,record_source
+rfq,hub_rfq,hub,5,dv2_source_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,91,,,dv2_source_hk

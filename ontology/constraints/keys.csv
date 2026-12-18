@@ -87,14 +87,18 @@ CaisFdid,CaisFdid.caisFdidBkCatreportercrd CaisFdid.caisFdidBkFirmdesignatedid,W
 CaisLargeTrader,CaisLargeTrader.largeTraderId,Warning,[VERIFIED] the hub's DDL comment says: 'Business key is large_trader_id'. [INFERRED] the columns that hold it are large_trader_id.,
 MultilegLeg,MultilegLeg.multilegOrderHk MultilegLeg.legSeq,Warning,"[VERIFIED] the DDL comment on hub_multileg_leg.multileg_leg_hk says: 'SHA-256(multileg_order_hk || leg_seq)'. [INFERRED] the columns that hold it are multileg_order_hk, leg_seq.",
 MultilegOrder,MultilegOrder.multilegOrderBkOrderid MultilegOrder.multilegOrderBkKeydate MultilegOrder.multilegOrderBkImid,Warning,"[VERIFIED] the hub's DDL comment says: 'Business key is (orderID, orderKeyDate, CATReporterIMID)'. [INFERRED] the columns that hold it are multileg_order_bk_orderid, multileg_order_bk_keydate, multileg_order_bk_imid.",
+MultilegQuote,MultilegQuote.multilegQuoteBkQuoteid MultilegQuote.multilegQuoteBkKeydate MultilegQuote.multilegQuoteBkImid MultilegQuote.multilegQuoteBkRfqid,Warning,"[VERIFIED] the hub's DDL comment says: 'Business key is (quoteID, quoteKeyDate, CATReporterIMID, RFQID)'. [INFERRED] the columns that hold it are multileg_quote_bk_quoteid, multileg_quote_bk_keydate, multileg_quote_bk_imid, multileg_quote_bk_rfqid.",
 OptionInstrument,OptionInstrument.optionIdBk,Warning,[VERIFIED] the hub's DDL comment says: 'keyed on the OSI Symbol'. [INFERRED] the columns that hold it are option_id_bk.,
 OptionOrder,OptionOrder.optionOrderBkOrderid OptionOrder.optionOrderBkKeydate OptionOrder.optionOrderBkImid,Warning,"[VERIFIED] the hub's DDL comment says: 'BK = (orderID, orderKeyDate, CATReporterIMID)'. [INFERRED] the columns that hold it are option_order_bk_orderid, option_order_bk_keydate, option_order_bk_imid.",
+Rfq,Rfq.rfqBk,Warning,[VERIFIED] the hub's DDL comment says: 'Business key is (rfq_bk)'. [INFERRED] the columns that hold it are rfq_bk.,
 LinkCaisFdidCustomer,,,,"The link's primary key is its hash key, which the ontology leaves out."
 LinkCaisFdidLargeTrader,,,,"The link's primary key is its hash key, which the ontology leaves out."
 LinkCaisSubmission,,,,"The link's primary key is its hash key, which the ontology leaves out."
 LinkMultilegChildOrder,,,,"The link's primary key is its hash key, which the ontology leaves out."
 LinkMultilegEvent,,,,"The link's primary key is its hash key, which the ontology leaves out."
 LinkMultilegOrderLeg,,,,"The link's primary key is its hash key, which the ontology leaves out."
-LinkMultilegQuote,,,,"The link's primary key is its hash key, which the ontology leaves out."
+LinkMultilegOrderRfq,,,,"The link's primary key is its hash key, which the ontology leaves out."
+LinkMultilegQuoteEvent,,,,"The link's primary key is its hash key, which the ontology leaves out."
+LinkMultilegQuoteRfq,,,,"The link's primary key is its hash key, which the ontology leaves out."
 LinkOptionChildOrder,,,,"The link's primary key is its hash key, which the ontology leaves out."
 LinkOptionEvent,,,,"The link's primary key is its hash key, which the ontology leaves out."
