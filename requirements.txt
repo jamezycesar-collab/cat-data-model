@@ -5,4 +5,8 @@
 #
 # pypdf < 4.0 emits a CryptographyDeprecationWarning under cryptography 45+
 # (ARC4 algorithm moved). Pinning to 4.x silences it without changing behavior.
-pypdf>=4.0,<6.0
+#
+# validate_field_requirements.py reads the event field tables word by word.
+# pypdf before 5.1 splits words in the CAT IM PDF ("Multi -Leg"), and the tables
+# cannot be read; 5.1.0 to 5.9.0 give the same 705 rows.
+pypdf>=5.1,<6.0
