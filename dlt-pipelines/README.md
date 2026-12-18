@@ -52,7 +52,8 @@ dlt-pipelines/
 └── tests/ PyTest / chispa unit + integrity suites
  ├── test_dim_scd2_invariants.py
  ├── test_fact_quality_gates.py
- └── test_referential_integrity.py
+ ├── test_referential_integrity.py
+ └── test_surrogate_keys.py
 ```
 
 ## Execution Topology

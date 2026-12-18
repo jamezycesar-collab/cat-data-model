@@ -69,7 +69,7 @@ CREATE TABLE IF NOT EXISTS gold.fact_cais_fdid (
  CONSTRAINT fk_fact_cais_fdid_type FOREIGN KEY (cais_fdid_type_sk)
  REFERENCES gold.dim_cais_fdid_type (cais_fdid_type_sk),
  CONSTRAINT fk_fact_cais_fdid_party FOREIGN KEY (cat_reporter_party_sk)
- REFERENCES gold.dim_party (party_sk),
+ REFERENCES gold.dim_party (dim_party_sk),
  CONSTRAINT chk_fact_cais_fdid_end_reason CHECK (fdid_end_reason IS NULL OR fdid_end_reason IN
  ('CORRECTION', 'ENDED', 'INACTIVE', 'REPLACED', 'OTHER', 'TRANSFER'))
 )
@@ -96,7 +96,7 @@ CREATE TABLE IF NOT EXISTS gold.fact_cais_customer (
  CONSTRAINT fk_fact_cais_cust_date FOREIGN KEY (date_sk)
  REFERENCES gold.dim_date (date_sk),
  CONSTRAINT fk_fact_cais_cust_party FOREIGN KEY (cat_reporter_party_sk)
- REFERENCES gold.dim_party (party_sk),
+ REFERENCES gold.dim_party (dim_party_sk),
  CONSTRAINT chk_cais_customer_type CHECK (customer_type IN ('NATURAL_PERSON', 'LEGAL_ENTITY'))
 )
 USING DELTA

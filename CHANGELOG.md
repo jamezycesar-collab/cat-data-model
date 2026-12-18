@@ -11,6 +11,74 @@ All notable changes to the data model are documented here. The format is based o
 ### Verification
 
 - The diagram renders with mermaid-cli, and all eight guardrail validators pass.
+## [Unreleased] - Multi-leg field requirements extracted from the specification
+
+### Added
+
+- `primary-sources/cat_im_multileg_field_requirements.csv`: the field table of each of the 25 multi-leg events in Section 5.2 of CAT IM Technical Specifications v4.1.0r15, with their Leg Details and Aggregated Orders sub-tables. 705 rows: event code, section, table number, sequence number, field name, Include Key and PDF page. 361 rows are required (R), 248 conditional (C), 80 optional (O), and 16 are retired or reserved positions, which the specification leaves without a key. The Include Key values are those of Table 4 of the specification.
+- `guardrails/validate_field_requirements.py`, a ninth validator, in CI and in the pre-commit hook. It reads the tables from the pinned PDF and requires the CSV to match row for row; `--write` regenerates the CSV. The CSV is extracted, not typed. The reader takes the text as a stream of words, so line breaks do not matter. Where a page break falls inside a row it takes the key printed at the foot of the row's first page, and where it cannot tell which key closes a row it stops instead of choosing.
+- `guardrails/test_validate_field_requirements.py`, 16 tests: page breaks inside and between rows, numbers inside descriptions, sub-tables, rows without a key, the two cases where the reader must stop, and the committed files against the pinned PDF.
+
+### Fixed
+
+- `ddl/gold/06_cat_field_mapping.csv`: 47 of the 59 multi-leg rows were wrong while marked `VERIFIED`. The event lists were short (`deptType` was listed for MLNO alone and is carried by five events; the six leg fields were listed for four events and are carried by up to eighteen), and `required` was wrong in both directions (`underlying` was `Y` and is optional on all 25 events; `leavesQty` was `N` and is required on all six events that carry it). Each row now lists every multi-leg event whose table carries the field, and `required` is `Y` only when the Include Key is `R` on all of them. The validator enforces both. No column of the file was added or removed, and the rows of the other facts are unchanged.
+
+### Changed
+
+- `requirements.txt`: `pypdf>=5.1,<6.0`, from `>=4.0`. Releases before 5.1 split words in the CAT IM PDF ("Multi -Leg"), and the tables cannot be read. The validator says so if it is run on an older one.
+- `CLAUDE.md`, `guardrails/README.md`, `primary-sources/SOURCES.md`: nine validators, the new file, and the commands.
+- `CLAUDE.md`, "Known open issues": the entry on the multi-leg fact records the decision of 2026-12-18 to rebuild it as an order-event fact and a quote-event fact linked through the RFQ, and what the extract shows. Of the twelve fields the fact declares `NOT NULL`, only `eventTimestamp` is required on all 25 events. `orderKeyDate` and `orderID` are required on the 19 order events and are not fields of the 6 quote events, which carry `quoteKeyDate`, `quoteID` and `RFQID` instead. The fact itself is not changed here.
+
+### Verification
+
+- The extract was checked three ways. Against 19 cells read by eye in the PDF, including every page-break case found earlier: all agree. Against an earlier, separately written reader that works line by line and gave a key for 573 rows: all 573 agree. And by the shape checks the validator runs on every extraction: the 25 events are exactly the `ML` codes of `cat_im_event_types.csv`, every table opens with `actionType`, `errorROEID`, `firmROEID`, `type`, sequence numbers are complete, and every row but the retired and reserved positions has a key.
+- The validator gives the same 705 rows on pypdf 5.1.0, 5.2.0, 5.4.0, 5.6.0, 5.7.0, 5.8.0, 5.9.0 and 6.17.0. On 4.0.0, 4.3.1 and 5.0.0 it cannot find the section.
+- Run against the field mapping as it was before this change, the validator reports 47 rows. The self-tests show it reports a row whose `required` or event list is made wrong.
+- All nine validators pass.
+
+## [Unreleased] - Deterministic surrogate keys for the six SCD2 dimensions
+
+### Added
+
+- `dim_party_sk`, `dim_instrument_sk`, `dim_venue_sk`, `dim_account_sk`, `dim_desk_sk` and `dim_trader_sk` are now produced. No pipeline produced them before, although the DDL declares them `NOT NULL` and the three CAT fact pipelines select them. The key is deterministic (decided 2026-12-18, for referential integrity): the 64-bit xxHash of the business key and the start of the version. The same version gets the same key on every run and after a full rebuild, so a fact row keeps pointing at the version it was loaded against. An identity column would be reassigned by a rebuild, and cannot be written the same way in the four dialects.
+- In each of the six dimension notebooks, `apply_changes` now writes the version history to `dim_<name>_scd2`, and `dim_<name>` is published from it with the key. The key is set after `apply_changes` because `__START_AT` is fixed for the life of a version; a column set before it is either tracked, and then every change record starts a new version, or untracked, and then it is overwritten in place. A timestamp start is hashed as microseconds since the epoch, so the session time zone does not change the key. A missing business key or start gives no key, and a `NOT NULL` expectation on the published dimension then stops the pipeline.
+- `dlt-pipelines/tests/test_surrogate_keys.py`, 24 tests: the six notebooks carry the same key code and each publishes its dimension through it; the key is deterministic, independent of the session time zone, different for each version and business key, free of collisions over 200,000 versions, and NULL when a part is missing; and in Gold every dimension row has a key that no other row shares.
+- `ddl/gold/01_dim_tables.sql`: a `PRIMARY KEY` on each of the eight dimensions, which a foreign key's parent needs on Databricks, and a comment on the six keys saying what they are. No column changed. `ontology/extract/tables.csv` is regenerated; only the line numbers of seven tables moved, and the other ontology generators report nothing stale.
+
+### Changed
+
+- `ddl/gold/05_etl_silver_to_gold.md`, Section 2.2, states the key rule; its `MERGE` example used `monotonically_increasing_id`.
+- `CLAUDE.md`, "Known open issues": the surrogate-key entry is replaced by the decision. Two entries are added for what was found and not changed: the dimension notebooks read `pit_*` columns the Silver DDL does not define and set neither `effective_end_date` nor `is_current`; and the Fabric Warehouse variant declares no primary keys.
+
+### Not changed
+
+- The facts' own row keys, and `dim_date` and `dim_event_type`, whose keys are already fixed values.
+- `date_sk` and `event_type_sk` are still `BIGINT` on the per-product facts and `INT` on the dimensions.
+
+### Verification
+
+- Run locally on PySpark 4.3.0. `test_surrogate_keys.py`: 24 of 24 pass. The whole of `dlt-pipelines/tests/` on empty Gold tables built from the DDL column lists: 148 of 149 pass; the one failure is the 99-row seed check on an empty `dim_event_type`, as before.
+- Each of the six notebooks was loaded with a stub `dlt` module: it creates and applies changes to `dim_<name>_scd2`, and its published `dim_<name>` returns a distinct, non-null key for two versions of one business key.
+- Not run on Databricks. That a notebook can batch-read its own `apply_changes` target with `dlt.read` is assumed, not shown by a run. Collision odds for a 64-bit hash are about n squared over 2 to the 65th: about 3 in 100 million for a million versions.
+- All eight validators pass, and `guardrails/test__ddl_parser.py` passes. The ontology checks CI runs with `--check` (`extract_model`, `extract_code_lists`, `align_standards`, `build_ontology`, `build_shapes`, `build_mappings`, `build_taxonomy`, `align_concepts`) all report up to date.
+
+## [Unreleased] - Foreign keys to the dimensions name the dimensions' key columns
+
+### Fixed
+
+- The Gold facts for equity, options, multi-leg and CAIS declared foreign keys to `gold.dim_party (party_sk)`, `gold.dim_event_type (event_type_sk)` and `gold.dim_instrument (instrument_sk)`. The dimensions name those columns `dim_party_sk`, `dim_event_type_sk` and `dim_instrument_sk`. The dimensions' names are kept (decided 2026-12-18) and the 26 `REFERENCES` clauses now use them: 12 in `ddl/equity/02_equity_gold_delta.sql`, 9 in `ddl/option/02_option_gold_delta.sql`, 3 in `ddl/multileg/02_multileg_gold_delta.sql` and 2 in `ddl/cais/02_cais_gold_delta.sql`. Only the Delta files declare foreign keys. No column was renamed, added or removed; the facts' own columns keep their names.
+
+### Not fixed
+
+- The constraints still cannot be created on Databricks as written. The dimensions declare no `PRIMARY KEY`, and a foreign key must reference a primary key or unique constraint. `date_sk` and `event_type_sk` are `BIGINT` on the facts and `INT` on `dim_date` and `dim_event_type`, and the types of a foreign key and its parent column must match. Both rules are in the Azure Databricks documentation, "Constraints on Azure Databricks" (https://learn.microsoft.com/azure/databricks/tables/constraints), read 2026-12-18. The same page says primary and foreign keys are informational and not enforced, so referential integrity rests on the pipelines and on `dlt-pipelines/tests/test_referential_integrity.py`, not on these constraints.
+- Two foreign keys, on `link_option_event` and `link_multileg_event`, reference `silver.hub_event_type`, which no DDL file defines.
+- Found while scoping the Silver extension for multi-leg, and recorded under "Known open issues": ten of the twelve `NOT NULL` CAT fields on `fact_multileg_option_events` are carried by only some of the 25 multi-leg events, and the per-event lists for that fact in `ddl/gold/06_cat_field_mapping.csv` are shorter than the specification's. Checked against CAT IM Technical Specifications v4.1.0r15, Section 5.2: `deptType` appears on PDF pages 287, 302, 304, 307 and 312 of pages 285 to 357, which are the tables of Sections 5.2.1, 5.2.3, 5.2.4.1, 5.2.4.2 and 5.2.4.4.
+
+### Verification
+
+- A script resolved every `REFERENCES` clause under `ddl/` against the tables and columns the DDL defines. Before the change 26 named a column that does not exist and 2 a table that does not exist; after it, only those 2 remain.
+- All eight validators pass. `scripts/extract_model.py --check` reports `ontology/extract/` up to date.
+- Not run on Databricks; Spark outside Databricks does not create these constraints.
 
 ## [Unreleased] - Action type on the Gold event facts; corrections held as current state
 

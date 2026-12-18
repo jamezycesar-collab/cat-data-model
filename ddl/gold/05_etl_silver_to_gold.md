@@ -84,6 +84,8 @@ WITH current_party AS (SELECT
 
 ### 2.2 SCD2 MERGE (atomic close-and-insert)
 
+**The surrogate key** (decided 2026-12-18). `dim_*_sk` on the six SCD2 dimensions is deterministic: the 64-bit xxHash of the business key and the start of the version, joined by the unit separator (character 31). The same version gets the same key on every run and after a full rebuild, so fact rows keep pointing at the version they were loaded against. It is not an identity or a sequence. The DLT notebooks set it after `apply_changes`, from the business key and `__START_AT` (a timestamp start is taken as microseconds since the epoch, so the session time zone does not change the key). The SQL below shows the same rule on `effective_start_date`. `dim_date.date_sk` (YYYYMMDD) and `dim_event_type.dim_event_type_sk` (1 to 99) are unchanged.
+
 ```sql
 MERGE INTO gold.dim_party AS tgt
 USING (SELECT *, CURRENT_TIMESTAMP AS load_date FROM current_party) AS src
@@ -98,7 +100,7 @@ WHEN NOT MATCHED THEN
  legal_form, incorporation_country, domicile_country, tax_residency,
  ultimate_parent_party_id, g_sib_flag, pep_flag, mifid_ii_category,
  effective_start_date, effective_end_date, is_current, row_hash,
- dv2_source_hk, load_date, record_source) VALUES (monotonically_increasing_id, src.party_id_bk, src.lei, src.cat_imid,
+ dv2_source_hk, load_date, record_source) VALUES (xxhash64(concat_ws(chr(31), src.party_id_bk, cast(src.effective_start_date AS STRING))), src.party_id_bk, src.lei, src.cat_imid,
  src.crd, src.fdid, src.party_type, src.party_status, src.legal_form,
  src.incorporation_country, src.domicile_country, src.tax_residency,
  src.ultimate_parent_party_id, src.g_sib_flag, src.pep_flag,

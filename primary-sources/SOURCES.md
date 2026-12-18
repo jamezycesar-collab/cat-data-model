@@ -17,6 +17,7 @@ The PDFs themselves are intentionally NOT committed to git (they are FINRA-distr
 |------|--------|----------|
 | `cat_im_event_types.csv` | CAT spec Tables 15, 60, 61 | 99 reportable event types with section, name, message-type code, category, phase, description |
 | `cat_im_action_types.csv` | CAT spec Section 7.6 and the `actionType` row of the event field tables | 4 `actionType` values (NEW, RPR, COR, DEL) with section and description |
+| `cat_im_multileg_field_requirements.csv` | CAT spec Section 5.2, the field table of each of the 25 multi-leg events (Tables 100 to 141) and their Leg Details and Aggregated Orders sub-tables | One row per table row: event code, section, table number, sequence number, field name, Include Key (R required, C conditional, O optional, as Table 4 of the spec defines them; blank for retired and reserved positions) and PDF page. Written by `guardrails/validate_field_requirements.py --write`; never edited by hand |
 | `cais_enumerations.csv` | CAIS spec Sections 4.1, 5.1.3 | Reference enumerations for fdidType, accountType, fdidEndReason, addrType, customerType, customerRole, fileType, submissionAction |
 
 ## Provenance

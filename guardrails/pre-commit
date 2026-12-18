@@ -43,3 +43,5 @@ echo "Running cross-dialect parity check..."
 python3 guardrails/validate_cross_dialect_parity.py
 echo "Running event-coverage check..."
 python3 guardrails/validate_event_coverage.py
+echo "Running field-requirements check..."
+python3 guardrails/validate_field_requirements.py
