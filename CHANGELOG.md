@@ -2,6 +2,24 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Foreign keys to the dimensions name the dimensions' key columns
+
+### Fixed
+
+- The Gold facts for equity, options, multi-leg and CAIS declared foreign keys to `gold.dim_party (party_sk)`, `gold.dim_event_type (event_type_sk)` and `gold.dim_instrument (instrument_sk)`. The dimensions name those columns `dim_party_sk`, `dim_event_type_sk` and `dim_instrument_sk`. The dimensions' names are kept (decided 2026-12-18) and the 26 `REFERENCES` clauses now use them: 12 in `ddl/equity/02_equity_gold_delta.sql`, 9 in `ddl/option/02_option_gold_delta.sql`, 3 in `ddl/multileg/02_multileg_gold_delta.sql` and 2 in `ddl/cais/02_cais_gold_delta.sql`. Only the Delta files declare foreign keys. No column was renamed, added or removed; the facts' own columns keep their names.
+
+### Not fixed
+
+- The constraints still cannot be created on Databricks as written. The dimensions declare no `PRIMARY KEY`, and a foreign key must reference a primary key or unique constraint. `date_sk` and `event_type_sk` are `BIGINT` on the facts and `INT` on `dim_date` and `dim_event_type`, and the types of a foreign key and its parent column must match. Both rules are in the Azure Databricks documentation, "Constraints on Azure Databricks" (https://learn.microsoft.com/azure/databricks/tables/constraints), read 2026-12-18. The same page says primary and foreign keys are informational and not enforced, so referential integrity rests on the pipelines and on `dlt-pipelines/tests/test_referential_integrity.py`, not on these constraints.
+- Two foreign keys, on `link_option_event` and `link_multileg_event`, reference `silver.hub_event_type`, which no DDL file defines.
+- Found while scoping the Silver extension for multi-leg, and recorded under "Known open issues": ten of the twelve `NOT NULL` CAT fields on `fact_multileg_option_events` are carried by only some of the 25 multi-leg events, and the per-event lists for that fact in `ddl/gold/06_cat_field_mapping.csv` are shorter than the specification's. Checked against CAT IM Technical Specifications v4.1.0r15, Section 5.2: `deptType` appears on PDF pages 287, 302, 304, 307 and 312 of pages 285 to 357, which are the tables of Sections 5.2.1, 5.2.3, 5.2.4.1, 5.2.4.2 and 5.2.4.4.
+
+### Verification
+
+- A script resolved every `REFERENCES` clause under `ddl/` against the tables and columns the DDL defines. Before the change 26 named a column that does not exist and 2 a table that does not exist; after it, only those 2 remain.
+- All eight validators pass. `scripts/extract_model.py --check` reports `ontology/extract/` up to date.
+- Not run on Databricks; Spark outside Databricks does not create these constraints.
+
 ## [Unreleased] - Action type on the Gold event facts; corrections held as current state
 
 ### Fixed

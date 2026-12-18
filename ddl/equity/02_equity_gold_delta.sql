@@ -57,11 +57,11 @@ CREATE TABLE IF NOT EXISTS gold.fact_execution_events (
     CONSTRAINT fk_fact_ee_date     FOREIGN KEY (date_sk)
         REFERENCES gold.dim_date (date_sk),
     CONSTRAINT fk_fact_ee_instr    FOREIGN KEY (instrument_sk)
-        REFERENCES gold.dim_instrument (instrument_sk),
+        REFERENCES gold.dim_instrument (dim_instrument_sk),
     CONSTRAINT fk_fact_ee_party    FOREIGN KEY (party_sk)
-        REFERENCES gold.dim_party (party_sk),
+        REFERENCES gold.dim_party (dim_party_sk),
     CONSTRAINT fk_fact_ee_evtype   FOREIGN KEY (event_type_sk)
-        REFERENCES gold.dim_event_type (event_type_sk)
+        REFERENCES gold.dim_event_type (dim_event_type_sk)
 )
 USING DELTA
 PARTITIONED BY (event_date)
@@ -125,11 +125,11 @@ CREATE TABLE IF NOT EXISTS gold.fact_allocations (
     CONSTRAINT fk_fact_al_date     FOREIGN KEY (date_sk)
         REFERENCES gold.dim_date (date_sk),
     CONSTRAINT fk_fact_al_instr    FOREIGN KEY (instrument_sk)
-        REFERENCES gold.dim_instrument (instrument_sk),
+        REFERENCES gold.dim_instrument (dim_instrument_sk),
     CONSTRAINT fk_fact_al_party    FOREIGN KEY (party_sk)
-        REFERENCES gold.dim_party (party_sk),
+        REFERENCES gold.dim_party (dim_party_sk),
     CONSTRAINT fk_fact_al_evtype   FOREIGN KEY (event_type_sk)
-        REFERENCES gold.dim_event_type (event_type_sk)
+        REFERENCES gold.dim_event_type (dim_event_type_sk)
 )
 USING DELTA
 PARTITIONED BY (event_date)
@@ -206,11 +206,11 @@ CREATE TABLE IF NOT EXISTS gold.fact_quotes (
     CONSTRAINT fk_fact_q_date      FOREIGN KEY (date_sk)
         REFERENCES gold.dim_date (date_sk),
     CONSTRAINT fk_fact_q_instr     FOREIGN KEY (instrument_sk)
-        REFERENCES gold.dim_instrument (instrument_sk),
+        REFERENCES gold.dim_instrument (dim_instrument_sk),
     CONSTRAINT fk_fact_q_party     FOREIGN KEY (party_sk)
-        REFERENCES gold.dim_party (party_sk),
+        REFERENCES gold.dim_party (dim_party_sk),
     CONSTRAINT fk_fact_q_evtype    FOREIGN KEY (event_type_sk)
-        REFERENCES gold.dim_event_type (event_type_sk)
+        REFERENCES gold.dim_event_type (dim_event_type_sk)
 )
 USING DELTA
 PARTITIONED BY (event_date)
@@ -323,11 +323,11 @@ CREATE TABLE IF NOT EXISTS gold.fact_order_events (
     CONSTRAINT fk_fact_oe_date     FOREIGN KEY (date_sk)
         REFERENCES gold.dim_date (date_sk),
     CONSTRAINT fk_fact_oe_instr    FOREIGN KEY (instrument_sk)
-        REFERENCES gold.dim_instrument (instrument_sk),
+        REFERENCES gold.dim_instrument (dim_instrument_sk),
     CONSTRAINT fk_fact_oe_party    FOREIGN KEY (party_sk)
-        REFERENCES gold.dim_party (party_sk),
+        REFERENCES gold.dim_party (dim_party_sk),
     CONSTRAINT fk_fact_oe_evtype   FOREIGN KEY (event_type_sk)
-        REFERENCES gold.dim_event_type (event_type_sk)
+        REFERENCES gold.dim_event_type (dim_event_type_sk)
 )
 USING DELTA
 PARTITIONED BY (event_date)

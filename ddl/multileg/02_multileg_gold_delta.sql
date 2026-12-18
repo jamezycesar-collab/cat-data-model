@@ -124,9 +124,9 @@ CREATE TABLE IF NOT EXISTS gold.fact_multileg_option_events (
  CONSTRAINT fk_fact_mle_date FOREIGN KEY (date_sk)
  REFERENCES gold.dim_date (date_sk),
  CONSTRAINT fk_fact_mle_party FOREIGN KEY (party_sk)
- REFERENCES gold.dim_party (party_sk),
+ REFERENCES gold.dim_party (dim_party_sk),
  CONSTRAINT fk_fact_mle_evtype FOREIGN KEY (event_type_sk)
- REFERENCES gold.dim_event_type (event_type_sk),
+ REFERENCES gold.dim_event_type (dim_event_type_sk),
  CONSTRAINT fk_fact_mle_strategy FOREIGN KEY (multileg_strategy_sk)
  REFERENCES gold.dim_multileg_strategy (multileg_strategy_sk)
 )
@@ -157,7 +157,7 @@ CREATE TABLE IF NOT EXISTS gold.fact_multileg_option_legs (
  CONSTRAINT fk_fact_mlel_header FOREIGN KEY (multileg_event_sk)
  REFERENCES gold.fact_multileg_option_events (multileg_event_sk),
  CONSTRAINT fk_fact_mlel_instr FOREIGN KEY (instrument_sk)
- REFERENCES gold.dim_instrument (instrument_sk),
+ REFERENCES gold.dim_instrument (dim_instrument_sk),
  CONSTRAINT chk_fact_mlel_side CHECK (leg_side IN ('BUY','SELL'))
 )
 USING DELTA
