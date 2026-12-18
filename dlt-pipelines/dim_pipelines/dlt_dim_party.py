@@ -16,6 +16,7 @@
 """SCD2 dim_party pipeline. Reads the party hub and satellites, applies SCD2 via apply_changes, enforces the expected set of natural-key columns."""
 import dlt
 from pyspark.sql import functions as F
+from pyspark.sql.types import TimestampType
 
 SILVER_DB = spark.conf.get("silver_database", "silver")
 
@@ -89,8 +90,8 @@ def v_party_cdc():
 # effective_end_date / is_current automatically)
 # ---------------------------------------------------------------------------
 dlt.create_streaming_table(
- name="dim_party",
- comment="Gold SCD2 party dimension",
+ name="dim_party_scd2",
+ comment="Gold SCD2 party dimension: version history as apply_changes writes it, before the surrogate key",
  table_properties={
  "delta.enableChangeDataFeed": "true",
  "scd_type": "2",
@@ -112,7 +113,7 @@ def v_party_cdc_validated():
  return dlt.read_stream("v_party_cdc")
 
 dlt.apply_changes(
- target="dim_party",
+ target="dim_party_scd2",
  source="v_party_cdc_validated",
  keys=["party_id_bk"],
  sequence_by=F.col("cdc_sequence"),
@@ -126,3 +127,39 @@ dlt.apply_changes(
  apply_as_deletes=F.expr("cdc_operation = 'DELETE'"),
  except_column_list=["cdc_operation", "cdc_sequence"],
 )
+
+# ---------------------------------------------------------------------------
+# Surrogate key. It is deterministic: the same business key and
+# version start give the same key on every run and after a full refresh, so
+# fact rows keep pointing at the version they were loaded against. The key is
+# set here, after apply_changes, because __START_AT is fixed for the life of a
+# version; a column set before apply_changes is either tracked, and then every
+# change record starts a new version, or untracked, and then it is overwritten
+# in place. This block is kept identical in the six SCD2 dimension notebooks;
+# dlt-pipelines/tests/test_surrogate_keys.py checks that.
+# ---------------------------------------------------------------------------
+SURROGATE_KEY_SEPARATOR = "\u001f"
+
+def _stable_string(df, name):
+ """The column as a string that does not depend on the session time zone."""
+ if isinstance(df.schema[name].dataType, TimestampType):
+  return F.unix_micros(F.col(name)).cast("string")
+ return F.col(name).cast("string")
+
+def with_surrogate_key(df, sk_col, key_cols, version_start_col="__START_AT"):
+ """Add sk_col: the 64-bit xxHash of the business key and the version start. NULL if any part is NULL."""
+ parts = list(key_cols) + [version_start_col]
+ all_present = F.lit(True)
+ for name in parts:
+  all_present = all_present & F.col(name).isNotNull()
+ hashed = F.xxhash64(F.concat_ws(SURROGATE_KEY_SEPARATOR, *[_stable_string(df, n) for n in parts]))
+ return df.withColumn(sk_col, F.when(all_present, hashed))
+
+@dlt.expect_all_or_fail({"dim_party_sk_not_null": "dim_party_sk IS NOT NULL"})
+@dlt.table(
+ name="dim_party",
+ comment="Gold SCD2 party dimension, with its surrogate key",
+ table_properties={"scd_type": "2", "subject_area": "gold_dim"},
+)
+def dim_party():
+ return with_surrogate_key(dlt.read("dim_party_scd2"), "dim_party_sk", ["party_id_bk"])

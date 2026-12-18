@@ -2,6 +2,32 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Deterministic surrogate keys for the six SCD2 dimensions
+
+### Added
+
+- `dim_party_sk`, `dim_instrument_sk`, `dim_venue_sk`, `dim_account_sk`, `dim_desk_sk` and `dim_trader_sk` are now produced. No pipeline produced them before, although the DDL declares them `NOT NULL` and the three CAT fact pipelines select them. The key is deterministic (decided 2026-12-18, for referential integrity): the 64-bit xxHash of the business key and the start of the version. The same version gets the same key on every run and after a full rebuild, so a fact row keeps pointing at the version it was loaded against. An identity column would be reassigned by a rebuild, and cannot be written the same way in the four dialects.
+- In each of the six dimension notebooks, `apply_changes` now writes the version history to `dim_<name>_scd2`, and `dim_<name>` is published from it with the key. The key is set after `apply_changes` because `__START_AT` is fixed for the life of a version; a column set before it is either tracked, and then every change record starts a new version, or untracked, and then it is overwritten in place. A timestamp start is hashed as microseconds since the epoch, so the session time zone does not change the key. A missing business key or start gives no key, and a `NOT NULL` expectation on the published dimension then stops the pipeline.
+- `dlt-pipelines/tests/test_surrogate_keys.py`, 24 tests: the six notebooks carry the same key code and each publishes its dimension through it; the key is deterministic, independent of the session time zone, different for each version and business key, free of collisions over 200,000 versions, and NULL when a part is missing; and in Gold every dimension row has a key that no other row shares.
+- `ddl/gold/01_dim_tables.sql`: a `PRIMARY KEY` on each of the eight dimensions, which a foreign key's parent needs on Databricks, and a comment on the six keys saying what they are. No column changed. `ontology/extract/tables.csv` is regenerated; only the line numbers of seven tables moved, and the other ontology generators report nothing stale.
+
+### Changed
+
+- `ddl/gold/05_etl_silver_to_gold.md`, Section 2.2, states the key rule; its `MERGE` example used `monotonically_increasing_id`.
+- `CLAUDE.md`, "Known open issues": the surrogate-key entry is replaced by the decision. Two entries are added for what was found and not changed: the dimension notebooks read `pit_*` columns the Silver DDL does not define and set neither `effective_end_date` nor `is_current`; and the Fabric Warehouse variant declares no primary keys.
+
+### Not changed
+
+- The facts' own row keys, and `dim_date` and `dim_event_type`, whose keys are already fixed values.
+- `date_sk` and `event_type_sk` are still `BIGINT` on the per-product facts and `INT` on the dimensions.
+
+### Verification
+
+- Run locally on PySpark 4.3.0. `test_surrogate_keys.py`: 24 of 24 pass. The whole of `dlt-pipelines/tests/` on empty Gold tables built from the DDL column lists: 148 of 149 pass; the one failure is the 99-row seed check on an empty `dim_event_type`, as before.
+- Each of the six notebooks was loaded with a stub `dlt` module: it creates and applies changes to `dim_<name>_scd2`, and its published `dim_<name>` returns a distinct, non-null key for two versions of one business key.
+- Not run on Databricks. That a notebook can batch-read its own `apply_changes` target with `dlt.read` is assumed, not shown by a run. Collision odds for a 64-bit hash are about n squared over 2 to the 65th: about 3 in 100 million for a million versions.
+- All eight validators pass, and `guardrails/test__ddl_parser.py` passes. The ontology checks CI runs with `--check` (`extract_model`, `extract_code_lists`, `align_standards`, `build_ontology`, `build_shapes`, `build_mappings`, `build_taxonomy`, `align_concepts`) all report up to date.
+
 ## [Unreleased] - Foreign keys to the dimensions name the dimensions' key columns
 
 ### Fixed
