@@ -45,7 +45,8 @@ CREATE TABLE IF NOT EXISTS dim_date (
  t_plus_3_error_correction_deadline DATE COMMENT 'CAT T+3 error correction deadline',
  cat_submission_deadline_timestamp TIMESTAMP COMMENT 'CAT 08:00 ET on T+1 hard deadline',
  holiday_flag BOOLEAN COMMENT 'NYSE observed holiday',
- holiday_name STRING
+ holiday_name STRING,
+ CONSTRAINT pk_dim_date PRIMARY KEY (date_sk)
 )
 USING DELTA
 COMMENT 'Static calendar dimension with CAT and settlement deadlines'
@@ -60,7 +61,7 @@ TBLPROPERTIES (
 -- 2. dim_party - SCD Type 2
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS dim_party (
- dim_party_sk BIGINT NOT NULL COMMENT 'Monotonically increasing surrogate',
+ dim_party_sk BIGINT NOT NULL COMMENT 'Surrogate key: 64-bit hash of the business key and the version start, set by the dimension pipeline',
  party_id_bk STRING NOT NULL COMMENT 'Business key from Silver hub_party',
  lei STRING COMMENT 'ISO 17442 Legal Entity Identifier',
  cat_imid STRING COMMENT 'FINRA CAT IMID for reporters',
@@ -82,7 +83,8 @@ CREATE TABLE IF NOT EXISTS dim_party (
  row_hash STRING NOT NULL COMMENT 'SHA-256 of non-key attrs for change detection',
  dv2_source_hk STRING COMMENT 'Silver party_hk for lineage',
  load_date TIMESTAMP NOT NULL COMMENT 'Gold load timestamp',
- record_source STRING NOT NULL
+ record_source STRING NOT NULL,
+ CONSTRAINT pk_dim_party PRIMARY KEY (dim_party_sk)
 )
 USING DELTA
 PARTITIONED BY (is_current)
@@ -98,7 +100,7 @@ TBLPROPERTIES (
 -- 3. dim_instrument - SCD Type 2
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS dim_instrument (
- dim_instrument_sk BIGINT NOT NULL,
+ dim_instrument_sk BIGINT NOT NULL COMMENT 'Surrogate key: 64-bit hash of the business key and the version start, set by the dimension pipeline',
  instrument_id_bk STRING NOT NULL,
  isin STRING COMMENT 'ISO 6166 International Securities Identification Number',
  cusip STRING COMMENT 'North American CUSIP',
@@ -123,7 +125,8 @@ CREATE TABLE IF NOT EXISTS dim_instrument (
  row_hash STRING NOT NULL,
  dv2_source_hk STRING,
  load_date TIMESTAMP NOT NULL,
- record_source STRING NOT NULL
+ record_source STRING NOT NULL,
+ CONSTRAINT pk_dim_instrument PRIMARY KEY (dim_instrument_sk)
 )
 USING DELTA
 PARTITIONED BY (is_current)
@@ -139,7 +142,7 @@ TBLPROPERTIES (
 -- 4. dim_venue - SCD Type 2
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS dim_venue (
- dim_venue_sk BIGINT NOT NULL,
+ dim_venue_sk BIGINT NOT NULL COMMENT 'Surrogate key: 64-bit hash of the business key and the version start, set by the dimension pipeline',
  venue_id_bk STRING NOT NULL,
  mic STRING NOT NULL COMMENT 'ISO 10383 Market Identifier Code',
  operating_mic STRING,
@@ -154,7 +157,8 @@ CREATE TABLE IF NOT EXISTS dim_venue (
  row_hash STRING NOT NULL,
  dv2_source_hk STRING,
  load_date TIMESTAMP NOT NULL,
- record_source STRING NOT NULL
+ record_source STRING NOT NULL,
+ CONSTRAINT pk_dim_venue PRIMARY KEY (dim_venue_sk)
 )
 USING DELTA
 PARTITIONED BY (is_current)
@@ -170,7 +174,7 @@ TBLPROPERTIES (
 -- 5. dim_account - SCD Type 2
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS dim_account (
- dim_account_sk BIGINT NOT NULL,
+ dim_account_sk BIGINT NOT NULL COMMENT 'Surrogate key: 64-bit hash of the business key and the version start, set by the dimension pipeline',
  account_id_bk STRING NOT NULL,
  account_type STRING COMMENT 'CUSTOMER | PROPRIETARY | MARKET_MAKER | ERROR | INVENTORY',
  account_holder_party_id_bk STRING COMMENT 'FK to dim_party',
@@ -186,7 +190,8 @@ CREATE TABLE IF NOT EXISTS dim_account (
  row_hash STRING NOT NULL,
  dv2_source_hk STRING,
  load_date TIMESTAMP NOT NULL,
- record_source STRING NOT NULL
+ record_source STRING NOT NULL,
+ CONSTRAINT pk_dim_account PRIMARY KEY (dim_account_sk)
 )
 USING DELTA
 PARTITIONED BY (is_current)
@@ -214,7 +219,8 @@ CREATE TABLE IF NOT EXISTS dim_event_type (
  is_correction_eligible BOOLEAN,
  active_flag BOOLEAN NOT NULL,
  effective_start_date DATE NOT NULL,
- record_source STRING NOT NULL
+ record_source STRING NOT NULL,
+ CONSTRAINT pk_dim_event_type PRIMARY KEY (dim_event_type_sk)
 )
 USING DELTA
 COMMENT 'Conformed FINRA CAT event taxonomy dimension - SCD Type 0 - 99 rows from v4.1.0r15'
@@ -237,7 +243,7 @@ TBLPROPERTIES (
 -- 7. dim_desk - SCD Type 2
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS dim_desk (
- dim_desk_sk BIGINT NOT NULL,
+ dim_desk_sk BIGINT NOT NULL COMMENT 'Surrogate key: 64-bit hash of the business key and the version start, set by the dimension pipeline',
  desk_id_bk STRING NOT NULL,
  desk_name STRING,
  desk_type STRING COMMENT 'EQUITY | FI | DERIVATIVES | FX | MM | PROP | RISK',
@@ -251,7 +257,8 @@ CREATE TABLE IF NOT EXISTS dim_desk (
  row_hash STRING NOT NULL,
  dv2_source_hk STRING,
  load_date TIMESTAMP NOT NULL,
- record_source STRING NOT NULL
+ record_source STRING NOT NULL,
+ CONSTRAINT pk_dim_desk PRIMARY KEY (dim_desk_sk)
 )
 USING DELTA
 PARTITIONED BY (is_current)
@@ -267,7 +274,7 @@ TBLPROPERTIES (
 -- 8. dim_trader - SCD Type 2 (individual trader identity for CAT traderID)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS dim_trader (
- dim_trader_sk BIGINT NOT NULL,
+ dim_trader_sk BIGINT NOT NULL COMMENT 'Surrogate key: 64-bit hash of the business key and the version start, set by the dimension pipeline',
  trader_id_bk STRING NOT NULL COMMENT 'Internal trader ID (BK)',
  cat_trader_id STRING COMMENT 'CAT TraderID field value (hashed when natural_person)',
  given_name_hash STRING COMMENT 'SHA-256 of given name - PII protection',
@@ -283,7 +290,8 @@ CREATE TABLE IF NOT EXISTS dim_trader (
  row_hash STRING NOT NULL,
  dv2_source_hk STRING,
  load_date TIMESTAMP NOT NULL,
- record_source STRING NOT NULL
+ record_source STRING NOT NULL,
+ CONSTRAINT pk_dim_trader PRIMARY KEY (dim_trader_sk)
 )
 USING DELTA
 PARTITIONED BY (is_current)

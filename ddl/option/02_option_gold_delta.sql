@@ -91,11 +91,11 @@ CREATE TABLE IF NOT EXISTS gold.fact_option_order_events (
     CONSTRAINT fk_fact_oe_date     FOREIGN KEY (date_sk)
         REFERENCES gold.dim_date (date_sk),
     CONSTRAINT fk_fact_oe_instr    FOREIGN KEY (instrument_sk)
-        REFERENCES gold.dim_instrument (instrument_sk),
+        REFERENCES gold.dim_instrument (dim_instrument_sk),
     CONSTRAINT fk_fact_oe_party    FOREIGN KEY (party_sk)
-        REFERENCES gold.dim_party (party_sk),
+        REFERENCES gold.dim_party (dim_party_sk),
     CONSTRAINT fk_fact_oe_evtype   FOREIGN KEY (event_type_sk)
-        REFERENCES gold.dim_event_type (event_type_sk)
+        REFERENCES gold.dim_event_type (dim_event_type_sk)
 )
 USING DELTA
 PARTITIONED BY (event_date)
@@ -143,11 +143,11 @@ CREATE TABLE IF NOT EXISTS gold.fact_option_executions (
     CONSTRAINT fk_fact_oex_date  FOREIGN KEY (date_sk)
         REFERENCES gold.dim_date (date_sk),
     CONSTRAINT fk_fact_oex_instr FOREIGN KEY (instrument_sk)
-        REFERENCES gold.dim_instrument (instrument_sk),
+        REFERENCES gold.dim_instrument (dim_instrument_sk),
     CONSTRAINT fk_fact_oex_party FOREIGN KEY (party_sk)
-        REFERENCES gold.dim_party (party_sk),
+        REFERENCES gold.dim_party (dim_party_sk),
     CONSTRAINT fk_fact_oex_evtype FOREIGN KEY (event_type_sk)
-        REFERENCES gold.dim_event_type (event_type_sk)
+        REFERENCES gold.dim_event_type (dim_event_type_sk)
 )
 USING DELTA
 PARTITIONED BY (event_date)
@@ -197,11 +197,11 @@ CREATE TABLE IF NOT EXISTS gold.fact_option_allocations (
     CONSTRAINT fk_fact_oal_date  FOREIGN KEY (date_sk)
         REFERENCES gold.dim_date (date_sk),
     CONSTRAINT fk_fact_oal_instr FOREIGN KEY (instrument_sk)
-        REFERENCES gold.dim_instrument (instrument_sk),
+        REFERENCES gold.dim_instrument (dim_instrument_sk),
     CONSTRAINT fk_fact_oal_party FOREIGN KEY (party_sk)
-        REFERENCES gold.dim_party (party_sk),
+        REFERENCES gold.dim_party (dim_party_sk),
     CONSTRAINT fk_fact_oal_evtype FOREIGN KEY (event_type_sk)
-        REFERENCES gold.dim_event_type (event_type_sk)
+        REFERENCES gold.dim_event_type (dim_event_type_sk)
 )
 USING DELTA
 PARTITIONED BY (event_date)
