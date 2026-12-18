@@ -1,5 +1,5 @@
 gold_table,gold_column,cat_json_field,cat_submission_file_type,cat_event_codes,data_type,required,max_length,description,verification_status
-fact_order_events,action_type,actionType,OrderEvents,ALL,STRING,Y,8,"Section 4.1 row 1: Indicates whether the event is a new event firm-initiated correction (FRC) or a repair of a CAT error (RPR)",VERIFIED
+fact_order_events,action_type,actionType,OrderEvents,ALL,STRING,Y,8,"Section 4.1 row 1: Indicates whether the event is a new event (NEW) a firm initiated correction (COR) or a repair of a CAT error (RPR)",VERIFIED
 fact_order_events,error_roe_id,errorROEID,OrderEvents,ALL,STRING,N,40,Section 4.1 row 2: Required when actionType is RPR. Must be blank when actionType is NEW,VERIFIED
 fact_order_events,firm_roe_id,firmROEID,OrderEvents,ALL,STRING,Y,64,Section 2.3.3: Firm-assigned identifier formatted as <Event Date>_<firm ROE Identifier>. Unique per Event Date and CAT Reporter IMID,VERIFIED
 fact_order_events,event_type_code,type,OrderEvents,ALL,STRING,Y,8,"Section 6.1.5: The Message Type code (MENO, MEOR, MEOT etc) carried in the JSON 'type' field",VERIFIED

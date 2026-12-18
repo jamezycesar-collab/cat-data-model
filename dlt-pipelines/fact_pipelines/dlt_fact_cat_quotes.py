@@ -20,14 +20,35 @@ from pyspark.sql import functions as F
 SILVER_DB = spark.conf.get("silver_database", "silver")
 GOLD_DB = spark.conf.get("gold_database", "gold")
 
+# ---------------------------------------------------------------------------
+# Corrections (CAT IM Tech Specs v4.1.0r15, Section 7.6)
+#
+# Gold holds the current state: one row per record. Each version a firm
+# submits is a row of the Silver detail satellite carrying the CAT actionType:
+#   NEW  a new record
+#   COR  firm initiated correction; reuses the firmROEID of the original
+#   RPR  repair of a record CAT returned an error for; quotes the errorROEID
+#   DEL  delete instruction; carries only the firmROEID (or errorROEID)
+# The stream is therefore driven by the satellite, so a later version reaches
+# Gold, and the target is maintained with apply_changes on the key
+# (event_date, dim_party_sk, firm_roe_id): NEW inserts, COR and RPR replace
+# the row, DEL removes it. Versions are ordered by the satellite's load_date.
+# Replaced and removed rows remain in Silver and in the table's change feed.
+#
+# Silver must supply action_type, error_roe_id and load_date on the detail
+# satellite, and a DEL row must carry the firmROEID of the record it deletes.
+# ---------------------------------------------------------------------------
 @dlt.view(name="v_quotes_curated")
 def v_quotes_curated():
- lnk = spark.readStream.table(f"{SILVER_DB}.link_quote")
- sat = spark.table(f"{SILVER_DB}.sat_quote_details")
+ sat = spark.readStream.table(f"{SILVER_DB}.sat_quote_details")
+ lnk = spark.table(f"{SILVER_DB}.link_quote")
 
+ # Stream the satellite (one row per submitted version) and look up its link
  return (
- lnk.alias("l").join(sat.alias("s"), F.col("l.quote_link_hk") == F.col("s.quote_link_hk")).select(
+ sat.alias("s").join(lnk.alias("l"), F.col("l.quote_link_hk") == F.col("s.quote_link_hk")).select(
  F.col("s.firm_roe_id").alias("firm_roe_id"),
+ F.col("s.action_type").alias("action_type"),
+ F.col("s.error_roe_id").alias("error_roe_id"),
  F.col("s.cat_quote_id").alias("cat_quote_id"),
  F.col("s.cat_rfq_id").alias("cat_rfq_id"),
  F.col("s.cat_event_code").alias("cat_event_code"),
@@ -48,10 +69,17 @@ def v_quotes_curated():
  F.col("s.quote_expiry_timestamp").alias("quote_expiry_timestamp"),
  F.col("s.rfq_expiry_timestamp").alias("rfq_expiry_timestamp"),
  F.col("s.quote_timestamp").alias("quote_timestamp"),
- F.to_date("s.quote_timestamp").alias("event_date"),
+ # A DEL instruction has no timestamp; its Event Date is the prefix of the
+ # firmROEID, <Event Date>_<firm ROE Identifier> (CAT IM 2.3.3).
+ F.coalesce(
+ F.to_date("s.quote_timestamp"),
+ F.expr("CAST(try_to_timestamp(substring(s.firm_roe_id, 1, 8), 'yyyyMMdd') AS DATE)"),
+ ).alias("event_date"),
  F.col("s.quote_nanos").alias("quote_nanos"),
  F.col("s.source_system").alias("source_system"),
  F.col("l.quote_link_hk").alias("dv2_source_hk"),
+ # Order in which Silver received the versions of a record.
+ F.col("s.load_date").alias("silver_load_date"),
  F.current_timestamp().alias("load_date"),
  F.lit(f"{SILVER_DB}.link_quote").alias("record_source"),
 )
@@ -61,11 +89,16 @@ def v_quotes_curated():
  {
  "firm_roe_id_required": "firm_roe_id IS NOT NULL",
  "dv2_source_hk_required": "dv2_source_hk IS NOT NULL",
- "cat_event_code_required": "cat_event_code IS NOT NULL",
- "quote_timestamp_required":"quote_timestamp IS NOT NULL",
+ "action_type_enum": "action_type IN ('NEW','COR','RPR','DEL')",
+ "rpr_has_error_roe_id": "action_type <> 'RPR' OR error_roe_id IS NOT NULL",
+ "new_has_no_error_roe_id": "action_type <> 'NEW' OR error_roe_id IS NULL",
+ "silver_load_date_required": "silver_load_date IS NOT NULL",
+ "cat_event_code_required": "action_type = 'DEL' OR cat_event_code IS NOT NULL",
+ "quote_timestamp_required": "action_type = 'DEL' OR quote_timestamp IS NOT NULL",
+ "event_date_required": "event_date IS NOT NULL",
  "quote_side_enum": "quote_side IS NULL OR quote_side IN ('BID','OFFER','TWO_WAY')",
  "quote_type_enum": "quote_type IS NULL OR quote_type IN ('INDICATIVE','FIRM','TRADEABLE')",
- "bid_ask_consistent": "NOT (quote_side = 'TWO_WAY' AND (bid_price IS NULL OR ask_price IS NULL))",
+ "bid_ask_consistent": "action_type = 'DEL' OR NOT (quote_side = 'TWO_WAY' AND (bid_price IS NULL OR ask_price IS NULL))",
  }
 )
 @dlt.view(name="v_quotes_validated")
@@ -107,7 +140,7 @@ def v_quotes_enriched():
  & (F.col("q.event_date").between(F.col("cp.effective_start_date"), F.col("cp.effective_end_date"))),
  "left",
 ).select(
- "q.firm_roe_id", "q.cat_quote_id", "q.cat_rfq_id", "q.cat_event_code",
+ "q.firm_roe_id", "q.action_type", "q.error_roe_id", "q.cat_quote_id", "q.cat_rfq_id", "q.cat_event_code",
  F.col("p.dim_party_sk").alias("dim_party_sk"),
  F.col("cp.dim_party_sk").alias("counterparty_party_sk"),
  F.col("i.dim_instrument_sk").alias("dim_instrument_sk"),
@@ -118,18 +151,30 @@ def v_quotes_enriched():
  "q.quote_expiry_timestamp", "q.rfq_expiry_timestamp",
  "q.quote_timestamp", "q.quote_nanos", "q.event_date",
  "q.dv2_source_hk", "q.source_system", "q.load_date", "q.record_source",
+ "q.silver_load_date",
 )
 )
 
+# ---------------------------------------------------------------------------
+# Surrogate-key gates. dim_party_sk is part of the key, so it is required on
+# every row, deletes included. The other keys are not known for a delete.
+# ---------------------------------------------------------------------------
 @dlt.expect_all_or_fail(
  {
  "sk_party_resolved": "dim_party_sk IS NOT NULL",
- "sk_instrument_resolved": "dim_instrument_sk IS NOT NULL",
+ "sk_instrument_resolved": "action_type = 'DEL' OR dim_instrument_sk IS NOT NULL",
  }
 )
-@dlt.table(
+@dlt.view(name="v_quotes_changes")
+def v_quotes_changes():
+ return dlt.read_stream("v_quotes_enriched")
+
+# ---------------------------------------------------------------------------
+# Target - current state of each record, maintained by apply_changes.
+# ---------------------------------------------------------------------------
+dlt.create_streaming_table(
  name="fact_cat_quotes",
- comment="CAT quote-event grain fact",
+ comment="CAT quote-event grain fact - current state of each record",
  partition_cols=["event_date"],
  table_properties={
  "delta.enableChangeDataFeed": "true",
@@ -139,5 +184,13 @@ def v_quotes_enriched():
  "grain": "one row per quote event",
  },
 )
-def fact_cat_quotes():
- return dlt.read_stream("v_quotes_enriched")
+
+dlt.apply_changes(
+ target="fact_cat_quotes",
+ source="v_quotes_changes",
+ keys=["event_date", "dim_party_sk", "firm_roe_id"],
+ sequence_by=F.col("silver_load_date"),
+ apply_as_deletes=F.expr("action_type = 'DEL'"),
+ except_column_list=["silver_load_date"],
+ stored_as_scd_type=1,
+)

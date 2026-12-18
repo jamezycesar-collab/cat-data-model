@@ -30,7 +30,9 @@
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS fact_cat_order_events (order_event_fact_sk BIGINT NOT NULL COMMENT 'Monotonically increasing surrogate',
  event_date DATE NOT NULL COMMENT 'Partition key - CAT activity date',
- firm_roe_id STRING NOT NULL COMMENT 'CAT firm Reporter Order Event ID - unique per day per IMID',
+ firm_roe_id STRING NOT NULL COMMENT 'CAT firmROEID - unique for the Event Date and CAT Reporter IMID (CAT IM 2.3.3)',
+ action_type STRING NOT NULL COMMENT 'CAT actionType of the version held: NEW | COR | RPR (CAT IM 7.6). A correction or repair replaces the row; a DEL instruction removes it',
+ error_roe_id STRING COMMENT 'CAT errorROEID quoted by a repair. Required when action_type is RPR; blank when NEW (CAT IM 4.1 field table)',
  cat_order_id STRING NOT NULL COMMENT 'CAT order identifier - same across lifecycle',
  cat_event_code STRING NOT NULL COMMENT 'FK -> dim_event_type.cat_event_code',
  dim_party_sk BIGINT NOT NULL COMMENT 'FK -> dim_party (reporting firm)',
@@ -72,7 +74,10 @@ CREATE TABLE IF NOT EXISTS fact_cat_order_events (order_event_fact_sk BIGINT NOT
  dv2_source_hk STRING NOT NULL COMMENT 'Silver hub/link hash key - BCBS 239 lineage',
  source_system STRING COMMENT 'Originating OMS/EMS system',
  load_date TIMESTAMP NOT NULL COMMENT 'Gold load timestamp',
- record_source STRING NOT NULL)
+ record_source STRING NOT NULL,
+ CONSTRAINT chk_fact_cat_order_events_action_type CHECK (action_type IN ('NEW','COR','RPR')),
+ CONSTRAINT chk_fact_cat_order_events_rpr_error_roe_id CHECK (action_type <> 'RPR' OR error_roe_id IS NOT NULL),
+ CONSTRAINT chk_fact_cat_order_events_new_error_roe_id CHECK (action_type <> 'NEW' OR error_roe_id IS NULL))
 USING DELTA
 PARTITIONED BY (event_date)
 COMMENT 'CAT order lifecycle event fact - event grain - one row per CAT OrderEvents submission'
@@ -90,7 +95,9 @@ TBLPROPERTIES ('delta.enableChangeDataFeed'='true',
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS fact_cat_allocations (allocation_fact_sk BIGINT NOT NULL,
  event_date DATE NOT NULL COMMENT 'Partition key - allocation activity date',
- firm_roe_id STRING NOT NULL COMMENT 'CAT firm Reporter Order Event ID',
+ firm_roe_id STRING NOT NULL COMMENT 'CAT firmROEID - unique for the Event Date and CAT Reporter IMID (CAT IM 2.3.3)',
+ action_type STRING NOT NULL COMMENT 'CAT actionType of the version held: NEW | COR | RPR (CAT IM 7.6). A correction or repair replaces the row; a DEL instruction removes it',
+ error_roe_id STRING COMMENT 'CAT errorROEID quoted by a repair. Required when action_type is RPR; blank when NEW (CAT IM 4.1 field table)',
  cat_order_id STRING NOT NULL,
  cat_allocation_id STRING COMMENT 'Firm allocation identifier',
  cat_event_code STRING NOT NULL COMMENT 'FK -> dim_event_type (MEPA|MEAA|MOFA)',
@@ -116,7 +123,10 @@ CREATE TABLE IF NOT EXISTS fact_cat_allocations (allocation_fact_sk BIGINT NOT N
  dv2_source_hk STRING NOT NULL COMMENT 'Silver allocation link hash - BCBS 239 lineage',
  source_system STRING,
  load_date TIMESTAMP NOT NULL,
- record_source STRING NOT NULL)
+ record_source STRING NOT NULL,
+ CONSTRAINT chk_fact_cat_allocations_action_type CHECK (action_type IN ('NEW','COR','RPR')),
+ CONSTRAINT chk_fact_cat_allocations_rpr_error_roe_id CHECK (action_type <> 'RPR' OR error_roe_id IS NOT NULL),
+ CONSTRAINT chk_fact_cat_allocations_new_error_roe_id CHECK (action_type <> 'NEW' OR error_roe_id IS NULL))
 USING DELTA
 PARTITIONED BY (event_date)
 COMMENT 'CAT post-trade allocation fact - one row per sub-account allocation'
@@ -133,7 +143,9 @@ TBLPROPERTIES ('delta.enableChangeDataFeed'='true',
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS fact_cat_quotes (quote_fact_sk BIGINT NOT NULL,
  event_date DATE NOT NULL COMMENT 'Partition key - quote activity date',
- firm_roe_id STRING NOT NULL COMMENT 'CAT firm Reporter Order Event ID',
+ firm_roe_id STRING NOT NULL COMMENT 'CAT firmROEID - unique for the Event Date and CAT Reporter IMID (CAT IM 2.3.3)',
+ action_type STRING NOT NULL COMMENT 'CAT actionType of the version held: NEW | COR | RPR (CAT IM 7.6). A correction or repair replaces the row; a DEL instruction removes it',
+ error_roe_id STRING COMMENT 'CAT errorROEID quoted by a repair. Required when action_type is RPR; blank when NEW (CAT IM 4.1 field table)',
  cat_quote_id STRING NOT NULL COMMENT 'CAT quote identifier',
  cat_rfq_id STRING COMMENT 'Linked RFQ identifier for MEQR -> MEQS pairs',
  cat_event_code STRING NOT NULL COMMENT 'FK -> dim_event_type (MEQR|MEQS)',
@@ -158,7 +170,10 @@ CREATE TABLE IF NOT EXISTS fact_cat_quotes (quote_fact_sk BIGINT NOT NULL,
  dv2_source_hk STRING NOT NULL COMMENT 'Silver quote link hash - BCBS 239 lineage',
  source_system STRING,
  load_date TIMESTAMP NOT NULL,
- record_source STRING NOT NULL)
+ record_source STRING NOT NULL,
+ CONSTRAINT chk_fact_cat_quotes_action_type CHECK (action_type IN ('NEW','COR','RPR')),
+ CONSTRAINT chk_fact_cat_quotes_rpr_error_roe_id CHECK (action_type <> 'RPR' OR error_roe_id IS NOT NULL),
+ CONSTRAINT chk_fact_cat_quotes_new_error_roe_id CHECK (action_type <> 'NEW' OR error_roe_id IS NULL))
 USING DELTA
 PARTITIONED BY (event_date)
 COMMENT 'CAT quote event fact - one row per MEQR or MEQS'

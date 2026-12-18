@@ -64,6 +64,7 @@ COLUMN_TO_PRIMARY_SOURCE: dict[str, tuple[Path, str | None, str | None, str]] = 
     "fdid_end_reason":    (REPO / "primary-sources" / "cais_enumerations.csv", "enum_field", "fdidEndReason", "enum_value"),
     "cais_account_type_bk": (REPO / "primary-sources" / "cais_enumerations.csv", "enum_field", "accountType", "enum_value"),
     "addr_type":          (REPO / "primary-sources" / "cais_enumerations.csv", "enum_field", "addrType", "enum_value"),
+    "action_type":        (REPO / "primary-sources" / "cat_im_action_types.csv", None, None, "action_type"),
 }
 
 # Columns with CHECK constraints we don't validate against a primary source
@@ -73,7 +74,6 @@ KNOWN_UNMAPPED_COLUMNS = {
     "affected_record_type",    # CAIS operational: FDID, CUSTOMER, FILE
     "leg_side",                # Multileg internal: BUY, SELL
     "risk_framework",          # Expanded-model agreement: CRR, FRTB, SA_CCR
-    "action_type",             # CAT IM v4.1.0r15 section 4.1 row 1: NEW, FRC, RPR (fixed 3-value enum, no separate primary-source CSV)
 }
 
 # CHECK (col IN ('a','b'))  -- multi-line tolerant

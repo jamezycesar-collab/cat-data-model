@@ -17,7 +17,7 @@ Each script exits 0 on PASS and non-zero on FAIL. The pre-commit hook in this di
 
 ## The eight validators
 
-`validate_event_taxonomy.py` checks that `primary-sources/cat_im_event_types.csv` and `cais_enumerations.csv` match the pinned PDFs; hashes live in `spec_pins.json`.
+`validate_event_taxonomy.py` checks that `primary-sources/cat_im_event_types.csv`, `cat_im_action_types.csv` and `cais_enumerations.csv` match the pinned PDFs; hashes live in `spec_pins.json`. The action types are checked against the `actionType` values the specification's record examples use.
 
 `validate_no_fabrications.py` scans the repo for the 24 fabricated CAT event codes from v2.0.0 outside a small set of allowlisted files (the audit history and reference data).
 

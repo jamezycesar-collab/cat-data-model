@@ -21,23 +21,44 @@ SILVER_DB = spark.conf.get("silver_database", "silver")
 GOLD_DB = spark.conf.get("gold_database", "gold")
 
 # ---------------------------------------------------------------------------
-# Source view - curate CAT-shaped rows from Silver link + sat
+# Corrections (CAT IM Tech Specs v4.1.0r15, Section 7.6)
+#
+# Gold holds the current state: one row per record. Each version a firm
+# submits is a row of the Silver detail satellite carrying the CAT actionType:
+#   NEW  a new record
+#   COR  firm initiated correction; reuses the firmROEID of the original
+#   RPR  repair of a record CAT returned an error for; quotes the errorROEID
+#   DEL  delete instruction; carries only the firmROEID (or errorROEID)
+# The stream is therefore driven by the satellite, so a later version reaches
+# Gold, and the target is maintained with apply_changes on the key
+# (event_date, dim_party_sk, firm_roe_id): NEW inserts, COR and RPR replace
+# the row, DEL removes it. Versions are ordered by the satellite's load_date.
+# Replaced and removed rows remain in Silver and in the table's change feed.
+#
+# Silver must supply action_type, error_roe_id and load_date on the detail
+# satellite, and a DEL row must carry the firmROEID of the record it deletes.
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# Source view - curate CAT-shaped rows from Silver sat + link
 # ---------------------------------------------------------------------------
 @dlt.view(
  name="v_order_events_curated",
  comment="Curated Silver view producing CAT-event-shaped rows for the fact",
 )
 def v_order_events_curated():
- lnk = spark.readStream.table(f"{SILVER_DB}.link_order_event")
- sat = spark.table(f"{SILVER_DB}.sat_order_event_details")
+ sat = spark.readStream.table(f"{SILVER_DB}.sat_order_event_details")
+ lnk = spark.table(f"{SILVER_DB}.link_order_event")
 
- # Streaming join against the event satellite (same grain, 1:1)
+ # Stream the satellite (one row per submitted version) and look up its link
  return (
- lnk.alias("l").join(
- sat.alias("s"),
+ sat.alias("s").join(
+ lnk.alias("l"),
  F.col("l.event_link_hk") == F.col("s.event_link_hk"),
 ).select(
  F.col("s.firm_roe_id").alias("firm_roe_id"),
+ F.col("s.action_type").alias("action_type"),
+ F.col("s.error_roe_id").alias("error_roe_id"),
  F.col("s.cat_order_id").alias("cat_order_id"),
  F.col("s.cat_event_code").alias("cat_event_code"),
  F.col("l.party_id_bk").alias("party_id_bk"),
@@ -48,7 +69,12 @@ def v_order_events_curated():
  F.col("l.trader_id_bk").alias("trader_id_bk"),
  F.col("l.counterparty_party_id_bk").alias("counterparty_party_id_bk"),
  F.col("s.event_timestamp").alias("event_timestamp"),
- F.to_date("s.event_timestamp").alias("event_date"),
+ # A DEL instruction has no timestamp; its Event Date is the prefix of the
+ # firmROEID, <Event Date>_<firm ROE Identifier> (CAT IM 2.3.3).
+ F.coalesce(
+ F.to_date("s.event_timestamp"),
+ F.expr("CAST(try_to_timestamp(substring(s.firm_roe_id, 1, 8), 'yyyyMMdd') AS DATE)"),
+ ).alias("event_date"),
  F.col("s.event_nanos").alias("event_nanos"),
  F.col("s.received_timestamp").alias("received_timestamp"),
  F.col("s.route_timestamp").alias("route_timestamp"),
@@ -79,6 +105,8 @@ def v_order_events_curated():
  F.col("s.rejection_reason").alias("rejection_reason"),
  F.col("s.source_system").alias("source_system"),
  F.col("l.event_link_hk").alias("dv2_source_hk"),
+ # Order in which Silver received the versions of a record.
+ F.col("s.load_date").alias("silver_load_date"),
  F.current_timestamp().alias("load_date"),
  F.lit(f"{SILVER_DB}.link_order_event").alias("record_source"),
 )
@@ -91,10 +119,14 @@ def v_order_events_curated():
  {
  "firm_roe_id_required": "firm_roe_id IS NOT NULL",
  "dv2_source_hk_required": "dv2_source_hk IS NOT NULL",
- "cat_event_code_required": "cat_event_code IS NOT NULL",
- "event_timestamp_required": "event_timestamp IS NOT NULL",
+ "action_type_enum": "action_type IN ('NEW','COR','RPR','DEL')",
+ "rpr_has_error_roe_id": "action_type <> 'RPR' OR error_roe_id IS NOT NULL",
+ "new_has_no_error_roe_id": "action_type <> 'NEW' OR error_roe_id IS NULL",
+ "silver_load_date_required": "silver_load_date IS NOT NULL",
+ "cat_event_code_required": "action_type = 'DEL' OR cat_event_code IS NOT NULL",
+ "event_timestamp_required": "action_type = 'DEL' OR event_timestamp IS NOT NULL",
  "event_date_required": "event_date IS NOT NULL",
- "cat_event_code_format": "cat_event_code RLIKE '^[A-Z]{3,10}(_[A-Z])?$'",
+ "cat_event_code_format": "action_type = 'DEL' OR cat_event_code RLIKE '^[A-Z]{3,10}(_[A-Z])?$'",
  "side_enum": "side IS NULL OR side IN ('BUY','SELL','SELL_SHORT','SELL_SHORT_EXEMPT')",
  }
 )
@@ -157,7 +189,7 @@ def v_order_events_enriched():
  & (F.col("e.event_date").between(F.col("cp.effective_start_date"), F.col("cp.effective_end_date"))),
  "left",
 ).select(
- "e.firm_roe_id", "e.cat_order_id", "e.cat_event_code",
+ "e.firm_roe_id", "e.action_type", "e.error_roe_id", "e.cat_order_id", "e.cat_event_code",
  F.col("p.dim_party_sk").alias("dim_party_sk"),
  F.col("i.dim_instrument_sk").alias("dim_instrument_sk"),
  F.col("v.dim_venue_sk").alias("dim_venue_sk"),
@@ -177,26 +209,30 @@ def v_order_events_enriched():
  "e.original_event_ref", "e.correction_reason",
  "e.cancel_reason", "e.rejection_reason",
  "e.dv2_source_hk", "e.source_system", "e.load_date", "e.record_source",
+ "e.silver_load_date",
 )
 )
 
 # ---------------------------------------------------------------------------
-# Target - append-only streaming table. Every row read from Silver is appended;
-# nothing here merges on a key. A CAT correction is a record with actionType
-# COR or RPR that reuses the firmROEID of the record it corrects (CAT IM Tech
-# Specs v4.1.0r15, Section 7.6), so if Silver delivers one it lands as a second
-# row with the same firm_roe_id. The intended key is in
-# ddl/gold/05_etl_silver_to_gold.md, Section 3.1.
+# Surrogate-key gates. dim_party_sk is part of the key, so it is required on
+# every row, deletes included. The other keys are not known for a delete.
 # ---------------------------------------------------------------------------
 @dlt.expect_all_or_fail(
  {
  "sk_party_resolved": "dim_party_sk IS NOT NULL",
- "sk_instrument_resolved": "dim_instrument_sk IS NOT NULL",
+ "sk_instrument_resolved": "action_type = 'DEL' OR dim_instrument_sk IS NOT NULL",
  }
 )
-@dlt.table(
+@dlt.view(name="v_order_events_changes")
+def v_order_events_changes():
+ return dlt.read_stream("v_order_events_enriched")
+
+# ---------------------------------------------------------------------------
+# Target - current state of each record, maintained by apply_changes.
+# ---------------------------------------------------------------------------
+dlt.create_streaming_table(
  name="fact_cat_order_events",
- comment="CAT order-event grain fact - append-only, partitioned by event_date",
+ comment="CAT order-event grain fact - current state of each record, partitioned by event_date",
  partition_cols=["event_date"],
  table_properties={
  "delta.enableChangeDataFeed": "true",
@@ -207,5 +243,13 @@ def v_order_events_enriched():
  "grain": "one row per CAT order event",
  },
 )
-def fact_cat_order_events():
- return dlt.read_stream("v_order_events_enriched")
+
+dlt.apply_changes(
+ target="fact_cat_order_events",
+ source="v_order_events_changes",
+ keys=["event_date", "dim_party_sk", "firm_roe_id"],
+ sequence_by=F.col("silver_load_date"),
+ apply_as_deletes=F.expr("action_type = 'DEL'"),
+ except_column_list=["silver_load_date"],
+ stored_as_scd_type=1,
+)
