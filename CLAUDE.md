@@ -30,14 +30,17 @@ Run from the repo root.
 ```bash
 pip install -r requirements.txt
 
-# All eight validators (the same set CI runs)
+# All nine validators (the same set CI runs)
 for v in event_taxonomy no_fabrications python_syntax field_specifications \
-         diagrams check_constraints cross_dialect_parity event_coverage; do
+         diagrams check_constraints cross_dialect_parity event_coverage \
+         field_requirements; do
   python3 "guardrails/validate_$v.py" || break
 done
 
 python3 guardrails/validate_event_taxonomy.py --strict   # as CI runs it
 python3 guardrails/test__ddl_parser.py                   # parser regression tests
+python3 guardrails/test_validate_field_requirements.py   # tests of the event-table reader
+python3 guardrails/validate_field_requirements.py --write  # regenerate the multi-leg field requirements after a spec upgrade
 
 ln -sf ../../guardrails/pre-commit .git/hooks/pre-commit # install the pre-commit hook
 
@@ -66,7 +69,7 @@ Each validator exits 0 on PASS. PASS-with-warning lines are intended: they list 
 
 `dlt-pipelines/tests/` needs PySpark and a Spark session and is not run in CI. The DLT pipelines deploy to Databricks (`databricks bundle deploy`); nothing here runs them locally. There is no DDL execution step in CI, so parse or run changed DDL on the target dialect where you can, and say so when you could not.
 
-CI is `.github/workflows/validate-taxonomy.yml`: the eight validators on every pull request and on push to `main`. `.github/workflows/ontology-ci.yml` runs the ontology checks on pull requests and feature-branch pushes that touch `ontology/`, `ddl/` or `scripts/`.
+CI is `.github/workflows/validate-taxonomy.yml`: the nine validators on every pull request and on push to `main`. `.github/workflows/ontology-ci.yml` runs the ontology checks on pull requests and feature-branch pushes that touch `ontology/`, `ddl/` or `scripts/`.
 
 ## Layout
 
@@ -192,8 +195,8 @@ The pipeline and reference-data configs were brought in line with the pinned spe
 - `ddl/gold/01_dim_tables.sql` declares a primary key on each dimension. `ddl/gold/08_fabric_warehouse_variant.sql` does not: Fabric Warehouse adds one with `ALTER TABLE`, not in `CREATE TABLE`.
 - The foreign keys the Gold facts under `ddl/equity/`, `ddl/option/`, `ddl/multileg/` and `ddl/cais/` declare to the dimensions now name the dimensions' key columns, but they still cannot be created on Databricks as written. The facts type `date_sk` and `event_type_sk` as `BIGINT` where `dim_date.date_sk` and `dim_event_type.dim_event_type_sk` are `INT`; the types must match.
 - `link_option_event` and `link_multileg_event` declare a foreign key to `silver.hub_event_type (event_type_hk)`. No DDL file defines that hub.
-- `fact_multileg_option_events` declares twelve CAT fields `NOT NULL`, and ten of them are fields the specification gives only to some of the 25 multi-leg events (`deptType`, for one, is in five of the event tables of Section 5.2). A row for any other event cannot fill them, whatever Silver holds. Extending Silver (decided 2026-12-18) supplies the values; the `NOT NULL` on the conditional fields still has to go, or the fact has to be split by event.
-- For the multi-leg fact, the `cat_event_codes` lists in `ddl/gold/06_cat_field_mapping.csv` are shorter than the specification's: `deptType` is listed for MLNO alone, `numberOfLegs` for three events. Do not read per-event applicability from them.
+- `fact_multileg_option_events` is to be rebuilt (decided 2026-12-18). It declares twelve CAT fields `NOT NULL`; `primary-sources/cat_im_multileg_field_requirements.csv` shows that only `eventTimestamp` is required on all 25 multi-leg events, and that `underlying` is optional on every one. The table also mixes the 19 order events, keyed by the Order Key, with the 6 quote events, keyed by the Quote Key, and has no `firm_roe_id`. The decision: one fact for order events and one for quote events, each with its own legs table, linked through the RFQ (`RFQID` is the only field the specification gives both). Per-event requirements come from the CSV, not from `NOT NULL`. Not built yet; Silver is extended first.
+- `ddl/gold/06_cat_field_mapping.csv`, multi-leg rows: `cat_event_codes` lists every multi-leg event whose table carries the field, and `required` is `Y` only when the Include Key is `R` on all of them. `validate_field_requirements.py` enforces both. The rows of the other facts have no such check, and their `required` and event lists have not been compared with the specification.
 - There is no DLT pipeline for `fact_cais_inconsistency` and no DDL for `ref_cais_enumeration`.
 - CAT corrections are modelled in Gold as current state (decided 2026-12-17): `fact_cat_order_events`, `fact_cat_allocations` and `fact_cat_quotes` hold one row per record, with `action_type` (`NEW`, `COR`, `RPR`) and `error_roe_id`; a correction or repair replaces the row and a `DEL` removes it, through `dlt.apply_changes` on `(event_date, dim_party_sk, firm_roe_id)`. This has been emulated locally, never run on Databricks. It depends on the Silver detail satellites supplying `action_type`, `error_roe_id` and `load_date` per submitted version, and `ddl/dv2/` does not define those tables. A repair that changes the firmROEID or the event date is not matched to its original. The limits are listed in `ddl/gold/05_etl_silver_to_gold.md` Section 3.1.
 - `actionType` values come from `primary-sources/cat_im_action_types.csv` (NEW, RPR, COR, DEL). There is no `FRC` in the specification; an earlier version of the equity Gold DDL had it.

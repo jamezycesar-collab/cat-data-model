@@ -4,18 +4,19 @@ This directory contains the CI validators that protect against the failure modes
 
 ## Quick start
 
-Run all eight validators from the repo root:
+Run all nine validators from the repo root:
 
 ```bash
 for v in event_taxonomy no_fabrications python_syntax field_specifications \
-         diagrams check_constraints cross_dialect_parity event_coverage; do
+         diagrams check_constraints cross_dialect_parity event_coverage \
+         field_requirements; do
   python3 "guardrails/validate_$v.py"
 done
 ```
 
 Each script exits 0 on PASS and non-zero on FAIL. The pre-commit hook in this directory wires the same set into git.
 
-## The eight validators
+## The nine validators
 
 `validate_event_taxonomy.py` checks that `primary-sources/cat_im_event_types.csv`, `cat_im_action_types.csv` and `cais_enumerations.csv` match the pinned PDFs; hashes live in `spec_pins.json`. The action types are checked against the `actionType` values the specification's record examples use.
 
@@ -24,6 +25,8 @@ Each script exits 0 on PASS and non-zero on FAIL. The pre-commit hook in this di
 `validate_python_syntax.py` parses every `*.py` file under the repo. Has an `EXEMPT` list for files awaiting Tier-2-style rewrites.
 
 `validate_field_specifications.py` checks that every row in `ddl/gold/06_cat_field_mapping.csv` has a matching DDL table and column across at least one dialect. Allowlist file: `known_field_mapping_gaps.csv`. Currently at 0 rows after the F3.1 and F3.2 closures.
+
+`validate_field_requirements.py` reads the field table of each multi-leg event in Section 5.2 of the pinned CAT IM specification (sequence number, field name, Include Key) and requires `primary-sources/cat_im_multileg_field_requirements.csv` to match it row for row. It then checks the multi-leg rows of `ddl/gold/06_cat_field_mapping.csv` against those tables: the events a row lists must be exactly the events that carry the field, and `required` is `Y` only when the field is required on all of them. It has no allowlist. Where a row of a table cannot be read without guessing, it stops and says so. `--write` regenerates the CSV. Needs pypdf 5.1 or later.
 
 `validate_diagrams.py` checks that every entity in `diagrams/mermaid/*.mmd` resolves to a `CREATE TABLE` in `ddl/`. Allowlist file: `known_diagram_gaps.csv`.
 
@@ -61,6 +64,8 @@ The audit closure arc across Tier 13 through Tier 17.5 cleared 212 such rows. Se
 `_ddl_parser.py` is the balanced-paren `CREATE TABLE` walker used by `validate_field_specifications.py` and `validate_cross_dialect_parity.py`. Handles nested parens in types (`DECIMAL(38, 18)`), parens in comments, per-column `COMMENT 'string'` clauses, SQL escaped quotes, block comments, and quoted identifiers. Added in Tier 18.1 after two regex failure modes were observed during Tier 17.
 
 `test__ddl_parser.py` has 10 regression tests for the parser. Run with `python3 guardrails/test__ddl_parser.py`.
+
+`test_validate_field_requirements.py` has 16 tests for the reader of the specification's event tables. Run with `python3 guardrails/test_validate_field_requirements.py`.
 
 `spec_pins.json` holds the pinned version, SHA-256 hash, and effective date for the CAT IM and CAIS spec PDFs. Used by `validate_event_taxonomy.py` to detect drift.
 

@@ -34,3 +34,5 @@ jobs:
         run: python3 guardrails/validate_cross_dialect_parity.py
       - name: Validate every CAT event code has at least one field-mapping row
         run: python3 guardrails/validate_event_coverage.py
+      - name: Validate multi-leg field requirements against the spec's event tables
+        run: python3 guardrails/validate_field_requirements.py

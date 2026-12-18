@@ -2,6 +2,31 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Multi-leg field requirements extracted from the specification
+
+### Added
+
+- `primary-sources/cat_im_multileg_field_requirements.csv`: the field table of each of the 25 multi-leg events in Section 5.2 of CAT IM Technical Specifications v4.1.0r15, with their Leg Details and Aggregated Orders sub-tables. 705 rows: event code, section, table number, sequence number, field name, Include Key and PDF page. 361 rows are required (R), 248 conditional (C), 80 optional (O), and 16 are retired or reserved positions, which the specification leaves without a key. The Include Key values are those of Table 4 of the specification.
+- `guardrails/validate_field_requirements.py`, a ninth validator, in CI and in the pre-commit hook. It reads the tables from the pinned PDF and requires the CSV to match row for row; `--write` regenerates the CSV. The CSV is extracted, not typed. The reader takes the text as a stream of words, so line breaks do not matter. Where a page break falls inside a row it takes the key printed at the foot of the row's first page, and where it cannot tell which key closes a row it stops instead of choosing.
+- `guardrails/test_validate_field_requirements.py`, 16 tests: page breaks inside and between rows, numbers inside descriptions, sub-tables, rows without a key, the two cases where the reader must stop, and the committed files against the pinned PDF.
+
+### Fixed
+
+- `ddl/gold/06_cat_field_mapping.csv`: 47 of the 59 multi-leg rows were wrong while marked `VERIFIED`. The event lists were short (`deptType` was listed for MLNO alone and is carried by five events; the six leg fields were listed for four events and are carried by up to eighteen), and `required` was wrong in both directions (`underlying` was `Y` and is optional on all 25 events; `leavesQty` was `N` and is required on all six events that carry it). Each row now lists every multi-leg event whose table carries the field, and `required` is `Y` only when the Include Key is `R` on all of them. The validator enforces both. No column of the file was added or removed, and the rows of the other facts are unchanged.
+
+### Changed
+
+- `requirements.txt`: `pypdf>=5.1,<6.0`, from `>=4.0`. Releases before 5.1 split words in the CAT IM PDF ("Multi -Leg"), and the tables cannot be read. The validator says so if it is run on an older one.
+- `CLAUDE.md`, `guardrails/README.md`, `primary-sources/SOURCES.md`: nine validators, the new file, and the commands.
+- `CLAUDE.md`, "Known open issues": the entry on the multi-leg fact records the decision of 2026-12-18 to rebuild it as an order-event fact and a quote-event fact linked through the RFQ, and what the extract shows. Of the twelve fields the fact declares `NOT NULL`, only `eventTimestamp` is required on all 25 events. `orderKeyDate` and `orderID` are required on the 19 order events and are not fields of the 6 quote events, which carry `quoteKeyDate`, `quoteID` and `RFQID` instead. The fact itself is not changed here.
+
+### Verification
+
+- The extract was checked three ways. Against 19 cells read by eye in the PDF, including every page-break case found earlier: all agree. Against an earlier, separately written reader that works line by line and gave a key for 573 rows: all 573 agree. And by the shape checks the validator runs on every extraction: the 25 events are exactly the `ML` codes of `cat_im_event_types.csv`, every table opens with `actionType`, `errorROEID`, `firmROEID`, `type`, sequence numbers are complete, and every row but the retired and reserved positions has a key.
+- The validator gives the same 705 rows on pypdf 5.1.0, 5.2.0, 5.4.0, 5.6.0, 5.7.0, 5.8.0, 5.9.0 and 6.17.0. On 4.0.0, 4.3.1 and 5.0.0 it cannot find the section.
+- Run against the field mapping as it was before this change, the validator reports 47 rows. The self-tests show it reports a row whose `required` or event list is made wrong.
+- All nine validators pass.
+
 ## [Unreleased] - Deterministic surrogate keys for the six SCD2 dimensions
 
 ### Added
