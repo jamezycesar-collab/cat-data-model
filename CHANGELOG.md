@@ -2,6 +2,54 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Gold: multi-leg rebuilt as an order fact and a quote fact, linked through the RFQ
+
+### Why
+
+- `fact_multileg_option_events` held the 25 multi-leg events in one table and declared twelve CAT fields `NOT NULL`, where only `eventTimestamp` is required on all 25 and the order key does not exist on the six quote events. It had no `firm_roe_id`. Orders and quotes are separate processes with separate keys (decided 2026-12-18); Silver was separated in the previous change, and this is the same for Gold.
+
+### Added, in all four dialects under `ddl/multileg/`
+
+- `fact_multileg_order_events`: one row per multi-leg order event, 19 event codes, keyed in CAT by the Order Key (`cat_reporter_imid`, `order_key_date`, `cat_order_id`).
+- `fact_multileg_quote_events`: one row per multi-leg quote event, 6 event codes, keyed by the Quote Key (`cat_reporter_imid`, `quote_key_date`, `quote_id`, `rfq_id`).
+- `fact_multileg_order_legs` and `fact_multileg_quote_legs`: one row per leg of an event. Each legs table has one parent.
+- `dim_rfq`: one row per `RFQID` as reported, with the deterministic surrogate key adopted for the dimensions. `rfq_sk` is `NOT NULL` on the quote fact, since every multi-leg quote event carries an `RFQID`, and nullable on the order fact, where only the Multi-Leg New Order event carries one.
+- `vw_multileg_order_lifecycle`, in place of `vw_multileg_option_lifecycle`, and `vw_multileg_rfq_activity`, which lists the quote events and the order events under each RFQ. Later order events do not repeat the `RFQID`, so the view takes an order with all its events through its Order Key. It does not say which quote became which order: the specification gives no field for that.
+
+### How the requirements are stated
+
+- A column is `NOT NULL` only where every event of the fact must carry the field: 15 columns on the order fact and 17 on the quote fact, counting the keys and lineage.
+- A field that only some events must carry has a `CHECK` naming those events, for example `CHECK (cat_event_code NOT IN ('MLNO', 'MLOA', 'MLIR', 'MLIM', 'MLIMR') OR dept_type IS NOT NULL)`: 25 such constraints on the order fact and 13 on the quote fact. Both lists are generated from `primary-sources/cat_im_multileg_field_requirements.csv`, where the Include Key is `R`. Conditional and optional fields are nullable with no constraint.
+- Both facts carry `firm_roe_id`, `action_type` and `error_roe_id` with the constraints the other CAT facts have, and `cat_reporter_imid`, which is part of both keys.
+- `date_sk` and `event_type_sk` are `INT`, the type of `dim_date.date_sk` and `dim_event_type.dim_event_type_sk`, so the foreign keys of these two facts have matching types.
+
+### Removed
+
+- `fact_multileg_option_events`, `fact_multileg_option_legs` and `vw_multileg_option_lifecycle`.
+- Columns of the old fact that repeated another or had no source: `event_dts` (it repeated `event_timestamp`), `multileg_order_id` and `parent_multileg_order_id` (`cat_order_id` and `parent_order_id` are the CAT fields), `leg_count` (`number_of_legs`), `net_price` and `order_quantity` (`price` and `quantity`), and `side_summary`, which nothing produced.
+- The `CHECK` that allowed only `BUY` and `SELL` in `leg_side`. Those two values were not taken from the specification, and the allowed values of `side` have not been extracted.
+
+### Changed
+
+- `ddl/gold/06_cat_field_mapping.csv`: the 59 rows for the old fact and its legs are replaced by 99 rows for the two facts and their legs, generated from the Gold columns and the requirements CSV. A row for the order fact lists the order events that carry the field, and one for the quote fact the quote events. Descriptions of fields the old fact had are kept; a new row cites the section and row of the first event that carries the field.
+- `guardrails/validate_field_requirements.py` checks a mapping row against the events of its own fact: the order events for a row that lists order events, the quote events for one that lists quote events.
+- `ddl/gold/07_submission_generator.py` reads `fact_multileg_order_events` where it read the old fact.
+- Three Mermaid diagrams show the new tables. `medallion_flowchart.mmd` said "10 fact tables" above a list of twelve; it now lists and counts fourteen.
+- Generated files under `ontology/` that read the Gold DDL are regenerated (`extract/`, `taxonomy/`, the P5 report). Scope and classes are unchanged: Gold is not in the ontology's scope.
+
+### Not changed
+
+- `dlt_fact_multileg_option_events.py` still writes the single fact. It is the next step, and "Known open issues" in `CLAUDE.md` says what stands in its way.
+- The facts' own keys are identity columns, as before.
+
+### Verification
+
+- The DDL of all four dialects was generated from one model, and the columns from the requirements CSV. No duplicate column names; cross-dialect parity passes.
+- The Delta, Hive and Fabric Lakehouse files were parsed statement by statement with the SQL parser of Spark 4.3.0: 8 statements each, none rejected. The Fabric Warehouse file (T-SQL) was not parsed.
+- On PySpark 4.3.0, with the tables created from the Delta column lists and a few rows: both views, taken from each of the four files, return the expected rows. An order with an RFQ appears under it with its cancel event, which carries no `RFQID`; an order without one does not appear; each quote appears under its own RFQ. All 46 `CHECK` expressions evaluate, and the `dept_type` one is false for a Multi-Leg New Order row without a department type and true for a cancel row.
+- Spark outside Databricks does not enforce the constraints, so their enforcement was not run. Nothing was run on Databricks, Hive or Fabric.
+- All nine validators pass, and the guardrail and ontology generator tests pass. `guardrails/test__ddl_parser.py` pins how many tables two of the multi-leg Gold files hold; the pins go from 3 to 6, which is what the parser finds.
+
 ## [Unreleased] - Silver: multi-leg orders and quotes separated, linked through the RFQ
 
 ### Why

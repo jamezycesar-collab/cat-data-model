@@ -260,7 +260,10 @@ def check_field_mapping(rows: list[dict[str, str]]) -> list[str]:
 
     A mapping row names a field, the events that carry it and whether it is
     required. The events must be exactly those whose table has the field, and
-    required is Y only when the Include Key is R on every one of them. A field
+    required is Y only when the Include Key is R on every one of them. Orders
+    and quotes have separate facts, so "the events" are the order events for a
+    row that lists order events and the quote events for one that lists quote
+    events. A field
     that is in no event table itself is looked up in the Leg Details sub-tables.
     """
     carried: dict[str, dict[str, str]] = {}
@@ -279,6 +282,9 @@ def check_field_mapping(rows: list[dict[str, str]]) -> list[str]:
             in_legs.setdefault(row["field_name"], {})[row["event_code"]] = row["include_key"]
     for field, events in in_legs.items():
         carried.setdefault(field, events)
+    # The quote events are the ones keyed by a quote: their tables carry quoteID.
+    quote_events = [c for c in order if c in carried.get("quoteID", {})]
+    order_events = [c for c in order if c not in quote_events]
     problems: list[str] = []
     with FIELD_MAPPING_CSV.open(newline="", encoding="utf-8") as handle:
         for line, row in enumerate(csv.DictReader(handle), start=2):
@@ -290,7 +296,10 @@ def check_field_mapping(rows: list[dict[str, str]]) -> list[str]:
             if field not in carried:
                 problems.append(f"{where}: {field} is in no multi-leg event table")
                 continue
-            actual = [c for c in order if c in carried[field]]
+            # A row for the order fact lists order events only, and one for the
+            # quote fact quote events only; a row that mixes them is held to all.
+            family = next((f for f in (quote_events, order_events) if set(listed) <= set(f)), order)
+            actual = [c for c in family if c in carried[field]]
             if set(listed) != set(actual):
                 problems.append(f"{where}: {field} is carried by {','.join(actual)}, the row lists {','.join(listed)}")
             required = "Y" if all(carried[field][c] == "R" for c in actual) else "N"

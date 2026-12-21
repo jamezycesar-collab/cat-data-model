@@ -14,8 +14,10 @@ fact_cat_allocations,action_type,cat_action_type,https://w3id.org/cat-tlc/code/c
 fact_cat_order_events,action_type,cat_action_type,https://w3id.org/cat-tlc/code/cat_action_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_cat_order_events.action_type,3
 fact_cat_quotes,action_type,cat_action_type,https://w3id.org/cat-tlc/code/cat_action_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_cat_quotes.action_type,3
 fact_execution_events,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_execution_events.cat_event_code,2
-fact_multileg_option_events,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_multileg_option_events.cat_event_code,25
-fact_multileg_option_legs,leg_side,leg_side,https://w3id.org/cat-tlc/code/leg_side,https://w3id.org/cat-tlc/collection/allowed_values/fact_multileg_option_legs.leg_side,2
+fact_multileg_order_events,action_type,cat_action_type,https://w3id.org/cat-tlc/code/cat_action_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_multileg_order_events.action_type,3
+fact_multileg_order_events,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_multileg_order_events.cat_event_code,19
+fact_multileg_quote_events,action_type,cat_action_type,https://w3id.org/cat-tlc/code/cat_action_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_multileg_quote_events.action_type,3
+fact_multileg_quote_events,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_multileg_quote_events.cat_event_code,6
 fact_option_allocations,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_option_allocations.cat_event_code,2
 fact_option_executions,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_option_executions.cat_event_code,4
 fact_option_order_events,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_option_order_events.cat_event_code,29
