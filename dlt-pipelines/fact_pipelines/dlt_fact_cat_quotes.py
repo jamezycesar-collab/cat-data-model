@@ -151,23 +151,47 @@ def v_quotes_enriched():
  "q.quote_expiry_timestamp", "q.rfq_expiry_timestamp",
  "q.quote_timestamp", "q.quote_nanos", "q.event_date",
  "q.dv2_source_hk", "q.source_system", "q.load_date", "q.record_source",
- "q.silver_load_date",
+ "q.silver_load_date", "q.party_id_bk",
 )
 )
 
 # ---------------------------------------------------------------------------
-# Surrogate-key gates. dim_party_sk is part of the key, so it is required on
-# every row, deletes included. The other keys are not known for a delete.
+# The fact's own row key. It is deterministic, as the dimension keys are: the
+# 64-bit xxHash of the record's business key - the Event Date, the reporting
+# party's business key and the firmROEID - joined by the unit separator. The
+# same record gets the same key on every run and after a full refresh, and a
+# correction or repair, which replaces the row, keeps it. It is not an identity
+# or a sequence. The reporting party's business key is used, not dim_party_sk,
+# so the key does not change when the party's dimension history is restated.
+# This block is kept identical in the three CAT event fact notebooks;
+# dlt-pipelines/tests/test_surrogate_keys.py checks that.
+# ---------------------------------------------------------------------------
+FACT_KEY_SEPARATOR = "\u001f"
+FACT_KEY_PARTS = ["event_date", "party_id_bk", "firm_roe_id"]
+
+def with_fact_key(df, sk_col):
+ """Add sk_col as the first column: the 64-bit xxHash of FACT_KEY_PARTS. NULL if any part is NULL."""
+ all_present = F.lit(True)
+ for name in FACT_KEY_PARTS:
+  all_present = all_present & F.col(name).isNotNull()
+ hashed = F.xxhash64(F.concat_ws(FACT_KEY_SEPARATOR, *[F.col(name).cast("string") for name in FACT_KEY_PARTS]))
+ return df.select(F.when(all_present, hashed).alias(sk_col), "*")
+
+# ---------------------------------------------------------------------------
+# Key gates. The row key is required on every row. dim_party_sk is part of the
+# apply_changes key, so it is required too, deletes included. The other
+# dimension keys are not known for a delete.
 # ---------------------------------------------------------------------------
 @dlt.expect_all_or_fail(
  {
+ "quote_fact_sk_not_null": "quote_fact_sk IS NOT NULL",
  "sk_party_resolved": "dim_party_sk IS NOT NULL",
  "sk_instrument_resolved": "action_type = 'DEL' OR dim_instrument_sk IS NOT NULL",
  }
 )
 @dlt.view(name="v_quotes_changes")
 def v_quotes_changes():
- return dlt.read_stream("v_quotes_enriched")
+ return with_fact_key(dlt.read_stream("v_quotes_enriched"), "quote_fact_sk")
 
 # ---------------------------------------------------------------------------
 # Target - current state of each record, maintained by apply_changes.
@@ -191,6 +215,6 @@ dlt.apply_changes(
  keys=["event_date", "dim_party_sk", "firm_roe_id"],
  sequence_by=F.col("silver_load_date"),
  apply_as_deletes=F.expr("action_type = 'DEL'"),
- except_column_list=["silver_load_date"],
+ except_column_list=["silver_load_date", "party_id_bk"],
  stored_as_scd_type=1,
 )

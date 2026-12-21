@@ -2,6 +2,34 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - The CAT event fact pipelines write their row keys
+
+### Fixed
+
+- `dlt_fact_cat_order_events.py`, `dlt_fact_cat_allocations.py` and `dlt_fact_cat_quotes.py` did not produce `order_event_fact_sk`, `allocation_fact_sk` and `quote_fact_sk`, which the Gold DDL declares `NOT NULL`. Each now writes its key, as the first column, with a `NOT NULL` gate.
+
+### Changed
+
+- The key is deterministic, following the rule decided for the dimension keys on 2026-12-18: the 64-bit xxHash of the record's business key (`event_date`, the reporting party's `party_id_bk` and `firm_roe_id`), joined by the unit separator. The same record gets the same key on every run and after a full rebuild, and a correction or repair keeps the key of the row it replaces. The party's business key is used, not `dim_party_sk`, so a restated dimension history does not change it. `party_id_bk` is carried to the key step and dropped before the fact is written.
+- `ddl/gold/02_fact_tables.sql`: the comment on `order_event_fact_sk` said "Monotonically increasing surrogate". It and the other two key columns now describe the hash. Comment text only.
+- `ddl/gold/05_etl_silver_to_gold.md`, Section 3: the mapping row and a paragraph on the row key, its two consequences (a reused firmROEID gets the same key; a 64-bit hash can collide) and the collision odds.
+- `CLAUDE.md`: the open issue is replaced by a note on the rule.
+
+### Added
+
+- Fact-key tests in `dlt-pipelines/tests/test_surrogate_keys.py`: the three notebooks carry the same key code and gate; the key is deterministic, first, independent of the session time zone, different for each part of the business key, NULL when a part is missing, and collision-free over one million sample records; and in Gold every fact row has a key that no other row shares.
+
+### Limits
+
+- A 64-bit hash is expected to collide as a fact grows: about 0.03% chance of any collision at 100 million rows, 2.7% at one billion, 50% near five billion. The load key is the business key, so a collision does not lose a row; it means two rows share a row key, which the Gold test reports.
+- The option, multi-leg and CAIS facts are unchanged. Their DDL declares identity keys.
+- Not run on Databricks.
+
+### Verification
+
+- The three pipelines were run locally on PySpark 4.3.0 with a stubbed `dlt` module, on the same 12-version scenario as the corrections change. Each still produces its five expected rows; every row has a key, no two share one, the key is the first column, and no DDL column is left unwritten.
+- The 14 new fact-key tests pass, and the repository's Gold tests pass on the emulated output (73 tests). All nine guardrail validators pass.
+
 ## [Unreleased] - Show action_type and error_roe_id in the Gold star-schema diagram
 
 ### Changed
