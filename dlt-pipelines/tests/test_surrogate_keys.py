@@ -155,3 +155,129 @@ def test_gold_dimension_key_is_populated_and_unique(spark, dim):
  assert missing == 0, f"dim_{dim}: {missing} rows have no {sk}"
  shared = df.groupBy(sk).count().filter(F.col("count") > 1).count()
  assert shared == 0, f"dim_{dim}: {shared} values of {sk} are on more than one row"
+
+# ===========================================================================
+# The row key of the three CAT event facts: the 64-bit xxHash of the record's
+# business key (Event Date, reporting party business key, firmROEID)
+# ===========================================================================
+FACT_PIPELINES = pathlib.Path(__file__).resolve().parents[1] / "fact_pipelines"
+
+EVENT_FACTS = {
+ "order_events": ("fact_cat_order_events", "order_event_fact_sk"),
+ "allocations": ("fact_cat_allocations", "allocation_fact_sk"),
+ "quotes": ("fact_cat_quotes", "quote_fact_sk"),
+}
+FACT_KEY_BLOCK_NAMES = ("FACT_KEY_SEPARATOR", "FACT_KEY_PARTS", "with_fact_key")
+
+def _fact_key_block(fact: str) -> str:
+ """Source of the row-key definitions in one fact notebook, in file order."""
+ source = (FACT_PIPELINES / f"dlt_fact_cat_{fact}.py").read_text(encoding="utf-8")
+ found = {}
+ for node in ast.parse(source).body:
+  if isinstance(node, ast.FunctionDef) and node.name in FACT_KEY_BLOCK_NAMES:
+   found[node.name] = ast.get_source_segment(source, node)
+  elif isinstance(node, ast.Assign) and getattr(node.targets[0], "id", None) in FACT_KEY_BLOCK_NAMES:
+   found[node.targets[0].id] = ast.get_source_segment(source, node)
+ assert set(found) == set(FACT_KEY_BLOCK_NAMES), f"dlt_fact_cat_{fact}.py: found only {sorted(found)}"
+ return "\n\n".join(found[name] for name in FACT_KEY_BLOCK_NAMES)
+
+@pytest.fixture(scope="module")
+def with_fact_key():
+ namespace = {"F": F}
+ exec(_fact_key_block("order_events"), namespace)
+ return namespace["with_fact_key"]
+
+def _records(spark, rows):
+ return spark.createDataFrame(rows, "event_date DATE, party_id_bk STRING, firm_roe_id STRING, attr STRING")
+
+# ---------------------------------------------------------------------------
+# 6. One definition: the three notebooks carry the same key code, and each
+# keys its fact through it and keeps the helper column out of the fact
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize("fact", sorted(EVENT_FACTS))
+def test_fact_key_definition_is_the_same_in_every_notebook(fact):
+ assert _fact_key_block(fact) == _fact_key_block("order_events"), (
+ f"dlt_fact_cat_{fact}.py defines the row key differently from dlt_fact_cat_order_events.py"
+)
+
+@pytest.mark.parametrize("fact", sorted(EVENT_FACTS))
+def test_notebook_keys_the_fact(fact):
+ source = (FACT_PIPELINES / f"dlt_fact_cat_{fact}.py").read_text(encoding="utf-8")
+ sk = EVENT_FACTS[fact][1]
+ assert f'"{sk}")' in source and "with_fact_key(dlt.read_stream(" in source, (
+ f"dlt_fact_cat_{fact}.py does not key its fact with with_fact_key(..., \"{sk}\")"
+)
+ assert f'"{sk}_not_null": "{sk} IS NOT NULL"' in source, f"dlt_fact_cat_{fact}.py has no NOT NULL gate on {sk}"
+ assert 'except_column_list=["silver_load_date", "party_id_bk"]' in source, (
+ f"dlt_fact_cat_{fact}.py does not drop party_id_bk before writing the fact"
+)
+
+# ---------------------------------------------------------------------------
+# 7. Deterministic: the same record gets the same key whatever its other
+# columns hold, so a correction keeps the key of the row it replaces
+# ---------------------------------------------------------------------------
+def test_fact_key_is_deterministic_and_first(spark, with_fact_key):
+ day = datetime.date(2026, 3, 10)
+ first = with_fact_key(_records(spark, [(day, "P1", "20260310_1", "as submitted")]), "sk")
+ again = with_fact_key(_records(spark, [(day, "P1", "20260310_1", "as corrected")]), "sk")
+ assert first.columns[0] == "sk"
+ assert first.first()["sk"] is not None and first.first()["sk"] == again.first()["sk"]
+
+def test_fact_key_does_not_depend_on_session_time_zone(spark, with_fact_key):
+ before = spark.conf.get("spark.sql.session.timeZone")
+ keys = []
+ try:
+  for zone in ("UTC", "America/New_York", "Asia/Kolkata"):
+   spark.conf.set("spark.sql.session.timeZone", zone)
+   keys.append(with_fact_key(_records(spark, [(datetime.date(2026, 3, 10), "P1", "20260310_1", "a")]), "sk").first()["sk"])
+ finally:
+  spark.conf.set("spark.sql.session.timeZone", before)
+ assert len(set(keys)) == 1, f"key changes with the session time zone: {keys}"
+
+# ---------------------------------------------------------------------------
+# 8. One key per record: a different date, reporting party or firmROEID gives
+# a different key, and the separator keeps adjoining parts apart
+# ---------------------------------------------------------------------------
+def test_fact_key_differs_by_each_part(spark, with_fact_key):
+ d1, d2 = datetime.date(2026, 3, 10), datetime.date(2026, 3, 11)
+ rows = [
+ (d1, "P1", "20260310_1", "a"), (d2, "P1", "20260310_1", "a"),
+ (d1, "P2", "20260310_1", "a"), (d1, "P1", "20260310_2", "a"),
+ (d1, "P1_", "20260310", "a"), (d1, "P1", "_20260310", "a"),
+ ]
+ keys = [r["sk"] for r in with_fact_key(_records(spark, rows), "sk").collect()]
+ assert len(set(keys)) == len(rows), f"records share a key: {keys}"
+
+def test_fact_key_has_no_collision_in_a_large_sample(spark, with_fact_key):
+ # 1,000,000 records: 20 dates by 50 reporting parties by 1,000 firmROEIDs
+ ids = spark.range(1_000_000)
+ day = F.date_add(F.lit(datetime.date(2026, 1, 1)), (F.col("id") % 20).cast("int"))
+ df = ids.select(
+ day.alias("event_date"),
+ F.concat(F.lit("P"), (F.floor(F.col("id") / 20) % 50).cast("string")).alias("party_id_bk"),
+ F.concat(F.date_format(day, "yyyyMMdd"), F.lit("_"), F.floor(F.col("id") / 1000).cast("string")).alias("firm_roe_id"),
+)
+ assert df.distinct().count() == 1_000_000
+ assert with_fact_key(df, "sk").select("sk").distinct().count() == 1_000_000
+
+# ---------------------------------------------------------------------------
+# 9. A missing part gives no key, so the NOT NULL gate stops the pipeline
+# instead of hashing a partial key
+# ---------------------------------------------------------------------------
+def test_fact_key_missing_part_gives_null_key(spark, with_fact_key):
+ day = datetime.date(2026, 3, 10)
+ rows = [(None, "P1", "20260310_1", "a"), (day, None, "20260310_1", "a"), (day, "P1", None, "a")]
+ keys = [r["sk"] for r in with_fact_key(_records(spark, rows), "sk").collect()]
+ assert keys == [None, None, None]
+
+# ---------------------------------------------------------------------------
+# 10. In Gold: every fact row has a key and no two rows of a fact share one
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize("fact", sorted(EVENT_FACTS))
+def test_gold_fact_key_is_populated_and_unique(spark, fact):
+ table, sk = EVENT_FACTS[fact]
+ df = spark.table(f"{GOLD_DB}.{table}")
+ missing = df.filter(F.col(sk).isNull()).count()
+ assert missing == 0, f"{table}: {missing} rows have no {sk}"
+ shared = df.groupBy(sk).count().filter(F.col("count") > 1).count()
+ assert shared == 0, f"{table}: {shared} values of {sk} are on more than one row"

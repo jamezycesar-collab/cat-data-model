@@ -122,7 +122,7 @@ Facts are loaded intraday from the Silver detail satellites and their links, one
 
 | Gold column | Source | Notes |
 |-------------|--------|-------|
-| `order_event_fact_sk` | `monotonically_increasing_id` | surrogate |
+| `order_event_fact_sk` | `xxhash64` of `event_date`, the reporting party's `party_id_bk` and `firm_roe_id` | deterministic row key; see 3.1 |
 | `event_date` | `lnk_order_event.event_date` | partition key |
 | `firm_roe_id` | `lnk_order_event.firm_roe_id` | CAT firmROEID: unique for the Event Date and CAT Reporter IMID |
 | `action_type` | `sat_order_event_details.action_type` | CAT actionType of the version held: NEW, COR or RPR |
@@ -179,6 +179,13 @@ A corrected record "will replace the original record for all further processing 
 The DLT pipelines under `dlt-pipelines/fact_pipelines/` implement this for `fact_cat_order_events`, `fact_cat_allocations` and `fact_cat_quotes` with `dlt.apply_changes` (SCD type 1) on the key above, with `apply_as_deletes` for `DEL`. The `MERGE` above is the equivalent for a platform without DLT, where `src` is the latest version of each key in the batch. It is safe only if batches arrive in order: DLT keeps each key's sequence value itself, and a hand-written `MERGE` would have to store the version's Silver `load_date` on the fact to refuse an older version.
 
 The allowed values are in `primary-sources/cat_im_action_types.csv`, and `guardrails/validate_check_constraints.py` checks every `CHECK` on an `action_type` column against it.
+
+**The row key** (`order_event_fact_sk`, `allocation_fact_sk`, `quote_fact_sk`). It follows the rule the dimensions use (Section 2.2): it is deterministic, the 64-bit xxHash of the record's business key, joined by the unit separator (character 31). The business key is `event_date`, the reporting party's `party_id_bk` and `firm_roe_id`. The same record gets the same key on every run and after a full rebuild, and a correction or repair, which replaces the row, keeps it. It is not an identity or a sequence, and it is not monotonically increasing. The party's business key is used, not `dim_party_sk`, so the key does not change when the party's dimension history is restated. In SQL: `xxhash64(concat_ws(chr(31), cast(event_date AS STRING), party_id_bk, firm_roe_id))`.
+
+Two things follow from that choice:
+
+- A firmROEID reused after a delete (Section 7.6.3 allows it) gets the same key as the record that was deleted. The key identifies the business key, not one submission.
+- A 64-bit hash can collide. The chance that any two of *n* records in a fact share a key is about *n*² / 2⁶⁵: 0.03% at 100 million rows, 2.7% at one billion, and 50% at about five billion. A collision does not lose data, because the load key is the business key, not this column; it means two rows share a row key. `test_gold_fact_key_is_populated_and_unique` reports it. A fact expected to pass a billion rows should not treat this column alone as unique.
 
 **What Silver must supply.** The detail satellites (`sat_order_event_details`, `sat_allocation_details`, `sat_quote_details`) must hold one row per submitted version, with `action_type`, `error_roe_id` and `load_date`. A `DEL` row must carry the firmROEID of the record it deletes; a delete that CAT feedback identifies only by `errorROEID` has to be resolved to its firmROEID before it reaches the satellite. The fact pipelines read Silver tables that `ddl/dv2/` does not define, so these columns are a stated requirement, not a checked one.
 

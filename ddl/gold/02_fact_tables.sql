@@ -28,7 +28,7 @@
 -- MECO, MLCO, MOCO, MEOT (Trade) and MEOTS (Trade Supplement), MEOTS, MEOF, MEOJ,
 -- and all manual/options counterparts
 -- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS fact_cat_order_events (order_event_fact_sk BIGINT NOT NULL COMMENT 'Monotonically increasing surrogate',
+CREATE TABLE IF NOT EXISTS fact_cat_order_events (order_event_fact_sk BIGINT NOT NULL COMMENT 'Row key: 64-bit xxHash of event_date, the reporting party business key and firm_roe_id. Deterministic; kept when a correction replaces the row',
  event_date DATE NOT NULL COMMENT 'Partition key - CAT activity date',
  firm_roe_id STRING NOT NULL COMMENT 'CAT firmROEID - unique for the Event Date and CAT Reporter IMID (CAT IM 2.3.3)',
  action_type STRING NOT NULL COMMENT 'CAT actionType of the version held: NEW | COR | RPR (CAT IM 7.6). A correction or repair replaces the row; a DEL instruction removes it',
@@ -93,7 +93,7 @@ TBLPROPERTIES ('delta.enableChangeDataFeed'='true',
 -- 2. fact_cat_allocations - Post-trade allocation events
 -- Covers CAT events: MEPA, MEAA, MOFA (Allocations file type)
 -- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS fact_cat_allocations (allocation_fact_sk BIGINT NOT NULL,
+CREATE TABLE IF NOT EXISTS fact_cat_allocations (allocation_fact_sk BIGINT NOT NULL COMMENT 'Row key: 64-bit xxHash of event_date, the reporting party business key and firm_roe_id. Deterministic; kept when a correction replaces the row',
  event_date DATE NOT NULL COMMENT 'Partition key - allocation activity date',
  firm_roe_id STRING NOT NULL COMMENT 'CAT firmROEID - unique for the Event Date and CAT Reporter IMID (CAT IM 2.3.3)',
  action_type STRING NOT NULL COMMENT 'CAT actionType of the version held: NEW | COR | RPR (CAT IM 7.6). A correction or repair replaces the row; a DEL instruction removes it',
@@ -141,7 +141,7 @@ TBLPROPERTIES ('delta.enableChangeDataFeed'='true',
 -- 3. fact_cat_quotes - Quote request / quote sent events
 -- Covers CAT events: MEQR, MEQS (QuoteEvents file type)
 -- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS fact_cat_quotes (quote_fact_sk BIGINT NOT NULL,
+CREATE TABLE IF NOT EXISTS fact_cat_quotes (quote_fact_sk BIGINT NOT NULL COMMENT 'Row key: 64-bit xxHash of event_date, the reporting party business key and firm_roe_id. Deterministic; kept when a correction replaces the row',
  event_date DATE NOT NULL COMMENT 'Partition key - quote activity date',
  firm_roe_id STRING NOT NULL COMMENT 'CAT firmROEID - unique for the Event Date and CAT Reporter IMID (CAT IM 2.3.3)',
  action_type STRING NOT NULL COMMENT 'CAT actionType of the version held: NEW | COR | RPR (CAT IM 7.6). A correction or repair replaces the row; a DEL instruction removes it',
