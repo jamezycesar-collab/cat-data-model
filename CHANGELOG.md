@@ -23,6 +23,33 @@ All notable changes to the data model are documented here. The format is based o
 - The three pipelines were run locally on PySpark 4.3.0 with a stubbed `dlt` module. Before the change the written order differed from the DDL in all three; after it, the written order equals the DDL's in all three, and the rows produced are unchanged.
 - The new test passes on tables in DDL order, and fails on a table with `event_date` moved to the end and on a table with a column missing.
 - All nine guardrail validators pass.
+## [Unreleased] - Multi-leg pipeline rewritten for the order fact and the quote fact
+
+### Added
+
+- `dlt-pipelines/fact_pipelines/dlt_fact_multileg_events.py`, in place of `dlt_fact_multileg_option_events.py`. It writes the five multi-leg Gold tables: `dim_rfq`, `fact_multileg_order_events`, `fact_multileg_quote_events`, and the legs of each. It reads the Silver multi-leg hubs, links and satellites with `spark.table`, and the Gold dimensions on columns they have. The old notebook wrote the single fact the DDL no longer defines, read Silver with `dlt.read`, joined the dimensions on columns that do not exist, and produced 24 of that fact's 76 columns.
+- Every column of each table is written, in the DDL's order. The column lists in the notebook are the DDL's, and its required-field rules are the DDL's `CHECK` constraints: 25 for the order fact and 13 for the quote fact, each naming the events that must carry the field. Delta enforces those constraints; Hive and Fabric Warehouse do not, so the pipeline enforces them everywhere, and stops when a row breaks one.
+- A record whose current version is a delete instruction (`action_type` `DEL`) is left out, as on the other CAT facts.
+- `dlt-pipelines/tests/test_multileg_pipeline.py`, 20 tests. Seven compare the notebook with the Gold DDL, the Silver DDL and the requirements file. Thirteen run the notebook, with a stand-in for `dlt`, on a small Silver scenario: an order that answers a request for quote, its cancel event, a deleted record, an order missing a required field, two legs, and a quote on the same request with two legs.
+- `dlt-pipelines/config/pipeline_config.json`: the notebook joins `gold_fact_pipeline`, which now lists ten.
+
+### Changed
+
+- The row keys of the two facts and their legs are deterministic, where the DDL declared identity columns: `multileg_order_event_sk` and `multileg_quote_event_sk` are the 64-bit xxHash of `event_date`, `cat_reporter_imid` and `firm_roe_id`, the scope in which the specification makes a firmROEID unique (CAT IM Technical Specifications v4.1.0r15, Section 2.3.3); a leg's key adds `leg_seq`. This is the rule decided for the dimension keys on 2026-12-18, applied to these facts. A leg works out its event's key from the same parts, so it cannot point at an event that is not there, and the key survives a rebuild. The four dialect files declare the four columns `BIGINT NOT NULL` and say what they hold. `dim_rfq_sk` is the hash of `rfq_id`, as its DDL comment already said.
+- The reporting firm of an event is the party whose `dim_party.cat_imid` is the event's CAT Reporter IMID, in the version effective on the event date. The old notebook used the sending party.
+- Legs are written for the 13 order events whose field table has `legDetails`, not for every event of the order.
+
+### Not done, and recorded under "Known open issues"
+
+- Not run on Databricks. `instrument_sk` on the order fact, `trader_sk`, `desk_sk`, `account_sk` and `multileg_strategy_sk` are NULL, as they were, and `instrument_sk` on the quote legs is NULL: Silver has nothing to read them from. `source_batch_id` is still the Silver link's `dv2_source_hk`. The key dates are the hubs' dates cast to timestamps. Order legs are the order's current legs, not the legs each event reported. The tables are rebuilt on each run.
+- A 64-bit hash can collide: the chance that some two of n rows of a fact share a key is about n squared over 2 to the 65th, about 3% at a billion rows.
+
+### Verification
+
+- Run locally on PySpark 4.3.0. `test_multileg_pipeline.py`: 20 of 20. In the scenario the order fact holds three rows and not the deleted record; every table has the DDL's columns in the DDL's order; every row has a key and no two share one; each leg points at an event in its fact, and the cancel event has no legs; the quote and the order that answers the same request carry the same `rfq_sk`, which is the key in `dim_rfq`, and the cancel event carries none; the complete rows break no rule, and the order without a department type breaks that rule and no other.
+- The whole of `dlt-pipelines/tests/` on empty Gold tables built from the DDL column lists: the same single failure as before, the 99-row seed check on an empty `dim_event_type`.
+- The Delta, Hive and Fabric Lakehouse Gold files parse with Spark's SQL parser after the key change. The Fabric Warehouse file was not parsed.
+- All nine validators pass, and the ontology `--check` scripts report nothing stale after regenerating `ontology/extract/`.
 
 ## [Unreleased] - The CAT event fact pipelines write their row keys
 

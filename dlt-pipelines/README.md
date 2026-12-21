@@ -44,7 +44,7 @@ dlt-pipelines/
 │ ├── dlt_fact_option_order_events.py
 │ ├── dlt_fact_option_executions.py
 │ ├── dlt_fact_option_allocations.py
-│ ├── dlt_fact_multileg_option_events.py
+│ ├── dlt_fact_multileg_events.py Multi-leg: dim_rfq, order and quote facts, their legs
 │ ├── dlt_fact_cais_fdid.py
 │ ├── dlt_fact_cais_customer.py
 │ ├── dlt_fact_cais_submission.py
@@ -53,7 +53,8 @@ dlt-pipelines/
  ├── test_dim_scd2_invariants.py
  ├── test_fact_quality_gates.py
  ├── test_referential_integrity.py
- └── test_surrogate_keys.py
+ ├── test_surrogate_keys.py
+ └── test_multileg_pipeline.py
 ```
 
 ## Execution Topology
@@ -80,16 +81,19 @@ Two DLT pipelines are defined:
 | `gold_dim_pipeline` | SCD2 merge of 6 dims + seed of 2 static dims | Nightly 02:00 ET | Advanced | Current |
 | `gold_fact_pipeline` | Current-state load of the facts listed in the config; the three CAT event facts apply corrections, repairs and deletes with `apply_changes` | Every 15 min intraday | Advanced | Current |
 
-`gold_fact_pipeline` in `config/pipeline_config.json` lists nine notebooks:
-the three CAT equity facts, the three simple-option facts and the three CAIS
-facts. Two files in `fact_pipelines/` are left out on purpose:
+`gold_fact_pipeline` in `config/pipeline_config.json` lists ten notebooks:
+the three CAT equity facts, the three simple-option facts, the multi-leg
+notebook and the three CAIS facts. One file in `fact_pipelines/` is left out
+on purpose: `dlt_fact_cat_customer_records.py` is a deprecation marker that
+refuses to run.
 
-- `dlt_fact_cat_customer_records.py` is a deprecation marker that refuses to run.
-- `dlt_fact_multileg_option_events.py` still writes the single multi-leg fact,
-  which the DDL no longer defines: Gold now has `fact_multileg_order_events`
-  and `fact_multileg_quote_events`, each with a legs table, linked through
-  `dim_rfq`. The notebook has to be rewritten for them before it can join a
-  pipeline; `CLAUDE.md` lists what stands in the way.
+`dlt_fact_multileg_events.py` writes five tables: `dim_rfq`,
+`fact_multileg_order_events`, `fact_multileg_quote_events` and the legs of
+each. Orders and quotes are separate facts and the request for quote links
+them. Its column lists and its required-field rules are the Gold DDL's, and
+`tests/test_multileg_pipeline.py` fails if they differ. The row keys are
+deterministic, so a leg works out its event's key and a fact its RFQ's key
+without a lookup.
 
 The CAIS facts are snapshot-grain but run on the same 15-minute trigger as the
 event facts, as the earlier customer-records notebook did. Give them their own
