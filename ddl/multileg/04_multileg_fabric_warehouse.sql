@@ -307,7 +307,7 @@ CREATE TABLE gold.dim_rfq (
 );
 
 CREATE TABLE gold.fact_multileg_order_events (
- multileg_order_event_sk BIGINT IDENTITY(1,1) NOT NULL,
+ multileg_order_event_sk BIGINT NOT NULL,
  event_date DATE NOT NULL,
  event_timestamp DATETIME2(7) NOT NULL,
  date_sk INT NOT NULL,
@@ -415,7 +415,7 @@ CREATE TABLE gold.fact_multileg_order_events (
 );
 
 CREATE TABLE gold.fact_multileg_order_legs (
- multileg_order_leg_sk BIGINT IDENTITY(1,1) NOT NULL,
+ multileg_order_leg_sk BIGINT NOT NULL,
  multileg_order_event_sk BIGINT NOT NULL,
  leg_seq INT NOT NULL,
  instrument_sk BIGINT,
@@ -434,7 +434,7 @@ CREATE TABLE gold.fact_multileg_order_legs (
 );
 
 CREATE TABLE gold.fact_multileg_quote_events (
- multileg_quote_event_sk BIGINT IDENTITY(1,1) NOT NULL,
+ multileg_quote_event_sk BIGINT NOT NULL,
  event_date DATE NOT NULL,
  event_timestamp DATETIME2(7) NOT NULL,
  date_sk INT NOT NULL,
@@ -500,7 +500,7 @@ CREATE TABLE gold.fact_multileg_quote_events (
 );
 
 CREATE TABLE gold.fact_multileg_quote_legs (
- multileg_quote_leg_sk BIGINT IDENTITY(1,1) NOT NULL,
+ multileg_quote_leg_sk BIGINT NOT NULL,
  multileg_quote_event_sk BIGINT NOT NULL,
  leg_seq INT NOT NULL,
  instrument_sk BIGINT,
