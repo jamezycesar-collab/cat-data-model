@@ -28,6 +28,27 @@ CREATE TABLE silver.hub_multileg_leg (
  CONSTRAINT pk_hub_multileg_leg PRIMARY KEY NONCLUSTERED (multileg_leg_hk) NOT ENFORCED
 );
 
+CREATE TABLE silver.hub_multileg_quote (
+ multileg_quote_hk VARCHAR(64) NOT NULL,
+ multileg_quote_bk_quoteID VARCHAR(64) NOT NULL,
+ multileg_quote_bk_keyDate DATE NOT NULL,
+ multileg_quote_bk_imid VARCHAR(8) NOT NULL,
+ multileg_quote_bk_rfqID VARCHAR(64) NOT NULL,
+ load_dts DATETIME2(7) NOT NULL,
+ record_source VARCHAR(64) NOT NULL,
+ dv2_source_hk VARCHAR(64) NOT NULL,
+ CONSTRAINT pk_hub_multileg_quote PRIMARY KEY NONCLUSTERED (multileg_quote_hk) NOT ENFORCED
+);
+
+CREATE TABLE silver.hub_rfq (
+ rfq_hk VARCHAR(64) NOT NULL,
+ rfq_bk VARCHAR(64) NOT NULL,
+ load_dts DATETIME2(7) NOT NULL,
+ record_source VARCHAR(64) NOT NULL,
+ dv2_source_hk VARCHAR(64) NOT NULL,
+ CONSTRAINT pk_hub_rfq PRIMARY KEY NONCLUSTERED (rfq_hk) NOT ENFORCED
+);
+
 CREATE TABLE silver.link_multileg_order_leg (
  multileg_order_leg_hk VARCHAR(64) NOT NULL,
  multileg_order_hk VARCHAR(64) NOT NULL,
@@ -45,6 +66,7 @@ CREATE TABLE silver.link_multileg_order_leg (
 CREATE TABLE silver.link_multileg_event (
  multileg_event_hk VARCHAR(64) NOT NULL,
  multileg_order_hk VARCHAR(64) NOT NULL,
+ firm_roe_id VARCHAR(64) NOT NULL,
  event_code VARCHAR(8) NOT NULL,
  event_timestamp DATETIME2(7) NOT NULL,
  event_date DATE NOT NULL,
@@ -59,22 +81,45 @@ CREATE TABLE silver.link_multileg_event (
  CONSTRAINT chk_link_mle_code CHECK (event_code IN (
  'MLNO','MLOR','MLMR','MLCR','MLOA','MLIR','MLIM','MLIC','MLIMR','MLICR',
  'MLCO','MLCOM','MLCOC','MLOM','MLOMR','MLOC','MLOCR',
- 'MLNQ','MLRQ','MLQS','MLQR','MLQC','MLQM',
  'MLOS','MLOE'))
 );
 
-CREATE TABLE silver.link_multileg_quote (
+CREATE TABLE silver.link_multileg_quote_event (
+ multileg_quote_event_hk VARCHAR(64) NOT NULL,
  multileg_quote_hk VARCHAR(64) NOT NULL,
- multileg_order_hk VARCHAR(64) NOT NULL,
- quote_id VARCHAR(64) NOT NULL,
- quote_event_code VARCHAR(8) NOT NULL,
+ firm_roe_id VARCHAR(64) NOT NULL,
+ event_code VARCHAR(8) NOT NULL,
+ event_timestamp DATETIME2(7) NOT NULL,
+ event_date DATE NOT NULL,
  venue_hk VARCHAR(64),
+ sender_party_hk VARCHAR(64),
+ receiver_party_hk VARCHAR(64),
  load_dts DATETIME2(7) NOT NULL,
  record_source VARCHAR(64) NOT NULL,
  dv2_source_hk VARCHAR(64) NOT NULL,
- CONSTRAINT pk_link_mlq PRIMARY KEY NONCLUSTERED (multileg_quote_hk) NOT ENFORCED,
- CONSTRAINT chk_link_mlq_code CHECK (quote_event_code IN (
+ CONSTRAINT pk_link_multileg_quote_event PRIMARY KEY NONCLUSTERED (multileg_quote_event_hk) NOT ENFORCED,
+ CONSTRAINT chk_link_mlqe_code CHECK (event_code IN (
  'MLNQ','MLRQ','MLQS','MLQR','MLQC','MLQM'))
+);
+
+CREATE TABLE silver.link_multileg_order_rfq (
+ multileg_order_rfq_hk VARCHAR(64) NOT NULL,
+ multileg_order_hk VARCHAR(64) NOT NULL,
+ rfq_hk VARCHAR(64) NOT NULL,
+ load_dts DATETIME2(7) NOT NULL,
+ record_source VARCHAR(64) NOT NULL,
+ dv2_source_hk VARCHAR(64) NOT NULL,
+ CONSTRAINT pk_link_multileg_order_rfq PRIMARY KEY NONCLUSTERED (multileg_order_rfq_hk) NOT ENFORCED
+);
+
+CREATE TABLE silver.link_multileg_quote_rfq (
+ multileg_quote_rfq_hk VARCHAR(64) NOT NULL,
+ multileg_quote_hk VARCHAR(64) NOT NULL,
+ rfq_hk VARCHAR(64) NOT NULL,
+ load_dts DATETIME2(7) NOT NULL,
+ record_source VARCHAR(64) NOT NULL,
+ dv2_source_hk VARCHAR(64) NOT NULL,
+ CONSTRAINT pk_link_multileg_quote_rfq PRIMARY KEY NONCLUSTERED (multileg_quote_rfq_hk) NOT ENFORCED
 );
 
 CREATE TABLE silver.link_multileg_child_order (
@@ -114,6 +159,9 @@ CREATE TABLE silver.sat_multileg_leg_state (
  leg_open_close VARCHAR(2),
  leg_ratio DECIMAL(10, 4),
  leg_status VARCHAR(32),
+ leg_ref_id VARCHAR(64),
+ leg_symbol VARCHAR(22),
+ leg_option_id VARCHAR(22),
  record_source VARCHAR(64) NOT NULL,
  CONSTRAINT pk_sat_mll PRIMARY KEY NONCLUSTERED (multileg_leg_hk, load_dts) NOT ENFORCED
 );
@@ -128,9 +176,110 @@ CREATE TABLE silver.sat_multileg_event_state (
  route_dest_imid VARCHAR(8),
  rejected_flag BIT,
  cancel_reason VARCHAR(64),
+ action_type VARCHAR(16),
+ error_roe_id VARCHAR(40),
+ underlying VARCHAR(22),
+ manual_flag BIT,
+ manual_order_key_date DATETIME2(7),
+ manual_order_id VARCHAR(64),
+ electronic_dup_flag BIT,
+ electronic_timestamp DATETIME2(7),
+ dept_type VARCHAR(16),
+ price DECIMAL(38, 18),
+ quantity DECIMAL(38, 18),
+ min_qty DECIMAL(38, 18),
+ order_type VARCHAR(16),
+ time_in_force VARCHAR(256),
+ trading_session VARCHAR(16),
+ handling_instructions VARCHAR(256),
+ firm_designated_id VARCHAR(40),
+ account_holder_type VARCHAR(16),
+ affiliate_flag BIT,
+ representative_ind VARCHAR(16),
+ solicitation_flag BIT,
+ rfq_id VARCHAR(64),
+ number_of_legs INT,
+ price_type VARCHAR(16),
+ sender_imid VARCHAR(8),
+ destination VARCHAR(8),
+ destination_type VARCHAR(16),
+ routed_order_id VARCHAR(64),
+ session VARCHAR(40),
+ route_rejected_flag BIT,
+ exch_origin_code VARCHAR(4),
+ paired_order_id VARCHAR(64),
+ originating_imid VARCHAR(8),
+ prior_routed_order_id VARCHAR(64),
+ dup_roid_cond BIT,
+ cancel_qty DECIMAL(38, 18),
+ receiver_imid VARCHAR(8),
+ sender_type VARCHAR(16),
+ parent_order_key_date DATETIME2(7),
+ parent_order_id VARCHAR(64),
+ receiving_desk_type VARCHAR(16),
+ desk_order_id VARCHAR(64),
+ prior_order_key_date DATETIME2(7),
+ prior_order_id VARCHAR(64),
+ initiator VARCHAR(16),
+ leaves_qty DECIMAL(38, 18),
+ request_timestamp DATETIME2(7),
+ prior_desk_order_id VARCHAR(64),
+ trigger_price DECIMAL(38, 18),
+ aggregated_orders_json VARCHAR(MAX),
  raw_payload_json VARCHAR(MAX),
  record_source VARCHAR(64) NOT NULL,
  CONSTRAINT pk_sat_mle PRIMARY KEY NONCLUSTERED (multileg_event_hk, load_dts) NOT ENFORCED
+);
+
+CREATE TABLE silver.sat_multileg_quote_event_state (
+ multileg_quote_event_hk VARCHAR(64) NOT NULL,
+ load_dts DATETIME2(7) NOT NULL,
+ load_end_dts DATETIME2(7),
+ hash_diff VARCHAR(64) NOT NULL,
+ action_type VARCHAR(16),
+ error_roe_id VARCHAR(40),
+ underlying VARCHAR(22),
+ only_one_quote_flag BIT,
+ bid_price DECIMAL(38, 18),
+ bid_qty DECIMAL(38, 18),
+ ask_price DECIMAL(38, 18),
+ ask_qty DECIMAL(38, 18),
+ firm_designated_id VARCHAR(40),
+ account_holder_type VARCHAR(16),
+ number_of_legs INT,
+ rfq_id VARCHAR(64),
+ rfq_flag BIT,
+ quote_price_type VARCHAR(16),
+ valid_until_duration DECIMAL(38, 18),
+ sender_imid VARCHAR(8),
+ destination VARCHAR(8),
+ routed_quote_id VARCHAR(64),
+ dup_roid_cond BIT,
+ quote_rejected_flag BIT,
+ destination_type VARCHAR(16),
+ received_quote_id VARCHAR(64),
+ receiver_imid VARCHAR(8),
+ sender_type VARCHAR(16),
+ prior_quote_key_date DATETIME2(7),
+ prior_quote_id VARCHAR(64),
+ raw_payload_json VARCHAR(MAX),
+ record_source VARCHAR(64) NOT NULL,
+ CONSTRAINT pk_sat_multileg_quote_event PRIMARY KEY NONCLUSTERED (multileg_quote_event_hk, load_dts) NOT ENFORCED
+);
+
+CREATE TABLE silver.sat_multileg_quote_leg (
+ multileg_quote_event_hk VARCHAR(64) NOT NULL,
+ leg_seq INT NOT NULL,
+ load_dts DATETIME2(7) NOT NULL,
+ load_end_dts DATETIME2(7),
+ hash_diff VARCHAR(64) NOT NULL,
+ leg_ref_id VARCHAR(64),
+ leg_symbol VARCHAR(22),
+ leg_option_id VARCHAR(22),
+ leg_side VARCHAR(16),
+ leg_ratio_quantity DECIMAL(38, 18),
+ record_source VARCHAR(64) NOT NULL,
+ CONSTRAINT pk_sat_multileg_quote_leg PRIMARY KEY NONCLUSTERED (multileg_quote_event_hk, leg_seq, load_dts) NOT ENFORCED
 );
 
 -- ===== Gold layer =====

@@ -85,7 +85,9 @@ venue_trading_session,transactional_entity,venue_trading_session,venue,12,ddl/CA
 cais_customer,hub_concept,hub_cais_customer,cais,19,ddl/cais/01_cais_silver_delta.sql,37,"DV2 Hub: CAIS Customer records. PII is in the paired Transformed Identifiers File, not here."
 cais_fdid,hub_concept,hub_cais_fdid,cais,26,ddl/cais/01_cais_silver_delta.sql,24,"DV2 Hub: CAIS FDID records. Business key is (catReporterCRD, firmDesignatedID)."
 cais_large_trader,hub_concept,hub_cais_large_trader,cais,2,ddl/cais/01_cais_silver_delta.sql,52,DV2 Hub: CAIS large trader IDs (per SEC Rule 13h-1). Business key is large_trader_id: one row per LTID or ULTID.
-multileg_leg,hub_concept,hub_multileg_leg,multileg,6,ddl/multileg/01_multileg_silver_delta.sql,43,DV2 Hub: Individual legs of a multi-leg order.
-multileg_order,hub_concept,hub_multileg_order,multileg,11,ddl/multileg/01_multileg_silver_delta.sql,28,"DV2 Hub: Multi-leg / complex option orders. Business key is (orderID, orderKeyDate, CATReporterIMID)."
+multileg_leg,hub_concept,hub_multileg_leg,multileg,9,ddl/multileg/01_multileg_silver_delta.sql,55,DV2 Hub: Individual legs of a multi-leg order.
+multileg_order,hub_concept,hub_multileg_order,multileg,11,ddl/multileg/01_multileg_silver_delta.sql,40,"DV2 Hub: Multi-leg / complex option orders. Business key is (orderID, orderKeyDate, CATReporterIMID)."
+multileg_quote,hub_concept,hub_multileg_quote,multileg,4,ddl/multileg/01_multileg_silver_delta.sql,70,"DV2 Hub: Multi-leg quotes. Business key is (quoteID, quoteKeyDate, CATReporterIMID, RFQID), the Quote Key of CAT IM Section 5.2.8."
 option_instrument,hub_concept,hub_option_instrument,option,2,ddl/option/01_option_silver_delta.sql,32,DV2 Hub: Option instruments keyed on the OSI Symbol (Section 2.4.4).
 option_order,hub_concept,hub_option_order,option,17,ddl/option/01_option_silver_delta.sql,17,"DV2 Hub: Simple option orders. BK = (orderID, orderKeyDate, CATReporterIMID)."
+rfq,hub_concept,hub_rfq,multileg,1,ddl/multileg/01_multileg_silver_delta.sql,86,"DV2 Hub: Requests for quote and other solicitations. Business key is (rfq_bk), the RFQID as reported on CAT order and quote events. The specification does not state how widely an RFQID is unique."

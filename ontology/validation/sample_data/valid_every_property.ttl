@@ -1757,6 +1757,9 @@ ex:MultilegLeg-1
     cat:MultilegLeg.legOpenClose "MultilegLeg-1 leg_open_close" ;
     cat:MultilegLeg.legRatio "1.5"^^xsd:decimal ;
     cat:MultilegLeg.legStatus "MultilegLeg-1 leg_status" ;
+    cat:MultilegLeg.legRefId "MultilegLeg-1 leg_ref_id" ;
+    cat:MultilegLeg.legSymbol "MultilegLeg-1 leg_symbol" ;
+    cat:MultilegLeg.legOptionId "MultilegLeg-1 leg_option_id" ;
     cat:MultilegLeg.multilegOrderHk ex:MultilegOrder-1 .
 
 ex:MultilegOrder-1
@@ -1772,6 +1775,13 @@ ex:MultilegOrder-1
     cat:MultilegOrder.handlingInstructions "MultilegOrder-1 handling_instructions" ;
     cat:MultilegOrder.representativeInd true ;
     cat:MultilegOrder.aggregatedOrdersJson "MultilegOrder-1 aggregated_orders_json" .
+
+ex:MultilegQuote-1
+    a cat:MultilegQuote ;
+    cat:MultilegQuote.multilegQuoteBkQuoteid "MultilegQuote-1 multileg_quote_bk_quoteid" ;
+    cat:MultilegQuote.multilegQuoteBkKeydate "2026-01-02"^^xsd:date ;
+    cat:MultilegQuote.multilegQuoteBkImid "MultilegQuote-1 multileg_quote_bk_imid" ;
+    cat:MultilegQuote.multilegQuoteBkRfqid "MultilegQuote-1 multileg_quote_bk_rfqid" .
 
 ex:OptionInstrument-1
     a cat:OptionInstrument ;
@@ -1797,6 +1807,10 @@ ex:OptionOrder-1
     cat:OptionOrder.solicitationFlag true ;
     cat:OptionOrder.affiliateFlag true ;
     cat:OptionOrder.rfqId "OptionOrder-1 rfq_id" .
+
+ex:Rfq-1
+    a cat:Rfq ;
+    cat:Rfq.rfqBk "Rfq-1 rfq_bk" .
 
 ex:LinkCaisFdidCustomer-1
     a cat:LinkCaisFdidCustomer ;
@@ -1838,6 +1852,7 @@ ex:LinkMultilegEvent-1
     cat:LinkMultilegEvent.venueHk ex:Venue-1 ;
     cat:LinkMultilegEvent.senderPartyHk ex:Party-1 ;
     cat:LinkMultilegEvent.receiverPartyHk ex:Party-1 ;
+    cat:LinkMultilegEvent.firmRoeId "LinkMultilegEvent-1 firm_roe_id" ;
     cat:LinkMultilegEvent.eventCode "MLCO" ;
     cat:LinkMultilegEvent.eventTimestamp "2026-01-02T03:04:05Z"^^xsd:dateTime ;
     cat:LinkMultilegEvent.eventQty "1.5"^^xsd:decimal ;
@@ -1845,6 +1860,56 @@ ex:LinkMultilegEvent-1
     cat:LinkMultilegEvent.routeDestImid "LinkMultilegEvent-1 route_dest_imid" ;
     cat:LinkMultilegEvent.rejectedFlag true ;
     cat:LinkMultilegEvent.cancelReason "LinkMultilegEvent-1 cancel_reason" ;
+    cat:LinkMultilegEvent.actionType "LinkMultilegEvent-1 action_type" ;
+    cat:LinkMultilegEvent.errorRoeId "LinkMultilegEvent-1 error_roe_id" ;
+    cat:LinkMultilegEvent.underlying "LinkMultilegEvent-1 underlying" ;
+    cat:LinkMultilegEvent.manualFlag true ;
+    cat:LinkMultilegEvent.manualOrderKeyDate "2026-01-02T03:04:05Z"^^xsd:dateTime ;
+    cat:LinkMultilegEvent.manualOrderId "LinkMultilegEvent-1 manual_order_id" ;
+    cat:LinkMultilegEvent.electronicDupFlag true ;
+    cat:LinkMultilegEvent.electronicTimestamp "2026-01-02T03:04:05Z"^^xsd:dateTime ;
+    cat:LinkMultilegEvent.deptType "LinkMultilegEvent-1 dept_type" ;
+    cat:LinkMultilegEvent.price "1.5"^^xsd:decimal ;
+    cat:LinkMultilegEvent.quantity "1.5"^^xsd:decimal ;
+    cat:LinkMultilegEvent.minQty "1.5"^^xsd:decimal ;
+    cat:LinkMultilegEvent.orderType "LinkMultilegEvent-1 order_type" ;
+    cat:LinkMultilegEvent.timeInForce "LinkMultilegEvent-1 time_in_force" ;
+    cat:LinkMultilegEvent.tradingSession "LinkMultilegEvent-1 trading_session" ;
+    cat:LinkMultilegEvent.handlingInstructions "LinkMultilegEvent-1 handling_instructions" ;
+    cat:LinkMultilegEvent.firmDesignatedId "LinkMultilegEvent-1 firm_designated_id" ;
+    cat:LinkMultilegEvent.accountHolderType "LinkMultilegEvent-1 account_holder_type" ;
+    cat:LinkMultilegEvent.affiliateFlag true ;
+    cat:LinkMultilegEvent.representativeInd "LinkMultilegEvent-1 representative_ind" ;
+    cat:LinkMultilegEvent.solicitationFlag true ;
+    cat:LinkMultilegEvent.rfqId "LinkMultilegEvent-1 rfq_id" ;
+    cat:LinkMultilegEvent.numberOfLegs 1 ;
+    cat:LinkMultilegEvent.priceType "LinkMultilegEvent-1 price_type" ;
+    cat:LinkMultilegEvent.senderImid "LinkMultilegEvent-1 sender_imid" ;
+    cat:LinkMultilegEvent.destination "LinkMultilegEvent-1 destination" ;
+    cat:LinkMultilegEvent.destinationType "LinkMultilegEvent-1 destination_type" ;
+    cat:LinkMultilegEvent.routedOrderId "LinkMultilegEvent-1 routed_order_id" ;
+    cat:LinkMultilegEvent.session "LinkMultilegEvent-1 session" ;
+    cat:LinkMultilegEvent.routeRejectedFlag true ;
+    cat:LinkMultilegEvent.exchOriginCode "LinkMultilegEvent-1 exch_origin_code" ;
+    cat:LinkMultilegEvent.pairedOrderId "LinkMultilegEvent-1 paired_order_id" ;
+    cat:LinkMultilegEvent.originatingImid "LinkMultilegEvent-1 originating_imid" ;
+    cat:LinkMultilegEvent.priorRoutedOrderId "LinkMultilegEvent-1 prior_routed_order_id" ;
+    cat:LinkMultilegEvent.dupRoidCond true ;
+    cat:LinkMultilegEvent.cancelQty "1.5"^^xsd:decimal ;
+    cat:LinkMultilegEvent.receiverImid "LinkMultilegEvent-1 receiver_imid" ;
+    cat:LinkMultilegEvent.senderType "LinkMultilegEvent-1 sender_type" ;
+    cat:LinkMultilegEvent.parentOrderKeyDate "2026-01-02T03:04:05Z"^^xsd:dateTime ;
+    cat:LinkMultilegEvent.parentOrderId "LinkMultilegEvent-1 parent_order_id" ;
+    cat:LinkMultilegEvent.receivingDeskType "LinkMultilegEvent-1 receiving_desk_type" ;
+    cat:LinkMultilegEvent.deskOrderId "LinkMultilegEvent-1 desk_order_id" ;
+    cat:LinkMultilegEvent.priorOrderKeyDate "2026-01-02T03:04:05Z"^^xsd:dateTime ;
+    cat:LinkMultilegEvent.priorOrderId "LinkMultilegEvent-1 prior_order_id" ;
+    cat:LinkMultilegEvent.initiator "LinkMultilegEvent-1 initiator" ;
+    cat:LinkMultilegEvent.leavesQty "1.5"^^xsd:decimal ;
+    cat:LinkMultilegEvent.requestTimestamp "2026-01-02T03:04:05Z"^^xsd:dateTime ;
+    cat:LinkMultilegEvent.priorDeskOrderId "LinkMultilegEvent-1 prior_desk_order_id" ;
+    cat:LinkMultilegEvent.triggerPrice "1.5"^^xsd:decimal ;
+    cat:LinkMultilegEvent.aggregatedOrdersJson "LinkMultilegEvent-1 aggregated_orders_json" ;
     cat:LinkMultilegEvent.rawPayloadJson "LinkMultilegEvent-1 raw_payload_json" .
 
 ex:LinkMultilegOrderLeg-1
@@ -1856,12 +1921,59 @@ ex:LinkMultilegOrderLeg-1
     cat:LinkMultilegOrderLeg.legOpenCloseIndicator "LinkMultilegOrderLeg-1 leg_open_close_indicator" ;
     cat:LinkMultilegOrderLeg.legRatio "1.5"^^xsd:decimal .
 
-ex:LinkMultilegQuote-1
-    a cat:LinkMultilegQuote ;
-    cat:LinkMultilegQuote.multilegOrderHk ex:MultilegOrder-1 ;
-    cat:LinkMultilegQuote.venueHk ex:Venue-1 ;
-    cat:LinkMultilegQuote.quoteId "LinkMultilegQuote-1 quote_id" ;
-    cat:LinkMultilegQuote.quoteEventCode "MLNQ" .
+ex:LinkMultilegOrderRfq-1
+    a cat:LinkMultilegOrderRfq ;
+    cat:LinkMultilegOrderRfq.multilegOrderHk ex:MultilegOrder-1 ;
+    cat:LinkMultilegOrderRfq.rfqHk ex:Rfq-1 .
+
+ex:LinkMultilegQuoteEvent-1
+    a cat:LinkMultilegQuoteEvent ;
+    cat:LinkMultilegQuoteEvent.multilegQuoteHk ex:MultilegQuote-1 ;
+    cat:LinkMultilegQuoteEvent.venueHk ex:Venue-1 ;
+    cat:LinkMultilegQuoteEvent.senderPartyHk ex:Party-1 ;
+    cat:LinkMultilegQuoteEvent.receiverPartyHk ex:Party-1 ;
+    cat:LinkMultilegQuoteEvent.firmRoeId "LinkMultilegQuoteEvent-1 firm_roe_id" ;
+    cat:LinkMultilegQuoteEvent.eventCode "MLNQ" ;
+    cat:LinkMultilegQuoteEvent.eventTimestamp "2026-01-02T03:04:05Z"^^xsd:dateTime ;
+    cat:LinkMultilegQuoteEvent.eventDate "2026-01-02"^^xsd:date ;
+    cat:LinkMultilegQuoteEvent.actionType "LinkMultilegQuoteEvent-1 action_type" ;
+    cat:LinkMultilegQuoteEvent.errorRoeId "LinkMultilegQuoteEvent-1 error_roe_id" ;
+    cat:LinkMultilegQuoteEvent.underlying "LinkMultilegQuoteEvent-1 underlying" ;
+    cat:LinkMultilegQuoteEvent.onlyOneQuoteFlag true ;
+    cat:LinkMultilegQuoteEvent.bidPrice "1.5"^^xsd:decimal ;
+    cat:LinkMultilegQuoteEvent.bidQty "1.5"^^xsd:decimal ;
+    cat:LinkMultilegQuoteEvent.askPrice "1.5"^^xsd:decimal ;
+    cat:LinkMultilegQuoteEvent.askQty "1.5"^^xsd:decimal ;
+    cat:LinkMultilegQuoteEvent.firmDesignatedId "LinkMultilegQuoteEvent-1 firm_designated_id" ;
+    cat:LinkMultilegQuoteEvent.accountHolderType "LinkMultilegQuoteEvent-1 account_holder_type" ;
+    cat:LinkMultilegQuoteEvent.numberOfLegs 1 ;
+    cat:LinkMultilegQuoteEvent.rfqId "LinkMultilegQuoteEvent-1 rfq_id" ;
+    cat:LinkMultilegQuoteEvent.rfqFlag true ;
+    cat:LinkMultilegQuoteEvent.quotePriceType "LinkMultilegQuoteEvent-1 quote_price_type" ;
+    cat:LinkMultilegQuoteEvent.validUntilDuration "1.5"^^xsd:decimal ;
+    cat:LinkMultilegQuoteEvent.senderImid "LinkMultilegQuoteEvent-1 sender_imid" ;
+    cat:LinkMultilegQuoteEvent.destination "LinkMultilegQuoteEvent-1 destination" ;
+    cat:LinkMultilegQuoteEvent.routedQuoteId "LinkMultilegQuoteEvent-1 routed_quote_id" ;
+    cat:LinkMultilegQuoteEvent.dupRoidCond true ;
+    cat:LinkMultilegQuoteEvent.quoteRejectedFlag true ;
+    cat:LinkMultilegQuoteEvent.destinationType "LinkMultilegQuoteEvent-1 destination_type" ;
+    cat:LinkMultilegQuoteEvent.receivedQuoteId "LinkMultilegQuoteEvent-1 received_quote_id" ;
+    cat:LinkMultilegQuoteEvent.receiverImid "LinkMultilegQuoteEvent-1 receiver_imid" ;
+    cat:LinkMultilegQuoteEvent.senderType "LinkMultilegQuoteEvent-1 sender_type" ;
+    cat:LinkMultilegQuoteEvent.priorQuoteKeyDate "2026-01-02T03:04:05Z"^^xsd:dateTime ;
+    cat:LinkMultilegQuoteEvent.priorQuoteId "LinkMultilegQuoteEvent-1 prior_quote_id" ;
+    cat:LinkMultilegQuoteEvent.rawPayloadJson "LinkMultilegQuoteEvent-1 raw_payload_json" ;
+    cat:LinkMultilegQuoteEvent.legSeq 1 ;
+    cat:LinkMultilegQuoteEvent.legRefId "LinkMultilegQuoteEvent-1 leg_ref_id" ;
+    cat:LinkMultilegQuoteEvent.legSymbol "LinkMultilegQuoteEvent-1 leg_symbol" ;
+    cat:LinkMultilegQuoteEvent.legOptionId "LinkMultilegQuoteEvent-1 leg_option_id" ;
+    cat:LinkMultilegQuoteEvent.legSide "LinkMultilegQuoteEvent-1 leg_side" ;
+    cat:LinkMultilegQuoteEvent.legRatioQuantity "1.5"^^xsd:decimal .
+
+ex:LinkMultilegQuoteRfq-1
+    a cat:LinkMultilegQuoteRfq ;
+    cat:LinkMultilegQuoteRfq.multilegQuoteHk ex:MultilegQuote-1 ;
+    cat:LinkMultilegQuoteRfq.rfqHk ex:Rfq-1 .
 
 ex:LinkOptionChildOrder-1
     a cat:LinkOptionChildOrder ;

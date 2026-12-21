@@ -25,8 +25,8 @@ the model, and the other files as statements about it.
 
 ## Scope
 
-The ontology models **90 concepts**: the 83 transactional entities, and
-7 business concepts that have a Data Vault hub but no transactional entity. `scope.csv` lists them.
+The ontology models **92 concepts**: the 83 transactional entities, and
+9 business concepts that have a Data Vault hub but no transactional entity. `scope.csv` lists them.
 
 Concepts taken from hubs:
 - `cais_customer`
@@ -34,15 +34,17 @@ Concepts taken from hubs:
 - `cais_large_trader`
 - `multileg_leg`
 - `multileg_order`
+- `multileg_quote`
 - `option_instrument`
 - `option_order`
+- `rfq`
 
-Their hubs and satellites carry 83 business attributes (load metadata and hash keys
-excluded). The same files define 9 links; 8 of them reference at least one of these concepts.
+Their hubs and satellites carry 91 business attributes (load metadata and hash keys
+excluded). The same files define 11 links; 10 of them reference at least one of these concepts.
 Foreign keys a hub declares to another hub (`hub_concept_references.csv`): 1.
 
-The links name a hub in 22 of their key columns, and the links and their satellites carry
-46 business attributes of their own.
+The links name a hub in 28 of their key columns, and the links and their satellites carry
+132 business attributes of their own.
 
 Link key columns that name a hub with no concept or entity in scope:
 - none
@@ -158,7 +160,7 @@ Commented-out `CONSTRAINT` lines whose column is not in the table above them:
 
 ## 5. Enumerations
 
-`CHECK (column IN (...))` constraints enforce 254 values on 35 columns
+`CHECK (column IN (...))` constraints enforce 248 values on 35 columns
 across all DDL files; 0 of those columns are on transactional entities.
 Most enumerations of the transactional model are held in its reference entities, whose rows are
 loaded by `ref-data-pipelines/` and are not part of the DDL:
@@ -188,7 +190,7 @@ loaded by `ref-data-pipelines/` and are not part of the DDL:
 
 ## 6. Silver and Gold structures
 
-1196 `CREATE TABLE` statements define 297 distinct tables across all dialects.
+1220 `CREATE TABLE` statements define 303 distinct tables across all dialects.
 
 | Layer / structure | Distinct tables |
 |---|---:|
@@ -196,11 +198,11 @@ loaded by `ref-data-pipelines/` and are not part of the DDL:
 | gold/fact | 18 |
 | gold/operational | 2 |
 | silver_dv2/bridge | 12 |
-| silver_dv2/hub | 30 |
-| silver_dv2/link | 43 |
+| silver_dv2/hub | 32 |
+| silver_dv2/link | 45 |
 | silver_dv2/point_in_time | 16 |
 | silver_dv2/reference | 16 |
-| silver_dv2/satellite | 66 |
+| silver_dv2/satellite | 68 |
 | transactional/entity | 67 |
 | transactional/reference_entity | 16 |
 
@@ -210,8 +212,10 @@ Hubs defined outside `ddl/dv2/` (business concepts that have no transactional en
 - `hub_cais_large_trader`
 - `hub_multileg_leg`
 - `hub_multileg_order`
+- `hub_multileg_quote`
 - `hub_option_instrument`
 - `hub_option_order`
+- `hub_rfq`
 
 Position check (Position must not be in Silver):
 
