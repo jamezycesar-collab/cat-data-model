@@ -46,7 +46,7 @@ COMMENT 'Gold dim: requests for quote and other solicitations, one row per RFQID
 
 
 CREATE TABLE IF NOT EXISTS gold.fact_multileg_order_events (
- multileg_order_event_sk BIGINT GENERATED ALWAYS AS IDENTITY,
+ multileg_order_event_sk BIGINT NOT NULL, -- Row key: 64-bit hash of event_date, cat_reporter_imid and firm_roe_id, set by the pipeline
  event_date DATE NOT NULL, -- date of event_timestamp, the partition
  event_timestamp TIMESTAMP NOT NULL, -- CAT eventTimestamp
  date_sk INT NOT NULL, -- FK to dim_date
@@ -168,7 +168,7 @@ COMMENT 'Gold fact: one row per multi-leg order event, as held after corrections
 
 
 CREATE TABLE IF NOT EXISTS gold.fact_multileg_order_legs (
- multileg_order_leg_sk BIGINT GENERATED ALWAYS AS IDENTITY,
+ multileg_order_leg_sk BIGINT NOT NULL, -- Row key: 64-bit hash of event_date, cat_reporter_imid and firm_roe_id of the event, and leg_seq, set by the pipeline
  multileg_order_event_sk BIGINT NOT NULL, -- FK to fact_multileg_order_events
  leg_seq INT NOT NULL, -- the leg index n in the CAT legDetails array
  instrument_sk BIGINT, -- FK to dim_instrument: the option contract or the stock
@@ -194,7 +194,7 @@ COMMENT 'Gold fact: the legs of a multi-leg order event, one row per leg. An eve
 
 
 CREATE TABLE IF NOT EXISTS gold.fact_multileg_quote_events (
- multileg_quote_event_sk BIGINT GENERATED ALWAYS AS IDENTITY,
+ multileg_quote_event_sk BIGINT NOT NULL, -- Row key: 64-bit hash of event_date, cat_reporter_imid and firm_roe_id, set by the pipeline
  event_date DATE NOT NULL, -- date of event_timestamp, the partition
  event_timestamp TIMESTAMP NOT NULL, -- CAT eventTimestamp
  date_sk INT NOT NULL, -- FK to dim_date
@@ -272,7 +272,7 @@ COMMENT 'Gold fact: one row per multi-leg quote event, as held after corrections
 
 
 CREATE TABLE IF NOT EXISTS gold.fact_multileg_quote_legs (
- multileg_quote_leg_sk BIGINT GENERATED ALWAYS AS IDENTITY,
+ multileg_quote_leg_sk BIGINT NOT NULL, -- Row key: 64-bit hash of event_date, cat_reporter_imid and firm_roe_id of the event, and leg_seq, set by the pipeline
  multileg_quote_event_sk BIGINT NOT NULL, -- FK to fact_multileg_quote_events
  leg_seq INT NOT NULL, -- the leg index n in the CAT legDetails array
  instrument_sk BIGINT, -- FK to dim_instrument: the option contract or the stock

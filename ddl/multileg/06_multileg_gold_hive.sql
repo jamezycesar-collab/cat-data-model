@@ -34,7 +34,7 @@ TBLPROPERTIES ('comment' = 'Gold dim: requests for quote and other solicitations
 
 
 CREATE TABLE IF NOT EXISTS gold.fact_multileg_order_events (
-    multileg_order_event_sk   BIGINT,
+    multileg_order_event_sk   BIGINT COMMENT 'Row key: 64-bit hash of event_date, cat_reporter_imid and firm_roe_id, set by the pipeline',
     event_timestamp           TIMESTAMP COMMENT 'CAT eventTimestamp',
     date_sk                   INT COMMENT 'FK to dim_date',
     party_sk                  BIGINT COMMENT 'FK to dim_party: the reporting firm',
@@ -112,7 +112,7 @@ TBLPROPERTIES ('comment' = 'Gold fact: one row per multi-leg order event, as hel
 
 
 CREATE TABLE IF NOT EXISTS gold.fact_multileg_order_legs (
-    multileg_order_leg_sk      BIGINT,
+    multileg_order_leg_sk      BIGINT COMMENT 'Row key: 64-bit hash of event_date, cat_reporter_imid and firm_roe_id of the event, and leg_seq, set by the pipeline',
     multileg_order_event_sk    BIGINT COMMENT 'FK to fact_multileg_order_events',
     leg_seq                    INT COMMENT 'the leg index n in the CAT legDetails array',
     instrument_sk              BIGINT COMMENT 'FK to dim_instrument: the option contract or the stock',
@@ -133,7 +133,7 @@ TBLPROPERTIES ('comment' = 'Gold fact: the legs of a multi-leg order event, one 
 
 
 CREATE TABLE IF NOT EXISTS gold.fact_multileg_quote_events (
-    multileg_quote_event_sk   BIGINT,
+    multileg_quote_event_sk   BIGINT COMMENT 'Row key: 64-bit hash of event_date, cat_reporter_imid and firm_roe_id, set by the pipeline',
     event_timestamp           TIMESTAMP COMMENT 'CAT eventTimestamp',
     date_sk                   INT COMMENT 'FK to dim_date',
     party_sk                  BIGINT COMMENT 'FK to dim_party: the reporting firm',
@@ -182,7 +182,7 @@ TBLPROPERTIES ('comment' = 'Gold fact: one row per multi-leg quote event, as hel
 
 
 CREATE TABLE IF NOT EXISTS gold.fact_multileg_quote_legs (
-    multileg_quote_leg_sk     BIGINT,
+    multileg_quote_leg_sk     BIGINT COMMENT 'Row key: 64-bit hash of event_date, cat_reporter_imid and firm_roe_id of the event, and leg_seq, set by the pipeline',
     multileg_quote_event_sk   BIGINT COMMENT 'FK to fact_multileg_quote_events',
     leg_seq                   INT COMMENT 'the leg index n in the CAT legDetails array',
     instrument_sk             BIGINT COMMENT 'FK to dim_instrument: the option contract or the stock',

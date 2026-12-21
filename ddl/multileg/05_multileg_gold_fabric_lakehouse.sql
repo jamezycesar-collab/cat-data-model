@@ -36,7 +36,7 @@ COMMENT 'Gold dim: requests for quote and other solicitations, one row per RFQID
 
 
 CREATE TABLE IF NOT EXISTS gold.fact_multileg_order_events (
-    multileg_order_event_sk   BIGINT GENERATED ALWAYS AS IDENTITY,
+    multileg_order_event_sk   BIGINT NOT NULL,
     event_date                DATE NOT NULL,
     event_timestamp           TIMESTAMP NOT NULL,
     date_sk                   INT NOT NULL,
@@ -147,7 +147,7 @@ COMMENT 'Gold fact: one row per multi-leg order event, as held after corrections
 
 
 CREATE TABLE IF NOT EXISTS gold.fact_multileg_order_legs (
-    multileg_order_leg_sk      BIGINT GENERATED ALWAYS AS IDENTITY,
+    multileg_order_leg_sk      BIGINT NOT NULL,
     multileg_order_event_sk    BIGINT NOT NULL,
     leg_seq                    INT NOT NULL,
     instrument_sk              BIGINT,
@@ -168,7 +168,7 @@ COMMENT 'Gold fact: the legs of a multi-leg order event, one row per leg. An eve
 
 
 CREATE TABLE IF NOT EXISTS gold.fact_multileg_quote_events (
-    multileg_quote_event_sk   BIGINT GENERATED ALWAYS AS IDENTITY,
+    multileg_quote_event_sk   BIGINT NOT NULL,
     event_date                DATE NOT NULL,
     event_timestamp           TIMESTAMP NOT NULL,
     date_sk                   INT NOT NULL,
@@ -237,7 +237,7 @@ COMMENT 'Gold fact: one row per multi-leg quote event, as held after corrections
 
 
 CREATE TABLE IF NOT EXISTS gold.fact_multileg_quote_legs (
-    multileg_quote_leg_sk     BIGINT GENERATED ALWAYS AS IDENTITY,
+    multileg_quote_leg_sk     BIGINT NOT NULL,
     multileg_quote_event_sk   BIGINT NOT NULL,
     leg_seq                   INT NOT NULL,
     instrument_sk             BIGINT,
