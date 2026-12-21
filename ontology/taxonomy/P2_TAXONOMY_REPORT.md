@@ -123,8 +123,8 @@ Some pipeline rows carry a value of an outside standard. Each is checked against
 | `link_cais_fdid_customer.customer_role` | `cais_customerRole` | 3 | 4 |
 | `link_cais_submission.file_type` | `cais_fileType` | 2 | 2 |
 | `link_cais_submission.submission_action` | `cais_submissionAction` | 7 | 7 |
-| `link_multileg_event.event_code` | `cat_event_type` | 25 | 99 |
-| `link_multileg_quote.quote_event_code` | `cat_event_type` | 6 | 99 |
+| `link_multileg_event.event_code` | `cat_event_type` | 19 | 99 |
+| `link_multileg_quote_event.event_code` | `cat_event_type` | 6 | 99 |
 | `link_option_event.event_code` | `cat_event_type` | 35 | 99 |
 | `sat_cais_customer_address.addr_type` | `cais_addrType` | 4 | 4 |
 | `sat_cais_fdid_address.addr_type` | `cais_addrType` | 4 | 4 |

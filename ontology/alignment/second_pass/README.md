@@ -1,6 +1,6 @@
 # Second alignment pass: FINOS CDM and ISO 20022
 
-P1 aligned the 90 concepts to FIBO and OMG Commons, which are ontologies and are vendored under
+P1 aligned the concepts in scope (90 then, 92 since 2026-12-18) to FIBO and OMG Commons, which are ontologies and are vendored under
 `ontology/imports/`. FINOS CDM and ISO 20022 are not ontologies. CDM is written in the Rosetta DSL,
 and ISO 20022 publishes a data dictionary. Neither has IRIs to import or to subclass, so this pass
 is a crosswalk: for each concept, the nearest thing in each standard.

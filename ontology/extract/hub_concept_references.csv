@@ -1,2 +1,2 @@
 concept,source_table,column,nullable,references_hub,target_kind,target_concept,constraint,source_file,line
-multileg_leg,hub_multileg_leg,multileg_order_hk,no,hub_multileg_order,hub_concept,multileg_order,fk_hub_multileg_leg_order,ddl/multileg/01_multileg_silver_delta.sql,51
+multileg_leg,hub_multileg_leg,multileg_order_hk,no,hub_multileg_order,hub_concept,multileg_order,fk_hub_multileg_leg_order,ddl/multileg/01_multileg_silver_delta.sql,63

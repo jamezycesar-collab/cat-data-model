@@ -87,5 +87,7 @@ cais_fdid,close,https://spec.edmcouncil.org/fibo/ontology/FBC/ProductsAndService
 cais_large_trader,close,https://www.omg.org/spec/Commons/Identifiers/Identifier,Large trader IDs assigned under SEC Rule 13h-1. The hub is keyed on the identifier; FIBO has no class for a large trader.
 multileg_leg,none,,Individual legs of a multi-leg order. FIBO has no class for an order or its legs.
 multileg_order,none,,Multi-leg and complex option orders. FIBO has no class for an order; OptionTradingStrategy describes the strategy an order may express.
+multileg_quote,none,,"Multi-leg quotes: a net bid and offer for a strategy of two or more legs, given in answer to a request for quote. QuotedPrice is a single price for one instrument; no vendored class describes a quote for a strategy."
 option_instrument,subclass,https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/Option,Option instruments keyed on the OSI symbol; the target is a derivative instrument that grants the privilege to purchase or sell at a predetermined price.
 option_order,none,,Simple option orders. FIBO has no class for an order.
+rfq,close,https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting/Request,"The identifier of a request for quote or other solicitation, as the responses to it report it. The target is the event in which a party asks another for something; the request itself is not reported to CAT, so a row is a reference to a request, not the request."

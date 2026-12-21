@@ -28730,7 +28730,6 @@ cat:valuesHeldIn
         <https://w3id.org/cat-tlc/code/cat_event_type/MLIR> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MLMR> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MLNO> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MLNQ> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MLOA> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MLOC> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MLOCR> ,
@@ -28738,17 +28737,12 @@ cat:valuesHeldIn
         <https://w3id.org/cat-tlc/code/cat_event_type/MLOM> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MLOMR> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MLOR> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MLOS> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MLQC> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MLQM> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MLQR> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MLQS> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MLRQ> .
+        <https://w3id.org/cat-tlc/code/cat_event_type/MLOS> .
 
-<https://w3id.org/cat-tlc/collection/allowed_values/link_multileg_quote.quote_event_code>
+<https://w3id.org/cat-tlc/collection/allowed_values/link_multileg_quote_event.event_code>
     a owl:NamedIndividual , skos:Collection ;
-    skos:prefLabel "Values allowed in link_multileg_quote.quote_event_code"@en ;
-    skos:editorialNote "[VERIFIED] The values the CHECK constraint on link_multileg_quote.quote_event_code allows, read from ddl/multileg/01_multileg_silver_delta.sql, ddl/multileg/04_multileg_fabric_warehouse.sql, ddl/multileg/05_multileg_silver_fabric_lakehouse.sql."@en ;
+    skos:prefLabel "Values allowed in link_multileg_quote_event.event_code"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on link_multileg_quote_event.event_code allows, read from ddl/multileg/01_multileg_silver_delta.sql, ddl/multileg/04_multileg_fabric_warehouse.sql, ddl/multileg/05_multileg_silver_fabric_lakehouse.sql."@en ;
     skos:member <https://w3id.org/cat-tlc/code/cat_event_type/MLNQ> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MLQC> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MLQM> ,

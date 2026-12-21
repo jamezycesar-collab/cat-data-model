@@ -2,6 +2,52 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Silver: multi-leg orders and quotes separated, linked through the RFQ
+
+### Why
+
+- Orders and quotes are separate processes with separate keys (decided 2026-12-18). In Section 5.2 of CAT IM Technical Specifications v4.1.0r15 each event table states its linkage keys: the 19 order events use the Order Key (`orderKeyDate`, `CATReporterIMID`, `orderID`), and the 6 quote events use the Quote Key (`quoteKeyDate`, `CATReporterIMID`, `quoteID`, `RFQID`). `RFQID` is the only field both carry, so the request for quote is what links them. Silver had every quote hanging off an order: `link_multileg_event` held all 25 events with `multileg_order_hk NOT NULL`, and `link_multileg_quote` required an order too. A quote event has no order key to give.
+
+### Added, in all four dialects under `ddl/multileg/`
+
+- `hub_multileg_quote`, keyed on the Quote Key, and `hub_rfq`, keyed on `RFQID` as reported (decided 2026-12-18). The specification does not say how widely an `RFQID` is unique; the hub's comment says so.
+- `link_multileg_quote_event` for the six quote events, `link_multileg_order_rfq` and `link_multileg_quote_rfq`. No table ties a quote to an order directly: the specification gives no such key.
+- `sat_multileg_quote_event_state` with the 26 CAT fields of the quote events, and `sat_multileg_quote_leg` (multi-active, one row per leg) with the five leg fields the quote events carry.
+
+### Changed
+
+- `link_multileg_event` now holds the 19 order events only: its `CHECK` drops the six quote codes. It gains `firm_roe_id NOT NULL`, the identifier of the CAT record, as does the new quote event link.
+- `sat_multileg_event_state` gains the 49 CAT fields of the order events and `aggregated_orders_json`, all nullable. Until now 12 of the fields the Gold fact declares `NOT NULL` had no column in Silver to come from. `sat_multileg_leg_state` gains `leg_ref_id`, `leg_symbol` and `leg_option_id`.
+- Column names are the Gold fact's where it has the field and the CAT name in snake case otherwise. Types follow the specification's data type for the field, read from the PDF: Text, Choice, Symbol and the IMID types are strings, Price and the two Quantity types are `DECIMAL(38, 18)`, Timestamp and Boolean are themselves. Two exceptions follow Gold: `error_roe_id` is a string and `number_of_legs` an `INT`.
+- Which field is required for which event is not expressed as `NOT NULL`: it is in `primary-sources/cat_im_multileg_field_requirements.csv`.
+- `diagrams/mermaid/full_model_er.mmd`: the multi-leg module shows the new hubs and links.
+
+### Removed
+
+- `link_multileg_quote`, replaced by `link_multileg_quote_event`.
+
+### Fixed
+
+- `guardrails/validate_cross_dialect_parity.py` looked for a table's `PARTITIONED BY` clause in the 400 characters after its column list without stopping at the end of the statement, so a table with no partition clause was given the partition column of the table after it. It now stops at the semicolon. On `main` as it was, the validator's result is the same before and after; the bug showed when a partitioned table was placed after an unpartitioned one in the Hive file.
+
+### Ontology
+
+- Scope is 92 concepts (decided 2026-12-18): `multileg_quote` and `rfq` join the 90. The quote hub was approved as a new concept; the RFQ hub follows from keying the RFQ on `RFQID`, since a link needs a hub at each end. The core module has 103 classes (92 concepts and 11 Data Vault links), from 99.
+- Three hand-written tables got rows for the two concepts: `concept_alignment.csv` (`multileg_quote` has no FIBO or Commons match; `rfq` is a close match to `Request`, since a row is a reference to a request and the request itself is not reported to CAT), `standards_alignment.csv` (following the rows for `quote_event` and `quote_request`) and `hub_keys.csv` (each key quoted from the hub's table comment). All are `[INFERRED]`, as the rest of those tables are. The 35 subclass matches are unchanged.
+- Everything generated under `ontology/` is regenerated. Four counts pinned in the generators' tests are updated to what the model now has: mixed-case declared names 8 to 11, hubs with a key 7 to 9, classes 99 to 103, core-hub references 8 to 10.
+
+### Not changed
+
+- Gold, `dlt_fact_multileg_option_events.py` and the multi-leg rows of the field mapping still describe the single fact. They are the next step.
+- Left as found and recorded under "Known open issues": the key date of the two hubs is a `DATE`; the event satellite keeps its earlier summary columns; `link_multileg_event` still declares a foreign key to `silver.hub_event_type`, which no file defines.
+
+### Verification
+
+- The column lists were generated from `cat_im_multileg_field_requirements.csv`, not typed, and one model wrote all four dialect files. A check of the finished files finds every CAT field of the order events on `sat_multileg_event_state` and every CAT field of the quote events on `sat_multileg_quote_event_state`, in each dialect.
+- The Delta, Hive and Fabric Lakehouse files were parsed statement by statement with the SQL parser of Spark 4.3.0: 15 statements each, none rejected. That shows the syntax is accepted, not that the tables were created. The Fabric Warehouse file (T-SQL) was not parsed or run. Nothing was run on Databricks, Hive or Fabric.
+- All nine validators pass, including cross-dialect parity for the 48 tables that appear in more than one dialect.
+- `scripts/validate_ontology.py --strict` passes: OWL 2 DL profile, ELK and HermiT consistent with no unsatisfiable class, SHACL fixtures as expected. The probe with every FIBO and Commons import (`build_ontology.py --probe`) could not be completed locally: ELK, and HermiT on the schema axioms, found it consistent, but complete HermiT reasoning did not finish in 60 seconds and Konclude does not execute in the container it was run in. CI runs that probe. The generators' tests pass (extract 20, alignment 10, standards 14, taxonomy 17, ontology 19, shapes 23, mappings 20) and every `--check` reports up to date.
+
 ## [Unreleased] - Multi-leg field requirements extracted from the specification
 
 ### Added

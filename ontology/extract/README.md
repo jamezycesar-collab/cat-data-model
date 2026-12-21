@@ -67,7 +67,9 @@ relationship matrix were corrected. The counts are the report's.
    all four dialects, and the entity catalog states 83. `README.md` said "about 93", counting the
    Multi-Leg and CAIS areas, which exist only as Data Vault and Gold structures; it now says 83. No
    source file lists 93 entities. The ontology models the 83 plus the seven business concepts whose
-   hubs have no transactional entity; `scope.csv` is the list.
+   hubs have no transactional entity; `scope.csv` is the list. **Extended 2026-12-18 to 92 concepts:**
+   the multi-leg quote hub and the RFQ hub, added to Silver when multi-leg orders and quotes were
+   separated, are two more such concepts.
 2. **Entity names in the docs. Corrected 2026-12-14.** `docs/entity_catalog_expanded.md` and
    `docs/relationship_matrix.csv` used the same 14 entity names that are not in the DDL, and the
    catalog omitted 14 entities that are. Both now match the DDL: the catalog lists exactly the 83

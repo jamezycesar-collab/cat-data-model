@@ -1895,7 +1895,10 @@ map:MultilegLeg.sat_multileg_leg_state
     rr:predicateObjectMap [ rr:predicate cat:MultilegLeg.legPrice ; rr:objectMap [ rr:column "leg_price" ; rr:datatype xsd:decimal ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:MultilegLeg.legOpenClose ; rr:objectMap [ rr:column "leg_open_close" ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:MultilegLeg.legRatio ; rr:objectMap [ rr:column "leg_ratio" ; rr:datatype xsd:decimal ] ] ;
-    rr:predicateObjectMap [ rr:predicate cat:MultilegLeg.legStatus ; rr:objectMap [ rr:column "leg_status" ] ] .
+    rr:predicateObjectMap [ rr:predicate cat:MultilegLeg.legStatus ; rr:objectMap [ rr:column "leg_status" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:MultilegLeg.legRefId ; rr:objectMap [ rr:column "leg_ref_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:MultilegLeg.legSymbol ; rr:objectMap [ rr:column "leg_symbol" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:MultilegLeg.legOptionId ; rr:objectMap [ rr:column "leg_option_id" ] ] .
 
 map:MultilegOrder
     a rr:TriplesMap ;
@@ -1917,6 +1920,15 @@ map:MultilegOrder.sat_multileg_order_state
     rr:predicateObjectMap [ rr:predicate cat:MultilegOrder.handlingInstructions ; rr:objectMap [ rr:column "handling_instructions" ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:MultilegOrder.representativeInd ; rr:objectMap [ rr:column "representative_ind" ; rr:datatype xsd:boolean ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:MultilegOrder.aggregatedOrdersJson ; rr:objectMap [ rr:column "aggregated_orders_json" ] ] .
+
+map:MultilegQuote
+    a rr:TriplesMap ;
+    rr:logicalTable [ rr:tableName "hub_multileg_quote" ] ;
+    rr:subjectMap [ rr:template "MultilegQuote/{multileg_quote_hk}" ; rr:class cat:MultilegQuote ] ;
+    rr:predicateObjectMap [ rr:predicate cat:MultilegQuote.multilegQuoteBkQuoteid ; rr:objectMap [ rr:column "multileg_quote_bk_quoteID" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:MultilegQuote.multilegQuoteBkKeydate ; rr:objectMap [ rr:column "multileg_quote_bk_keyDate" ; rr:datatype xsd:date ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:MultilegQuote.multilegQuoteBkImid ; rr:objectMap [ rr:column "multileg_quote_bk_imid" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:MultilegQuote.multilegQuoteBkRfqid ; rr:objectMap [ rr:column "multileg_quote_bk_rfqID" ] ] .
 
 map:OptionInstrument
     a rr:TriplesMap ;
@@ -1951,6 +1963,12 @@ map:OptionOrder.sat_option_order_state
     rr:predicateObjectMap [ rr:predicate cat:OptionOrder.solicitationFlag ; rr:objectMap [ rr:column "solicitation_flag" ; rr:datatype xsd:boolean ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:OptionOrder.affiliateFlag ; rr:objectMap [ rr:column "affiliate_flag" ; rr:datatype xsd:boolean ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:OptionOrder.rfqId ; rr:objectMap [ rr:column "rfq_id" ] ] .
+
+map:Rfq
+    a rr:TriplesMap ;
+    rr:logicalTable [ rr:tableName "hub_rfq" ] ;
+    rr:subjectMap [ rr:template "Rfq/{rfq_hk}" ; rr:class cat:Rfq ] ;
+    rr:predicateObjectMap [ rr:predicate cat:Rfq.rfqBk ; rr:objectMap [ rr:column "rfq_bk" ] ] .
 
 map:LinkCaisFdidCustomer
     a rr:TriplesMap ;
@@ -2002,6 +2020,7 @@ map:LinkMultilegEvent
     rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.venueHk ; rr:objectMap [ rr:parentTriplesMap map:hub.hub_venue ; rr:joinCondition [ rr:child "venue_hk" ; rr:parent "venue_hk" ] ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.senderPartyHk ; rr:objectMap [ rr:parentTriplesMap map:hub.hub_party ; rr:joinCondition [ rr:child "sender_party_hk" ; rr:parent "party_hk" ] ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.receiverPartyHk ; rr:objectMap [ rr:parentTriplesMap map:hub.hub_party ; rr:joinCondition [ rr:child "receiver_party_hk" ; rr:parent "party_hk" ] ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.firmRoeId ; rr:objectMap [ rr:column "firm_roe_id" ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.eventCode ; rr:objectMap [ rr:column "event_code" ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.eventTimestamp ; rr:objectMap [ rr:column "event_timestamp" ; rr:datatype xsd:dateTime ] ] .
 
@@ -2014,6 +2033,56 @@ map:LinkMultilegEvent.sat_multileg_event_state
     rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.routeDestImid ; rr:objectMap [ rr:column "route_dest_imid" ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.rejectedFlag ; rr:objectMap [ rr:column "rejected_flag" ; rr:datatype xsd:boolean ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.cancelReason ; rr:objectMap [ rr:column "cancel_reason" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.actionType ; rr:objectMap [ rr:column "action_type" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.errorRoeId ; rr:objectMap [ rr:column "error_roe_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.underlying ; rr:objectMap [ rr:column "underlying" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.manualFlag ; rr:objectMap [ rr:column "manual_flag" ; rr:datatype xsd:boolean ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.manualOrderKeyDate ; rr:objectMap [ rr:column "manual_order_key_date" ; rr:datatype xsd:dateTime ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.manualOrderId ; rr:objectMap [ rr:column "manual_order_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.electronicDupFlag ; rr:objectMap [ rr:column "electronic_dup_flag" ; rr:datatype xsd:boolean ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.electronicTimestamp ; rr:objectMap [ rr:column "electronic_timestamp" ; rr:datatype xsd:dateTime ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.deptType ; rr:objectMap [ rr:column "dept_type" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.price ; rr:objectMap [ rr:column "price" ; rr:datatype xsd:decimal ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.quantity ; rr:objectMap [ rr:column "quantity" ; rr:datatype xsd:decimal ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.minQty ; rr:objectMap [ rr:column "min_qty" ; rr:datatype xsd:decimal ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.orderType ; rr:objectMap [ rr:column "order_type" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.timeInForce ; rr:objectMap [ rr:column "time_in_force" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.tradingSession ; rr:objectMap [ rr:column "trading_session" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.handlingInstructions ; rr:objectMap [ rr:column "handling_instructions" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.firmDesignatedId ; rr:objectMap [ rr:column "firm_designated_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.accountHolderType ; rr:objectMap [ rr:column "account_holder_type" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.affiliateFlag ; rr:objectMap [ rr:column "affiliate_flag" ; rr:datatype xsd:boolean ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.representativeInd ; rr:objectMap [ rr:column "representative_ind" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.solicitationFlag ; rr:objectMap [ rr:column "solicitation_flag" ; rr:datatype xsd:boolean ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.rfqId ; rr:objectMap [ rr:column "rfq_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.numberOfLegs ; rr:objectMap [ rr:column "number_of_legs" ; rr:datatype xsd:integer ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.priceType ; rr:objectMap [ rr:column "price_type" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.senderImid ; rr:objectMap [ rr:column "sender_imid" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.destination ; rr:objectMap [ rr:column "destination" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.destinationType ; rr:objectMap [ rr:column "destination_type" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.routedOrderId ; rr:objectMap [ rr:column "routed_order_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.session ; rr:objectMap [ rr:column "session" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.routeRejectedFlag ; rr:objectMap [ rr:column "route_rejected_flag" ; rr:datatype xsd:boolean ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.exchOriginCode ; rr:objectMap [ rr:column "exch_origin_code" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.pairedOrderId ; rr:objectMap [ rr:column "paired_order_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.originatingImid ; rr:objectMap [ rr:column "originating_imid" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.priorRoutedOrderId ; rr:objectMap [ rr:column "prior_routed_order_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.dupRoidCond ; rr:objectMap [ rr:column "dup_roid_cond" ; rr:datatype xsd:boolean ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.cancelQty ; rr:objectMap [ rr:column "cancel_qty" ; rr:datatype xsd:decimal ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.receiverImid ; rr:objectMap [ rr:column "receiver_imid" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.senderType ; rr:objectMap [ rr:column "sender_type" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.parentOrderKeyDate ; rr:objectMap [ rr:column "parent_order_key_date" ; rr:datatype xsd:dateTime ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.parentOrderId ; rr:objectMap [ rr:column "parent_order_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.receivingDeskType ; rr:objectMap [ rr:column "receiving_desk_type" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.deskOrderId ; rr:objectMap [ rr:column "desk_order_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.priorOrderKeyDate ; rr:objectMap [ rr:column "prior_order_key_date" ; rr:datatype xsd:dateTime ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.priorOrderId ; rr:objectMap [ rr:column "prior_order_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.initiator ; rr:objectMap [ rr:column "initiator" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.leavesQty ; rr:objectMap [ rr:column "leaves_qty" ; rr:datatype xsd:decimal ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.requestTimestamp ; rr:objectMap [ rr:column "request_timestamp" ; rr:datatype xsd:dateTime ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.priorDeskOrderId ; rr:objectMap [ rr:column "prior_desk_order_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.triggerPrice ; rr:objectMap [ rr:column "trigger_price" ; rr:datatype xsd:decimal ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.aggregatedOrdersJson ; rr:objectMap [ rr:column "aggregated_orders_json" ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:LinkMultilegEvent.rawPayloadJson ; rr:objectMap [ rr:column "raw_payload_json" ] ] .
 
 map:LinkMultilegOrderLeg
@@ -2027,14 +2096,75 @@ map:LinkMultilegOrderLeg
     rr:predicateObjectMap [ rr:predicate cat:LinkMultilegOrderLeg.legOpenCloseIndicator ; rr:objectMap [ rr:column "leg_open_close_indicator" ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:LinkMultilegOrderLeg.legRatio ; rr:objectMap [ rr:column "leg_ratio" ; rr:datatype xsd:decimal ] ] .
 
-map:LinkMultilegQuote
+map:LinkMultilegOrderRfq
     a rr:TriplesMap ;
-    rr:logicalTable [ rr:tableName "link_multileg_quote" ] ;
-    rr:subjectMap [ rr:template "LinkMultilegQuote/{multileg_quote_hk}" ; rr:class cat:LinkMultilegQuote ] ;
-    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuote.multilegOrderHk ; rr:objectMap [ rr:template "MultilegOrder/{multileg_order_hk}" ; rr:termType rr:IRI ] ] ;
-    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuote.venueHk ; rr:objectMap [ rr:parentTriplesMap map:hub.hub_venue ; rr:joinCondition [ rr:child "venue_hk" ; rr:parent "venue_hk" ] ] ] ;
-    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuote.quoteId ; rr:objectMap [ rr:column "quote_id" ] ] ;
-    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuote.quoteEventCode ; rr:objectMap [ rr:column "quote_event_code" ] ] .
+    rr:logicalTable [ rr:tableName "link_multileg_order_rfq" ] ;
+    rr:subjectMap [ rr:template "LinkMultilegOrderRfq/{multileg_order_rfq_hk}" ; rr:class cat:LinkMultilegOrderRfq ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegOrderRfq.multilegOrderHk ; rr:objectMap [ rr:template "MultilegOrder/{multileg_order_hk}" ; rr:termType rr:IRI ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegOrderRfq.rfqHk ; rr:objectMap [ rr:template "Rfq/{rfq_hk}" ; rr:termType rr:IRI ] ] .
+
+map:LinkMultilegQuoteEvent
+    a rr:TriplesMap ;
+    rr:logicalTable [ rr:tableName "link_multileg_quote_event" ] ;
+    rr:subjectMap [ rr:template "LinkMultilegQuoteEvent/{multileg_quote_event_hk}" ; rr:class cat:LinkMultilegQuoteEvent ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.multilegQuoteHk ; rr:objectMap [ rr:template "MultilegQuote/{multileg_quote_hk}" ; rr:termType rr:IRI ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.venueHk ; rr:objectMap [ rr:parentTriplesMap map:hub.hub_venue ; rr:joinCondition [ rr:child "venue_hk" ; rr:parent "venue_hk" ] ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.senderPartyHk ; rr:objectMap [ rr:parentTriplesMap map:hub.hub_party ; rr:joinCondition [ rr:child "sender_party_hk" ; rr:parent "party_hk" ] ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.receiverPartyHk ; rr:objectMap [ rr:parentTriplesMap map:hub.hub_party ; rr:joinCondition [ rr:child "receiver_party_hk" ; rr:parent "party_hk" ] ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.firmRoeId ; rr:objectMap [ rr:column "firm_roe_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.eventCode ; rr:objectMap [ rr:column "event_code" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.eventTimestamp ; rr:objectMap [ rr:column "event_timestamp" ; rr:datatype xsd:dateTime ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.eventDate ; rr:objectMap [ rr:column "event_date" ; rr:datatype xsd:date ] ] .
+
+map:LinkMultilegQuoteEvent.sat_multileg_quote_event_state
+    a rr:TriplesMap ;
+    rr:logicalTable [ rr:tableName "sat_multileg_quote_event_state" ] ;
+    rr:subjectMap [ rr:template "LinkMultilegQuoteEvent/{multileg_quote_event_hk}" ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.actionType ; rr:objectMap [ rr:column "action_type" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.errorRoeId ; rr:objectMap [ rr:column "error_roe_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.underlying ; rr:objectMap [ rr:column "underlying" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.onlyOneQuoteFlag ; rr:objectMap [ rr:column "only_one_quote_flag" ; rr:datatype xsd:boolean ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.bidPrice ; rr:objectMap [ rr:column "bid_price" ; rr:datatype xsd:decimal ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.bidQty ; rr:objectMap [ rr:column "bid_qty" ; rr:datatype xsd:decimal ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.askPrice ; rr:objectMap [ rr:column "ask_price" ; rr:datatype xsd:decimal ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.askQty ; rr:objectMap [ rr:column "ask_qty" ; rr:datatype xsd:decimal ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.firmDesignatedId ; rr:objectMap [ rr:column "firm_designated_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.accountHolderType ; rr:objectMap [ rr:column "account_holder_type" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.numberOfLegs ; rr:objectMap [ rr:column "number_of_legs" ; rr:datatype xsd:integer ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.rfqId ; rr:objectMap [ rr:column "rfq_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.rfqFlag ; rr:objectMap [ rr:column "rfq_flag" ; rr:datatype xsd:boolean ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.quotePriceType ; rr:objectMap [ rr:column "quote_price_type" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.validUntilDuration ; rr:objectMap [ rr:column "valid_until_duration" ; rr:datatype xsd:decimal ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.senderImid ; rr:objectMap [ rr:column "sender_imid" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.destination ; rr:objectMap [ rr:column "destination" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.routedQuoteId ; rr:objectMap [ rr:column "routed_quote_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.dupRoidCond ; rr:objectMap [ rr:column "dup_roid_cond" ; rr:datatype xsd:boolean ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.quoteRejectedFlag ; rr:objectMap [ rr:column "quote_rejected_flag" ; rr:datatype xsd:boolean ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.destinationType ; rr:objectMap [ rr:column "destination_type" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.receivedQuoteId ; rr:objectMap [ rr:column "received_quote_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.receiverImid ; rr:objectMap [ rr:column "receiver_imid" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.senderType ; rr:objectMap [ rr:column "sender_type" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.priorQuoteKeyDate ; rr:objectMap [ rr:column "prior_quote_key_date" ; rr:datatype xsd:dateTime ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.priorQuoteId ; rr:objectMap [ rr:column "prior_quote_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.rawPayloadJson ; rr:objectMap [ rr:column "raw_payload_json" ] ] .
+
+map:LinkMultilegQuoteEvent.sat_multileg_quote_leg
+    a rr:TriplesMap ;
+    rr:logicalTable [ rr:tableName "sat_multileg_quote_leg" ] ;
+    rr:subjectMap [ rr:template "LinkMultilegQuoteEvent/{multileg_quote_event_hk}" ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.legSeq ; rr:objectMap [ rr:column "leg_seq" ; rr:datatype xsd:integer ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.legRefId ; rr:objectMap [ rr:column "leg_ref_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.legSymbol ; rr:objectMap [ rr:column "leg_symbol" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.legOptionId ; rr:objectMap [ rr:column "leg_option_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.legSide ; rr:objectMap [ rr:column "leg_side" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteEvent.legRatioQuantity ; rr:objectMap [ rr:column "leg_ratio_quantity" ; rr:datatype xsd:decimal ] ] .
+
+map:LinkMultilegQuoteRfq
+    a rr:TriplesMap ;
+    rr:logicalTable [ rr:tableName "link_multileg_quote_rfq" ] ;
+    rr:subjectMap [ rr:template "LinkMultilegQuoteRfq/{multileg_quote_rfq_hk}" ; rr:class cat:LinkMultilegQuoteRfq ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteRfq.multilegQuoteHk ; rr:objectMap [ rr:template "MultilegQuote/{multileg_quote_hk}" ; rr:termType rr:IRI ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkMultilegQuoteRfq.rfqHk ; rr:objectMap [ rr:template "Rfq/{rfq_hk}" ; rr:termType rr:IRI ] ] .
 
 map:LinkOptionChildOrder
     a rr:TriplesMap ;

@@ -215,7 +215,7 @@ def test_keys_follow_the_stated_primary_keys():
         [("multileg_order_hk", "object"), ("leg_seq", "datatype")]
     assert "hub_multileg_leg.multileg_leg_hk" in keys["MultilegLeg"]["evidence"]
     hubs = [k for k in model["keys"] if classes[k["class"]]["kind"] == "hub_concept"]
-    assert len(hubs) == 7 and all(k["properties"] and k["severity"] == "Warning" for k in hubs), "every hub has a key"
+    assert len(hubs) == 9 and all(k["properties"] and k["severity"] == "Warning" for k in hubs), "every hub has a key"
     assert all(not k["properties"] for k in model["keys"] if classes[k["class"]]["kind"] == "hub_link")
 
 

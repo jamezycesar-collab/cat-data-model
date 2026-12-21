@@ -111,7 +111,7 @@ Split-by-subject-area DDL (easier to review) lives under:
 
 ## ontology/ - CAT ontology (OWL 2 DL, SHACL)
 
-- `ontology/cat-core.ttl` - generated core module of the CAT Trade Lifecycle Ontology (base IRI `https://w3id.org/cat-tlc/`): 99 classes (90 concepts and 9 Data Vault links) and their properties
+- `ontology/cat-core.ttl` - generated core module of the CAT Trade Lifecycle Ontology (base IRI `https://w3id.org/cat-tlc/`): 103 classes (92 concepts and 11 Data Vault links) and their properties
 - `core/` - P3: the generated class list, property list, code-column list and report, the two hand-written tables (`code_column_links.csv`, `name_overrides.csv`), and the P3 gate
 - `ontology/cat-taxonomy.ttl` - generated SKOS module: the code lists as concept schemes, concepts and collections
 - `taxonomy/` - P2: the hand-written table saying where each reference entity's values come from, the hand-written table of DDL comments that name a list's codes (`comment_values.csv`), the generated scheme list and the report
@@ -119,8 +119,8 @@ Split-by-subject-area DDL (easier to review) lives under:
 - `validation/sample_data/` - 11 generated SHACL fixtures: two valid data sets with a record of every class, seven invalid and two warning fixtures
 - `mapping/` - P5: the generated R2RML mapping (`cat-core-r2rml.ttl`), `physical_map.csv`, `identifiers.csv`, the three crosswalks (`order_type_translation.csv`, `class_cat_events.csv`, `fix_tags.csv`), the report, and the two hand-written evidence tables (`cat_spec_quotes.csv`, `order_type_to_cat.csv`)
 - `constraints/` - P4 reports (`property_shapes.csv`, `keys.csv`, `value_lists.csv`, `fixtures.csv`, `P4_CONSTRAINTS_REPORT.md`) and the two hand-written evidence tables (`format_constraints.csv`, `hub_keys.csv`)
-- `alignment/` - P1 alignment of the 90 concepts to FIBO and OMG Commons classes: the hand-written table, the resolved table and the report
-- `extract/` - P0 inventory generated from the DDL and docs: the 90 concepts in scope, entities, attributes, relationships, enumerations, hub-concept attributes, references and links, the core hubs, all tables, summary and report
+- `alignment/` - P1 alignment of the 92 concepts to FIBO and OMG Commons classes: the hand-written table, the resolved table and the report
+- `extract/` - P0 inventory generated from the DDL and docs: the 92 concepts in scope, entities, attributes, relationships, enumerations, hub-concept attributes, references and links, the core hubs, all tables, summary and report
 - `imports/fibo/2026Q3/` - FIBO 2026Q3 production release, vendored unmodified (156 ontologies)
 - `imports/external/www.omg.org/spec/` - the OMG Commons, LCC and MVF ontologies FIBO imports (30 ontologies)
 - `imports/external/www.w3.org/` - W3C SKOS, OWL 1 DL sub-set, imported by the taxonomy module

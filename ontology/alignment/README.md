@@ -1,6 +1,6 @@
 # P1 Align
 
-How each of the 90 concepts in scope relates to a class in FIBO or the OMG Commons ontologies.
+How each of the 92 concepts in scope relates to a class in FIBO or the OMG Commons ontologies.
 
 | File | Written by | Content |
 |---|---|---|
@@ -49,9 +49,9 @@ Written by hand on 2026-12-14. The items raised at the gate, and how each stands
 
 1. **The 35 subclass matches. Accepted** as parents on 2026-12-14. They are asserted in the core
    module and tested with the full FIBO import on every pull request.
-2. **The 20 concepts with no match. Accepted** as classes with no FIBO or Commons parent.
+2. **The 20 concepts with no match. Accepted** as classes with no FIBO or Commons parent. A 21st, `multileg_quote`, was added on 2026-12-18 with the multi-leg quote hub; `rfq`, added the same day, is a close match to `Request`. Neither adds a subclass match.
 3. **The cost of the imports. Closed.** The core module names its parents by IRI and does not import
    them, so local validation is fast; CI validates with everything imported.
 4. **Standards not yet covered. Closed.** FINOS CDM and ISO 20022 are aligned in `second_pass/`: a
-   crosswalk of all 90 concepts to CDM 7.13.0 and to the ISO 20022 e-Repository of 2026-09-04, with
+   crosswalk of all the concepts in scope (92 since 2026-12-18) to CDM 7.13.0 and to the ISO 20022 e-Repository of 2026-09-04, with
    each target checked against an index of the pinned release.

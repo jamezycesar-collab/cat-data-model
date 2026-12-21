@@ -1028,6 +1028,13 @@ ex:MultilegOrder-1
     cat:MultilegOrder.multilegOrderBkKeydate "2026-01-02"^^xsd:date ;
     cat:MultilegOrder.multilegOrderBkImid "MultilegOrder-1 multileg_order_bk_imid" .
 
+ex:MultilegQuote-1
+    a cat:MultilegQuote ;
+    cat:MultilegQuote.multilegQuoteBkQuoteid "MultilegQuote-1 multileg_quote_bk_quoteid" ;
+    cat:MultilegQuote.multilegQuoteBkKeydate "2026-01-02"^^xsd:date ;
+    cat:MultilegQuote.multilegQuoteBkImid "MultilegQuote-1 multileg_quote_bk_imid" ;
+    cat:MultilegQuote.multilegQuoteBkRfqid "MultilegQuote-1 multileg_quote_bk_rfqid" .
+
 ex:OptionInstrument-1
     a cat:OptionInstrument ;
     cat:OptionInstrument.optionIdBk "OptionInstrument-1 option_id_bk" ;
@@ -1038,6 +1045,10 @@ ex:OptionOrder-1
     cat:OptionOrder.optionOrderBkOrderid "OptionOrder-1 option_order_bk_orderid" ;
     cat:OptionOrder.optionOrderBkKeydate "2026-01-02"^^xsd:date ;
     cat:OptionOrder.optionOrderBkImid "OptionOrder-1 option_order_bk_imid" .
+
+ex:Rfq-1
+    a cat:Rfq ;
+    cat:Rfq.rfqBk "Rfq-1 rfq_bk" .
 
 ex:LinkCaisFdidCustomer-1
     a cat:LinkCaisFdidCustomer ;
@@ -1072,6 +1083,7 @@ ex:LinkMultilegEvent-1
     cat:LinkMultilegEvent.venueHk ex:Venue-1 ;
     cat:LinkMultilegEvent.senderPartyHk ex:Party-1 ;
     cat:LinkMultilegEvent.receiverPartyHk ex:Party-1 ;
+    cat:LinkMultilegEvent.firmRoeId "LinkMultilegEvent-1 firm_roe_id" ;
     cat:LinkMultilegEvent.eventCode "MLCO" ;
     cat:LinkMultilegEvent.eventTimestamp "2026-01-02T03:04:05Z"^^xsd:dateTime .
 
@@ -1082,12 +1094,26 @@ ex:LinkMultilegOrderLeg-1
     cat:LinkMultilegOrderLeg.instrumentHk ex:Instrument-1 ;
     cat:LinkMultilegOrderLeg.legSide "LinkMultilegOrderLeg-1 leg_side" .
 
-ex:LinkMultilegQuote-1
-    a cat:LinkMultilegQuote ;
-    cat:LinkMultilegQuote.multilegOrderHk ex:MultilegOrder-1 ;
-    cat:LinkMultilegQuote.venueHk ex:Venue-1 ;
-    cat:LinkMultilegQuote.quoteId "LinkMultilegQuote-1 quote_id" ;
-    cat:LinkMultilegQuote.quoteEventCode "MLNQ" .
+ex:LinkMultilegOrderRfq-1
+    a cat:LinkMultilegOrderRfq ;
+    cat:LinkMultilegOrderRfq.multilegOrderHk ex:MultilegOrder-1 ;
+    cat:LinkMultilegOrderRfq.rfqHk ex:Rfq-1 .
+
+ex:LinkMultilegQuoteEvent-1
+    a cat:LinkMultilegQuoteEvent ;
+    cat:LinkMultilegQuoteEvent.multilegQuoteHk ex:MultilegQuote-1 ;
+    cat:LinkMultilegQuoteEvent.venueHk ex:Venue-1 ;
+    cat:LinkMultilegQuoteEvent.senderPartyHk ex:Party-1 ;
+    cat:LinkMultilegQuoteEvent.receiverPartyHk ex:Party-1 ;
+    cat:LinkMultilegQuoteEvent.firmRoeId "LinkMultilegQuoteEvent-1 firm_roe_id" ;
+    cat:LinkMultilegQuoteEvent.eventCode "MLNQ" ;
+    cat:LinkMultilegQuoteEvent.eventTimestamp "2026-01-02T03:04:05Z"^^xsd:dateTime ;
+    cat:LinkMultilegQuoteEvent.eventDate "2026-01-02"^^xsd:date .
+
+ex:LinkMultilegQuoteRfq-1
+    a cat:LinkMultilegQuoteRfq ;
+    cat:LinkMultilegQuoteRfq.multilegQuoteHk ex:MultilegQuote-1 ;
+    cat:LinkMultilegQuoteRfq.rfqHk ex:Rfq-1 .
 
 ex:LinkOptionChildOrder-1
     a cat:LinkOptionChildOrder ;
