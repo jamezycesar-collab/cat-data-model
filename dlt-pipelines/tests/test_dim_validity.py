@@ -107,7 +107,6 @@ def test_only_the_published_table_is_partitioned_by_is_current(dim):
  # The history table apply_changes writes has no is_current column.
  assert 'partition_cols=["is_current"]' not in history
  assert 'partition_cols=["is_current"]' in published
- assert '.drop("__START_AT", "__END_AT")' in published
 
 
 # ---------------------------------------------------------------------------

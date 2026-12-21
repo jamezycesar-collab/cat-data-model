@@ -20,6 +20,39 @@ from pyspark.sql.types import DateType, TimestampType
 
 SILVER_DB = spark.conf.get("silver_database", "silver")
 
+# The dimension's columns, in the order and with the types ddl/gold/01_dim_tables.sql
+# declares. dlt-pipelines/tests/test_dim_columns.py fails if the two differ.
+DIM_INSTRUMENT_SCHEMA = [
+ ("dim_instrument_sk", "BIGINT"),
+ ("instrument_id_bk", "STRING"),
+ ("isin", "STRING"),
+ ("cusip", "STRING"),
+ ("sedol", "STRING"),
+ ("figi", "STRING"),
+ ("symbol", "STRING"),
+ ("security_id", "STRING"),
+ ("security_id_source", "STRING"),
+ ("asset_class", "STRING"),
+ ("cfi_code", "STRING"),
+ ("instrument_type", "STRING"),
+ ("primary_exchange_mic", "STRING"),
+ ("issuer_party_id_bk", "STRING"),
+ ("currency", "STRING"),
+ ("maturity_date", "DATE"),
+ ("option_type", "STRING"),
+ ("option_style", "STRING"),
+ ("strike_price", "DECIMAL(20,8)"),
+ ("effective_start_date", "DATE"),
+ ("effective_end_date", "DATE"),
+ ("is_current", "BOOLEAN"),
+ ("row_hash", "STRING"),
+ ("dv2_source_hk", "STRING"),
+ ("load_date", "TIMESTAMP"),
+ ("record_source", "STRING"),
+]
+# What a version is made of: every column between the business key and the effective dates.
+DIM_INSTRUMENT_ATTRIBUTES = [name for name, _ in DIM_INSTRUMENT_SCHEMA[2:DIM_INSTRUMENT_SCHEMA.index(("effective_start_date", "DATE"))]]
+
 @dlt.view(name="v_instrument_cdc")
 def v_instrument_cdc():
  hub = spark.table(f"{SILVER_DB}.hub_instrument")
@@ -27,41 +60,42 @@ def v_instrument_cdc():
  sd = spark.table(f"{SILVER_DB}.sat_instrument_details")
  si = spark.table(f"{SILVER_DB}.sat_instrument_identifiers")
  sc = spark.table(f"{SILVER_DB}.sat_instrument_classification")
+ dt = spark.table(f"{SILVER_DB}.sat_instrument_derivative_terms")
+ issuer = spark.table(f"{SILVER_DB}.hub_party")
 
  return (
- pit.alias("pit").join(hub.alias("h"), F.col("pit.instrument_hk") == F.col("h.instrument_hk")).join(sd.alias("sd"), F.col("pit.sat_instrument_details_pk") == F.col("sd.sat_instrument_details_pk")).join(si.alias("si"), F.col("pit.sat_instrument_identifiers_pk") == F.col("si.sat_instrument_identifiers_pk"), "left").join(sc.alias("sc"), F.col("pit.sat_instrument_classification_pk") == F.col("sc.sat_instrument_classification_pk"), "left").select(
+ pit.alias("pit").join(hub.alias("h"), F.col("pit.instrument_hk") == F.col("h.instrument_hk")).join(sd.alias("sd"), F.col("pit.sat_instrument_details_pk") == F.col("sd.sat_instrument_details_pk")).join(si.alias("si"), F.col("pit.sat_instrument_identifiers_pk") == F.col("si.sat_instrument_identifiers_pk"), "left").join(sc.alias("sc"), F.col("pit.sat_instrument_classification_pk") == F.col("sc.sat_instrument_classification_pk"), "left").join(
+ dt.alias("dt"),
+ (F.col("pit.instrument_hk") == F.col("dt.instrument_hk"))
+ & (F.col("pit.sat_instrument_derivative_terms_load_date") == F.col("dt.load_date")),
+ "left",
+).join(issuer.alias("issuer"), F.col("sd.issuer_party_hk") == F.col("issuer.party_hk"), "left").select(
  F.col("h.instrument_id_bk").alias("instrument_id_bk"),
  F.col("si.isin").alias("isin"),
  F.col("si.cusip").alias("cusip"),
+ # Silver has no SEDOL. The column is written empty until it does.
+ F.lit(None).cast("string").alias("sedol"),
  F.col("si.figi").alias("figi"),
  F.col("sd.symbol").alias("symbol"),
  F.coalesce(F.col("si.isin"), F.col("si.cusip"), F.col("si.figi")).alias("security_id"),
  F.when(F.col("si.isin").isNotNull(), F.lit("ISIN")).when(F.col("si.cusip").isNotNull(), F.lit("CUSIP")).when(F.col("si.figi").isNotNull(), F.lit("FIGI")).otherwise(F.lit(None)).alias("security_id_source"),
  F.col("sc.asset_class").alias("asset_class"),
  F.col("sc.cfi_code").alias("cfi_code"),
- F.col("sd.issuer_party_id").alias("issuer_party_id"),
- F.col("sd.currency_code").alias("currency_code"),
- F.col("sd.primary_listing_mic").alias("primary_listing_mic"),
+ F.col("sc.instrument_type").alias("instrument_type"),
+ F.col("issuer.party_bk").alias("issuer_party_id_bk"),
+ F.col("sd.primary_currency").alias("currency"),
+ F.col("sd.primary_listing_mic").alias("primary_exchange_mic"),
+ # A bond matures and an option expires: the DDL holds both in maturity_date.
+ F.coalesce(F.col("sd.maturity_date"), F.col("dt.expiration_date")).alias("maturity_date"),
+ F.col("dt.option_type").alias("option_type"),
+ F.col("dt.exercise_style").alias("option_style"),
+ F.col("dt.strike_price").alias("strike_price"),
  F.col("pit.cdc_operation").alias("cdc_operation"),
  F.col("pit.cdc_sequence").alias("cdc_sequence"),
  F.col("h.instrument_hk").alias("dv2_source_hk"),
 ).withColumn(
  "row_hash",
- F.sha2(
- F.concat_ws(
- "|",
- F.coalesce(F.col("isin"), F.lit("")),
- F.coalesce(F.col("cusip"), F.lit("")),
- F.coalesce(F.col("figi"), F.lit("")),
- F.coalesce(F.col("symbol"), F.lit("")),
- F.coalesce(F.col("asset_class"), F.lit("")),
- F.coalesce(F.col("cfi_code"), F.lit("")),
- F.coalesce(F.col("issuer_party_id"), F.lit("")),
- F.coalesce(F.col("currency_code"), F.lit("")),
- F.coalesce(F.col("primary_listing_mic"),F.lit("")),
-),
- 256,
-),
+ F.sha2(F.concat_ws("|", *[F.coalesce(F.col(name).cast("string"), F.lit("")) for name in DIM_INSTRUMENT_ATTRIBUTES]), 256),
 ).withColumn("record_source", F.lit(f"{SILVER_DB}.hub_instrument")).withColumn("load_date", F.current_timestamp())
 )
 
@@ -93,11 +127,7 @@ dlt.apply_changes(
  keys=["instrument_id_bk"],
  sequence_by=F.col("cdc_sequence"),
  stored_as_scd_type=2,
- track_history_column_list=[
- "isin", "cusip", "figi", "symbol", "security_id", "security_id_source",
- "asset_class", "cfi_code", "issuer_party_id", "currency_code",
- "primary_listing_mic", "row_hash", "dv2_source_hk",
- ],
+ track_history_column_list=[*DIM_INSTRUMENT_ATTRIBUTES, "row_hash", "dv2_source_hk"],
  apply_as_deletes=F.expr("cdc_operation = 'DELETE'"),
  except_column_list=["cdc_operation", "cdc_sequence"],
 )
@@ -182,4 +212,5 @@ def with_validity(df, key_cols, version_start_col="__START_AT", version_end_col=
 )
 def dim_instrument():
  versions = with_validity(dlt.read("dim_instrument_scd2"), ["instrument_id_bk"])
- return with_surrogate_key(versions, "dim_instrument_sk", ["instrument_id_bk"]).drop("__START_AT", "__END_AT")
+ keyed = with_surrogate_key(versions, "dim_instrument_sk", ["instrument_id_bk"])
+ return keyed.select(*[F.col(name).cast(data_type).alias(name) for name, data_type in DIM_INSTRUMENT_SCHEMA])

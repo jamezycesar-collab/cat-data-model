@@ -20,35 +20,57 @@ from pyspark.sql.types import DateType, TimestampType
 
 SILVER_DB = spark.conf.get("silver_database", "silver")
 
+# The dimension's columns, in the order and with the types ddl/gold/01_dim_tables.sql
+# declares. dlt-pipelines/tests/test_dim_columns.py fails if the two differ.
+DIM_VENUE_SCHEMA = [
+ ("dim_venue_sk", "BIGINT"),
+ ("venue_id_bk", "STRING"),
+ ("mic", "STRING"),
+ ("operating_mic", "STRING"),
+ ("venue_name", "STRING"),
+ ("venue_category", "STRING"),
+ ("venue_type", "STRING"),
+ ("country_code", "STRING"),
+ ("market_category", "STRING"),
+ ("effective_start_date", "DATE"),
+ ("effective_end_date", "DATE"),
+ ("is_current", "BOOLEAN"),
+ ("row_hash", "STRING"),
+ ("dv2_source_hk", "STRING"),
+ ("load_date", "TIMESTAMP"),
+ ("record_source", "STRING"),
+]
+# What a version is made of: every column between the business key and the effective dates.
+DIM_VENUE_ATTRIBUTES = [name for name, _ in DIM_VENUE_SCHEMA[2:DIM_VENUE_SCHEMA.index(("effective_start_date", "DATE"))]]
+
 @dlt.view(name="v_venue_cdc")
 def v_venue_cdc():
  hub = spark.table(f"{SILVER_DB}.hub_venue")
  pit = spark.table(f"{SILVER_DB}.pit_venue")
  sd = spark.table(f"{SILVER_DB}.sat_venue_details")
+ # ISO 10383 gives each MIC its operating MIC. One row per MIC, whatever the reference table holds.
+ ref = (
+  spark.table(f"{SILVER_DB}.ref_mic_dv").filter(F.col("is_active"))
+  .groupBy("mic_code").agg(F.max("operating_mic").alias("operating_mic"))
+ )
 
  return (
- pit.alias("pit").join(hub.alias("h"), F.col("pit.venue_hk") == F.col("h.venue_hk")).join(sd.alias("sd"), F.col("pit.sat_venue_details_pk") == F.col("sd.sat_venue_details_pk")).select(
+ pit.alias("pit").join(hub.alias("h"), F.col("pit.venue_hk") == F.col("h.venue_hk")).join(sd.alias("sd"), F.col("pit.sat_venue_details_pk") == F.col("sd.sat_venue_details_pk")).join(ref.alias("ref"), F.col("sd.mic") == F.col("ref.mic_code"), "left").select(
  F.col("h.venue_id_bk").alias("venue_id_bk"),
  F.col("sd.mic").alias("mic"),
+ F.col("ref.operating_mic").alias("operating_mic"),
  F.col("sd.venue_name").alias("venue_name"),
  F.col("sd.venue_category").alias("venue_category"),
+ F.col("sd.venue_type").alias("venue_type"),
  F.col("sd.country_code").alias("country_code"),
- F.col("sd.operating_segment").alias("operating_segment"),
+ # Silver has no market category. The column is written empty until it does.
+ F.lit(None).cast("string").alias("market_category"),
  F.col("pit.cdc_operation").alias("cdc_operation"),
  F.col("pit.cdc_sequence").alias("cdc_sequence"),
  F.col("h.venue_hk").alias("dv2_source_hk"),
 ).withColumn(
  "row_hash",
- F.sha2(
- F.concat_ws("|",
- F.coalesce(F.col("mic"), F.lit("")),
- F.coalesce(F.col("venue_name"), F.lit("")),
- F.coalesce(F.col("venue_category"), F.lit("")),
- F.coalesce(F.col("country_code"), F.lit("")),
- F.coalesce(F.col("operating_segment"),F.lit("")),
-),
- 256,
-),
+ F.sha2(F.concat_ws("|", *[F.coalesce(F.col(name).cast("string"), F.lit("")) for name in DIM_VENUE_ATTRIBUTES]), 256),
 ).withColumn("record_source", F.lit(f"{SILVER_DB}.hub_venue")).withColumn("load_date", F.current_timestamp())
 )
 
@@ -80,10 +102,7 @@ dlt.apply_changes(
  keys=["venue_id_bk"],
  sequence_by=F.col("cdc_sequence"),
  stored_as_scd_type=2,
- track_history_column_list=[
- "mic", "venue_name", "venue_category", "country_code",
- "operating_segment", "row_hash", "dv2_source_hk",
- ],
+ track_history_column_list=[*DIM_VENUE_ATTRIBUTES, "row_hash", "dv2_source_hk"],
  apply_as_deletes=F.expr("cdc_operation = 'DELETE'"),
  except_column_list=["cdc_operation", "cdc_sequence"],
 )
@@ -168,4 +187,5 @@ def with_validity(df, key_cols, version_start_col="__START_AT", version_end_col=
 )
 def dim_venue():
  versions = with_validity(dlt.read("dim_venue_scd2"), ["venue_id_bk"])
- return with_surrogate_key(versions, "dim_venue_sk", ["venue_id_bk"]).drop("__START_AT", "__END_AT")
+ keyed = with_surrogate_key(versions, "dim_venue_sk", ["venue_id_bk"])
+ return keyed.select(*[F.col(name).cast(data_type).alias(name) for name, data_type in DIM_VENUE_SCHEMA])

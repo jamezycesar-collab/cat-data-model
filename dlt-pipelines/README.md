@@ -55,6 +55,7 @@ dlt-pipelines/
  ├── test_referential_integrity.py
  ├── test_surrogate_keys.py
  ├── test_dim_validity.py
+ ├── test_dim_columns.py
  └── test_multileg_pipeline.py
 ```
 

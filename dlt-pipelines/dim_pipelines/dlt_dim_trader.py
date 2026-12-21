@@ -20,6 +20,30 @@ from pyspark.sql.types import DateType, TimestampType
 
 SILVER_DB = spark.conf.get("silver_database", "silver")
 
+# The dimension's columns, in the order and with the types ddl/gold/01_dim_tables.sql
+# declares. dlt-pipelines/tests/test_dim_columns.py fails if the two differ.
+DIM_TRADER_SCHEMA = [
+ ("dim_trader_sk", "BIGINT"),
+ ("trader_id_bk", "STRING"),
+ ("cat_trader_id", "STRING"),
+ ("given_name_hash", "STRING"),
+ ("family_name_hash", "STRING"),
+ ("desk_id_bk", "STRING"),
+ ("manager_trader_id_bk", "STRING"),
+ ("license_status", "STRING"),
+ ("series_7_holder", "BOOLEAN"),
+ ("series_24_holder", "BOOLEAN"),
+ ("effective_start_date", "DATE"),
+ ("effective_end_date", "DATE"),
+ ("is_current", "BOOLEAN"),
+ ("row_hash", "STRING"),
+ ("dv2_source_hk", "STRING"),
+ ("load_date", "TIMESTAMP"),
+ ("record_source", "STRING"),
+]
+# What a version is made of: every column between the business key and the effective dates.
+DIM_TRADER_ATTRIBUTES = [name for name, _ in DIM_TRADER_SCHEMA[2:DIM_TRADER_SCHEMA.index(("effective_start_date", "DATE"))]]
+
 @dlt.view(name="v_trader_cdc")
 def v_trader_cdc():
  hub = spark.table(f"{SILVER_DB}.hub_trader")
@@ -34,22 +58,18 @@ def v_trader_cdc():
  F.col("sd.given_name_hash").alias("given_name_hash"),
  F.col("sd.family_name_hash").alias("family_name_hash"),
  F.col("sd.desk_id_bk").alias("desk_id_bk"),
- F.col("sd.active_flag").alias("active_flag"),
+ # Silver defines no trader tables, so there is no source for these four
+ # columns. They are written empty until it does.
+ F.lit(None).cast("string").alias("manager_trader_id_bk"),
+ F.lit(None).cast("string").alias("license_status"),
+ F.lit(None).cast("boolean").alias("series_7_holder"),
+ F.lit(None).cast("boolean").alias("series_24_holder"),
  F.col("pit.cdc_operation").alias("cdc_operation"),
  F.col("pit.cdc_sequence").alias("cdc_sequence"),
  F.col("h.trader_hk").alias("dv2_source_hk"),
 ).withColumn(
  "row_hash",
- F.sha2(
- F.concat_ws("|",
- F.coalesce(F.col("cat_trader_id"), F.lit("")),
- F.coalesce(F.col("given_name_hash"), F.lit("")),
- F.coalesce(F.col("family_name_hash"), F.lit("")),
- F.coalesce(F.col("desk_id_bk"), F.lit("")),
- F.coalesce(F.col("active_flag").cast("string"), F.lit("")),
-),
- 256,
-),
+ F.sha2(F.concat_ws("|", *[F.coalesce(F.col(name).cast("string"), F.lit("")) for name in DIM_TRADER_ATTRIBUTES]), 256),
 ).withColumn("record_source", F.lit(f"{SILVER_DB}.hub_trader")).withColumn("load_date", F.current_timestamp())
 )
 
@@ -84,10 +104,7 @@ dlt.apply_changes(
  keys=["trader_id_bk"],
  sequence_by=F.col("cdc_sequence"),
  stored_as_scd_type=2,
- track_history_column_list=[
- "cat_trader_id", "given_name_hash", "family_name_hash",
- "desk_id_bk", "active_flag", "row_hash", "dv2_source_hk",
- ],
+ track_history_column_list=[*DIM_TRADER_ATTRIBUTES, "row_hash", "dv2_source_hk"],
  apply_as_deletes=F.expr("cdc_operation = 'DELETE'"),
  except_column_list=["cdc_operation", "cdc_sequence"],
 )
@@ -172,4 +189,5 @@ def with_validity(df, key_cols, version_start_col="__START_AT", version_end_col=
 )
 def dim_trader():
  versions = with_validity(dlt.read("dim_trader_scd2"), ["trader_id_bk"])
- return with_surrogate_key(versions, "dim_trader_sk", ["trader_id_bk"]).drop("__START_AT", "__END_AT")
+ keyed = with_surrogate_key(versions, "dim_trader_sk", ["trader_id_bk"])
+ return keyed.select(*[F.col(name).cast(data_type).alias(name) for name, data_type in DIM_TRADER_SCHEMA])

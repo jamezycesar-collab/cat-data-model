@@ -20,33 +20,53 @@ from pyspark.sql.types import DateType, TimestampType
 
 SILVER_DB = spark.conf.get("silver_database", "silver")
 
+# The dimension's columns, in the order and with the types ddl/gold/01_dim_tables.sql
+# declares. dlt-pipelines/tests/test_dim_columns.py fails if the two differ.
+DIM_DESK_SCHEMA = [
+ ("dim_desk_sk", "BIGINT"),
+ ("desk_id_bk", "STRING"),
+ ("desk_name", "STRING"),
+ ("desk_type", "STRING"),
+ ("parent_desk_id_bk", "STRING"),
+ ("desk_hierarchy_path", "STRING"),
+ ("lei", "STRING"),
+ ("supervisor_party_id_bk", "STRING"),
+ ("effective_start_date", "DATE"),
+ ("effective_end_date", "DATE"),
+ ("is_current", "BOOLEAN"),
+ ("row_hash", "STRING"),
+ ("dv2_source_hk", "STRING"),
+ ("load_date", "TIMESTAMP"),
+ ("record_source", "STRING"),
+]
+# What a version is made of: every column between the business key and the effective dates.
+DIM_DESK_ATTRIBUTES = [name for name, _ in DIM_DESK_SCHEMA[2:DIM_DESK_SCHEMA.index(("effective_start_date", "DATE"))]]
+
 @dlt.view(name="v_desk_cdc")
 def v_desk_cdc():
  hub = spark.table(f"{SILVER_DB}.hub_desk")
  pit = spark.table(f"{SILVER_DB}.pit_desk")
  sd = spark.table(f"{SILVER_DB}.sat_desk_details")
+ supervisor = spark.table(f"{SILVER_DB}.hub_party")
 
  return (
- pit.alias("pit").join(hub.alias("h"), F.col("pit.desk_hk") == F.col("h.desk_hk")).join(sd.alias("sd"), F.col("pit.sat_desk_details_pk") == F.col("sd.sat_desk_details_pk")).select(
+ pit.alias("pit").join(hub.alias("h"), F.col("pit.desk_hk") == F.col("h.desk_hk")).join(sd.alias("sd"), F.col("pit.sat_desk_details_pk") == F.col("sd.sat_desk_details_pk")).join(supervisor.alias("supervisor"), F.col("sd.supervisor_party_hk") == F.col("supervisor.party_hk"), "left").select(
  F.col("h.desk_id_bk").alias("desk_id_bk"),
  F.col("sd.desk_name").alias("desk_name"),
- F.col("sd.desk_hierarchy").alias("desk_hierarchy"),
- F.col("sd.region").alias("region"),
- F.col("sd.asset_class_coverage").alias("asset_class_coverage"),
+ F.col("sd.desk_hierarchy").alias("desk_hierarchy_path"),
+ F.col("supervisor.party_bk").alias("supervisor_party_id_bk"),
+ # Silver has no desk type, parent desk or desk LEI. sat_desk_details holds an
+ # asset class and a legal entity, which are not the same things. The three
+ # columns are written empty until Silver has them.
+ F.lit(None).cast("string").alias("desk_type"),
+ F.lit(None).cast("string").alias("parent_desk_id_bk"),
+ F.lit(None).cast("string").alias("lei"),
  F.col("pit.cdc_operation").alias("cdc_operation"),
  F.col("pit.cdc_sequence").alias("cdc_sequence"),
  F.col("h.desk_hk").alias("dv2_source_hk"),
 ).withColumn(
  "row_hash",
- F.sha2(
- F.concat_ws("|",
- F.coalesce(F.col("desk_name"), F.lit("")),
- F.coalesce(F.col("desk_hierarchy"), F.lit("")),
- F.coalesce(F.col("region"), F.lit("")),
- F.coalesce(F.col("asset_class_coverage"), F.lit("")),
-),
- 256,
-),
+ F.sha2(F.concat_ws("|", *[F.coalesce(F.col(name).cast("string"), F.lit("")) for name in DIM_DESK_ATTRIBUTES]), 256),
 ).withColumn("record_source", F.lit(f"{SILVER_DB}.hub_desk")).withColumn("load_date", F.current_timestamp())
 )
 
@@ -76,10 +96,7 @@ dlt.apply_changes(
  keys=["desk_id_bk"],
  sequence_by=F.col("cdc_sequence"),
  stored_as_scd_type=2,
- track_history_column_list=[
- "desk_name", "desk_hierarchy", "region", "asset_class_coverage",
- "row_hash", "dv2_source_hk",
- ],
+ track_history_column_list=[*DIM_DESK_ATTRIBUTES, "row_hash", "dv2_source_hk"],
  apply_as_deletes=F.expr("cdc_operation = 'DELETE'"),
  except_column_list=["cdc_operation", "cdc_sequence"],
 )
@@ -164,4 +181,5 @@ def with_validity(df, key_cols, version_start_col="__START_AT", version_end_col=
 )
 def dim_desk():
  versions = with_validity(dlt.read("dim_desk_scd2"), ["desk_id_bk"])
- return with_surrogate_key(versions, "dim_desk_sk", ["desk_id_bk"]).drop("__START_AT", "__END_AT")
+ keyed = with_surrogate_key(versions, "dim_desk_sk", ["desk_id_bk"])
+ return keyed.select(*[F.col(name).cast(data_type).alias(name) for name, data_type in DIM_DESK_SCHEMA])

@@ -20,6 +20,30 @@ from pyspark.sql.types import DateType, TimestampType
 
 SILVER_DB = spark.conf.get("silver_database", "silver")
 
+# The dimension's columns, in the order and with the types ddl/gold/01_dim_tables.sql
+# declares. dlt-pipelines/tests/test_dim_columns.py fails if the two differ.
+DIM_ACCOUNT_SCHEMA = [
+ ("dim_account_sk", "BIGINT"),
+ ("account_id_bk", "STRING"),
+ ("account_type", "STRING"),
+ ("account_holder_party_id_bk", "STRING"),
+ ("custodian_party_id_bk", "STRING"),
+ ("clearing_member_party_id_bk", "STRING"),
+ ("prime_broker_party_id_bk", "STRING"),
+ ("base_currency", "STRING"),
+ ("account_status", "STRING"),
+ ("cat_large_trader_flag", "BOOLEAN"),
+ ("effective_start_date", "DATE"),
+ ("effective_end_date", "DATE"),
+ ("is_current", "BOOLEAN"),
+ ("row_hash", "STRING"),
+ ("dv2_source_hk", "STRING"),
+ ("load_date", "TIMESTAMP"),
+ ("record_source", "STRING"),
+]
+# What a version is made of: every column between the business key and the effective dates.
+DIM_ACCOUNT_ATTRIBUTES = [name for name, _ in DIM_ACCOUNT_SCHEMA[2:DIM_ACCOUNT_SCHEMA.index(("effective_start_date", "DATE"))]]
+
 @dlt.view(name="v_account_cdc")
 def v_account_cdc():
  hub = spark.table(f"{SILVER_DB}.hub_account")
@@ -31,25 +55,22 @@ def v_account_cdc():
  pit.alias("pit").join(hub.alias("h"), F.col("pit.account_hk") == F.col("h.account_hk")).join(sd.alias("sd"), F.col("pit.sat_account_details_pk") == F.col("sd.sat_account_details_pk")).join(sc.alias("sc"), F.col("pit.sat_account_custodian_pk") == F.col("sc.sat_account_custodian_pk"), "left").select(
  F.col("h.account_id_bk").alias("account_id_bk"),
  F.col("sd.account_type").alias("account_type"),
+ F.col("sd.base_currency").alias("base_currency"),
+ # Silver does not say which party holds an account or is its prime broker:
+ # link_party_account has the parties, but the role values are not defined.
+ # The two columns are written empty until they are.
+ F.lit(None).cast("string").alias("account_holder_party_id_bk"),
+ F.lit(None).cast("string").alias("prime_broker_party_id_bk"),
  F.col("sd.account_status").alias("account_status"),
- F.col("sc.custodian_id").alias("custodian_id"),
- F.col("sc.clearing_member_id").alias("clearing_member_id"),
+ F.col("sc.custodian_id").alias("custodian_party_id_bk"),
+ F.col("sc.clearing_member_id").alias("clearing_member_party_id_bk"),
  F.col("sd.cat_large_trader_flag").alias("cat_large_trader_flag"),
  F.col("pit.cdc_operation").alias("cdc_operation"),
  F.col("pit.cdc_sequence").alias("cdc_sequence"),
  F.col("h.account_hk").alias("dv2_source_hk"),
 ).withColumn(
  "row_hash",
- F.sha2(
- F.concat_ws("|",
- F.coalesce(F.col("account_type"), F.lit("")),
- F.coalesce(F.col("account_status"), F.lit("")),
- F.coalesce(F.col("custodian_id"), F.lit("")),
- F.coalesce(F.col("clearing_member_id"), F.lit("")),
- F.coalesce(F.col("cat_large_trader_flag").cast("string"), F.lit("")),
-),
- 256,
-),
+ F.sha2(F.concat_ws("|", *[F.coalesce(F.col(name).cast("string"), F.lit("")) for name in DIM_ACCOUNT_ATTRIBUTES]), 256),
 ).withColumn("record_source", F.lit(f"{SILVER_DB}.hub_account")).withColumn("load_date", F.current_timestamp())
 )
 
@@ -79,10 +100,7 @@ dlt.apply_changes(
  keys=["account_id_bk"],
  sequence_by=F.col("cdc_sequence"),
  stored_as_scd_type=2,
- track_history_column_list=[
- "account_type", "account_status", "custodian_id", "clearing_member_id",
- "cat_large_trader_flag", "row_hash", "dv2_source_hk",
- ],
+ track_history_column_list=[*DIM_ACCOUNT_ATTRIBUTES, "row_hash", "dv2_source_hk"],
  apply_as_deletes=F.expr("cdc_operation = 'DELETE'"),
  except_column_list=["cdc_operation", "cdc_sequence"],
 )
@@ -167,4 +185,5 @@ def with_validity(df, key_cols, version_start_col="__START_AT", version_end_col=
 )
 def dim_account():
  versions = with_validity(dlt.read("dim_account_scd2"), ["account_id_bk"])
- return with_surrogate_key(versions, "dim_account_sk", ["account_id_bk"]).drop("__START_AT", "__END_AT")
+ keyed = with_surrogate_key(versions, "dim_account_sk", ["account_id_bk"])
+ return keyed.select(*[F.col(name).cast(data_type).alias(name) for name, data_type in DIM_ACCOUNT_SCHEMA])

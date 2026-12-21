@@ -20,6 +20,36 @@ from pyspark.sql.types import DateType, TimestampType
 
 SILVER_DB = spark.conf.get("silver_database", "silver")
 
+# The dimension's columns, in the order and with the types ddl/gold/01_dim_tables.sql
+# declares. dlt-pipelines/tests/test_dim_columns.py fails if the two differ.
+DIM_PARTY_SCHEMA = [
+ ("dim_party_sk", "BIGINT"),
+ ("party_id_bk", "STRING"),
+ ("lei", "STRING"),
+ ("cat_imid", "STRING"),
+ ("crd", "STRING"),
+ ("fdid", "STRING"),
+ ("party_type", "STRING"),
+ ("party_status", "STRING"),
+ ("legal_form", "STRING"),
+ ("incorporation_country", "STRING"),
+ ("domicile_country", "STRING"),
+ ("tax_residency", "STRING"),
+ ("ultimate_parent_party_id", "STRING"),
+ ("g_sib_flag", "BOOLEAN"),
+ ("pep_flag", "BOOLEAN"),
+ ("mifid_ii_category", "STRING"),
+ ("effective_start_date", "DATE"),
+ ("effective_end_date", "DATE"),
+ ("is_current", "BOOLEAN"),
+ ("row_hash", "STRING"),
+ ("dv2_source_hk", "STRING"),
+ ("load_date", "TIMESTAMP"),
+ ("record_source", "STRING"),
+]
+# What a version is made of: every column between the business key and the effective dates.
+DIM_PARTY_ATTRIBUTES = [name for name, _ in DIM_PARTY_SCHEMA[2:DIM_PARTY_SCHEMA.index(("effective_start_date", "DATE"))]]
+
 # ---------------------------------------------------------------------------
 # Step 1 - curate view of current & versioned party details from Silver
 # ---------------------------------------------------------------------------
@@ -206,4 +236,5 @@ def with_validity(df, key_cols, version_start_col="__START_AT", version_end_col=
 )
 def dim_party():
  versions = with_validity(dlt.read("dim_party_scd2"), ["party_id_bk"])
- return with_surrogate_key(versions, "dim_party_sk", ["party_id_bk"]).drop("__START_AT", "__END_AT")
+ keyed = with_surrogate_key(versions, "dim_party_sk", ["party_id_bk"])
+ return keyed.select(*[F.col(name).cast(data_type).alias(name) for name, data_type in DIM_PARTY_SCHEMA])
