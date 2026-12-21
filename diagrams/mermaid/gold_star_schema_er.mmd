@@ -146,6 +146,8 @@ classDiagram
  +order_event_fact_sk : PK
  event_date : PK partition
  firm_roe_id : BK unique_per_day_imid
+ action_type : ENUM
+ error_roe_id : STRING
  cat_order_id : STRING
  cat_event_code : FK dim_event_type
  dim_party_sk : FK
@@ -168,6 +170,8 @@ classDiagram
  +allocation_fact_sk : PK
  event_date : PK
  firm_roe_id : STRING
+ action_type : ENUM
+ error_roe_id : STRING
  cat_order_id : STRING
  cat_event_code : FK dim_event_type
  dim_party_sk : FK
@@ -185,6 +189,8 @@ classDiagram
  +quote_fact_sk : PK
  event_date : PK
  firm_roe_id : STRING
+ action_type : ENUM
+ error_roe_id : STRING
  cat_event_code : FK dim_event_type
  dim_party_sk : FK
  dim_instrument_sk : FK
