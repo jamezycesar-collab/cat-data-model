@@ -50,6 +50,15 @@ All notable changes to the data model are documented here. The format is based o
 - Spark outside Databricks does not enforce the constraints, so their enforcement was not run. Nothing was run on Databricks, Hive or Fabric.
 - All nine validators pass, and the guardrail and ontology generator tests pass. `guardrails/test__ddl_parser.py` pins how many tables two of the multi-leg Gold files hold; the pins go from 3 to 6, which is what the parser finds.
 
+## [Unreleased] - Show action_type and error_roe_id in the Gold star-schema diagram
+
+### Changed
+
+- `diagrams/mermaid/gold_star_schema_er.mmd`: `fact_cat_order_events`, `fact_cat_allocations` and `fact_cat_quotes` now show `action_type` and `error_roe_id`, the two columns added to those facts in `ddl/gold/02_fact_tables.sql`. No other part of the diagram changes.
+
+### Verification
+
+- The diagram renders with mermaid-cli, and all eight guardrail validators pass.
 ## [Unreleased] - Silver: multi-leg orders and quotes separated, linked through the RFQ
 
 ### Why
