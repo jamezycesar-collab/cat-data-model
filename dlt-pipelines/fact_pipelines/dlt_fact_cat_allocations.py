@@ -136,7 +136,8 @@ def v_allocations_enriched():
  & (F.col("a.event_date").between(F.col("d.effective_start_date"), F.col("d.effective_end_date"))),
  "left",
 ).select(
- "a.firm_roe_id", "a.action_type", "a.error_roe_id", "a.cat_order_id", "a.cat_allocation_id", "a.cat_event_code",
+ # Columns are selected in the order of the fact's DDL (ddl/gold/02_fact_tables.sql).
+ "a.event_date", "a.firm_roe_id", "a.action_type", "a.error_roe_id", "a.cat_order_id", "a.cat_allocation_id", "a.cat_event_code",
  F.col("p.dim_party_sk").alias("dim_party_sk"),
  F.col("i.dim_instrument_sk").alias("dim_instrument_sk"),
  F.col("ac.dim_account_sk").alias("dim_account_sk"),
@@ -146,7 +147,6 @@ def v_allocations_enriched():
  "a.gross_amount", "a.commission", "a.commission_currency", "a.net_amount",
  "a.settlement_date", "a.settlement_currency",
  "a.affirmation_timestamp", "a.allocation_timestamp", "a.allocation_nanos",
- "a.event_date",
  "a.dv2_source_hk", "a.source_system", "a.load_date", "a.record_source",
  "a.silver_load_date", "a.party_id_bk",
 )

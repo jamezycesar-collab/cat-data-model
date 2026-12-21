@@ -2,6 +2,28 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - The CAT event fact pipelines write columns in the DDL's order
+
+### Changed
+
+- `dlt_fact_cat_order_events.py`, `dlt_fact_cat_allocations.py` and `dlt_fact_cat_quotes.py` wrote the same columns as `ddl/gold/02_fact_tables.sql` but with `event_date` out of place: the DDL declares it second, after the row key, and the pipelines wrote it further down. Each notebook's column list now puts `event_date` first, so that with the row key in front the order is the DDL's. No column is added, removed or computed differently.
+
+### Added
+
+- `test_columns_are_in_ddl_order` in `dlt-pipelines/tests/test_fact_quality_gates.py`. It reads each fact's columns from `ddl/gold/02_fact_tables.sql` and fails if the Gold table has different columns, or the same columns in a different order, naming the first position that differs.
+
+### Limits
+
+- Nothing depended on the order: Delta resolves columns by name. The change is for `SELECT *`, positional inserts and comparing a table with its DDL.
+- That `dlt.apply_changes` keeps the order of its source's columns in the target is assumed, not tested on Databricks.
+- Only the three CAT event facts are covered.
+
+### Verification
+
+- The three pipelines were run locally on PySpark 4.3.0 with a stubbed `dlt` module. Before the change the written order differed from the DDL in all three; after it, the written order equals the DDL's in all three, and the rows produced are unchanged.
+- The new test passes on tables in DDL order, and fails on a table with `event_date` moved to the end and on a table with a column missing.
+- All nine guardrail validators pass.
+
 ## [Unreleased] - The CAT event fact pipelines write their row keys
 
 ### Fixed

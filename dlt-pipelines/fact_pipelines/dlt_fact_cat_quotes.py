@@ -140,7 +140,8 @@ def v_quotes_enriched():
  & (F.col("q.event_date").between(F.col("cp.effective_start_date"), F.col("cp.effective_end_date"))),
  "left",
 ).select(
- "q.firm_roe_id", "q.action_type", "q.error_roe_id", "q.cat_quote_id", "q.cat_rfq_id", "q.cat_event_code",
+ # Columns are selected in the order of the fact's DDL (ddl/gold/02_fact_tables.sql).
+ "q.event_date", "q.firm_roe_id", "q.action_type", "q.error_roe_id", "q.cat_quote_id", "q.cat_rfq_id", "q.cat_event_code",
  F.col("p.dim_party_sk").alias("dim_party_sk"),
  F.col("cp.dim_party_sk").alias("counterparty_party_sk"),
  F.col("i.dim_instrument_sk").alias("dim_instrument_sk"),
@@ -149,7 +150,7 @@ def v_quotes_enriched():
  "q.quote_side", "q.bid_price", "q.ask_price", "q.bid_size", "q.ask_size",
  "q.currency_code", "q.quote_status", "q.quote_type", "q.min_quote_life_ms",
  "q.quote_expiry_timestamp", "q.rfq_expiry_timestamp",
- "q.quote_timestamp", "q.quote_nanos", "q.event_date",
+ "q.quote_timestamp", "q.quote_nanos",
  "q.dv2_source_hk", "q.source_system", "q.load_date", "q.record_source",
  "q.silver_load_date", "q.party_id_bk",
 )

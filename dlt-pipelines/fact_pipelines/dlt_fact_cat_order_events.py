@@ -189,7 +189,8 @@ def v_order_events_enriched():
  & (F.col("e.event_date").between(F.col("cp.effective_start_date"), F.col("cp.effective_end_date"))),
  "left",
 ).select(
- "e.firm_roe_id", "e.action_type", "e.error_roe_id", "e.cat_order_id", "e.cat_event_code",
+ # Columns are selected in the order of the fact's DDL (ddl/gold/02_fact_tables.sql).
+ "e.event_date", "e.firm_roe_id", "e.action_type", "e.error_roe_id", "e.cat_order_id", "e.cat_event_code",
  F.col("p.dim_party_sk").alias("dim_party_sk"),
  F.col("i.dim_instrument_sk").alias("dim_instrument_sk"),
  F.col("v.dim_venue_sk").alias("dim_venue_sk"),
@@ -197,7 +198,7 @@ def v_order_events_enriched():
  F.col("d.dim_desk_sk").alias("dim_desk_sk"),
  F.col("t.dim_trader_sk").alias("dim_trader_sk"),
  F.col("cp.dim_party_sk").alias("counterparty_party_sk"),
- "e.event_date", "e.event_timestamp", "e.event_nanos",
+ "e.event_timestamp", "e.event_nanos",
  "e.received_timestamp", "e.route_timestamp",
  "e.side", "e.order_type", "e.order_capacity", "e.time_in_force",
  "e.quantity", "e.leaves_quantity", "e.cumulative_filled_quantity",
