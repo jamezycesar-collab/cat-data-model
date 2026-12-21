@@ -2,6 +2,37 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - The dimensions publish their effective dates
+
+### Fixed
+
+- The six SCD2 dimension notebooks did not produce `effective_end_date` or `is_current`, which their DDL declares `NOT NULL` and which every fact pipeline joins on (`event_date BETWEEN effective_start_date AND effective_end_date`). A comment said `apply_changes` generates them; it writes `__START_AT` and `__END_AT`. `effective_start_date` was read from a `pit_*` column the Silver DDL does not define, and was carried as an untracked column, which `apply_changes` overwrites in place. No fact could resolve a dimension key against these tables.
+- Each notebook now sets the three columns when it publishes `dim_<name>` from `dim_<name>_scd2`, in a `with_validity` step that is the same block in all six. The published table no longer carries `__START_AT` and `__END_AT`.
+- The history table was declared with `partition_cols=["is_current"]`, a column it does not have. The published table is partitioned by `is_current`; the history table is not.
+
+### The rule (decided 2026-12-21)
+
+- The dimension is kept at the grain of a day, as the DDL's `DATE` columns declare it. `effective_start_date` is the day of `__START_AT`. `effective_end_date` is the day before `__END_AT`, or 9999-12-31 for a current version, so two versions of one business key never share a day and a `BETWEEN` join finds at most one. `is_current` is true where `__END_AT` is empty.
+- The version in force on a day is the one in force at the end of that day. Of several versions that start on one day, only the last is published, with its own `__START_AT` for the surrogate key; the others stay in the history table. A version closed on the day it started covers no day and is not published.
+- The sequence given to `apply_changes` must be a date or a timestamp. The step raises an error for anything else instead of turning it into a date.
+
+### Added
+
+- `dlt-pipelines/tests/test_dim_validity.py`, 25 tests: the six notebooks carry the same validity code and partition only the published table; successive versions do not share a day; every day finds exactly one version; the last version of a day is the one published; a closed business key has no current version, and one that comes back leaves a gap; a date sequence works and a number is refused; and in Gold no two versions of a business key overlap.
+- `ddl/gold/05_etl_silver_to_gold.md`, Section 2.2, states the rule.
+
+### Not fixed, and recorded under "Known open issues"
+
+- The notebooks still read `pit_*` columns and satellites the Silver DDL does not define, and `cdc_sequence` has no stated type.
+- Five of the six write other columns than their DDL declares. Compared by script with `ddl/gold/01_dim_tables.sql`: `dim_instrument` lacks 9 columns, `dim_account` 5, `dim_desk` 5, `dim_trader` 4 and `dim_venue` 3. `dim_party` now writes exactly its DDL's columns.
+- The effective dates are the dates of the sequence in the session time zone.
+
+### Verification
+
+- Run locally on PySpark 4.3.0. `test_dim_validity.py` and `test_surrogate_keys.py` pass together. Each of the six notebooks, loaded with a stand-in for `dlt` and two versions of one business key, publishes both with distinct keys, windows that do not overlap, and the second one current.
+- All nine validators pass.
+- Not run on Databricks. That a notebook can batch-read its own `apply_changes` target with `dlt.read` is assumed, as before.
+
 ## [Unreleased] - Multi-leg pipeline rewritten for the order fact and the quote fact
 
 ### Added
