@@ -295,7 +295,7 @@ def collect_rows_from_gold(spark: Any, file_type: str, event_date: date) -> list
     """
     table = {
         "OrderEvents":  "gold.fact_order_events",
-        "OptionEvents": "gold.fact_multileg_option_events",
+        "OptionEvents": "gold.fact_multileg_order_events",
         "Allocations":  "gold.fact_allocations",
         "CAIS":         "gold.fact_cais_submission",
     }.get(file_type)
