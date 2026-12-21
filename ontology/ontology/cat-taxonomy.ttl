@@ -1510,27 +1510,6 @@ cat:valuesHeldIn
     skos:notation "FILE" ;
     skos:prefLabel "FILE" .
 
-<https://w3id.org/cat-tlc/code/leg_side>
-    a owl:NamedIndividual , skos:ConceptScheme ;
-    skos:prefLabel "Values allowed in leg_side columns"@en ;
-    cat:valuesStatus "check_constraint" ;
-    dcterms:source "CHECK constraints on fact_multileg_option_legs.leg_side in ddl/multileg/02_multileg_gold_delta.sql, ddl/multileg/04_multileg_fabric_warehouse.sql, ddl/multileg/05_multileg_gold_fabric_lakehouse.sql" ;
-    skos:editorialNote "[VERIFIED] 2 values read from the CHECK constraints the DDL declares. No primary-source list is pinned for them."@en .
-
-<https://w3id.org/cat-tlc/code/leg_side/BUY>
-    a owl:NamedIndividual , skos:Concept ;
-    skos:inScheme <https://w3id.org/cat-tlc/code/leg_side> ;
-    skos:topConceptOf <https://w3id.org/cat-tlc/code/leg_side> ;
-    skos:notation "BUY" ;
-    skos:prefLabel "BUY" .
-
-<https://w3id.org/cat-tlc/code/leg_side/SELL>
-    a owl:NamedIndividual , skos:Concept ;
-    skos:inScheme <https://w3id.org/cat-tlc/code/leg_side> ;
-    skos:topConceptOf <https://w3id.org/cat-tlc/code/leg_side> ;
-    skos:notation "SELL" ;
-    skos:prefLabel "SELL" .
-
 <https://w3id.org/cat-tlc/code/severity>
     a owl:NamedIndividual , skos:ConceptScheme ;
     skos:prefLabel "Values allowed in severity columns"@en ;
@@ -28537,10 +28516,18 @@ cat:valuesHeldIn
     skos:member <https://w3id.org/cat-tlc/code/cat_event_type/MEOT> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MEOTS> .
 
-<https://w3id.org/cat-tlc/collection/allowed_values/fact_multileg_option_events.cat_event_code>
+<https://w3id.org/cat-tlc/collection/allowed_values/fact_multileg_order_events.action_type>
     a owl:NamedIndividual , skos:Collection ;
-    skos:prefLabel "Values allowed in fact_multileg_option_events.cat_event_code"@en ;
-    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_multileg_option_events.cat_event_code allows, read from ddl/multileg/02_multileg_gold_delta.sql, ddl/multileg/04_multileg_fabric_warehouse.sql, ddl/multileg/05_multileg_gold_fabric_lakehouse.sql."@en ;
+    skos:prefLabel "Values allowed in fact_multileg_order_events.action_type"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_multileg_order_events.action_type allows, read from ddl/multileg/02_multileg_gold_delta.sql, ddl/multileg/04_multileg_fabric_warehouse.sql, ddl/multileg/05_multileg_gold_fabric_lakehouse.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_action_type/COR> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/NEW> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/RPR> .
+
+<https://w3id.org/cat-tlc/collection/allowed_values/fact_multileg_order_events.cat_event_code>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in fact_multileg_order_events.cat_event_code"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_multileg_order_events.cat_event_code allows, read from ddl/multileg/02_multileg_gold_delta.sql, ddl/multileg/04_multileg_fabric_warehouse.sql, ddl/multileg/05_multileg_gold_fabric_lakehouse.sql."@en ;
     skos:member <https://w3id.org/cat-tlc/code/cat_event_type/MLCO> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MLCOC> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MLCOM> ,
@@ -28552,7 +28539,6 @@ cat:valuesHeldIn
         <https://w3id.org/cat-tlc/code/cat_event_type/MLIR> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MLMR> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MLNO> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MLNQ> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MLOA> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MLOC> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MLOCR> ,
@@ -28560,19 +28546,26 @@ cat:valuesHeldIn
         <https://w3id.org/cat-tlc/code/cat_event_type/MLOM> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MLOMR> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MLOR> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MLOS> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MLOS> .
+
+<https://w3id.org/cat-tlc/collection/allowed_values/fact_multileg_quote_events.action_type>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in fact_multileg_quote_events.action_type"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_multileg_quote_events.action_type allows, read from ddl/multileg/02_multileg_gold_delta.sql, ddl/multileg/04_multileg_fabric_warehouse.sql, ddl/multileg/05_multileg_gold_fabric_lakehouse.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_action_type/COR> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/NEW> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/RPR> .
+
+<https://w3id.org/cat-tlc/collection/allowed_values/fact_multileg_quote_events.cat_event_code>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in fact_multileg_quote_events.cat_event_code"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_multileg_quote_events.cat_event_code allows, read from ddl/multileg/02_multileg_gold_delta.sql, ddl/multileg/04_multileg_fabric_warehouse.sql, ddl/multileg/05_multileg_gold_fabric_lakehouse.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_event_type/MLNQ> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MLQC> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MLQM> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MLQR> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MLQS> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MLRQ> .
-
-<https://w3id.org/cat-tlc/collection/allowed_values/fact_multileg_option_legs.leg_side>
-    a owl:NamedIndividual , skos:Collection ;
-    skos:prefLabel "Values allowed in fact_multileg_option_legs.leg_side"@en ;
-    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_multileg_option_legs.leg_side allows, read from ddl/multileg/02_multileg_gold_delta.sql, ddl/multileg/04_multileg_fabric_warehouse.sql, ddl/multileg/05_multileg_gold_fabric_lakehouse.sql."@en ;
-    skos:member <https://w3id.org/cat-tlc/code/leg_side/BUY> ,
-        <https://w3id.org/cat-tlc/code/leg_side/SELL> .
 
 <https://w3id.org/cat-tlc/collection/allowed_values/fact_option_allocations.cat_event_code>
     a owl:NamedIndividual , skos:Collection ;

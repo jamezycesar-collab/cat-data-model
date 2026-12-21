@@ -193,7 +193,7 @@ Rows that use a FIX 4.2 name which a later version changed or removed:
 
 ## CAT fields are not tied to the ontology yet
 
-`ddl/gold/06_cat_field_mapping.csv` ties 126 CAT fields to columns of 11 Gold tables, in 257 rows that `guardrails/validate_field_specifications.py` checks. The ontology describes the model below Gold, so tying a CAT field to a property needs the lineage from each Gold column back to Silver. The only statement of that lineage is the code of the Gold pipelines under `dlt-pipelines/`. They read 40 Silver tables, and 13 of those are not defined by any DDL file, so the lineage cannot be followed:
+`ddl/gold/06_cat_field_mapping.csv` ties 134 CAT fields to columns of 13 Gold tables, in 297 rows that `guardrails/validate_field_specifications.py` checks. The ontology describes the model below Gold, so tying a CAT field to a property needs the lineage from each Gold column back to Silver. The only statement of that lineage is the code of the Gold pipelines under `dlt-pipelines/`. They read 40 Silver tables, and 13 of those are not defined by any DDL file, so the lineage cannot be followed:
 
 - `hub_trader`, read by `dlt_dim_trader.py`
 - `link_allocation`, read by `dlt_fact_cat_allocations.py`

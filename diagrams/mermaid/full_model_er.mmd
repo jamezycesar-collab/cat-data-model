@@ -108,8 +108,11 @@ classDiagram
  class link_multileg_order_rfq
  class link_multileg_quote_rfq
  class link_multileg_child_order
- class fact_multileg_option_events
- class fact_multileg_option_legs
+ class fact_multileg_order_events
+ class fact_multileg_order_legs
+ class fact_multileg_quote_events
+ class fact_multileg_quote_legs
+ class dim_rfq
  class dim_multileg_strategy
  }
 
@@ -212,8 +215,13 @@ classDiagram
  hub_multileg_quote "1" --> "*" link_multileg_quote_rfq : responds_to
  hub_rfq "1" --> "*" link_multileg_quote_rfq : answered_by_quote
  hub_multileg_order "1" --> "*" link_multileg_child_order : sliced_into
- link_multileg_event "*" --> "1" fact_multileg_option_events : header
- link_multileg_order_leg "*" --> "1" fact_multileg_option_legs : per_leg
+ link_multileg_event "*" --> "1" fact_multileg_order_events : order_event
+ link_multileg_order_leg "*" --> "1" fact_multileg_order_legs : per_leg
+ link_multileg_quote_event "*" --> "1" fact_multileg_quote_events : quote_event
+ link_multileg_quote_event "*" --> "*" fact_multileg_quote_legs : per_leg
+ hub_rfq "1" --> "1" dim_rfq : conformed
+ dim_rfq "1" --> "*" fact_multileg_quote_events : answered_by_quote
+ dim_rfq "1" --> "*" fact_multileg_order_events : answered_by_order
 
  %% CAIS module (CAIS Tech Specs v2.2.0r4)
  hub_cais_fdid "1" --> "*" link_cais_fdid_customer : has_customer

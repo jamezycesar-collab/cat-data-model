@@ -85,10 +85,11 @@ the three CAT equity facts, the three simple-option facts and the three CAIS
 facts. Two files in `fact_pipelines/` are left out on purpose:
 
 - `dlt_fact_cat_customer_records.py` is a deprecation marker that refuses to run.
-- `dlt_fact_multileg_option_events.py` reads its Silver inputs with
-  `dlt.read(...)`, which only resolves datasets defined in the same pipeline.
-  The Silver multi-leg tables are not DLT datasets here, so the notebook needs
-  a code change before it can join a pipeline.
+- `dlt_fact_multileg_option_events.py` still writes the single multi-leg fact,
+  which the DDL no longer defines: Gold now has `fact_multileg_order_events`
+  and `fact_multileg_quote_events`, each with a legs table, linked through
+  `dim_rfq`. The notebook has to be rewritten for them before it can join a
+  pipeline; `CLAUDE.md` lists what stands in the way.
 
 The CAIS facts are snapshot-grain but run on the same 15-minute trigger as the
 event facts, as the earlier customer-records notebook did. Give them their own

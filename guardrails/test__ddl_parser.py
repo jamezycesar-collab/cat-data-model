@@ -143,8 +143,8 @@ def test_repo_files_discover_all_tables():
     """End-to-end: actual repo DDL files yield the expected table counts."""
     repo = Path(__file__).resolve().parent.parent
     cases = [
-        (repo / "ddl/multileg/02_multileg_gold_delta.sql", 3),
-        (repo / "ddl/multileg/06_multileg_gold_hive.sql", 3),
+        (repo / "ddl/multileg/02_multileg_gold_delta.sql", 6),
+        (repo / "ddl/multileg/06_multileg_gold_hive.sql", 6),
         (repo / "ddl/option/02_option_gold_delta.sql", 3),
         (repo / "ddl/option/04_option_gold_hive.sql", 3),
     ]
