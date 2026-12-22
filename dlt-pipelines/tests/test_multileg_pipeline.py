@@ -154,15 +154,19 @@ def run(spark):
  spark.sql(f"CREATE DATABASE {gold_db}")
  silver, dims = _tables(SILVER_DDL), _tables(DIM_DDL)
  _create(spark, silver_db, silver)
- _create(spark, gold_db, dims, only={"dim_party", "dim_event_type", "dim_venue", "dim_instrument"})
+ _create(spark, gold_db, dims, only={"dim_party", "dim_cat_reporter", "dim_event_type", "dim_venue", "dim_instrument"})
  st = {t: dict(c) for t, (c, _) in silver.items()}
  dt = {t: dict(c) for t, (c, _) in dims.items()}
  constants = _notebook_constants()
  T = "TIMESTAMP'2026-03-06 10:00:00'"
 
  # Gold dimensions: one reporting firm, the event types, two instruments.
- _insert(spark, gold_db, "dim_party", dt["dim_party"], dim_party_sk=7, party_id_bk="P7", cat_imid="ABCD",
+ # The firm P7 reports under two IMIDs. The events below use one of them, ABCD.
+ _insert(spark, gold_db, "dim_party", dt["dim_party"], dim_party_sk=7, party_id_bk="P7",
          effective_start_date="DATE'2020-01-01'", effective_end_date="DATE'9999-12-31'")
+ for sk, imid in ((71, "ABCD"), (72, "WXYZ")):
+  _insert(spark, gold_db, "dim_cat_reporter", dt["dim_cat_reporter"], dim_cat_reporter_sk=sk, cat_reporter_imid=imid, party_id_bk="P7",
+          effective_start_date="DATE'2020-01-01'", effective_end_date="DATE'9999-12-31'")
  for sk, code in enumerate(["MLNO", "MLOC", "MLNQ"], start=1):
   _insert(spark, gold_db, "dim_event_type", dt["dim_event_type"], dim_event_type_sk=sk, cat_event_code=code)
  for sk, hk in ((11, "IHK1"), (12, "IHK2")):
@@ -295,7 +299,7 @@ def test_every_row_has_a_key_and_no_two_share_one(run):
 def test_dimensions_and_keys_of_the_order_fact(run):
  result, _ = run
  row = result["fact_multileg_order_events"].filter("firm_roe_id = '20260306_1'").first()
- assert (row["party_sk"], row["event_type_sk"], row["date_sk"]) == (7, 1, 20260306)
+ assert (row["party_sk"], row["cat_reporter_sk"], row["event_type_sk"], row["date_sk"]) == (7, 71, 1, 20260306)
  assert (row["cat_reporter_imid"], row["cat_order_id"], row["action_type"]) == ("ABCD", "ORD1", "NEW")
  assert (row["source_file"], row["dv2_source_hk"]) == ("src-file", "EHK1")
 
@@ -334,3 +338,11 @@ def test_rules_pass_complete_rows_and_stop_the_incomplete_one(run):
  assert _failures(result["fact_multileg_quote_events"], rules["fact_multileg_quote_events"]) == {}
  for table in ("dim_rfq", "fact_multileg_order_legs", "fact_multileg_quote_legs"):
   assert rules[table] and _failures(result[table], rules[table]) == {}, table
+
+
+def test_reporting_firm_is_found_through_the_reporter_dimension():
+ # A firm reports under several IMIDs (CAT IM 2.4.1), so the party dimension cannot say which IMID an event used.
+ source = NOTEBOOK.read_text(encoding="utf-8")
+ assert 'spark.table(f"{GOLD_DB}.dim_cat_reporter")' in source
+ assert re.search(r"\bcat_imid\b", source) is None, "the pipeline still reads dim_party.cat_imid"
+

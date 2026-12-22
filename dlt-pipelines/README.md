@@ -56,7 +56,7 @@ dlt-pipelines/
  ├── test_surrogate_keys.py
  ├── test_dim_validity.py
  ├── test_dim_columns.py
- ├── test_dim_snapshots.py
+ ├── test_dim_snapshots.py      (seven SCD2 dimensions, dim_cat_reporter included)
  ├── dim_notebook_harness.py
  └── test_multileg_pipeline.py
 ```

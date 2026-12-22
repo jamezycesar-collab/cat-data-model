@@ -143,7 +143,7 @@ OneLake://{workspace}/
 │ ├── hub_* ← hubs
 │ ├── link_* ← links
 │ ├── sat_* ← satellites (44 hub sats + 8 link sats)
-│ ├── pit_* ← 18 PIT tables
+│ ├── pit_* ← 19 PIT tables
 │ ├── bridge_* ← 8 bridges
 │ ├── ref_* ← 16 DV2-form reference tables
 │ └── bv_* / sat_bv_* / bridge_bv_*← business-vault objects (11)

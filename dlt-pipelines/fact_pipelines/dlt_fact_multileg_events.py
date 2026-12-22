@@ -72,7 +72,7 @@ DIM_RFQ_COLUMNS = [
 
 FACT_MULTILEG_ORDER_EVENTS_COLUMNS = [
  'multileg_order_event_sk', 'event_date', 'event_timestamp', 'date_sk',
- 'party_sk', 'venue_sk', 'event_type_sk', 'instrument_sk',
+ 'party_sk', 'cat_reporter_sk', 'venue_sk', 'event_type_sk', 'instrument_sk',
  'trader_sk', 'desk_sk', 'account_sk', 'multileg_strategy_sk',
  'rfq_sk', 'firm_roe_id', 'action_type', 'error_roe_id',
  'cat_event_code', 'cat_reporter_imid', 'order_key_date', 'cat_order_id',
@@ -100,7 +100,7 @@ FACT_MULTILEG_ORDER_LEGS_COLUMNS = [
 
 FACT_MULTILEG_QUOTE_EVENTS_COLUMNS = [
  'multileg_quote_event_sk', 'event_date', 'event_timestamp', 'date_sk',
- 'party_sk', 'venue_sk', 'event_type_sk', 'rfq_sk',
+ 'party_sk', 'cat_reporter_sk', 'venue_sk', 'event_type_sk', 'rfq_sk',
  'firm_roe_id', 'action_type', 'error_roe_id', 'cat_event_code',
  'cat_reporter_imid', 'quote_key_date', 'quote_id', 'underlying',
  'only_one_quote_flag', 'bid_price', 'bid_qty', 'ask_price',
@@ -208,6 +208,7 @@ RECORD_RULES = {
  "firm_roe_id_not_null": "firm_roe_id IS NOT NULL",
  "event_timestamp_not_null": "event_timestamp IS NOT NULL",
  "reporter_imid_not_null": "cat_reporter_imid IS NOT NULL",
+ "reporter_resolved": "cat_reporter_sk IS NOT NULL",
  "reporting_party_resolved": "party_sk IS NOT NULL",
  "event_type_resolved": "event_type_sk IS NOT NULL",
  "action_type_valid": "action_type IN ('NEW','COR','RPR')",
@@ -249,13 +250,20 @@ def _current(table):
 
 
 def _with_dimensions(events):
- """Resolve the reporting firm, the event type and the venue of each event.
+ """Resolve the reporter, the reporting firm, the event type and the venue of each event.
 
- The reporting firm is the party whose CAT IMID is the event's CAT Reporter
- IMID, in the version effective on the event date.
+ The reporter is the CAT Reporter IMID the event was reported under, in the
+ version of dim_cat_reporter effective on the event date. The reporting firm
+ is the party that IMID belonged to then, in the version of dim_party
+ effective on the event date. A firm can report under several IMIDs, so the
+ firm is found through the IMID and never the other way round.
  """
+ reporter = spark.table(f"{GOLD_DB}.dim_cat_reporter").select(
+  F.col("dim_cat_reporter_sk").alias("cat_reporter_sk"), F.col("cat_reporter_imid").alias("_reporter_imid"),
+  F.col("party_id_bk").alias("_reporter_party"),
+  F.col("effective_start_date").alias("_reporter_from"), F.col("effective_end_date").alias("_reporter_to"))
  party = spark.table(f"{GOLD_DB}.dim_party").select(
-  F.col("dim_party_sk").alias("party_sk"), F.col("cat_imid").alias("_party_imid"),
+  F.col("dim_party_sk").alias("party_sk"), F.col("party_id_bk").alias("_party_bk"),
   F.col("effective_start_date").alias("_party_from"), F.col("effective_end_date").alias("_party_to"))
  event_type = spark.table(f"{GOLD_DB}.dim_event_type").select(
   F.col("dim_event_type_sk").alias("event_type_sk"), F.col("cat_event_code").alias("_type_code"))
@@ -264,7 +272,9 @@ def _with_dimensions(events):
   F.col("effective_start_date").alias("_venue_from"), F.col("effective_end_date").alias("_venue_to"))
  return (
   events
-  .join(party, (F.col("cat_reporter_imid") == F.col("_party_imid"))
+  .join(reporter, (F.col("cat_reporter_imid") == F.col("_reporter_imid"))
+        & F.col("event_date").between(F.col("_reporter_from"), F.col("_reporter_to")), "left")
+  .join(party, (F.col("_reporter_party") == F.col("_party_bk"))
         & F.col("event_date").between(F.col("_party_from"), F.col("_party_to")), "left")
   .join(event_type, F.col("cat_event_code") == F.col("_type_code"), "left")
   .join(venue, (F.col("venue_hk") == F.col("_venue_hk"))

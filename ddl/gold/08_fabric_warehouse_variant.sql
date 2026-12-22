@@ -213,6 +213,25 @@ WITH (
  CLUSTERED COLUMNSTORE INDEX
 );
 
+-- dim_cat_reporter - which party a CAT Reporter IMID belongs to (SCD Type 2).
+-- Most Industry Members have several IMIDs (CAT IM 2.4.1). Decided 2026-12-22.
+CREATE TABLE dim_cat_reporter (
+ dim_cat_reporter_sk BIGINT NOT NULL,
+ cat_reporter_imid NVARCHAR(8) NOT NULL,
+ party_id_bk NVARCHAR(40) NOT NULL,
+ effective_start_date DATE NOT NULL,
+ effective_end_date DATE NOT NULL,
+ is_current BIT NOT NULL,
+ row_hash NVARCHAR(64) NOT NULL,
+ dv2_source_hk NVARCHAR(64) NULL,
+ load_date DATETIME2(7) NOT NULL,
+ record_source NVARCHAR(200) NOT NULL
+)
+WITH (
+ DISTRIBUTION = ROUND_ROBIN,
+ CLUSTERED COLUMNSTORE INDEX
+);
+
 ------------------------------------------------------------------------------
 -- FACTS
 ------------------------------------------------------------------------------

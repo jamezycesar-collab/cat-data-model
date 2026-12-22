@@ -23,13 +23,14 @@ import re
 import pytest
 from pyspark.sql import SparkSession, functions as F
 
-from dim_notebook_harness import DAY_1, DIMS, LOADED, SILVER, Silver, notebook_source, run_notebook, silver_tables_read
+from dim_notebook_harness import BUSINESS_KEY, DAY_1, DIMS, LOADED, SILVER, Silver, notebook_source, run_notebook, silver_tables_read
 
 BLOCK_NAMES = ("satellite_as_of", "snapshot_feed")
 OPEN = datetime.date(9999, 12, 31)
 # For the scenario: the satellite each dimension takes its descriptive columns from, and one of them to change.
 CHANGES = {
  "account": ("sat_account_details", "account_type", "account_type"),
+ "cat_reporter": (None, None, "party_id_bk"),  # no satellite: the party changes
  "desk": ("sat_desk_details", "desk_name", "desk_name"),
  "instrument": ("sat_instrument_details", "ticker", "symbol"),
  "party": ("sat_party_details", "legal_form", "legal_form"),
@@ -111,14 +112,22 @@ def _scenario(spark, dim):
  try:
   silver.seed()  # 2 March, key "k"
   silver.insert(f"pit_{dim}", day=day(3), snapshot_date=day(3))
-  silver.insert(satellite, load_date=changed_at, **{silver_column: "changed"})
-  silver.insert(f"pit_{dim}", day=day(5), snapshot_date=day(5), **{f"{satellite}_load_date": changed_at})
   silver.insert(f"hub_{dim}", key="k2", **{f"{dim}_bk": "second"})
-  silver.insert(satellite, key="k2")
+  if dim == "cat_reporter":
+   # An IMID has no satellite. What changes is the party it belongs to: a second link, to another party.
+   silver.insert("hub_party", key="p2", party_bk="changed")
+   silver.insert("link_party_cat_reporter", link_hk="l2", party_hk="p2")
+   silver.insert("pit_cat_reporter", day=day(5), snapshot_date=day(5), party_cat_reporter_link_hk="l2")
+   silver.insert("hub_party", key="k2")
+   silver.insert("link_party_cat_reporter", key="k2")
+  else:
+   silver.insert(satellite, load_date=changed_at, **{silver_column: "changed"})
+   silver.insert(f"pit_{dim}", day=day(5), snapshot_date=day(5), **{f"{satellite}_load_date": changed_at})
+   silver.insert(satellite, key="k2")
   silver.insert(f"pit_{dim}", key="k2", day=day(6), snapshot_date=day(6))
   published, history, _ = run_notebook(spark, dim, silver)
-  return ([r.asDict() for r in published.orderBy(f"{dim}_id_bk", "effective_start_date").collect()],
-          [r.asDict() for r in history.orderBy(f"{dim}_id_bk", "__START_AT").collect()])
+  return ([r.asDict() for r in published.orderBy(BUSINESS_KEY[dim], "effective_start_date").collect()],
+          [r.asDict() for r in history.orderBy(BUSINESS_KEY[dim], "__START_AT").collect()])
  finally:
   silver.drop()
 
@@ -134,7 +143,7 @@ def test_snapshots_become_versions(scenarios, dim):
  _, _, gold_column = CHANGES[dim]
  d = lambda n: datetime.date(2026, 3, n)
  first = f"hub_{dim}.{dim}_bk"
- got = [(r[f"{dim}_id_bk"], r["effective_start_date"], r["effective_end_date"], r["is_current"]) for r in published]
+ got = [(r[BUSINESS_KEY[dim]], r["effective_start_date"], r["effective_end_date"], r["is_current"]) for r in published]
  assert got == [
   (first, d(2), d(4), False),      # unchanged on the 3rd: still one version
   (first, d(5), d(5), False),      # changed on the 5th, gone on the 6th: closed the day before

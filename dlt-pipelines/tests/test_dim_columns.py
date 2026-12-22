@@ -23,13 +23,14 @@ import decimal
 import pytest
 from pyspark.sql import SparkSession
 
-from dim_notebook_harness import DAY_1, DIMS, GOLD, SILVER, Silver, notebook_source, run_notebook
+from dim_notebook_harness import BUSINESS_KEY, DAY_1, DIMS, GOLD, SILVER, Silver, notebook_source, run_notebook
 
 # Columns of the Gold DDL that Silver has no source for. The notebooks write
 # them empty. A column leaves this list when Silver gains its source and the
 # notebook reads it. Nothing else may be empty in the run below.
 EMPTY = {
  "account": {"account_holder_party_id_bk"},
+ "cat_reporter": set(),
  "desk": {"desk_type", "parent_desk_id_bk", "lei"},
  "instrument": set(),
  "party": {"cat_imid"},
@@ -47,6 +48,10 @@ SOURCES = {
   "prime_broker_party_id_bk": "hub_party.party_bk",
   "base_currency": "sat_account_details.base_currency",
   "account_status": "sat_account_status.account_status",
+ },
+ "cat_reporter": {
+  "cat_reporter_imid": "hub_cat_reporter.cat_reporter_bk",
+  "party_id_bk": "hub_party.party_bk",
  },
  "desk": {
   "desk_id_bk": "hub_desk.desk_bk",
@@ -106,6 +111,7 @@ SOURCES = {
 # Columns that are not a plain copy of one text column: flags, dates, numbers and one derived label.
 OTHER = {
  "account": {"cat_large_trader_flag": True},
+ "cat_reporter": {},
  "desk": {},
  "instrument": {"security_id_source": "ISIN", "maturity_date": DAY_1, "strike_price": decimal.Decimal("105.50000000")},
  "party": {"g_sib_flag": True, "pep_flag": True},
@@ -147,7 +153,7 @@ def test_notebook_publishes_through_its_schema(dim):
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize("dim", DIMS)
 def test_every_attribute_has_a_stated_source_or_is_stated_empty(dim):
- stated = (set(SOURCES[dim]) - {f"{dim}_id_bk"}) | set(OTHER[dim]) | EMPTY[dim]
+ stated = (set(SOURCES[dim]) - {BUSINESS_KEY[dim]}) | set(OTHER[dim]) | EMPTY[dim]
  assert stated == set(_attributes(dim))
 
 
@@ -217,5 +223,5 @@ def test_the_one_snapshot_gives_one_current_version(runs, dim):
 @pytest.mark.parametrize("dim", DIMS)
 def test_every_attribute_is_tracked(runs, dim):
  flow = runs[dim][2]
- assert flow["keys"] == [f"{dim}_id_bk"]
+ assert flow["keys"] == [BUSINESS_KEY[dim]]
  assert flow["track_history_column_list"] == _attributes(dim) + ["row_hash", "dv2_source_hk"]

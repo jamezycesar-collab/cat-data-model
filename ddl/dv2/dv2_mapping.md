@@ -32,14 +32,14 @@ Bronze (3NF, 83 entities)
  |
 Silver Data Vault 2.0
  |-- Raw Vault:
- | * 21 Hubs (dv2_hubs.sql)
- | * 32 Links (dv2_links.sql)
- | * 58 Satellites (dv2_satellites.sql) <-- 23 append-only per SEC 613
+ | * 22 Hubs (dv2_hubs.sql)
+ | * 33 Links (dv2_links.sql)
+ | * 59 Satellites (dv2_satellites.sql) <-- 23 append-only per SEC 613
  | * 16 Reference Tables + 3 Reference Hubs (dv2_reference.sql)
  |-- Business Vault:
  | * 5 Computed Satellites + 2 Derived Links + 4 Bridges (dv2_business_vault.sql)
  |-- Query helpers:
- | * 18 PIT tables (dv2_pit_tables.sql)
+ | * 19 PIT tables (dv2_pit_tables.sql)
  | * 8 Bridge tables (dv2_bridge_tables.sql)
  |
  v

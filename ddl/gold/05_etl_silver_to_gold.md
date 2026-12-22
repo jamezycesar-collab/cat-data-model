@@ -77,7 +77,7 @@ What follows from reading snapshots:
 - Two changes to one key within a day are seen as one.
 - Silver keeps its snapshots for `pit_retention_days` (7). A day that aged out before the pipeline ran cannot be replayed: its changes are dated to the next snapshot still there.
 - The party's ultimate parent is not in a satellite. It is read from `link_party_hierarchy`, through the row of `sat_link_party_hierarchy_control` in force on the snapshot day that carries `ultimate_parent_flag`.
-- `dim_party.cat_imid` is written empty. A firm can report under several CAT IMIDs, so the IMID is not an attribute of the party (decided 2026-12-22); Silver does not hold it yet.
+- `dim_party.cat_imid` is written empty. A firm can report under several CAT IMIDs, so the IMID is not an attribute of the party (decided 2026-12-22). `dim_cat_reporter` holds one row per IMID and version and names the party the IMID belongs to. It is built the same way, from `pit_cat_reporter`, which names the `link_party_cat_reporter` row in force each day. A fact finds its reporter by the IMID it was reported under and the event date, and its firm through the reporter.
 
 Which Silver column feeds each Gold column is listed in `dlt-pipelines/tests/test_dim_columns.py`, which fails if a notebook reads anything else.
 

@@ -496,7 +496,7 @@ TBLPROPERTIES ('delta.enableChangeDataFeed'='true', 'compression.codec'='zstd', 
 -- @@@ Begin: dv2_hubs.sql @@@
 -- ============================================================================
 -- File: dv2_hubs.sql
--- Purpose: Data Vault 2.0 Silver - Hub Tables (21 hubs)
+-- Purpose: Data Vault 2.0 Silver - Hub Tables (22 hubs)
 -- Pattern: {entity}_hk (SHA-256), {entity}_bk (business key), load_date, record_source
 -- Hash fn: SHA2(CONCAT_WS('||', business_key, record_source), 256)
 -- Retention: 6 years (BCBS 239 / SEC 17a-4)
@@ -817,8 +817,23 @@ COMMENT 'Hub for Trader - the individuals who place and handle orders'
 PARTITIONED BY (record_source)
 TBLPROPERTIES ('delta.enableChangeDataFeed' = 'true', 'compression.codec' = 'zstd', 'subject_area' = 'data_vault_silver');
 
+-- ----------------------------------------------------------------------------
+-- hub_cat_reporter (added 2026-12-22: a source of the Gold dimensions)
+-- Business key: the IMID as reported in CATReporterIMID (CAT IM 2.4.1.1)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS hub_cat_reporter (
+ cat_reporter_hk STRING NOT NULL COMMENT 'SHA-256 hub hash',
+ cat_reporter_bk STRING NOT NULL COMMENT 'CAT Reporter IMID (CATReporterIMID)',
+ load_date TIMESTAMP NOT NULL COMMENT 'Pipeline load timestamp',
+ record_source STRING NOT NULL COMMENT 'Source system'
+)
+USING DELTA
+COMMENT 'Hub for CAT Reporter IMID - an identifier an SRO assigned to an Industry Member and under which it reports to CAT'
+PARTITIONED BY (record_source)
+TBLPROPERTIES ('delta.enableChangeDataFeed' = 'true', 'compression.codec' = 'zstd', 'subject_area' = 'data_vault_silver');
+
 -- ============================================================================
--- END OF FILE - 21 CREATE TABLE statements
+-- END OF FILE - 22 CREATE TABLE statements
 -- ============================================================================
 
 -- @@@ End: dv2_hubs.sql @@@
@@ -1285,8 +1300,22 @@ USING DELTA
 COMMENT 'Securities-lending counterparties (lender/borrower under GMSLA)'
 TBLPROPERTIES ('delta.enableChangeDataFeed' = 'true', 'compression.codec' = 'zstd', 'subject_area' = 'data_vault_silver');
 
+-- ----------------------------------------------------------------------------
+-- link_party_cat_reporter (added 2026-12-22: a source of the Gold dimensions)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS link_party_cat_reporter (
+ link_hk STRING NOT NULL,
+ party_hk STRING NOT NULL,
+ cat_reporter_hk STRING NOT NULL,
+ load_date TIMESTAMP NOT NULL,
+ record_source STRING NOT NULL
+)
+USING DELTA
+COMMENT 'Party reports to CAT under this IMID. Most Industry Members have several (CAT IM 2.4.1)'
+TBLPROPERTIES ('delta.enableChangeDataFeed' = 'true', 'compression.codec' = 'zstd', 'subject_area' = 'data_vault_silver');
+
 -- ============================================================================
--- END OF FILE - 32 CREATE TABLE statements
+-- END OF FILE - 33 CREATE TABLE statements
 -- ============================================================================
 
 -- @@@ End: dv2_links.sql @@@
@@ -1606,10 +1635,25 @@ PARTITIONED BY (snapshot_date)
 COMMENT 'PIT for hub_trader'
 TBLPROPERTIES ('delta.enableChangeDataFeed'='true', 'compression.codec'='zstd', 'subject_area'='data_vault_silver_pit', 'pit_retention_days'='7');
 
+-- ----------------------------------------------------------------------------
+-- pit_cat_reporter (added 2026-12-22: a source of the Gold dimensions)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS pit_cat_reporter (
+ cat_reporter_hk STRING NOT NULL,
+ snapshot_date DATE NOT NULL,
+ party_cat_reporter_link_hk STRING COMMENT 'link_party_cat_reporter.link_hk in force on the snapshot day',
+ record_source STRING NOT NULL,
+ _pit_load_ts TIMESTAMP NOT NULL
+)
+USING DELTA
+PARTITIONED BY (snapshot_date)
+COMMENT 'PIT for hub_cat_reporter - the link to the party the IMID belonged to on the snapshot day'
+TBLPROPERTIES ('delta.enableChangeDataFeed'='true', 'compression.codec'='zstd', 'subject_area'='data_vault_silver_pit', 'pit_retention_days'='7');
+
 -- ============================================================================
--- END OF PIT TABLES - 18 PIT tables
--- Coverage: all 21 hubs -> (missing deliberately): hub_rfe, hub_ioi (low
--- volume, on-demand query acceptable). pit_desk and pit_trader were added
+-- END OF PIT TABLES - 19 PIT tables
+-- Coverage: all 22 hubs -> (missing deliberately): hub_rfe, hub_ioi (low
+-- volume, on-demand query acceptable). pit_desk, pit_trader and pit_cat_reporter were added
 -- 2026-12-22: the Gold dimensions are built from the daily snapshots
 -- Build pattern: DLT @dlt.table with incremental MERGE on (hub_hk, snapshot_date)
 -- Retention: 7-30 days operational, 365 days for pit_submission (audit)
@@ -3295,11 +3339,29 @@ PARTITIONED BY (record_source)
 COMMENT 'Trader registration and licences'
 TBLPROPERTIES ('delta.enableChangeDataFeed'='true', 'compression.codec'='zstd', 'subject_area'='data_vault_silver');
 
+-- ----------------------------------------------------------------------------
+-- sat_link_party_cat_reporter_validity (added 2026-12-22: a source of the Gold dimensions)
+-- Parent: link_party_cat_reporter
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS sat_link_party_cat_reporter_validity (
+ link_hk STRING NOT NULL COMMENT 'FK to link_party_cat_reporter.link_hk',
+ load_date TIMESTAMP NOT NULL COMMENT 'Validity start (UTC)',
+ load_end_date TIMESTAMP COMMENT 'NULL = current version',
+ hash_diff STRING NOT NULL COMMENT 'SHA-256 of descriptive cols for change detection',
+ record_source STRING NOT NULL COMMENT 'Source system lineage',
+ start_date DATE COMMENT 'First day the party reported under the IMID',
+ end_date DATE COMMENT 'Last day, NULL while it still does'
+)
+USING DELTA
+PARTITIONED BY (record_source)
+COMMENT 'When an IMID belonged to a party'
+TBLPROPERTIES ('delta.enableChangeDataFeed'='true', 'compression.codec'='zstd', 'subject_area'='data_vault_silver');
+
 -- ============================================================================
--- END OF SATELLITES - 58 total
+-- END OF SATELLITES - 59 total
 -- Summary:
--- Hub Satellites: 50 (covers 21 hubs, avg 2.4 sats per hub)
--- Link Satellites: 8 (covers the 8 highest-value relationship attribute sets)
+-- Hub Satellites: 50 (covers 22 hubs, avg 2.3 sats per hub)
+-- Link Satellites: 9 (the 8 highest-value relationship attribute sets, and the validity of a party's CAT Reporter IMIDs)
 -- Append-only satellites (SEC Rule 613 / FINRA CAT immutability): 23 total
 -- order_request_details, quote_request_details, quote_details, rfe_details,
 -- order_details, order_routing, order_status, order_modification,

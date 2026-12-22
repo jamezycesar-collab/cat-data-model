@@ -19,7 +19,8 @@
  { "notebook": { "path": "/dlt-pipelines/dim_pipelines/dlt_dim_venue" } },
  { "notebook": { "path": "/dlt-pipelines/dim_pipelines/dlt_dim_account" } },
  { "notebook": { "path": "/dlt-pipelines/dim_pipelines/dlt_dim_desk" } },
- { "notebook": { "path": "/dlt-pipelines/dim_pipelines/dlt_dim_trader" } }
+ { "notebook": { "path": "/dlt-pipelines/dim_pipelines/dlt_dim_trader" } },
+ { "notebook": { "path": "/dlt-pipelines/dim_pipelines/dlt_dim_cat_reporter" } }
  ],
  "configuration": {
  "silver_database": "silver",

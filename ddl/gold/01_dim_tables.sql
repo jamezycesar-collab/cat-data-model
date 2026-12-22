@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS dim_party (
  dim_party_sk BIGINT NOT NULL COMMENT 'Surrogate key: 64-bit hash of the business key and the version start, set by the dimension pipeline',
  party_id_bk STRING NOT NULL COMMENT 'Business key from Silver hub_party',
  lei STRING COMMENT 'ISO 17442 Legal Entity Identifier',
- cat_imid STRING COMMENT 'FINRA CAT IMID for reporters',
+ cat_imid STRING COMMENT 'Not filled since 2026-12-22 - a firm has several IMIDs, see dim_cat_reporter',
  crd STRING COMMENT 'FINRA Central Registration Depository ID',
  fdid STRING COMMENT 'CAT Firm Designated ID (CAIS)',
  party_type STRING NOT NULL COMMENT 'LEGAL_ENTITY | NATURAL_PERSON',
@@ -304,8 +304,39 @@ TBLPROPERTIES (
  'pii_columns'='given_name_hash,family_name_hash'
 );
 
+-- ----------------------------------------------------------------------------
+-- 9. dim_cat_reporter - SCD Type 2 (the IMIDs a firm reports to CAT under)
+-- An Industry Member Identifier is assigned by an SRO to one of its members,
+-- and most Industry Members have several (CAT IM 2.4.1). The CATReporterIMID
+-- of an event identifies the Industry Member whose data it is (2.4.1.1). One
+-- row per IMID and version, so an event finds its firm through the IMID it
+-- was reported under. Decided 2026-12-22.
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS dim_cat_reporter (
+ dim_cat_reporter_sk BIGINT NOT NULL COMMENT 'Surrogate key: 64-bit hash of the business key and the version start, set by the dimension pipeline',
+ cat_reporter_imid STRING NOT NULL COMMENT 'CAT Reporter IMID (CATReporterIMID, CAT IM 2.4.1.1) - business key from Silver hub_cat_reporter',
+ party_id_bk STRING NOT NULL COMMENT 'The party the IMID belongs to in this version - dim_party.party_id_bk',
+ effective_start_date DATE NOT NULL,
+ effective_end_date DATE NOT NULL,
+ is_current BOOLEAN NOT NULL,
+ row_hash STRING NOT NULL,
+ dv2_source_hk STRING,
+ load_date TIMESTAMP NOT NULL,
+ record_source STRING NOT NULL,
+ CONSTRAINT pk_dim_cat_reporter PRIMARY KEY (dim_cat_reporter_sk)
+)
+USING DELTA
+PARTITIONED BY (is_current)
+COMMENT 'CAT Reporter IMID dimension (SCD Type 2) - which party an IMID belongs to'
+TBLPROPERTIES (
+ 'delta.enableChangeDataFeed'='true',
+ 'compression.codec'='zstd',
+ 'subject_area'='gold_dim',
+ 'scd_type'='2'
+);
+
 -- ============================================================================
--- END - 8 dimensions created (1 static calendar + 1 static taxonomy + 6 SCD2)
+-- END - 9 dimensions created (1 static calendar + 1 static taxonomy + 7 SCD2)
 -- Every SCD2 dim has: effective_start_date, effective_end_date, is_current, row_hash
 -- Event taxonomy dim populated from primary-sources/cat_im_event_types.csv (99 rows).
 -- ============================================================================

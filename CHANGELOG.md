@@ -2,6 +2,38 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - CAT Reporter IMID as its own dimension (first part)
+
+Decided by the owner on 2026-12-22 (option A). The specification says "Most Industry Members have multiple IMIDs" and that the CATReporterIMID "identifies the Industry Member whose data is represented in the CAT Event" (CAT IM v4.1.0r15, Sections 2.4.1 and 2.4.1.1, PDF p.43). One IMID on the party cannot hold that.
+
+### Added
+
+- Silver, in the Delta files and both Fabric files: `hub_cat_reporter` (the IMID as reported), `link_party_cat_reporter`, `sat_link_party_cat_reporter_validity` (the days a party reported under an IMID) and `pit_cat_reporter` (for each IMID and day, the link in force). Stated counts updated: 22 hubs, 33 links, 59 satellites, 19 point-in-time tables.
+- Gold: `dim_cat_reporter`, SCD2, one row per IMID and version, with `cat_reporter_imid` and the `party_id_bk` it belongs to, in `01_dim_tables.sql` and `08_fabric_warehouse_variant.sql`.
+- `dlt_dim_cat_reporter.py`, registered in `pipeline_config.json`. It is built like the other six dimensions, from daily snapshots, and shares their key, validity and feed blocks; the tests that hold those blocks identical now cover seven notebooks. It stops if an IMID has no party.
+- `cat_reporter_sk` on `fact_multileg_order_events` and `fact_multileg_quote_events`, `NOT NULL`, in the four dialect files, with a foreign key to `dim_cat_reporter` in the Delta file.
+
+### Changed
+
+- `dlt_fact_multileg_events.py` finds the reporter by the event's `cat_reporter_imid` in the version of `dim_cat_reporter` effective on the event date, and the reporting firm as the party that IMID belonged to. It no longer reads `dim_party.cat_imid`. A new rule, `reporter_resolved`, stops the pipeline when an event's IMID is not in the dimension.
+
+### Not done in this part
+
+- The three core event facts carry no reporter IMID and no reporter key, and resolve the party directly. Their Silver sources carry no IMID and were not checked against the Silver DDL.
+- `dim_party.cat_imid` stays in the DDL, empty, until those facts change. `04_consumption_views.sql` and tests 8 and 9 of `test_referential_integrity.py` still read it.
+- Nothing loads the new Silver tables.
+
+### Assumed, not stated in the specification
+
+- An IMID belongs to one party at a time, and the IMID alone identifies the reporter. Section 2.4.1 does not say whether two SROs can assign the same code.
+
+### Verification
+
+- `test_dim_columns.py`, `test_dim_snapshots.py`, `test_dim_validity.py` and `test_surrogate_keys.py` cover `dim_cat_reporter`; its four-day scenario moves an IMID from one party to another, then drops it. `test_multileg_pipeline.py` now has a firm with two IMIDs and checks that an event reported under one of them gets that reporter and the firm.
+- `dlt-pipelines/tests` on local PySpark 4.3.0 with empty Gold tables: 332 of 333. The one failure, `test_dim_event_type_seed_99_rows`, is the existing check on an empty `dim_event_type`. All nine validators pass; `guardrails` tests 26 of 26; `scripts` tests 177 of 177 with the Konclude test, which cannot start in this container, left out.
+- Spark SQL parser: `01_dim_tables.sql`, the Delta, Fabric Lakehouse and Hive multi-leg Gold files, `dv2_links.sql` and `dv2_pit_tables.sql` parse with no statement rejected. Fabric Warehouse files were not parsed.
+- Not run on Databricks.
+
 ## [Unreleased] - The dimension notebooks run against the Silver DDL
 
 The six SCD2 dimension notebooks read a change stream Silver never had: `cdc_sequence` and `cdc_operation` on the point-in-time tables, satellites joined on `sat_*_pk` columns, hub keys and satellite columns under other names, and eight tables no DDL defined, among them every trader table. Three decisions by the owner on 2026-12-22 settle it: read the daily snapshots, extend Silver where it had no table, and model the CAT IMID as several per party.

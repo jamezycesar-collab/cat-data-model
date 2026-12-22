@@ -35,7 +35,9 @@ SILVER_DDL = [REPO / "ddl" / "dv2" / name for name in ("dv2_hubs.sql", "dv2_sate
 sys.path.insert(0, str(REPO / "guardrails"))
 from _ddl_parser import find_create_tables  # noqa: E402
 
-DIMS = ["account", "desk", "instrument", "party", "trader", "venue"]
+DIMS = ["account", "cat_reporter", "desk", "instrument", "party", "trader", "venue"]
+# The business key column of each dimension in Gold.
+BUSINESS_KEY = {dim: f"{dim}_id_bk" for dim in DIMS} | {"cat_reporter": "cat_reporter_imid"}
 LOADED = datetime.datetime(2026, 3, 1, 6, 0)  # load date of the first satellite rows
 DAY_1 = datetime.date(2026, 3, 2)
 
