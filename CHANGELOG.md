@@ -2,6 +2,34 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Repairs matched to their original by errorROEID
+
+### Added
+
+- `error_roe_id` on `cat_feedback_error`, in `ddl/gold/03_operational_tables.sql` and `ddl/gold/08_fabric_warehouse_variant.sql`: the identifier CAT assigns to a record that has errors. CAT IM Technical Specifications v4.1.0r15, Table 156 (Ingestion Error Data Feedback File): "Identifier for the record that has errors. Populated with a CAT-assigned identifier". The column is nullable, because the feedback for Named Errors gives it as not applicable. `diagrams/mermaid/gold_star_schema_er.mmd` shows it.
+- `errorROEID` matching in `dlt_fact_cat_order_events.py`, `dlt_fact_cat_allocations.py` and `dlt_fact_cat_quotes.py`. A repair that changes the firmROEID or the event date has a different key from the record it repairs, and was inserted beside it. Each pipeline now looks the repair's `error_roe_id` up in `cat_feedback_error` and, where the original's key differs, adds a delete for the original, so the repair replaces it. The matching code is one block, identical in the three notebooks.
+- `dlt-pipelines/tests/test_repair_matching.py`: the three notebooks carry the same matching code; a repair with the same key adds nothing; a repair that changes the firmROEID, or the event date, deletes the original under the original's key and the party version of the original's date; several error codes for one `errorROEID` give one delete; only repairs are matched; a repair with no feedback adds nothing. In Gold: no record is still held that a repair replaced under another key.
+
+### Changed
+
+- `ddl/gold/05_etl_silver_to_gold.md` Section 3.1 describes the matching. The limit "matching on `errorROEID` is not implemented" is replaced by the two that remain.
+- `test_notebook_keys_the_fact` in `test_surrogate_keys.py` follows the new shape of the keying call.
+- `ontology/extract/` regenerated for the new column.
+
+### Limits
+
+- The feedback must be in `cat_feedback_error` when the repair is processed. A repair that arrives first is inserted beside the original and is not corrected afterwards; the Gold test reports it once the feedback is loaded.
+- No job in this repository populates `cat_feedback_error`, so `error_roe_id` there is a requirement on the feedback ingestion, not something this change supplies.
+- The original is taken to belong to the reporting party of the repair.
+- A delete instruction identified only by `errorROEID` is still not resolved; it has to carry the firmROEID.
+- Not run on Databricks. `dlt.apply_changes` was emulated in the local test.
+
+### Verification
+
+- The three pipelines were run locally on PySpark 4.3.0 with a stubbed `dlt` module, fake Silver tables and a `cat_feedback_error` table built from the DDL. Three records were added to the corrections scenario: a repair that changes the firmROEID, one that changes the event date, and one that changes the firmROEID with no feedback loaded. In all three pipelines the first two leave only the repaired record, and the third leaves both, as the limit above states. The six earlier records give the same result as before.
+- The 12 matching tests that need no Gold table pass, and the repository's Gold tests pass on the emulated output (102 tests, including the new Gold test and the firmROEID uniqueness test).
+- All nine guardrail validators pass, the ontology generators run clean, and the edited diagram renders.
+
 ## [Unreleased] - The CAT event fact pipelines write columns in the DDL's order
 
 ### Changed

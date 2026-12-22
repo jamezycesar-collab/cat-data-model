@@ -60,7 +60,7 @@ Split-by-subject-area DDL (easier to review) lives under:
 - `config/pipeline_config.json`
 - `dim_pipelines/` - 8 dimension pipelines
 - `fact_pipelines/` - 10 fact pipelines (CAT equity, option, multi-leg, CAIS) plus one deprecated marker file
-- `tests/` - SCD2 invariants, fact quality gates, referential-integrity checks, surrogate-key checks
+- `tests/` - SCD2 invariants, fact quality gates, referential-integrity checks, surrogate-key checks, repair-matching checks
 
 ## ref-data-pipelines/ - reference-data ingestion
 

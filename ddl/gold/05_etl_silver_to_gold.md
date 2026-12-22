@@ -197,11 +197,18 @@ Two things follow from that choice:
 - A firmROEID reused after a delete (Section 7.6.3 allows it) gets the same key as the record that was deleted. The key identifies the business key, not one submission.
 - A 64-bit hash can collide. The chance that any two of *n* records in a fact share a key is about *n*² / 2⁶⁵: 0.03% at 100 million rows, 2.7% at one billion, and 50% at about five billion. A collision does not lose data, because the load key is the business key, not this column; it means two rows share a row key. `test_gold_fact_key_is_populated_and_unique` reports it. A fact expected to pass a billion rows should not treat this column alone as unique.
 
+**Repairs that change the key** (`errorROEID` matching). Section 7.6.1 requires a repair for an error "associated with the eventTimestamp, or firmROEID". Such a repair has a different key from the record it repairs, so the key alone would insert it beside the original. CAT's ingestion error feedback pairs the two: each feedback record carries the `errorROEID`, "Identifier for the record that has errors. Populated with a CAT-assigned identifier", and the original record (Table 156). `cat_feedback_error` holds that pairing in `error_roe_id`, `event_date` and `firm_roe_id`.
+
+For each `RPR` record the fact pipelines look its `error_roe_id` up in `cat_feedback_error`. If the original's `event_date` or `firm_roe_id` differs from the repair's, they add a delete for the original's key, sequenced with the repair, so the repair replaces the original. A repair with the same key needs nothing: it replaces the row through the key. The original is taken to belong to the reporting party of the repair, and its `dim_party_sk` is the party version in force on the original's date. Several feedback rows for one `errorROEID`, one per error code, give one delete.
+
+This depends on `cat_feedback_error.error_roe_id` being populated by the feedback ingestion job, which is not in this repository. Named Errors carry no `errorROEID` (Section 7.5), and are not matched.
+
 **What Silver must supply.** The detail satellites (`sat_order_event_details`, `sat_allocation_details`, `sat_quote_details`) must hold one row per submitted version, with `action_type`, `error_roe_id` and `load_date`. A `DEL` row must carry the firmROEID of the record it deletes; a delete that CAT feedback identifies only by `errorROEID` has to be resolved to its firmROEID before it reaches the satellite. The fact pipelines read Silver tables that `ddl/dv2/` does not define, so these columns are a stated requirement, not a checked one.
 
 **Limits.**
 
-- A repair that changes the record's firmROEID or the date of its `eventTimestamp` has a different key from the record it repairs, so it is inserted as a new row and the original stays. Section 7.6.1 says such errors must be repaired with the `errorROEID`; matching on `errorROEID` is not implemented. Until it is, the original needs a `DEL`.
+- Matching a repair to its original by `errorROEID` (see below) needs the error feedback to be in `cat_feedback_error` when the repair is processed. A repair that arrives first is inserted beside the original, and nothing corrects that afterwards; `test_gold_holds_no_original_that_a_repair_replaced` reports it once the feedback is loaded, and the original then needs a `DEL`.
+- A delete instruction identified only by `errorROEID` is still not resolved here; it has to carry the firmROEID.
 - The key uses `dim_party_sk`. If the reporting firm's `dim_party` history is restated after a record is loaded, a later correction can resolve to a different surrogate key and miss the row.
 - The timing rules of Section 7.6 (a correction after T+4 is "appended to the audit trail" and does not replace the record for CAT's processing) are not modelled. Gold always shows the firm's latest version.
 - File deletion (Section 7.6.4) is not modelled as such. It has to arrive as one `DEL` per record.

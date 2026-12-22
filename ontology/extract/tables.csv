@@ -85,8 +85,8 @@ bridge_quote_rfq_response,bridge,silver_dv2,fabric_warehouse,ddl/dv2/dv2_ddl_fab
 bridge_trade_lifecycle,bridge,silver_dv2,delta,ddl/dv2/dv2_bridge_tables.sql,31,19
 bridge_trade_lifecycle,bridge,silver_dv2,fabric_lakehouse,ddl/dv2/dv2_ddl_fabric_lakehouse.sql,35,19
 bridge_trade_lifecycle,bridge,silver_dv2,fabric_warehouse,ddl/dv2/dv2_ddl_fabric_warehouse.sql,36,19
-cat_feedback_error,operational,gold,delta,ddl/gold/03_operational_tables.sql,77,29
-cat_feedback_error,operational,gold,fabric_warehouse,ddl/gold/08_fabric_warehouse_variant.sql,438,29
+cat_feedback_error,operational,gold,delta,ddl/gold/03_operational_tables.sql,77,30
+cat_feedback_error,operational,gold,fabric_warehouse,ddl/gold/08_fabric_warehouse_variant.sql,438,30
 cat_submission_batch,operational,gold,delta,ddl/gold/03_operational_tables.sql,27,35
 cat_submission_batch,operational,gold,fabric_warehouse,ddl/gold/08_fabric_warehouse_variant.sql,396,35
 clearing_record,entity,transactional,delta,ddl/CAT_PreTrade_DDL_DeltaLake.sql,2641,21

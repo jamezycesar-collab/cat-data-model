@@ -206,7 +206,7 @@ def test_fact_key_definition_is_the_same_in_every_notebook(fact):
 def test_notebook_keys_the_fact(fact):
  source = (FACT_PIPELINES / f"dlt_fact_cat_{fact}.py").read_text(encoding="utf-8")
  sk = EVENT_FACTS[fact][1]
- assert f'"{sk}")' in source and "with_fact_key(dlt.read_stream(" in source, (
+ assert f'return with_fact_key(changes, "{sk}")' in source, (
  f"dlt_fact_cat_{fact}.py does not key its fact with with_fact_key(..., \"{sk}\")"
 )
  assert f'"{sk}_not_null": "{sk} IS NOT NULL"' in source, f"dlt_fact_cat_{fact}.py has no NOT NULL gate on {sk}"
