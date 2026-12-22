@@ -94,8 +94,8 @@
     "constraint_comments_without_an_owner": []
   },
   "enumerations": {
-    "check_constrained_columns": 37,
-    "check_values": 252,
+    "check_constrained_columns": 42,
+    "check_values": 291,
     "check_constrained_columns_on_transactional_entities": 0,
     "reference_entities": [
       "ref_cat_event_type",
@@ -134,18 +134,18 @@
     }
   },
   "tables": {
-    "create_table_statements": 1273,
-    "distinct_tables": 320,
+    "create_table_statements": 1349,
+    "distinct_tables": 339,
     "distinct_by_layer_and_type": {
       "gold/dimension": 13,
       "gold/fact": 20,
       "gold/operational": 2,
       "silver_dv2/bridge": 12,
-      "silver_dv2/hub": 34,
-      "silver_dv2/link": 46,
+      "silver_dv2/hub": 39,
+      "silver_dv2/link": 53,
       "silver_dv2/point_in_time": 19,
       "silver_dv2/reference": 16,
-      "silver_dv2/satellite": 75,
+      "silver_dv2/satellite": 82,
       "transactional/entity": 67,
       "transactional/reference_entity": 16
     }
@@ -163,6 +163,11 @@
       "hub_cais_customer",
       "hub_cais_fdid",
       "hub_cais_large_trader",
+      "hub_equity_allocation",
+      "hub_equity_fulfillment",
+      "hub_equity_order",
+      "hub_equity_quote",
+      "hub_equity_trade",
       "hub_multileg_leg",
       "hub_multileg_order",
       "hub_multileg_quote",

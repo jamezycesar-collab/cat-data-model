@@ -9,7 +9,7 @@ Scope: only the 4-dialect-parallel families are checked:
   - ddl/option/    (silver+gold across 4 dialects)
   - ddl/multileg/  (silver+gold across 4 dialects)
   - ddl/cais/      (silver+gold across 4 dialects)
-  - ddl/equity/    (gold across 4 dialects, since Tier 13)
+  - ddl/equity/    (silver+gold across 4 dialects)
 
 Out of scope (dialect-specific by design):
   - ddl/gold/         (Delta canonical only)

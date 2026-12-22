@@ -160,7 +160,7 @@ Commented-out `CONSTRAINT` lines whose column is not in the table above them:
 
 ## 5. Enumerations
 
-`CHECK (column IN (...))` constraints enforce 252 values on 37 columns
+`CHECK (column IN (...))` constraints enforce 291 values on 42 columns
 across all DDL files; 0 of those columns are on transactional entities.
 Most enumerations of the transactional model are held in its reference entities, whose rows are
 loaded by `ref-data-pipelines/` and are not part of the DDL:
@@ -190,7 +190,7 @@ loaded by `ref-data-pipelines/` and are not part of the DDL:
 
 ## 6. Silver and Gold structures
 
-1273 `CREATE TABLE` statements define 320 distinct tables across all dialects.
+1349 `CREATE TABLE` statements define 339 distinct tables across all dialects.
 
 | Layer / structure | Distinct tables |
 |---|---:|
@@ -198,11 +198,11 @@ loaded by `ref-data-pipelines/` and are not part of the DDL:
 | gold/fact | 20 |
 | gold/operational | 2 |
 | silver_dv2/bridge | 12 |
-| silver_dv2/hub | 34 |
-| silver_dv2/link | 46 |
+| silver_dv2/hub | 39 |
+| silver_dv2/link | 53 |
 | silver_dv2/point_in_time | 19 |
 | silver_dv2/reference | 16 |
-| silver_dv2/satellite | 75 |
+| silver_dv2/satellite | 82 |
 | transactional/entity | 67 |
 | transactional/reference_entity | 16 |
 
@@ -210,6 +210,11 @@ Hubs defined outside `ddl/dv2/` (business concepts that have no transactional en
 - `hub_cais_customer`
 - `hub_cais_fdid`
 - `hub_cais_large_trader`
+- `hub_equity_allocation`
+- `hub_equity_fulfillment`
+- `hub_equity_order`
+- `hub_equity_quote`
+- `hub_equity_trade`
 - `hub_multileg_leg`
 - `hub_multileg_order`
 - `hub_multileg_quote`
