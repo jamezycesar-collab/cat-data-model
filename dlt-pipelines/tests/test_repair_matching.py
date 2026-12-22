@@ -13,7 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Repairs matched to the record they repair through the errorROEID.
+"""Repairs and deletes matched to their record through the errorROEID.
 
 A repair quotes the errorROEID CAT assigned to the record in error (CAT IM Tech
 Specs v4.1.0r15, Section 7.6.1). When the repair changes the firmROEID or the
@@ -21,6 +21,9 @@ event date, its key differs from the original's, and the fact notebooks add a
 delete for the original so the repair replaces it. The pairing of errorROEID
 and original record comes from CAT's error feedback (Table 156), held in
 cat_feedback_error.
+
+A delete instruction may give only the errorROEID (Section 7.6.3). The same
+pairing fills in its firmROEID and Event Date, so it can be applied by key.
 """
 from __future__ import annotations
 
@@ -201,3 +204,92 @@ def test_gold_holds_no_original_that_a_repair_replaced(spark, fact):
  f"{EVENT_FACTS[fact]}: {left_behind.count()} records are still held although a repair replaced "
  f"them under another key; first few as (event_date, firm_roe_id): {sample}"
 )
+
+
+# ===========================================================================
+# Deletes that give only an errorROEID
+# ===========================================================================
+DELETE_BLOCK_NAME = "with_resolved_deletes"
+CURATED_SCHEMA = (
+ "firm_roe_id STRING, action_type STRING, error_roe_id STRING, party_id_bk STRING, "
+ "event_date DATE, price STRING, silver_load_date TIMESTAMP"
+)
+
+def _delete_block(fact: str) -> str:
+ source = (FACT_PIPELINES / f"dlt_fact_cat_{fact}.py").read_text(encoding="utf-8")
+ for node in ast.parse(source).body:
+  if isinstance(node, ast.FunctionDef) and node.name == DELETE_BLOCK_NAME:
+   return ast.get_source_segment(source, node)
+ raise AssertionError(f"dlt_fact_cat_{fact}.py does not define {DELETE_BLOCK_NAME}")
+
+@pytest.fixture(scope="module")
+def with_resolved_deletes():
+ namespace = {"F": F}
+ exec(_delete_block("order_events"), namespace)
+ return namespace[DELETE_BLOCK_NAME]
+
+def _resolved(spark, with_resolved_deletes, curated, feedback):
+ out = with_resolved_deletes(
+ spark.createDataFrame(curated, CURATED_SCHEMA), spark.createDataFrame(feedback, FEEDBACK_SCHEMA)
+)
+ assert out.columns == spark.createDataFrame([], CURATED_SCHEMA).columns
+ return [r.asDict() for r in out.collect()]
+
+# ---------------------------------------------------------------------------
+# 7. One definition: the three notebooks carry the same code, apply it before
+# the gates, and gate a delete that names no record at all
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize("fact", sorted(EVENT_FACTS))
+def test_delete_resolution_is_the_same_in_every_notebook(fact):
+ assert _delete_block(fact) == _delete_block("order_events"), (
+ f"dlt_fact_cat_{fact}.py resolves deletes differently from dlt_fact_cat_order_events.py"
+)
+
+@pytest.mark.parametrize("fact", sorted(EVENT_FACTS))
+def test_notebook_resolves_deletes_before_the_gates(fact):
+ source = (FACT_PIPELINES / f"dlt_fact_cat_{fact}.py").read_text(encoding="utf-8")
+ assert " return with_resolved_deletes(" in source
+ assert '"firm_roe_id_required": "firm_roe_id IS NOT NULL"' in source
+ assert '"event_date_required": "event_date IS NOT NULL"' in source
+ assert '"delete_names_a_record"' in source
+
+# ---------------------------------------------------------------------------
+# 8. A delete that gives only an errorROEID gets the firmROEID and the Event
+# Date of the record the feedback pairs with it
+# ---------------------------------------------------------------------------
+def test_delete_by_error_roe_id_is_given_its_key(spark, with_resolved_deletes):
+ curated = [(None, "DEL", "601", "P1", None, None, LOADED)]
+ feedback = [("601", D9, "20260309_bad", "2001"), ("601", D9, "20260309_bad", "2002")]
+ rows = _resolved(spark, with_resolved_deletes, curated, feedback)
+ assert len(rows) == 1, "several error codes for one errorROEID must not multiply the delete"
+ r = rows[0]
+ assert (r["firm_roe_id"], r["event_date"]) == ("20260309_bad", D9)
+ assert (r["action_type"], r["error_roe_id"], r["party_id_bk"], r["silver_load_date"]) == ("DEL", "601", "P1", LOADED)
+
+# ---------------------------------------------------------------------------
+# 9. Everything else is left as it is: a delete that gives a firmROEID, and
+# rows that are not deletes, whatever errorROEID they carry
+# ---------------------------------------------------------------------------
+def test_other_rows_are_left_as_they_are(spark, with_resolved_deletes):
+ curated = [
+ ("20260310_1", "DEL", "602", "P1", D10, None, LOADED),
+ ("20260310_2", "DEL", None, "P1", D10, None, LOADED),
+ ("20260310_3", "RPR", "602", "P1", D10, "11", LOADED),
+ ("20260310_4", "NEW", None, "P1", D10, "10", LOADED),
+ ]
+ feedback = [("602", D9, "20260309_other", "2001")]
+ rows = _resolved(spark, with_resolved_deletes, curated, feedback)
+ assert sorted((r["firm_roe_id"], r["event_date"], r["action_type"], r["price"]) for r in rows) == sorted(
+ (c[0], c[4], c[1], c[5]) for c in curated
+)
+
+# ---------------------------------------------------------------------------
+# 10. No feedback for the errorROEID: the delete keeps no key, so the
+# firm_roe_id and event_date gates stop the update instead of dropping it
+# ---------------------------------------------------------------------------
+def test_unresolved_delete_keeps_no_key(spark, with_resolved_deletes):
+ curated = [(None, "DEL", "603", "P1", None, None, LOADED)]
+ feedback = [(None, D10, "20260310_named_error", "5004"), ("999", D10, "20260310_unrelated", "2001")]
+ rows = _resolved(spark, with_resolved_deletes, curated, feedback)
+ assert len(rows) == 1
+ assert rows[0]["firm_roe_id"] is None and rows[0]["event_date"] is None

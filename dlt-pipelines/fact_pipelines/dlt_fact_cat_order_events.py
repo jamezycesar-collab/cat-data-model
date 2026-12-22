@@ -113,11 +113,46 @@ def v_order_events_curated():
 )
 
 # ---------------------------------------------------------------------------
+# Deletes identified only by errorROEID. A delete instruction for a record that
+# drew a CAT error may give the errorROEID in place of the firmROEID, and must
+# do so when the error was in the firmROEID or the eventTimestamp (CAT IM Tech
+# Specs v4.1.0r15, Section 7.6.3). Such a row has no key. The record it names
+# is the one CAT's error feedback pairs with that errorROEID (Table 156), which
+# cat_feedback_error holds, so the firmROEID and the Event Date are filled in
+# from there. A delete that gives a firmROEID is left as it is.
+#
+# A delete whose errorROEID is not in cat_feedback_error stays without a key,
+# and the firm_roe_id and event_date gates below stop the update: a delete
+# that cannot be applied is not dropped. A firm learns an errorROEID from the
+# feedback, so this happens only while the feedback is not yet loaded, and the
+# update succeeds once it is.
+# This block is kept identical in the three CAT event fact notebooks;
+# dlt-pipelines/tests/test_repair_matching.py checks that.
+# ---------------------------------------------------------------------------
+def with_resolved_deletes(curated, feedback):
+ """curated, with firm_roe_id and event_date filled in for deletes that give only an errorROEID."""
+ originals = (
+ feedback.filter(F.col("error_roe_id").isNotNull()).select(
+ F.col("error_roe_id").alias("fb_error_roe_id"),
+ F.col("event_date").alias("fb_event_date"),
+ F.col("firm_roe_id").alias("fb_firm_roe_id"),
+).distinct()
+)
+ keyless_delete = (F.col("action_type") == F.lit("DEL")) & F.col("firm_roe_id").isNull()
+ joined = curated.join(originals, keyless_delete & (F.col("error_roe_id") == F.col("fb_error_roe_id")), "left")
+ filled = {
+ "firm_roe_id": F.coalesce(F.col("firm_roe_id"), F.col("fb_firm_roe_id")),
+ "event_date": F.coalesce(F.col("event_date"), F.col("fb_event_date")),
+ }
+ return joined.select(*[filled.get(name, F.col(name)).alias(name) for name in curated.columns])
+
+# ---------------------------------------------------------------------------
 # DQ gates (HARD FAIL - halt pipeline if any row violates)
 # ---------------------------------------------------------------------------
 @dlt.expect_all_or_fail(
  {
  "firm_roe_id_required": "firm_roe_id IS NOT NULL",
+ "delete_names_a_record": "action_type <> 'DEL' OR firm_roe_id IS NOT NULL OR error_roe_id IS NOT NULL",
  "dv2_source_hk_required": "dv2_source_hk IS NOT NULL",
  "action_type_enum": "action_type IN ('NEW','COR','RPR','DEL')",
  "rpr_has_error_roe_id": "action_type <> 'RPR' OR error_roe_id IS NOT NULL",
@@ -135,7 +170,10 @@ def v_order_events_curated():
  comment="Order-event stream after hard-fail DQ gates",
 )
 def v_order_events_validated():
- return dlt.read_stream("v_order_events_curated")
+ return with_resolved_deletes(
+ dlt.read_stream("v_order_events_curated"),
+ spark.table(f"{GOLD_DB}.cat_feedback_error"),
+)
 
 # ---------------------------------------------------------------------------
 # Join to Gold dims to resolve surrogate keys (point-in-time via effective
