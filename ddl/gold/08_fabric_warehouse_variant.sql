@@ -460,6 +460,7 @@ CREATE TABLE cat_feedback_error (
  batch_id NVARCHAR(36) NOT NULL,
  event_date DATE NOT NULL,
  firm_roe_id NVARCHAR(40) NOT NULL,
+ error_roe_id NVARCHAR(40) NULL,
  cat_order_id NVARCHAR(40) NULL,
  cat_event_code NVARCHAR(10) NULL,
  error_code NVARCHAR(20) NOT NULL,

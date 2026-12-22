@@ -237,6 +237,61 @@ def with_fact_key(df, sk_col):
  return df.select(F.when(all_present, hashed).alias(sk_col), "*")
 
 # ---------------------------------------------------------------------------
+# Repairs that change the record's key. A repair quotes the errorROEID that CAT
+# assigned to the record in error (CAT IM Tech Specs v4.1.0r15, Section 7.6.1).
+# When the error was in the firmROEID or the eventTimestamp, the repaired
+# record has a different key from the original, so it would be inserted beside
+# it. CAT's error feedback pairs each errorROEID with the original record
+# (Table 156), and cat_feedback_error holds that pairing. For each such repair
+# this adds a delete for the original's key, so the repair replaces it.
+#
+# The original is taken to belong to the reporting party of the repair. A
+# repair whose errorROEID is not in cat_feedback_error when it is processed is
+# inserted as it is, and the original stays.
+# This block is kept identical in the three CAT event fact notebooks;
+# dlt-pipelines/tests/test_repair_matching.py checks that.
+# ---------------------------------------------------------------------------
+def with_superseded_originals(changes, feedback, dim_party):
+ """changes, plus one DEL row for each original that a repair replaces under a different key."""
+ originals = (
+ feedback.filter(F.col("error_roe_id").isNotNull()).select(
+ F.col("error_roe_id").alias("fb_error_roe_id"),
+ F.col("event_date").alias("fb_event_date"),
+ F.col("firm_roe_id").alias("fb_firm_roe_id"),
+).distinct()
+)
+ party = dim_party.select(
+ F.col("party_id_bk").alias("dp_party_id_bk"),
+ F.col("dim_party_sk").alias("dp_dim_party_sk"),
+ F.col("effective_start_date").alias("dp_start_date"),
+ F.col("effective_end_date").alias("dp_end_date"),
+)
+ moved = (
+ changes.filter((F.col("action_type") == F.lit("RPR")) & F.col("error_roe_id").isNotNull()).join(
+ originals, F.col("error_roe_id") == F.col("fb_error_roe_id")
+).filter(
+ (F.col("fb_event_date") != F.col("event_date")) | (F.col("fb_firm_roe_id") != F.col("firm_roe_id"))
+).join(
+ party,
+ (F.col("party_id_bk") == F.col("dp_party_id_bk"))
+ & F.col("fb_event_date").between(F.col("dp_start_date"), F.col("dp_end_date")),
+ "left",
+)
+)
+ carried = {
+ "event_date": F.col("fb_event_date"),
+ "firm_roe_id": F.col("fb_firm_roe_id"),
+ "action_type": F.lit("DEL"),
+ "dim_party_sk": F.col("dp_dim_party_sk"),
+ "party_id_bk": F.col("party_id_bk"),
+ "silver_load_date": F.col("silver_load_date"),
+ }
+ deletes = moved.select(*[
+ carried.get(name, F.lit(None)).cast(changes.schema[name].dataType).alias(name) for name in changes.columns
+ ])
+ return changes.unionByName(deletes)
+
+# ---------------------------------------------------------------------------
 # Key gates. The row key is required on every row. dim_party_sk is part of the
 # apply_changes key, so it is required too, deletes included. The other
 # dimension keys are not known for a delete.
@@ -250,7 +305,12 @@ def with_fact_key(df, sk_col):
 )
 @dlt.view(name="v_order_events_changes")
 def v_order_events_changes():
- return with_fact_key(dlt.read_stream("v_order_events_enriched"), "order_event_fact_sk")
+ changes = with_superseded_originals(
+ dlt.read_stream("v_order_events_enriched"),
+ spark.table(f"{GOLD_DB}.cat_feedback_error"),
+ spark.table(f"{GOLD_DB}.dim_party"),
+)
+ return with_fact_key(changes, "order_event_fact_sk")
 
 # ---------------------------------------------------------------------------
 # Target - current state of each record, maintained by apply_changes.
