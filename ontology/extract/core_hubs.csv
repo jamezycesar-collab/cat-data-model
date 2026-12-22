@@ -21,4 +21,5 @@ hub_rfe,rfe_hk,rfe_bk,RFE reference ID,,ddl/dv2/dv2_hubs.sql,163
 hub_securities_loan,securities_loan_hk,securities_loan_bk,Securities loan reference,securities_loan,ddl/dv2/dv2_hubs.sql,313
 hub_settlement,settlement_hk,settlement_bk,Settlement instruction ID,,ddl/dv2/dv2_hubs.sql,268
 hub_submission,submission_hk,submission_bk,Submission batch ID (CAT/TRF/BLUESHEETS),,ddl/dv2/dv2_hubs.sql,283
+hub_trader,trader_hk,trader_bk,Internal trader identifier,,ddl/dv2/dv2_hubs.sql,328
 hub_venue,venue_hk,venue_bk,ISO 10383 MIC code,venue,ddl/dv2/dv2_hubs.sql,103

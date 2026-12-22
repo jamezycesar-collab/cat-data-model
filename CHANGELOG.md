@@ -29,6 +29,71 @@ All notable changes to the data model are documented here. The format is based o
 - The three pipelines were run locally on PySpark 4.3.0 with a stubbed `dlt` module, fake Silver tables and a `cat_feedback_error` table built from the DDL. Three records were added to the corrections scenario: a repair that changes the firmROEID, one that changes the event date, and one that changes the firmROEID with no feedback loaded. In all three pipelines the first two leave only the repaired record, and the third leaves both, as the limit above states. The six earlier records give the same result as before.
 - The 12 matching tests that need no Gold table pass, and the repository's Gold tests pass on the emulated output (102 tests, including the new Gold test and the firmROEID uniqueness test).
 - All nine guardrail validators pass, the ontology generators run clean, and the edited diagram renders.
+## [Unreleased] - The dimension notebooks run against the Silver DDL
+
+The six SCD2 dimension notebooks read a change stream Silver never had: `cdc_sequence` and `cdc_operation` on the point-in-time tables, satellites joined on `sat_*_pk` columns, hub keys and satellite columns under other names, and eight tables no DDL defined, among them every trader table. Three decisions by the owner on 2026-12-22 settle it: read the daily snapshots, extend Silver where it had no table, and model the CAT IMID as several per party.
+
+### Changed: the change feed
+
+- Each notebook builds the dimension's rows for one snapshot day from `pit_<hub>`, the hub and the satellites, joined on the hub key and the load date the snapshot points at, and gives the days to `dlt.apply_changes_from_snapshot`, oldest first, with the day as the version. The feed is the same block in all six notebooks.
+- A key missing from a later snapshot is closed. The earlier design needed a delete marker Silver does not have.
+- The rules that stop the pipeline (`*_id_bk IS NOT NULL`, `length(row_hash) = 64`, `party_type IS NOT NULL`) moved from a view to the history table.
+- `load_date` is set when the dimension is published. In the snapshot it would differ every day and rewrite every row.
+- `with_validity` accepts an ISO date string as the version, which is what the snapshot flow stores, as well as a date or a timestamp.
+- Checked against the Azure Databricks documentation for `create_auto_cdc_from_snapshot_flow` (read 2026-12-22): the source may be a function returning a DataFrame and a version; versions must increase; keys absent from the newer snapshot are deleted; the versions are stored in `__START_AT` and `__END_AT`. The documentation names `apply_changes_from_snapshot` as the earlier name of the same function; the notebooks use it, as `dlt_ref_cat_taxonomy.py` does.
+
+### Added: Silver tables and columns
+
+In `ddl/dv2/dv2_hubs.sql`, `dv2_satellites.sql`, `dv2_pit_tables.sql`, and the same in `dv2_ddl_fabric_lakehouse.sql` and `dv2_ddl_fabric_warehouse.sql`. They carry only what the Gold dimensions need; column comments are the Gold DDL's.
+
+| Table | Holds |
+|---|---|
+| `hub_trader` | the trader business key |
+| `sat_trader_details` | name hashes, desk, manager |
+| `sat_trader_registration` | CAT trader ID, licence status, Series 7 and 24 |
+| `sat_party_cat_ids` | CRD, FDID (not the IMID) |
+| `sat_party_regulatory` | G-SIB flag |
+| `sat_instrument_identifiers` | ISIN, CUSIP, SEDOL, FIGI |
+| `sat_account_custodian` | custodian, clearing member, prime broker |
+| `pit_desk`, `pit_trader` | daily snapshots for the two hubs that had none |
+
+- New columns: `sat_party_details.lei`, `party_status`, `domicile_country`, `mifid_ii_category`; `sat_instrument_details.primary_listing_mic`; `sat_account_details.cat_large_trader_flag`; `sat_desk_details.desk_hierarchy_path`; and a load-date column on `pit_party` (two), `pit_instrument` and `pit_account` for the new satellites.
+- Stated counts updated to what the files now hold: 21 hubs, 58 satellites, 18 point-in-time tables. `diagrams/mermaid/dv2_pit_bridge_er.mmd` gains the two tables.
+- The ontology concept scope does not change. `hub_trader` is a core hub, listed in `ontology/extract/core_hubs.csv`; the extract and the mapping report were regenerated.
+
+### Changed: where Gold columns come from
+
+- Silver's own names are read: `hub_*.<name>_bk` for the business key, `sat_instrument_details.ticker` for `symbol`, `cfi_code` from the details satellite, `sat_account_status.account_status`, `sat_party_classification.pep_flag`.
+- `dim_party.incorporation_country` is `sat_party_details.jurisdiction_country` and `tax_residency` is `sat_party_classification.tax_jurisdiction`. `ultimate_parent_party_id` is read from `link_party_hierarchy` through the control satellite row in force on the snapshot day that carries `ultimate_parent_flag`.
+- `dim_venue`: `operating_mic` is `sat_venue_details.mic_code`, which Silver describes as the operating MIC, and `mic` is `mic_segment` where there is one, else `mic_code`. The lookup in `ref_mic_dv` added on 2026-12-21 is gone. `venue_category` is Silver's `venue_type`, whose listed values are the category's; `venue_type` is now empty. This reverses the 2026-12-21 mapping of Silver's `venue_type` to Gold's `venue_type`.
+- Filled, where they were empty: `dim_instrument.sedol`, `dim_account.prime_broker_party_id_bk`, and the four trader columns. `dim_account.custodian_party_id_bk` and `clearing_member_party_id_bk` are now party business keys, through `hub_party`.
+- Empty, seven columns: `dim_party.cat_imid`; `dim_venue.venue_type`, `market_category`; `dim_account.account_holder_party_id_bk`; `dim_desk.desk_type`, `parent_desk_id_bk`, `lei`.
+
+### The CAT IMID
+
+- Decided: several per party, as its own Silver hub linked to the party. Not built; the Gold design comes first.
+- Consequence until then: `dim_party.cat_imid` is empty. The multi-leg pipeline resolves its reporting firm through that column and resolves none; test 9 in `test_referential_integrity.py` would fail on real data.
+
+### Tests
+
+- `dlt-pipelines/tests/dim_notebook_harness.py`: builds the Silver tables a notebook reads from the Silver DDL, with its columns and types, and stands in for `dlt`, comparing snapshots the way the documentation describes.
+- `test_dim_snapshots.py`, new, 44 tests: the feed is the same in six notebooks; no notebook names a table or reads a column the Silver DDL lacks (checked without running); a four-day scenario per dimension, in which a key appears, stays unchanged, changes, and disappears as a second appears, gives three versions with the right days, distinct keys, and a first key that is the hash of the business key and the start day; the feed walks the days in order.
+- `test_dim_columns.py`, rewritten on the harness, 49 tests: it now states the Silver column behind every text column of every dimension and requires every attribute to have a stated source or be stated empty.
+- `test_dim_validity.py`: one test added for an ISO date string, 26 in all.
+- With `sd.desk_name` pointed at a column Silver does not have, the static test names it.
+
+### Verification
+
+- All nine validators pass. `scripts` tests: 177 of 178; the one failure, `test_real_konclude_agrees_when_installed`, is Konclude not starting in this container (exit code 127), as before.
+- `dlt-pipelines/tests` on local PySpark 4.3.0 with empty Gold tables: 304 of 305. The one failure, `test_dim_event_type_seed_99_rows`, is the existing check on an empty `dim_event_type`.
+- Spark SQL parser on the changed Delta and Fabric Lakehouse files: the 9 new statements parse, and the number of statements my splitter fails on is the same before and after (2, 12, 0 and 14); those were not examined. The Fabric Warehouse file was not parsed.
+- Not run on Databricks. The stand-in imitates the snapshot comparison; it is not the runtime.
+
+### Not done
+
+- Nothing loads the new Silver tables, or any Silver table: there is no Bronze-to-Silver pipeline in the repository.
+- The CAT IMID hub, and the Gold redesign it needs.
+- `fdid` stays on the party because Gold has it there; whether it belongs there was not examined.
 
 ## [Unreleased] - The CAT event fact pipelines write columns in the DDL's order
 

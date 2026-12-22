@@ -15,7 +15,7 @@
     ],
     "hub_concept_attributes": 91,
     "hub_concept_references": 1,
-    "core_hubs": 23,
+    "core_hubs": 24,
     "hub_concept_links": 11,
     "links_referencing_a_hub_concept": 10,
     "link_references": 28,
@@ -134,18 +134,18 @@
     }
   },
   "tables": {
-    "create_table_statements": 1232,
-    "distinct_tables": 306,
+    "create_table_statements": 1259,
+    "distinct_tables": 315,
     "distinct_by_layer_and_type": {
       "gold/dimension": 12,
       "gold/fact": 20,
       "gold/operational": 2,
       "silver_dv2/bridge": 12,
-      "silver_dv2/hub": 32,
+      "silver_dv2/hub": 33,
       "silver_dv2/link": 45,
-      "silver_dv2/point_in_time": 16,
+      "silver_dv2/point_in_time": 18,
       "silver_dv2/reference": 16,
-      "silver_dv2/satellite": 68,
+      "silver_dv2/satellite": 74,
       "transactional/entity": 67,
       "transactional/reference_entity": 16
     }
@@ -153,11 +153,11 @@
   "data_vault": {
     "core_files_by_type": {
       "bridge": 12,
-      "hub": 23,
+      "hub": 24,
       "link": 34,
-      "point_in_time": 16,
+      "point_in_time": 18,
       "reference": 16,
-      "satellite": 57
+      "satellite": 63
     },
     "hubs_outside_the_core_files": [
       "hub_cais_customer",

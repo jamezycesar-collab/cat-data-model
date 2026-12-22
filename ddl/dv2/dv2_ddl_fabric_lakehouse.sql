@@ -496,7 +496,7 @@ TBLPROPERTIES ('delta.enableChangeDataFeed'='true', 'compression.codec'='zstd', 
 -- @@@ Begin: dv2_hubs.sql @@@
 -- ============================================================================
 -- File: dv2_hubs.sql
--- Purpose: Data Vault 2.0 Silver - Hub Tables (20 hubs)
+-- Purpose: Data Vault 2.0 Silver - Hub Tables (21 hubs)
 -- Pattern: {entity}_hk (SHA-256), {entity}_bk (business key), load_date, record_source
 -- Hash fn: SHA2(CONCAT_WS('||', business_key, record_source), 256)
 -- Retention: 6 years (BCBS 239 / SEC 17a-4)
@@ -802,8 +802,23 @@ COMMENT 'Hub for Securities Loan - stock loan transactions under GMSLA'
 PARTITIONED BY (record_source)
 TBLPROPERTIES ('delta.enableChangeDataFeed' = 'true', 'compression.codec' = 'zstd', 'subject_area' = 'data_vault_silver');
 
+-- ----------------------------------------------------------------------------
+-- hub_trader (added 2026-12-22: a source of the Gold dimensions)
+-- Business key: internal trader identifier
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS hub_trader (
+ trader_hk STRING NOT NULL COMMENT 'SHA-256 hub hash',
+ trader_bk STRING NOT NULL COMMENT 'Internal trader identifier',
+ load_date TIMESTAMP NOT NULL COMMENT 'Pipeline load timestamp',
+ record_source STRING NOT NULL COMMENT 'Source system'
+)
+USING DELTA
+COMMENT 'Hub for Trader - the individuals who place and handle orders'
+PARTITIONED BY (record_source)
+TBLPROPERTIES ('delta.enableChangeDataFeed' = 'true', 'compression.codec' = 'zstd', 'subject_area' = 'data_vault_silver');
+
 -- ============================================================================
--- END OF FILE - 20 CREATE TABLE statements
+-- END OF FILE - 21 CREATE TABLE statements
 -- ============================================================================
 
 -- @@@ End: dv2_hubs.sql @@@
@@ -1299,6 +1314,8 @@ CREATE TABLE IF NOT EXISTS pit_party (
  party_hk STRING NOT NULL,
  snapshot_date DATE NOT NULL,
  sat_party_details_load_date TIMESTAMP,
+ sat_party_cat_ids_load_date TIMESTAMP,
+ sat_party_regulatory_load_date TIMESTAMP,
  sat_party_classification_load_date TIMESTAMP,
  sat_party_contact_load_date TIMESTAMP,
  record_source STRING NOT NULL,
@@ -1316,6 +1333,7 @@ CREATE TABLE IF NOT EXISTS pit_account (
  account_hk STRING NOT NULL,
  snapshot_date DATE NOT NULL,
  sat_account_details_load_date TIMESTAMP,
+ sat_account_custodian_load_date TIMESTAMP,
  sat_account_status_load_date TIMESTAMP,
  record_source STRING NOT NULL,
  _pit_load_ts TIMESTAMP NOT NULL
@@ -1332,6 +1350,7 @@ CREATE TABLE IF NOT EXISTS pit_instrument (
  instrument_hk STRING NOT NULL,
  snapshot_date DATE NOT NULL,
  sat_instrument_details_load_date TIMESTAMP,
+ sat_instrument_identifiers_load_date TIMESTAMP,
  sat_instrument_classification_load_date TIMESTAMP,
  sat_instrument_status_load_date TIMESTAMP,
  sat_instrument_derivative_terms_load_date TIMESTAMP,
@@ -1556,10 +1575,42 @@ PARTITIONED BY (snapshot_date)
 COMMENT 'PIT for hub_securities_loan'
 TBLPROPERTIES ('delta.enableChangeDataFeed'='true', 'compression.codec'='zstd', 'subject_area'='data_vault_silver_pit', 'pit_retention_days'='30');
 
+-- ----------------------------------------------------------------------------
+-- pit_desk (added 2026-12-22: a source of the Gold dimensions)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS pit_desk (
+ desk_hk STRING NOT NULL,
+ snapshot_date DATE NOT NULL,
+ sat_desk_details_load_date TIMESTAMP,
+ record_source STRING NOT NULL,
+ _pit_load_ts TIMESTAMP NOT NULL
+)
+USING DELTA
+PARTITIONED BY (snapshot_date)
+COMMENT 'PIT for hub_desk'
+TBLPROPERTIES ('delta.enableChangeDataFeed'='true', 'compression.codec'='zstd', 'subject_area'='data_vault_silver_pit', 'pit_retention_days'='7');
+
+-- ----------------------------------------------------------------------------
+-- pit_trader (added 2026-12-22: a source of the Gold dimensions)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS pit_trader (
+ trader_hk STRING NOT NULL,
+ snapshot_date DATE NOT NULL,
+ sat_trader_details_load_date TIMESTAMP,
+ sat_trader_registration_load_date TIMESTAMP,
+ record_source STRING NOT NULL,
+ _pit_load_ts TIMESTAMP NOT NULL
+)
+USING DELTA
+PARTITIONED BY (snapshot_date)
+COMMENT 'PIT for hub_trader'
+TBLPROPERTIES ('delta.enableChangeDataFeed'='true', 'compression.codec'='zstd', 'subject_area'='data_vault_silver_pit', 'pit_retention_days'='7');
+
 -- ============================================================================
--- END OF PIT TABLES - 16 PIT tables
--- Coverage: all 20 hubs -> (missing deliberately): hub_desk (rarely joined in
--- perf paths), hub_rfe, hub_ioi (low volume, on-demand query acceptable)
+-- END OF PIT TABLES - 18 PIT tables
+-- Coverage: all 21 hubs -> (missing deliberately): hub_rfe, hub_ioi (low
+-- volume, on-demand query acceptable). pit_desk and pit_trader were added
+-- 2026-12-22: the Gold dimensions are built from the daily snapshots
 -- Build pattern: DLT @dlt.table with incremental MERGE on (hub_hk, snapshot_date)
 -- Retention: 7-30 days operational, 365 days for pit_submission (audit)
 -- ============================================================================
@@ -1954,6 +2005,10 @@ CREATE TABLE IF NOT EXISTS sat_party_details (
  record_source STRING NOT NULL COMMENT 'Source system lineage',
  party_type STRING COMMENT 'LEGAL_ENTITY | NATURAL_PERSON',
  party_name STRING COMMENT 'Legal/registered name',
+ lei STRING COMMENT 'ISO 17442 Legal Entity Identifier',
+ party_status STRING COMMENT 'ACTIVE | INACTIVE | SUSPENDED',
+ domicile_country STRING COMMENT 'ISO 3166-1 alpha-2',
+ mifid_ii_category STRING COMMENT 'MiFID II client category',
  legal_form STRING COMMENT 'ISO 20275 ELF code',
  jurisdiction_country STRING COMMENT 'ISO 3166-1 alpha-2',
  registration_date DATE COMMENT 'Entity incorporation / person registration',
@@ -2023,6 +2078,7 @@ CREATE TABLE IF NOT EXISTS sat_account_details (
  record_source STRING NOT NULL,
  account_type STRING COMMENT 'CUSTOMER | PROPRIETARY | OMNIBUS | ERROR | PAB',
  account_name STRING,
+ cat_large_trader_flag BOOLEAN COMMENT 'SEC Rule 13h-1 Large Trader',
  base_currency STRING COMMENT 'ISO 4217',
  open_date DATE,
  close_date DATE,
@@ -2066,6 +2122,7 @@ CREATE TABLE IF NOT EXISTS sat_desk_details (
  hash_diff STRING NOT NULL,
  record_source STRING NOT NULL,
  desk_name STRING,
+ desk_hierarchy_path STRING COMMENT 'Denormalised / slash-separated',
  desk_asset_class STRING COMMENT 'EQUITIES | FIXED_INCOME | FX | RATES | CREDIT | COMMODITIES',
  desk_region STRING COMMENT 'AMER | EMEA | APAC',
  legal_entity_hk STRING COMMENT 'FK to hub_party.party_hk of parent legal entity',
@@ -2163,6 +2220,7 @@ CREATE TABLE IF NOT EXISTS sat_instrument_details (
  hash_diff STRING NOT NULL,
  record_source STRING NOT NULL,
  ticker STRING,
+ primary_listing_mic STRING COMMENT 'ISO 10383 MIC of primary listing',
  instrument_name STRING,
  cfi_code STRING COMMENT 'ISO 10962 CFI code (6 chars)',
  primary_currency STRING COMMENT 'ISO 4217',
@@ -3123,10 +3181,124 @@ PARTITIONED BY (record_source)
 COMMENT 'Netting set terms - drives counterparty credit risk calc'
 TBLPROPERTIES ('delta.enableChangeDataFeed'='true', 'compression.codec'='zstd', 'subject_area'='data_vault_silver');
 
+-- ----------------------------------------------------------------------------
+-- sat_party_cat_ids (added 2026-12-22: a source of the Gold dimensions)
+-- Parent: hub_party
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS sat_party_cat_ids (
+ party_hk STRING NOT NULL COMMENT 'FK to hub_party.party_hk',
+ load_date TIMESTAMP NOT NULL COMMENT 'Validity start (UTC)',
+ load_end_date TIMESTAMP COMMENT 'NULL = current version',
+ hash_diff STRING NOT NULL COMMENT 'SHA-256 of descriptive cols for change detection',
+ record_source STRING NOT NULL COMMENT 'Source system lineage',
+ crd STRING COMMENT 'FINRA Central Registration Depository ID',
+ fdid STRING COMMENT 'CAT Firm Designated ID (CAIS)'
+)
+USING DELTA
+PARTITIONED BY (record_source)
+COMMENT 'Regulatory identifiers of a party. The CAT IMID is not held here - a firm can report under several'
+TBLPROPERTIES ('delta.enableChangeDataFeed'='true', 'compression.codec'='zstd', 'subject_area'='data_vault_silver');
+
+-- ----------------------------------------------------------------------------
+-- sat_party_regulatory (added 2026-12-22: a source of the Gold dimensions)
+-- Parent: hub_party
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS sat_party_regulatory (
+ party_hk STRING NOT NULL COMMENT 'FK to hub_party.party_hk',
+ load_date TIMESTAMP NOT NULL COMMENT 'Validity start (UTC)',
+ load_end_date TIMESTAMP COMMENT 'NULL = current version',
+ hash_diff STRING NOT NULL COMMENT 'SHA-256 of descriptive cols for change detection',
+ record_source STRING NOT NULL COMMENT 'Source system lineage',
+ g_sib_flag BOOLEAN COMMENT 'Basel BCBS G-SIB designation'
+)
+USING DELTA
+PARTITIONED BY (record_source)
+COMMENT 'Regulatory designations of a party'
+TBLPROPERTIES ('delta.enableChangeDataFeed'='true', 'compression.codec'='zstd', 'subject_area'='data_vault_silver');
+
+-- ----------------------------------------------------------------------------
+-- sat_instrument_identifiers (added 2026-12-22: a source of the Gold dimensions)
+-- Parent: hub_instrument
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS sat_instrument_identifiers (
+ instrument_hk STRING NOT NULL COMMENT 'FK to hub_instrument.instrument_hk',
+ load_date TIMESTAMP NOT NULL COMMENT 'Validity start (UTC)',
+ load_end_date TIMESTAMP COMMENT 'NULL = current version',
+ hash_diff STRING NOT NULL COMMENT 'SHA-256 of descriptive cols for change detection',
+ record_source STRING NOT NULL COMMENT 'Source system lineage',
+ isin STRING COMMENT 'ISO 6166 International Securities Identification Number',
+ cusip STRING COMMENT 'North American CUSIP',
+ sedol STRING COMMENT 'UK SEDOL',
+ figi STRING COMMENT 'OpenFIGI'
+)
+USING DELTA
+PARTITIONED BY (record_source)
+COMMENT 'Market identifiers of an instrument'
+TBLPROPERTIES ('delta.enableChangeDataFeed'='true', 'compression.codec'='zstd', 'subject_area'='data_vault_silver');
+
+-- ----------------------------------------------------------------------------
+-- sat_account_custodian (added 2026-12-22: a source of the Gold dimensions)
+-- Parent: hub_account
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS sat_account_custodian (
+ account_hk STRING NOT NULL COMMENT 'FK to hub_account.account_hk',
+ load_date TIMESTAMP NOT NULL COMMENT 'Validity start (UTC)',
+ load_end_date TIMESTAMP COMMENT 'NULL = current version',
+ hash_diff STRING NOT NULL COMMENT 'SHA-256 of descriptive cols for change detection',
+ record_source STRING NOT NULL COMMENT 'Source system lineage',
+ custodian_party_hk STRING COMMENT 'FK to hub_party.party_hk of the custodian',
+ clearing_member_party_hk STRING COMMENT 'FK to hub_party.party_hk of the clearing member',
+ prime_broker_party_hk STRING COMMENT 'FK to hub_party.party_hk of the prime broker'
+)
+USING DELTA
+PARTITIONED BY (record_source)
+COMMENT 'Parties that service an account'
+TBLPROPERTIES ('delta.enableChangeDataFeed'='true', 'compression.codec'='zstd', 'subject_area'='data_vault_silver');
+
+-- ----------------------------------------------------------------------------
+-- sat_trader_details (added 2026-12-22: a source of the Gold dimensions)
+-- Parent: hub_trader
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS sat_trader_details (
+ trader_hk STRING NOT NULL COMMENT 'FK to hub_trader.trader_hk',
+ load_date TIMESTAMP NOT NULL COMMENT 'Validity start (UTC)',
+ load_end_date TIMESTAMP COMMENT 'NULL = current version',
+ hash_diff STRING NOT NULL COMMENT 'SHA-256 of descriptive cols for change detection',
+ record_source STRING NOT NULL COMMENT 'Source system lineage',
+ given_name_hash STRING COMMENT 'SHA-256 of given name - PII protection',
+ family_name_hash STRING COMMENT 'SHA-256 of family name',
+ desk_hk STRING COMMENT 'FK to hub_desk.desk_hk of the desk the trader sits on',
+ manager_trader_hk STRING COMMENT 'FK to hub_trader.trader_hk of the manager'
+)
+USING DELTA
+PARTITIONED BY (record_source)
+COMMENT 'Trader attributes - names are held as hashes only'
+TBLPROPERTIES ('delta.enableChangeDataFeed'='true', 'compression.codec'='zstd', 'subject_area'='data_vault_silver');
+
+-- ----------------------------------------------------------------------------
+-- sat_trader_registration (added 2026-12-22: a source of the Gold dimensions)
+-- Parent: hub_trader
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS sat_trader_registration (
+ trader_hk STRING NOT NULL COMMENT 'FK to hub_trader.trader_hk',
+ load_date TIMESTAMP NOT NULL COMMENT 'Validity start (UTC)',
+ load_end_date TIMESTAMP COMMENT 'NULL = current version',
+ hash_diff STRING NOT NULL COMMENT 'SHA-256 of descriptive cols for change detection',
+ record_source STRING NOT NULL COMMENT 'Source system lineage',
+ cat_trader_id STRING COMMENT 'CAT TraderID field value (hashed when natural_person)',
+ license_status STRING COMMENT 'ACTIVE | INACTIVE | SUSPENDED',
+ series_7_holder BOOLEAN,
+ series_24_holder BOOLEAN
+)
+USING DELTA
+PARTITIONED BY (record_source)
+COMMENT 'Trader registration and licences'
+TBLPROPERTIES ('delta.enableChangeDataFeed'='true', 'compression.codec'='zstd', 'subject_area'='data_vault_silver');
+
 -- ============================================================================
--- END OF SATELLITES - 52 total
+-- END OF SATELLITES - 58 total
 -- Summary:
--- Hub Satellites: 44 (covers 20 hubs, avg 2.2 sats per hub)
+-- Hub Satellites: 50 (covers 21 hubs, avg 2.4 sats per hub)
 -- Link Satellites: 8 (covers the 8 highest-value relationship attribute sets)
 -- Append-only satellites (SEC Rule 613 / FINRA CAT immutability): 23 total
 -- order_request_details, quote_request_details, quote_details, rfe_details,
