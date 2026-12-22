@@ -15,10 +15,34 @@
 
 """SCD2 dim_account pipeline. Account attributes (CAIS, customer type, AP) via apply_changes."""
 import dlt
-from pyspark.sql import functions as F
-from pyspark.sql.types import TimestampType
+from pyspark.sql import Window, functions as F
+from pyspark.sql.types import DateType, TimestampType
 
 SILVER_DB = spark.conf.get("silver_database", "silver")
+
+# The dimension's columns, in the order and with the types ddl/gold/01_dim_tables.sql
+# declares. dlt-pipelines/tests/test_dim_columns.py fails if the two differ.
+DIM_ACCOUNT_SCHEMA = [
+ ("dim_account_sk", "BIGINT"),
+ ("account_id_bk", "STRING"),
+ ("account_type", "STRING"),
+ ("account_holder_party_id_bk", "STRING"),
+ ("custodian_party_id_bk", "STRING"),
+ ("clearing_member_party_id_bk", "STRING"),
+ ("prime_broker_party_id_bk", "STRING"),
+ ("base_currency", "STRING"),
+ ("account_status", "STRING"),
+ ("cat_large_trader_flag", "BOOLEAN"),
+ ("effective_start_date", "DATE"),
+ ("effective_end_date", "DATE"),
+ ("is_current", "BOOLEAN"),
+ ("row_hash", "STRING"),
+ ("dv2_source_hk", "STRING"),
+ ("load_date", "TIMESTAMP"),
+ ("record_source", "STRING"),
+]
+# What a version is made of: every column between the business key and the effective dates.
+DIM_ACCOUNT_ATTRIBUTES = [name for name, _ in DIM_ACCOUNT_SCHEMA[2:DIM_ACCOUNT_SCHEMA.index(("effective_start_date", "DATE"))]]
 
 @dlt.view(name="v_account_cdc")
 def v_account_cdc():
@@ -31,26 +55,22 @@ def v_account_cdc():
  pit.alias("pit").join(hub.alias("h"), F.col("pit.account_hk") == F.col("h.account_hk")).join(sd.alias("sd"), F.col("pit.sat_account_details_pk") == F.col("sd.sat_account_details_pk")).join(sc.alias("sc"), F.col("pit.sat_account_custodian_pk") == F.col("sc.sat_account_custodian_pk"), "left").select(
  F.col("h.account_id_bk").alias("account_id_bk"),
  F.col("sd.account_type").alias("account_type"),
+ F.col("sd.base_currency").alias("base_currency"),
+ # Silver does not say which party holds an account or is its prime broker:
+ # link_party_account has the parties, but the role values are not defined.
+ # The two columns are written empty until they are.
+ F.lit(None).cast("string").alias("account_holder_party_id_bk"),
+ F.lit(None).cast("string").alias("prime_broker_party_id_bk"),
  F.col("sd.account_status").alias("account_status"),
- F.col("sc.custodian_id").alias("custodian_id"),
- F.col("sc.clearing_member_id").alias("clearing_member_id"),
+ F.col("sc.custodian_id").alias("custodian_party_id_bk"),
+ F.col("sc.clearing_member_id").alias("clearing_member_party_id_bk"),
  F.col("sd.cat_large_trader_flag").alias("cat_large_trader_flag"),
- F.col("pit.load_date_effective").alias("effective_start_date"),
  F.col("pit.cdc_operation").alias("cdc_operation"),
  F.col("pit.cdc_sequence").alias("cdc_sequence"),
  F.col("h.account_hk").alias("dv2_source_hk"),
 ).withColumn(
  "row_hash",
- F.sha2(
- F.concat_ws("|",
- F.coalesce(F.col("account_type"), F.lit("")),
- F.coalesce(F.col("account_status"), F.lit("")),
- F.coalesce(F.col("custodian_id"), F.lit("")),
- F.coalesce(F.col("clearing_member_id"), F.lit("")),
- F.coalesce(F.col("cat_large_trader_flag").cast("string"), F.lit("")),
-),
- 256,
-),
+ F.sha2(F.concat_ws("|", *[F.coalesce(F.col(name).cast("string"), F.lit("")) for name in DIM_ACCOUNT_ATTRIBUTES]), 256),
 ).withColumn("record_source", F.lit(f"{SILVER_DB}.hub_account")).withColumn("load_date", F.current_timestamp())
 )
 
@@ -62,7 +82,6 @@ dlt.create_streaming_table(
  "scd_type": "2",
  "subject_area": "gold_dim",
  },
- partition_cols=["is_current"],
 )
 
 @dlt.expect_all_or_fail(
@@ -81,10 +100,7 @@ dlt.apply_changes(
  keys=["account_id_bk"],
  sequence_by=F.col("cdc_sequence"),
  stored_as_scd_type=2,
- track_history_column_list=[
- "account_type", "account_status", "custodian_id", "clearing_member_id",
- "cat_large_trader_flag", "row_hash", "dv2_source_hk",
- ],
+ track_history_column_list=[*DIM_ACCOUNT_ATTRIBUTES, "row_hash", "dv2_source_hk"],
  apply_as_deletes=F.expr("cdc_operation = 'DELETE'"),
  except_column_list=["cdc_operation", "cdc_sequence"],
 )
@@ -116,11 +132,58 @@ def with_surrogate_key(df, sk_col, key_cols, version_start_col="__START_AT"):
  hashed = F.xxhash64(F.concat_ws(SURROGATE_KEY_SEPARATOR, *[_stable_string(df, n) for n in parts]))
  return df.withColumn(sk_col, F.when(all_present, hashed))
 
-@dlt.expect_all_or_fail({"dim_account_sk_not_null": "dim_account_sk IS NOT NULL"})
+# ---------------------------------------------------------------------------
+# Validity. The dimension is kept at the grain of a day, as its DDL declares
+# it: effective_start_date and effective_end_date are dates, and a fact finds
+# its version with event_date BETWEEN the two. apply_changes keeps a version
+# from __START_AT up to, but not including, __END_AT, so:
+#  - the version in force on a day is the one in force at the end of that
+#    day. Of several versions that start on one day, only the last is
+#    published; the others stay in the *_scd2 history table.
+#  - effective_end_date is the day before __END_AT, so the windows of two
+#    versions of one business key never share a day. A current version ends
+#    on 9999-12-31.
+#  - a version that was closed on the day it started covers no day and is not
+#    published.
+# This block is kept identical in the six SCD2 dimension notebooks;
+# dlt-pipelines/tests/test_dim_validity.py checks that.
+# ---------------------------------------------------------------------------
+OPEN_END_DATE = "9999-12-31"
+
+def with_validity(df, key_cols, version_start_col="__START_AT", version_end_col="__END_AT"):
+ """One row per business key and start day, with effective_start_date, effective_end_date and is_current."""
+ for name in (version_start_col, version_end_col):
+  if not isinstance(df.schema[name].dataType, (DateType, TimestampType)):
+   raise TypeError(
+    f"{name} is {df.schema[name].dataType.simpleString()}: the sequence apply_changes is given "
+    "must be a date or a timestamp for the dimension to have effective dates"
+   )
+ start_day = F.to_date(F.col(version_start_col))
+ last_of_the_day = Window.partitionBy(*key_cols, start_day).orderBy(F.col(version_start_col).desc())
+ end_day = F.when(F.col(version_end_col).isNull(), F.lit(OPEN_END_DATE).cast("date")).otherwise(
+  F.date_sub(F.to_date(F.col(version_end_col)), 1))
+ return (
+  df.withColumn("_rank_in_day", F.row_number().over(last_of_the_day))
+  .filter(F.col("_rank_in_day") == 1)
+  .drop("_rank_in_day")
+  .withColumn("effective_start_date", start_day)
+  .withColumn("effective_end_date", end_day)
+  .withColumn("is_current", F.col(version_end_col).isNull())
+  .filter(F.col("effective_end_date") >= F.col("effective_start_date"))
+ )
+
+@dlt.expect_all_or_fail({
+ "dim_account_sk_not_null": "dim_account_sk IS NOT NULL",
+ "effective_window_valid": "effective_start_date IS NOT NULL AND effective_end_date >= effective_start_date",
+ "is_current_not_null": "is_current IS NOT NULL",
+})
 @dlt.table(
  name="dim_account",
- comment="Gold SCD2 account dimension, with its surrogate key",
+ comment="Gold SCD2 account dimension, with its surrogate key and effective dates",
  table_properties={"scd_type": "2", "subject_area": "gold_dim"},
+ partition_cols=["is_current"],
 )
 def dim_account():
- return with_surrogate_key(dlt.read("dim_account_scd2"), "dim_account_sk", ["account_id_bk"])
+ versions = with_validity(dlt.read("dim_account_scd2"), ["account_id_bk"])
+ keyed = with_surrogate_key(versions, "dim_account_sk", ["account_id_bk"])
+ return keyed.select(*[F.col(name).cast(data_type).alias(name) for name, data_type in DIM_ACCOUNT_SCHEMA])

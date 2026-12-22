@@ -75,8 +75,10 @@ def test_key_definition_is_the_same_in_every_notebook(dim):
 @pytest.mark.parametrize("dim,bk_col", sorted(SCD2_DIMS.items()))
 def test_notebook_publishes_the_dimension_with_its_key(dim, bk_col):
  source = (DIM_PIPELINES / f"dlt_dim_{dim}.py").read_text(encoding="utf-8")
- call = f'with_surrogate_key(dlt.read("dim_{dim}_scd2"), "dim_{dim}_sk", ["{bk_col}"])'
- assert call in source, f"dlt_dim_{dim}.py does not publish dim_{dim} with: {call}"
+ # The key is set on the published versions, which are read from the history table.
+ for call in (f'with_validity(dlt.read("dim_{dim}_scd2"), ["{bk_col}"])',
+              f'with_surrogate_key(versions, "dim_{dim}_sk", ["{bk_col}"])'):
+  assert call in source, f"dlt_dim_{dim}.py does not publish dim_{dim} with: {call}"
 
 # ---------------------------------------------------------------------------
 # 2. Deterministic: the same business key and version start give the same key,
