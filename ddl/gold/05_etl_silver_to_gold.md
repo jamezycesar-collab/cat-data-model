@@ -86,6 +86,16 @@ WITH current_party AS (SELECT
 
 **The surrogate key** (decided 2026-12-18). `dim_*_sk` on the six SCD2 dimensions is deterministic: the 64-bit xxHash of the business key and the start of the version, joined by the unit separator (character 31). The same version gets the same key on every run and after a full rebuild, so fact rows keep pointing at the version they were loaded against. It is not an identity or a sequence. The DLT notebooks set it after `apply_changes`, from the business key and `__START_AT` (a timestamp start is taken as microseconds since the epoch, so the session time zone does not change the key). The SQL below shows the same rule on `effective_start_date`. `dim_date.date_sk` (YYYYMMDD) and `dim_event_type.dim_event_type_sk` (1 to 99) are unchanged.
 
+**The effective dates** (decided 2026-12-21). The dimension is kept at the grain of a day. `apply_changes` keeps a version from `__START_AT` up to, but not including, `__END_AT`; the published dimension turns that into dates a fact can use with `BETWEEN`:
+
+- `effective_start_date` is the day of `__START_AT`.
+- `effective_end_date` is the day before `__END_AT`, or 9999-12-31 for a current version. Two versions of one business key therefore never share a day.
+- `is_current` is true where `__END_AT` is empty.
+- The version in force on a day is the one in force at the end of that day. Where several versions start on one day, only the last is published, and it keeps its own `__START_AT` for the surrogate key. The others stay in the `dim_*_scd2` history table.
+- A version closed on the day it started covers no day and is not published.
+
+The day is taken in the session time zone, as `event_date` is on the facts. The sequence given to `apply_changes` must be a date or a timestamp; the notebooks refuse anything else.
+
 ```sql
 MERGE INTO gold.dim_party AS tgt
 USING (SELECT *, CURRENT_TIMESTAMP AS load_date FROM current_party) AS src

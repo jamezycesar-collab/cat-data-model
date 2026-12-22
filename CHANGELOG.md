@@ -2,6 +2,61 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - The dimensions publish their effective dates and their DDL's columns
+
+### Fixed
+
+- The six SCD2 dimension notebooks did not produce `effective_end_date` or `is_current`, which their DDL declares `NOT NULL` and which every fact pipeline joins on (`event_date BETWEEN effective_start_date AND effective_end_date`). A comment said `apply_changes` generates them; it writes `__START_AT` and `__END_AT`. `effective_start_date` was read from a `pit_*` column the Silver DDL does not define, and was carried as an untracked column, which `apply_changes` overwrites in place. No fact could resolve a dimension key against these tables.
+- Each notebook now sets the three columns when it publishes `dim_<name>` from `dim_<name>_scd2`, in a `with_validity` step that is the same block in all six. The published table no longer carries `__START_AT` and `__END_AT`.
+- The history table was declared with `partition_cols=["is_current"]`, a column it does not have. The published table is partitioned by `is_current`; the history table is not.
+
+### The rule (decided 2026-12-21)
+
+- The dimension is kept at the grain of a day, as the DDL's `DATE` columns declare it. `effective_start_date` is the day of `__START_AT`. `effective_end_date` is the day before `__END_AT`, or 9999-12-31 for a current version, so two versions of one business key never share a day and a `BETWEEN` join finds at most one. `is_current` is true where `__END_AT` is empty.
+- The version in force on a day is the one in force at the end of that day. Of several versions that start on one day, only the last is published, with its own `__START_AT` for the surrogate key; the others stay in the history table. A version closed on the day it started covers no day and is not published.
+- The sequence given to `apply_changes` must be a date or a timestamp. The step raises an error for anything else instead of turning it into a date.
+
+### Added
+
+- `dlt-pipelines/tests/test_dim_validity.py`, 25 tests: the six notebooks carry the same validity code and partition only the published table; successive versions do not share a day; every day finds exactly one version; the last version of a day is the one published; a closed business key has no current version, and one that comes back leaves a gap; a date sequence works and a number is refused; and in Gold no two versions of a business key overlap.
+- `ddl/gold/05_etl_silver_to_gold.md`, Section 2.2, states the rule.
+
+### Fixed: five dimensions wrote other columns than their DDL
+
+`dim_party` matched `ddl/gold/01_dim_tables.sql`. The other five did not: `dim_instrument` lacked 9 of its columns, `dim_account` 5, `dim_desk` 5, `dim_trader` 4 and `dim_venue` 3, and each wrote columns the DDL does not have. The DDL is taken as right. Each notebook now holds the DDL's columns and types in a `DIM_<NAME>_SCHEMA` list and publishes through it, so the table has the DDL's columns, order and types and nothing else.
+
+| Column | Now read from |
+|---|---|
+| `dim_instrument.instrument_type` | `sat_instrument_classification.instrument_type` |
+| `dim_instrument.currency` (was `currency_code`) | `sat_instrument_details.primary_currency` |
+| `dim_instrument.issuer_party_id_bk` (was `issuer_party_id`) | `hub_party.party_bk`, through `sat_instrument_details.issuer_party_hk` |
+| `dim_instrument.maturity_date` | `sat_instrument_details.maturity_date`, else `sat_instrument_derivative_terms.expiration_date`; the DDL comment gives the column both meanings |
+| `dim_instrument.option_type`, `option_style`, `strike_price` | `sat_instrument_derivative_terms.option_type`, `exercise_style`, `strike_price` |
+| `dim_instrument.primary_exchange_mic` (was `primary_listing_mic`) | renamed only; source unchanged |
+| `dim_venue.operating_mic` | `ref_mic_dv.operating_mic` for the venue's MIC, active rows |
+| `dim_venue.venue_type` | `sat_venue_details.venue_type` |
+| `dim_account.base_currency` | `sat_account_details.base_currency` |
+| `dim_account.custodian_party_id_bk`, `clearing_member_party_id_bk` (were `custodian_id`, `clearing_member_id`) | renamed only; source unchanged |
+| `dim_desk.desk_hierarchy_path` (was `desk_hierarchy`) | renamed only; source unchanged |
+| `dim_desk.supervisor_party_id_bk` | `hub_party.party_bk`, through `sat_desk_details.supervisor_party_hk` |
+
+- Eleven columns have no source in Silver and are written empty, not guessed: `dim_instrument.sedol`; `dim_venue.market_category`; `dim_account.account_holder_party_id_bk`, `prime_broker_party_id_bk`; `dim_desk.desk_type`, `parent_desk_id_bk`, `lei`; `dim_trader.manager_trader_id_bk`, `license_status`, `series_7_holder`, `series_24_holder`. `sat_desk_details` holds an asset class and a legal entity; they are not a desk type or an LEI and were not used for them.
+- Columns the DDL does not have are no longer written: `dim_venue.operating_segment`, `dim_desk.region` and `asset_class_coverage`, `dim_trader.active_flag`.
+- History: `apply_changes` now tracks every column between the business key and the effective dates, and `row_hash` is computed over the same list. Before, each notebook listed them by hand. `row_hash` values change for the five dimensions.
+- `dlt-pipelines/tests/test_dim_columns.py`, 36 tests: each notebook's schema list equals the DDL; each notebook, loaded with a stand-in for `dlt` and one row in every Silver table it reads, publishes the DDL's columns and types; only the eleven columns above are empty; the columns in the table come from the Silver columns named; those Silver columns exist in the Silver DDL; and every attribute is tracked. With `option_style` pointed at the wrong column and the `sedol` line removed, the tests fail.
+
+### Not fixed, and recorded under "Known open issues"
+
+- The notebooks still cannot run against the Silver DDL. They read `pit_*` columns, hub key names, satellite column names and whole tables the Silver DDL does not define; only the reads added here use the Silver DDL's names. The run in `test_dim_columns.py` builds its Silver tables from what each notebook reads, so it shows a notebook agrees with itself and with the Gold DDL, not with Silver.
+- Three renamed columns keep a source the Silver DDL does not define: `primary_exchange_mic`, `custodian_party_id_bk`, `clearing_member_party_id_bk`.
+- The effective dates are the dates of the sequence in the session time zone.
+
+### Verification
+
+- Run locally on PySpark 4.3.0. `test_dim_validity.py`, `test_dim_columns.py` and `test_surrogate_keys.py` pass together. Each of the six notebooks, loaded with a stand-in for `dlt` and two versions of one business key, publishes both with distinct keys, windows that do not overlap, and the second one current.
+- All nine validators pass.
+- Not run on Databricks. That a notebook can batch-read its own `apply_changes` target with `dlt.read` is assumed, as before.
+
 ## [Unreleased] - Multi-leg pipeline rewritten for the order fact and the quote fact
 
 ### Added
