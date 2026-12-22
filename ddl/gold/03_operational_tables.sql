@@ -80,6 +80,7 @@ CREATE TABLE IF NOT EXISTS cat_feedback_error (
  batch_id STRING NOT NULL COMMENT 'FK -> cat_submission_batch.batch_id',
  event_date DATE NOT NULL COMMENT 'Original activity date of errored event',
  firm_roe_id STRING NOT NULL COMMENT 'Original firmROEID from the rejected event',
+ error_roe_id STRING COMMENT 'CAT errorROEID: the identifier CAT assigned to the record that has errors (CAT IM Table 156). A repair quotes it. Not applicable for Named Errors',
  cat_order_id STRING COMMENT 'Original orderID from rejected event',
  cat_event_code STRING COMMENT 'Event type of rejected record',
  error_code STRING NOT NULL COMMENT 'CAT error code (e.g. "E001", "E150")',
