@@ -474,6 +474,20 @@ USING DELTA
 COMMENT 'Securities-lending counterparties (lender/borrower under GMSLA)'
 TBLPROPERTIES ('delta.enableChangeDataFeed' = 'true', 'compression.codec' = 'zstd', 'subject_area' = 'data_vault_silver');
 
+-- ----------------------------------------------------------------------------
+-- link_party_cat_reporter (added 2026-12-22: a source of the Gold dimensions)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS link_party_cat_reporter (
+ link_hk STRING NOT NULL,
+ party_hk STRING NOT NULL,
+ cat_reporter_hk STRING NOT NULL,
+ load_date TIMESTAMP NOT NULL,
+ record_source STRING NOT NULL
+)
+USING DELTA
+COMMENT 'Party reports to CAT under this IMID. Most Industry Members have several (CAT IM 2.4.1)'
+TBLPROPERTIES ('delta.enableChangeDataFeed' = 'true', 'compression.codec' = 'zstd', 'subject_area' = 'data_vault_silver');
+
 -- ============================================================================
--- END OF FILE - 32 CREATE TABLE statements
+-- END OF FILE - 33 CREATE TABLE statements
 -- ============================================================================

@@ -2,6 +2,7 @@ hub,hash_key,business_key_columns,business_key_comment,entity_of_the_same_name,s
 hub_account,account_hk,account_bk,Account number (natural key),account,ddl/dv2/dv2_hubs.sql,43
 hub_agreement,agreement_hk,agreement_bk,Agreement reference number (ISDA/CSA/GMRA/GMSLA/PB),agreement,ddl/dv2/dv2_hubs.sql,73
 hub_allocation,allocation_hk,allocation_bk,Allocation reference ID,allocation,ddl/dv2/dv2_hubs.sql,223
+hub_cat_reporter,cat_reporter_hk,cat_reporter_bk,CAT Reporter IMID (CATReporterIMID),,ddl/dv2/dv2_hubs.sql,343
 hub_clearing,clearing_hk,clearing_bk,CCP clearing reference ID,,ddl/dv2/dv2_hubs.sql,253
 hub_confirmation,confirmation_hk,confirmation_bk,Confirmation reference ID (DTCC CTM / Omgeo TMI),,ddl/dv2/dv2_hubs.sql,238
 hub_country,country_hk,country_bk,ISO 3166-1 alpha-2,,ddl/dv2/dv2_reference.sql,352

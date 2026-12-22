@@ -35,6 +35,7 @@ SCD2_DIMS = {
  "account": "account_id_bk",
  "desk": "desk_id_bk",
  "trader": "trader_id_bk",
+ "cat_reporter": "cat_reporter_imid",
 }
 KEY_BLOCK_NAMES = ("SURROGATE_KEY_SEPARATOR", "_stable_string", "with_surrogate_key")
 

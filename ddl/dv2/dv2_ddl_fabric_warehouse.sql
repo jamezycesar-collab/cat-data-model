@@ -523,7 +523,7 @@ WITH (
 -- @@@ Begin: dv2_hubs.sql @@@
 -- ============================================================================
 -- File: dv2_hubs.sql
--- Purpose: Data Vault 2.0 Silver - Hub Tables (21 hubs)
+-- Purpose: Data Vault 2.0 Silver - Hub Tables (22 hubs)
 -- Pattern: {entity}_hk (SHA-256), {entity}_bk (business key), load_date, record_source
 -- Hash fn: SHA2(CONCAT_WS('||', business_key, record_source), 256)
 -- Retention: 6 years (BCBS 239 / SEC 17a-4)
@@ -886,8 +886,25 @@ WITH (
 -- Consider HASH on a fixed-width column; original partition: record_source
 -- TBLPROPERTIES (T-SQL noop): ('delta.enableChangeDataFeed' = 'true', 'compression.codec' = 'zstd', 'subject_area' = 'data_vault_silver');
 
+-- ----------------------------------------------------------------------------
+-- hub_cat_reporter (added 2026-12-22: a source of the Gold dimensions)
+-- Business key: the IMID as reported in CATReporterIMID (CAT IM 2.4.1.1)
+-- ----------------------------------------------------------------------------
+-- hub_cat_reporter: Hub for CAT Reporter IMID - an identifier an SRO assigned to an Industry Member and under which it reports to CAT
+CREATE TABLE IF NOT EXISTS hub_cat_reporter (
+ cat_reporter_hk NVARCHAR(MAX) NOT NULL /* SHA-256 hub hash */,
+ cat_reporter_bk NVARCHAR(MAX) NOT NULL /* CAT Reporter IMID (CATReporterIMID) */,
+ load_date DATETIME2(7) NOT NULL /* Pipeline load timestamp */,
+ record_source NVARCHAR(MAX) NOT NULL /* Source system */
+)
+WITH (
+ DISTRIBUTION = ROUND_ROBIN
+);
+-- Consider HASH on a fixed-width column; original partition: record_source
+-- TBLPROPERTIES (T-SQL noop): ('delta.enableChangeDataFeed' = 'true', 'compression.codec' = 'zstd', 'subject_area' = 'data_vault_silver');
+
 -- ============================================================================
--- END OF FILE - 21 CREATE TABLE statements
+-- END OF FILE - 22 CREATE TABLE statements
 -- ============================================================================
 
 -- @@@ End: dv2_hubs.sql @@@
@@ -1418,8 +1435,24 @@ WITH (
 );
 -- TBLPROPERTIES (T-SQL noop): ('delta.enableChangeDataFeed' = 'true', 'compression.codec' = 'zstd', 'subject_area' = 'data_vault_silver');
 
+-- ----------------------------------------------------------------------------
+-- link_party_cat_reporter (added 2026-12-22: a source of the Gold dimensions)
+-- ----------------------------------------------------------------------------
+-- link_party_cat_reporter: Party reports to CAT under this IMID. Most Industry Members have several (CAT IM 2.4.1)
+CREATE TABLE IF NOT EXISTS link_party_cat_reporter (
+ link_hk NVARCHAR(MAX) NOT NULL,
+ party_hk NVARCHAR(MAX) NOT NULL,
+ cat_reporter_hk NVARCHAR(MAX) NOT NULL,
+ load_date DATETIME2(7) NOT NULL,
+ record_source NVARCHAR(MAX) NOT NULL
+)
+WITH (
+ DISTRIBUTION = ROUND_ROBIN
+);
+-- TBLPROPERTIES (T-SQL noop): ('delta.enableChangeDataFeed' = 'true', 'compression.codec' = 'zstd', 'subject_area' = 'data_vault_silver');
+
 -- ============================================================================
--- END OF FILE - 32 CREATE TABLE statements
+-- END OF FILE - 33 CREATE TABLE statements
 -- ============================================================================
 
 -- @@@ End: dv2_links.sql @@@
@@ -1757,10 +1790,26 @@ WITH (
 );
 -- TBLPROPERTIES (T-SQL noop): ('delta.enableChangeDataFeed'='true', 'compression.codec'='zstd', 'subject_area'='data_vault_silver_pit', 'pit_retention_days'='7');
 
+-- ----------------------------------------------------------------------------
+-- pit_cat_reporter (added 2026-12-22: a source of the Gold dimensions)
+-- ----------------------------------------------------------------------------
+-- pit_cat_reporter: PIT for hub_cat_reporter - the link to the party the IMID belonged to on the snapshot day
+CREATE TABLE IF NOT EXISTS pit_cat_reporter (
+ cat_reporter_hk NVARCHAR(MAX) NOT NULL,
+ snapshot_date DATE NOT NULL,
+ party_cat_reporter_link_hk NVARCHAR(MAX) /* link_party_cat_reporter.link_hk in force on the snapshot day */,
+ record_source NVARCHAR(MAX) NOT NULL,
+ _pit_load_ts DATETIME2(7) NOT NULL
+)
+WITH (
+ DISTRIBUTION = HASH(snapshot_date)
+);
+-- TBLPROPERTIES (T-SQL noop): ('delta.enableChangeDataFeed'='true', 'compression.codec'='zstd', 'subject_area'='data_vault_silver_pit', 'pit_retention_days'='7');
+
 -- ============================================================================
--- END OF PIT TABLES - 18 PIT tables
--- Coverage: all 21 hubs -> (missing deliberately): hub_rfe, hub_ioi (low
--- volume, on-demand query acceptable). pit_desk and pit_trader were added
+-- END OF PIT TABLES - 19 PIT tables
+-- Coverage: all 22 hubs -> (missing deliberately): hub_rfe, hub_ioi (low
+-- volume, on-demand query acceptable). pit_desk, pit_trader and pit_cat_reporter were added
 -- 2026-12-22: the Gold dimensions are built from the daily snapshots
 -- Build pattern: DLT @dlt.table with incremental MERGE on (hub_hk, snapshot_date)
 -- Retention: 7-30 days operational, 365 days for pit_submission (audit)
@@ -3616,11 +3665,31 @@ WITH (
 -- Consider HASH on a fixed-width column; original partition: record_source
 -- TBLPROPERTIES (T-SQL noop): ('delta.enableChangeDataFeed'='true', 'compression.codec'='zstd', 'subject_area'='data_vault_silver');
 
+-- ----------------------------------------------------------------------------
+-- sat_link_party_cat_reporter_validity (added 2026-12-22: a source of the Gold dimensions)
+-- Parent: link_party_cat_reporter
+-- ----------------------------------------------------------------------------
+-- sat_link_party_cat_reporter_validity: When an IMID belonged to a party
+CREATE TABLE IF NOT EXISTS sat_link_party_cat_reporter_validity (
+ link_hk NVARCHAR(MAX) NOT NULL /* FK to link_party_cat_reporter.link_hk */,
+ load_date DATETIME2(7) NOT NULL /* Validity start (UTC) */,
+ load_end_date DATETIME2(7) /* NULL = current version */,
+ hash_diff NVARCHAR(MAX) NOT NULL /* SHA-256 of descriptive cols for change detection */,
+ record_source NVARCHAR(MAX) NOT NULL /* Source system lineage */,
+ start_date DATE /* First day the party reported under the IMID */,
+ end_date DATE /* Last day, NULL while it still does */
+)
+WITH (
+ DISTRIBUTION = ROUND_ROBIN
+);
+-- Consider HASH on a fixed-width column; original partition: record_source
+-- TBLPROPERTIES (T-SQL noop): ('delta.enableChangeDataFeed'='true', 'compression.codec'='zstd', 'subject_area'='data_vault_silver');
+
 -- ============================================================================
--- END OF SATELLITES - 58 total
+-- END OF SATELLITES - 59 total
 -- Summary:
--- Hub Satellites: 50 (covers 21 hubs, avg 2.4 sats per hub)
--- Link Satellites: 8 (covers the 8 highest-value relationship attribute sets)
+-- Hub Satellites: 50 (covers 22 hubs, avg 2.3 sats per hub)
+-- Link Satellites: 9 (the 8 highest-value relationship attribute sets, and the validity of a party's CAT Reporter IMIDs)
 -- Append-only satellites (SEC Rule 613 / FINRA CAT immutability): 23 total
 -- order_request_details, quote_request_details, quote_details, rfe_details,
 -- order_details, order_routing, order_status, order_modification,

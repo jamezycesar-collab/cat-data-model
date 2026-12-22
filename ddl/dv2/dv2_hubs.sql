@@ -15,7 +15,7 @@
 
 -- ============================================================================
 -- File: dv2_hubs.sql
--- Purpose: Data Vault 2.0 Silver - Hub Tables (21 hubs)
+-- Purpose: Data Vault 2.0 Silver - Hub Tables (22 hubs)
 -- Pattern: {entity}_hk (SHA-256), {entity}_bk (business key), load_date, record_source
 -- Hash fn: SHA2(CONCAT_WS('||', business_key, record_source), 256)
 -- Retention: 6 years (BCBS 239 / SEC 17a-4)
@@ -336,6 +336,21 @@ COMMENT 'Hub for Trader - the individuals who place and handle orders'
 PARTITIONED BY (record_source)
 TBLPROPERTIES ('delta.enableChangeDataFeed' = 'true', 'compression.codec' = 'zstd', 'subject_area' = 'data_vault_silver');
 
+-- ----------------------------------------------------------------------------
+-- hub_cat_reporter (added 2026-12-22: a source of the Gold dimensions)
+-- Business key: the IMID as reported in CATReporterIMID (CAT IM 2.4.1.1)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS hub_cat_reporter (
+ cat_reporter_hk STRING NOT NULL COMMENT 'SHA-256 hub hash',
+ cat_reporter_bk STRING NOT NULL COMMENT 'CAT Reporter IMID (CATReporterIMID)',
+ load_date TIMESTAMP NOT NULL COMMENT 'Pipeline load timestamp',
+ record_source STRING NOT NULL COMMENT 'Source system'
+)
+USING DELTA
+COMMENT 'Hub for CAT Reporter IMID - an identifier an SRO assigned to an Industry Member and under which it reports to CAT'
+PARTITIONED BY (record_source)
+TBLPROPERTIES ('delta.enableChangeDataFeed' = 'true', 'compression.codec' = 'zstd', 'subject_area' = 'data_vault_silver');
+
 -- ============================================================================
--- END OF FILE - 21 CREATE TABLE statements
+-- END OF FILE - 22 CREATE TABLE statements
 -- ============================================================================

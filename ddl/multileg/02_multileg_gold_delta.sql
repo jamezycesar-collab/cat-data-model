@@ -50,7 +50,8 @@ CREATE TABLE IF NOT EXISTS gold.fact_multileg_order_events (
  event_date DATE NOT NULL, -- date of event_timestamp, the partition
  event_timestamp TIMESTAMP NOT NULL, -- CAT eventTimestamp
  date_sk INT NOT NULL, -- FK to dim_date
- party_sk BIGINT NOT NULL, -- FK to dim_party: the reporting firm
+ party_sk BIGINT NOT NULL, -- FK to dim_party: the reporting firm, found through the reporter
+ cat_reporter_sk BIGINT NOT NULL, -- FK to dim_cat_reporter: the IMID the event was reported under
  venue_sk BIGINT, -- FK to dim_venue
  event_type_sk INT NOT NULL, -- FK to dim_event_type
  instrument_sk BIGINT, -- FK to dim_instrument, the legs carry the instruments
@@ -123,6 +124,8 @@ CREATE TABLE IF NOT EXISTS gold.fact_multileg_order_events (
  REFERENCES gold.dim_date (date_sk),
  CONSTRAINT fk_fact_mloe_party FOREIGN KEY (party_sk)
  REFERENCES gold.dim_party (dim_party_sk),
+ CONSTRAINT fk_fact_mloe_reporter FOREIGN KEY (cat_reporter_sk)
+ REFERENCES gold.dim_cat_reporter (dim_cat_reporter_sk),
  CONSTRAINT fk_fact_mloe_evtype FOREIGN KEY (event_type_sk)
  REFERENCES gold.dim_event_type (dim_event_type_sk),
  CONSTRAINT fk_fact_mloe_rfq FOREIGN KEY (rfq_sk)
@@ -198,7 +201,8 @@ CREATE TABLE IF NOT EXISTS gold.fact_multileg_quote_events (
  event_date DATE NOT NULL, -- date of event_timestamp, the partition
  event_timestamp TIMESTAMP NOT NULL, -- CAT eventTimestamp
  date_sk INT NOT NULL, -- FK to dim_date
- party_sk BIGINT NOT NULL, -- FK to dim_party: the reporting firm
+ party_sk BIGINT NOT NULL, -- FK to dim_party: the reporting firm, found through the reporter
+ cat_reporter_sk BIGINT NOT NULL, -- FK to dim_cat_reporter: the IMID the event was reported under
  venue_sk BIGINT, -- FK to dim_venue
  event_type_sk INT NOT NULL, -- FK to dim_event_type
  rfq_sk BIGINT NOT NULL, -- FK to dim_rfq, every multi-leg quote event carries an RFQID
@@ -242,6 +246,8 @@ CREATE TABLE IF NOT EXISTS gold.fact_multileg_quote_events (
  REFERENCES gold.dim_date (date_sk),
  CONSTRAINT fk_fact_mlqe_party FOREIGN KEY (party_sk)
  REFERENCES gold.dim_party (dim_party_sk),
+ CONSTRAINT fk_fact_mlqe_reporter FOREIGN KEY (cat_reporter_sk)
+ REFERENCES gold.dim_cat_reporter (dim_cat_reporter_sk),
  CONSTRAINT fk_fact_mlqe_evtype FOREIGN KEY (event_type_sk)
  REFERENCES gold.dim_event_type (dim_event_type_sk),
  CONSTRAINT fk_fact_mlqe_rfq FOREIGN KEY (rfq_sk)

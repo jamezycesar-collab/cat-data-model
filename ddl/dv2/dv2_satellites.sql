@@ -1335,11 +1335,29 @@ PARTITIONED BY (record_source)
 COMMENT 'Trader registration and licences'
 TBLPROPERTIES ('delta.enableChangeDataFeed'='true', 'compression.codec'='zstd', 'subject_area'='data_vault_silver');
 
+-- ----------------------------------------------------------------------------
+-- sat_link_party_cat_reporter_validity (added 2026-12-22: a source of the Gold dimensions)
+-- Parent: link_party_cat_reporter
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS sat_link_party_cat_reporter_validity (
+ link_hk STRING NOT NULL COMMENT 'FK to link_party_cat_reporter.link_hk',
+ load_date TIMESTAMP NOT NULL COMMENT 'Validity start (UTC)',
+ load_end_date TIMESTAMP COMMENT 'NULL = current version',
+ hash_diff STRING NOT NULL COMMENT 'SHA-256 of descriptive cols for change detection',
+ record_source STRING NOT NULL COMMENT 'Source system lineage',
+ start_date DATE COMMENT 'First day the party reported under the IMID',
+ end_date DATE COMMENT 'Last day, NULL while it still does'
+)
+USING DELTA
+PARTITIONED BY (record_source)
+COMMENT 'When an IMID belonged to a party'
+TBLPROPERTIES ('delta.enableChangeDataFeed'='true', 'compression.codec'='zstd', 'subject_area'='data_vault_silver');
+
 -- ============================================================================
--- END OF SATELLITES - 58 total
+-- END OF SATELLITES - 59 total
 -- Summary:
--- Hub Satellites: 50 (covers 21 hubs, avg 2.4 sats per hub)
--- Link Satellites: 8 (covers the 8 highest-value relationship attribute sets)
+-- Hub Satellites: 50 (covers 22 hubs, avg 2.3 sats per hub)
+-- Link Satellites: 9 (the 8 highest-value relationship attribute sets, and the validity of a party's CAT Reporter IMIDs)
 -- Append-only satellites (SEC Rule 613 / FINRA CAT immutability): 23 total
 -- order_request_details, quote_request_details, quote_details, rfe_details,
 -- order_details, order_routing, order_status, order_modification,

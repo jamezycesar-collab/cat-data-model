@@ -35,6 +35,7 @@ SCD2_DIMS = {
  "account": "account_id_bk",
  "desk": "desk_id_bk",
  "trader": "trader_id_bk",
+ "cat_reporter": "cat_reporter_imid",
 }
 BLOCK_NAMES = ("OPEN_END_DATE", "with_validity")
 OPEN = datetime.date(9999, 12, 31)

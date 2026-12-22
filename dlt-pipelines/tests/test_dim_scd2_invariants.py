@@ -28,6 +28,7 @@ DIMS = [
  ("dim_account", "account_id_bk"),
  ("dim_desk", "desk_id_bk"),
  ("dim_trader", "trader_id_bk"),
+ ("dim_cat_reporter", "cat_reporter_imid"),
 ]
 
 @pytest.fixture(scope="module")

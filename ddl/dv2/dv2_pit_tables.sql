@@ -327,10 +327,25 @@ PARTITIONED BY (snapshot_date)
 COMMENT 'PIT for hub_trader'
 TBLPROPERTIES ('delta.enableChangeDataFeed'='true', 'compression.codec'='zstd', 'subject_area'='data_vault_silver_pit', 'pit_retention_days'='7');
 
+-- ----------------------------------------------------------------------------
+-- pit_cat_reporter (added 2026-12-22: a source of the Gold dimensions)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS pit_cat_reporter (
+ cat_reporter_hk STRING NOT NULL,
+ snapshot_date DATE NOT NULL,
+ party_cat_reporter_link_hk STRING COMMENT 'link_party_cat_reporter.link_hk in force on the snapshot day',
+ record_source STRING NOT NULL,
+ _pit_load_ts TIMESTAMP NOT NULL
+)
+USING DELTA
+PARTITIONED BY (snapshot_date)
+COMMENT 'PIT for hub_cat_reporter - the link to the party the IMID belonged to on the snapshot day'
+TBLPROPERTIES ('delta.enableChangeDataFeed'='true', 'compression.codec'='zstd', 'subject_area'='data_vault_silver_pit', 'pit_retention_days'='7');
+
 -- ============================================================================
--- END OF PIT TABLES - 18 PIT tables
--- Coverage: all 21 hubs -> (missing deliberately): hub_rfe, hub_ioi (low
--- volume, on-demand query acceptable). pit_desk and pit_trader were added
+-- END OF PIT TABLES - 19 PIT tables
+-- Coverage: all 22 hubs -> (missing deliberately): hub_rfe, hub_ioi (low
+-- volume, on-demand query acceptable). pit_desk, pit_trader and pit_cat_reporter were added
 -- 2026-12-22: the Gold dimensions are built from the daily snapshots
 -- Build pattern: DLT @dlt.table with incremental MERGE on (hub_hk, snapshot_date)
 -- Retention: 7-30 days operational, 365 days for pit_submission (audit)
