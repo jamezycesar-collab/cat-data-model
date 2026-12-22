@@ -19,7 +19,11 @@ Pinned spec versions, hashes and expected counts live in `guardrails/spec_pins.j
 ## Stack
 
 - SQL DDL in four dialects: Databricks Delta Lake, Apache Hive, Microsoft Fabric Lakehouse, Microsoft Fabric Warehouse (T-SQL)
-- Medallion layering: Data Vault 2.0 Silver (`ddl/dv2/`), star-schema Gold (`ddl/gold/`)
+- Layers, in the order data moves through them:
+  - Transactional model: `ddl/CAT_PreTrade_DDL_*.sql`, split by subject area in `ddl/expanded-model/` and `ddl/expanded-model-hive/`. It includes the reference tables.
+  - Silver, Data Vault 2.0: `ddl/dv2/`, plus the Silver files of each product under `ddl/equity/`, `ddl/option/`, `ddl/multileg/` and `ddl/cais/`.
+  - Gold, star schema: `ddl/gold/`, plus the Gold files of each product in the same four directories.
+  - There is no Bronze DDL and no Bronze-to-Silver pipeline in the repository. The DLT notebooks go from Silver to Gold.
 - Python 3.11 in CI: validators in `guardrails/` (only dependency: `pypdf`), PySpark / Delta Live Tables notebooks in `dlt-pipelines/` and `ref-data-pipelines/`
 - Mermaid and draw.io diagrams
 
@@ -65,24 +69,35 @@ python3 scripts/build_mappings.py             # regenerate the R2RML mapping and
 python3 scripts/test_build_mappings.py        # mapping tests: the round trip from table rows to the fixtures
 ```
 
+Each generator (`align_concepts.py`, `build_taxonomy.py`, `build_ontology.py`, `build_shapes.py`, `build_mappings.py`) also takes `--check`, which fails if its committed output is stale; that is the form CI runs. The other test files CI runs are `scripts/test_extract_model.py`, `test_align_concepts.py`, `test_align_standards.py`, `test_build_ontology.py`, `test_build_taxonomy.py` and `test_vendor_imports.py`. CI uses Java 17.
+
 Each validator exits 0 on PASS. PASS-with-warning lines are intended: they list allowlisted gaps still open.
 
-`dlt-pipelines/tests/` needs PySpark and a Spark session and is not run in CI. The DLT pipelines deploy to Databricks (`databricks bundle deploy`); nothing here runs them locally. There is no DDL execution step in CI, so parse or run changed DDL on the target dialect where you can, and say so when you could not.
+`dlt-pipelines/tests/` needs PySpark, pytest and a local Spark session (Java). Neither package is in a requirements file, and CI does not run these tests. They are of two kinds:
 
-CI is `.github/workflows/validate-taxonomy.yml`: the nine validators on every pull request and on push to `main`. `.github/workflows/ontology-ci.yml` runs the ontology checks on pull requests and feature-branch pushes that touch `ontology/`, `ddl/` or `scripts/`.
+- Tests that need nothing deployed. They load a notebook, or one block of it, on local Spark with a stand-in for `dlt`, or check the notebook's source: for example `test_dim_snapshots.py`, `test_dim_columns.py`, `test_multileg_pipeline.py`, and most of `test_surrogate_keys.py` and `test_repair_matching.py`.
+- Tests that read `gold.*` tables, so they need a Gold database to run against: `test_dim_scd2_invariants.py`, `test_fact_quality_gates.py`, `test_referential_integrity.py`, and the "in Gold" tests of the others.
+
+The DLT pipelines deploy to Databricks (`databricks bundle deploy`). Nothing in this repository has run them there: every pipeline result recorded here comes from local Spark with a stand-in for `dlt`. There is no DDL execution step in CI, so parse or run changed DDL on the target dialect where you can, and say so when you could not.
+
+CI has three workflows:
+
+- `.github/workflows/validate-taxonomy.yml`: the nine validators, on every pull request and on push to `main`. Its job is named `validate`.
+- `.github/workflows/ontology-ci.yml`: the ontology checks, on pull requests and on pushes to any branch but `main`, when the change touches `ontology/`, `ddl/`, `docs/`, `primary-sources/`, `guardrails/`, `scripts/`, `ref-data-pipelines/`, `dlt-pipelines/`, `README.md`, either requirements file or the workflow itself. It runs each generator in `--check` mode, the generator tests, the full-import probe and `validate_ontology.py --strict`. Its last two steps, which regenerate DQ, lineage and glossary files and fail if they are stale, run only when `ontology/generators/gen_*.py` exists. It does not exist yet (P6), so those steps do nothing today. Its job is also named `validate`.
+- `.github/workflows/reasoner-benchmark.yml`: times the reasoners. Not a gate. It runs by hand, or when the benchmark script, `scripts/fetch_tools.py` or the workflow changes.
 
 ## Layout
 
 | Path | Role |
 |---|---|
-| `primary-sources/` | Pinned spec PDFs and the CSVs extracted from them. The source of truth. |
+| `primary-sources/` | Pinned spec PDFs and the CSVs extracted from them: event types, action types, CAIS enumerations, multi-leg field requirements, and the published code lists pinned in `code_list_pins.json`. The source of truth. |
 | `guardrails/` | Validators, `_ddl_parser.py`, `spec_pins.json`, allowlist CSVs (`known_*.csv`), pre-commit hook |
 | `ddl/CAT_PreTrade_DDL_*.sql` | Full transactional model, one file per dialect |
 | `ddl/expanded-model/`, `ddl/expanded-model-hive/` | The same model split by subject area (Delta and Hive) |
 | `ddl/dv2/` | Data Vault 2.0 Silver: hubs, links, satellites, PIT, bridge, business vault |
 | `ddl/gold/` | Dimensions, facts, views, `06_cat_field_mapping.csv` (Gold column to CAT field), submission generator |
 | `ddl/equity/`, `ddl/option/`, `ddl/multileg/`, `ddl/cais/` | Per-product Silver and Gold, in each dialect |
-| `dlt-pipelines/` | Silver-to-Gold DLT notebooks (`dim_pipelines/`, `fact_pipelines/`) and tests |
+| `dlt-pipelines/` | Silver-to-Gold DLT notebooks (`dim_pipelines/`, `fact_pipelines/`), their config, and tests (`tests/`, with `dim_notebook_harness.py`, which runs a dimension notebook locally with a stand-in for `dlt`) |
 | `ref-data-pipelines/` | Ingestion for ISO, FIX, ISDA and CAT/CAIS taxonomies; manual refresh procedures |
 | `diagrams/` | Mermaid (`full_model_er.mmd` is the entry point) and draw.io |
 | `docs/` | Entity catalog, state machines, event coverage status, audit, branch-protection runbook |
@@ -90,6 +105,9 @@ CI is `.github/workflows/validate-taxonomy.yml`: the nine validators on every pu
 | `ontology/` | The CAT ontology (`ontology/`), SHACL shapes (`shapes/`), fixtures (`validation/sample_data/`), vendored FIBO and OMG ontologies (`imports/`), generated P0 inventory (`extract/`), P1 alignment to FIBO and Commons (`alignment/`), P2 code lists (`taxonomy/`), P3 class and property lists (`core/`), P5 mapping and crosswalks (`mapping/`), P4 shape reports and evidence tables (`constraints/`) |
 | `scripts/` | Ontology validator, vendoring and tool-fetch scripts, reasoner benchmark, and their tests |
 | `MANIFEST.md`, `CHANGELOG.md` | File inventory; per-change history |
+| `README_SETUP.md`, `requirements.txt`, `requirements-ontology.txt` | Setup for the ontology tooling; Python dependencies of the validators (`pypdf`) and of the ontology scripts (`rdflib`, `pyshacl`) |
+| `.claude/` | `settings.json` and `hooks/gate_push.py`: the Claude Code hook that checks the ontology before a `git push` |
+| `.github/` | The three workflows, `CODEOWNERS`, the pull request template |
 
 ## Rules to keep
 
@@ -97,7 +115,7 @@ Verification (from `guardrails/VERIFICATION_PROTOCOL.md`):
 
 - **Primary source or no claim.** Every statement about CAT, CAIS, Rule 613 or FINRA rules cites the pinned document version and section. Search snippets, blog posts, model recall and earlier versions of this repo are not sources.
 - **Reference data is extracted, not authored.** Never invent or guess an event code, enum value, message type or field name. If it cannot be traced to a table or section in a pinned PDF, it does not go in.
-- **Validators must pass** before a commit that touches `primary-sources/`, `ddl/`, `diagrams/` or `guardrails/`.
+- **Validators must pass** before a commit that touches `primary-sources/`, `ref-data-pipelines/`, `ddl/`, `diagrams/` or `guardrails/`. Those are the paths the pre-commit hook watches; CI runs the validators on every pull request whatever it touches.
 - **Counts come from the validator or the CSV**, never typed by hand.
 - Tag claims in deliverables as `[VERIFIED]`, `[INFERRED]` or `[SPECULATION]`. Use `[VERIFIED]` only when the citation is in the same change.
 - Do not edit a validator or an allowlist to make a failure go away. Allowlist entries need a finding ID and a reason, and a CHANGELOG mention. If a validator is wrong, fix the validator and say so.
@@ -113,10 +131,20 @@ DDL:
 
 Housekeeping:
 
-- Python and Markdown files under the pipelines carry the Apache-2.0 SPDX header.
+- Python and Markdown files under the pipelines carry the Apache-2.0 SPDX header. Five do not yet: `dlt_dim_event_type.py`, `dlt_fact_cat_customer_records.py`, `dlt_ref_cat_taxonomy.py`, `dlt_ref_cais_taxonomy.py` and `ref-data-pipelines/manual-procedures/02_cat_taxonomy_version_upgrade.md`. Give a new file the header.
 - Update `CHANGELOG.md` (Keep a Changelog format) for any model, DDL, pipeline or guardrail change, and `MANIFEST.md` when files are added or removed.
 - Commit messages use a `type(scope): summary` prefix, for example `docs(changelog): ...`.
-- Changes go through pull requests using `.github/PULL_REQUEST_TEMPLATE.md`, including its Verification and Self-audit checklists. `.github/CODEOWNERS` covers the source-of-truth paths.
+
+Branches and pull requests:
+
+- Never push to `main`. It is protected, for administrators too, and a direct push is rejected. Work on a branch and open a pull request.
+- A pull request can merge when the `validate` check has passed, the branch is up to date with `main`, and every review conversation is resolved. No approving review is required. The required check is the name `validate`, and both `validate-taxonomy.yml` and `ontology-ci.yml` report a job under that name, so when `ontology-ci` runs for a change it has to pass as well: a pull request has been seen to stay blocked while it was still running.
+- "Up to date" is enforced. If `main` moves after the checks pass, the pull request cannot merge until `main` is merged into the branch and the checks have run again. Check the state immediately before merging.
+- Every change adds an entry at the top of `CHANGELOG.md`, so two open pull requests conflict there as soon as one of them merges. Resolve it by keeping both entries, newest first.
+- Pull requests are squash-merged. The repository allows the other merge methods, but every merged pull request has used squash. The commit on `main` is the pull request title followed by its number, so write the title as `type(scope): summary`.
+- The branch is deleted on GitHub when its pull request merges.
+- Use `.github/PULL_REQUEST_TEMPLATE.md`, including its Verification and Self-audit checklists. It is a layout to fill in: tick only what was done, and say what was not run.
+- `.github/CODEOWNERS` names the owner for everything, and lists the source-of-truth paths one by one: `primary-sources/`, `guardrails/spec_pins.json`, `guardrails/validate_*.py`, `docs/ROOT_CAUSE_AUDIT.md`, `CHANGELOG.md`, `.github/workflows/` and the deprecated `dlt_fact_cat_customer_records.py`. Code-owner review is not enforced by the branch protection.
 
 ## Ontology build (`ontology/`)
 
@@ -181,11 +209,11 @@ Standards anchors (re-verify at build time; specs evolve):
 - ISO 20022 e-Repository: https://www.iso20022.org/iso20022-repository/e-repository (data dictionary, not OWL). Pinned release: 2026-09-04.
 - CAT IM Tech Specs: https://www.catnmsplan.com/specifications
 
-Quality gate (enforced): a PreToolUse hook blocks `git push` when `scripts/validate_ontology.py` fails (syntax, unvendored imports, OWL 2 DL profile, inconsistency, unsatisfiable classes, SHACL non-conformance). CI re-runs the same check in strict mode and verifies that generated DQ, lineage and glossary files aren't stale. Push to a feature branch and open a PR; never push to `main`.
+Quality gate (enforced): a PreToolUse hook (`.claude/hooks/gate_push.py`) blocks `git push` when `scripts/validate_ontology.py` fails (syntax, unvendored imports, OWL 2 DL profile, inconsistency, unsatisfiable classes, SHACL non-conformance). The hook runs it without `--strict`, so a check whose tooling is missing locally (Java, ROBOT, `rdflib`, `pyshacl`) is skipped with a warning and does not block the push. CI re-runs the same check with `--strict`, where a missing tool is a failure. The CI steps that would check generated DQ, lineage and glossary files do nothing until the P6 generators exist. Push to a feature branch and open a PR; never push to `main`.
 
 ## Known open issues
 
-The pipeline and reference-data configs were brought in line with the pinned specs, but nothing under `dlt-pipelines/` or `ref-data-pipelines/` has been deployed or run from this repo, and no code reads the JSON configs. Known gaps:
+The pipeline and reference-data configs were brought in line with the pinned specs, but nothing under `dlt-pipelines/` or `ref-data-pipelines/` has been deployed or run on Databricks from this repo. One JSON config is read by code: `dlt_ref_cat_taxonomy.py` takes its quality rules from `ref-data-pipelines/configs/validation_rules.json`. No code reads the other configs. Known gaps:
 
 - The three core Gold event facts carry no CAT Reporter IMID of their own; it is read from `dim_party.cat_imid` through `dim_party_sk`, one IMID per party (and that column is empty since 2026-12-22, see the CAT IMID decision below). The specification scopes `firmROEID` uniqueness to the Event Date and CAT Reporter IMID and says most Industry Members have several IMIDs, so the uniqueness test in `test_referential_integrity.py` checks it per party's one IMID, not per IMID the firm reports under. Whether the facts need a `cat_reporter_imid` column is an owner decision.
 - `fact_cat_customer_records.firm_roe_id` is described in the DDL as a CAIS submission identifier. The pinned CAIS specification does not use the term `firmROEID`; the column's source is not established.

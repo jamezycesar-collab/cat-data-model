@@ -2,6 +2,21 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - CLAUDE.md brought in line with how the repository works
+
+### Changed
+
+- `CLAUDE.md` only. No model, DDL, pipeline, guardrail or test file changes.
+- Layers: the transactional model, Silver and Gold are each named with their directories, including the per-product Silver and Gold files, and it is stated that the repository has no Bronze DDL and no Bronze-to-Silver pipeline.
+- CI: three workflows are described, not two. The paths that trigger `ontology-ci.yml` are listed as they are now, `reasoner-benchmark.yml` is named as not a gate, and the DQ, lineage and glossary steps are described as doing nothing until the P6 generators exist.
+- Branches and pull requests: a new list, taken from the branch protection settings and from the merged pull requests. `main` is protected for administrators too; the required check is the name `validate`, which both `validate-taxonomy.yml` and `ontology-ci.yml` report; the branch must be up to date with `main`; conversations must be resolved; no approving review is required; pull requests are squash-merged and their branches deleted; two open pull requests conflict in `CHANGELOG.md`.
+- Tests: `dlt-pipelines/tests/` is described as two kinds, those that run on local Spark with a stand-in for `dlt` and those that read `gold.*` tables. The statement that nothing runs the pipelines locally is removed.
+- Smaller corrections: the pre-commit hook also watches `ref-data-pipelines/`; five pipeline files lack the SPDX header; the push hook runs the ontology validator without `--strict`; one JSON config, `validation_rules.json`, is read by code; the layout table gains `.claude/`, `.github/`, `README_SETUP.md` and the requirements files; the generators' `--check` form and the remaining test files are listed.
+
+### Not changed
+
+- The decisions log and the list of known open issues, apart from one sentence about the JSON configs. They were spot-checked, not re-verified entry by entry.
+
 ## [Unreleased] - CAT Reporter IMID as its own dimension (first part)
 
 Decided by the owner on 2026-12-22 (option A). The specification says "Most Industry Members have multiple IMIDs" and that the CATReporterIMID "identifies the Industry Member whose data is represented in the CAT Event" (CAT IM v4.1.0r15, Sections 2.4.1 and 2.4.1.1, PDF p.43). One IMID on the party cannot hold that.
