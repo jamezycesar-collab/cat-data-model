@@ -154,7 +154,8 @@ def test_committed_csv_matches_the_pinned_pdf():
     import json
     pins = json.loads(v.PINS_FILE.read_text(encoding="utf-8"))["cat_im_spec"]
     rows = v.extract(v.section_pages(v.REPO / "primary-sources" / pins["filename"]))
-    assert v.check_shape(rows, v.load_multileg_codes()) == []
+    sections = v.load_event_sections("ML")
+    assert v.check_shape(rows, set(sections), v.MULTILEG, sections) == []
     assert rows == v.read_csv()
 
 
@@ -174,6 +175,139 @@ def test_field_mapping_check_catches_a_wrong_row():
     rows = [r for r in v.read_csv() if not (r["event_code"] == "MLOA" and r["field_name"] == "deptType")]
     problems = v.check_field_mapping(rows)
     assert any("dept_type" in p and "the row lists" in p for p in problems), problems
+
+
+# ---------------------------------------------------------------- equity events (Section 4)
+
+EQ_HEAD = (
+    "4.1. New Order Event Some words about the event. "
+    "Table 16: New Order Event Field Specifications New Order (MENO) "
+    "Seq # Field Name Data Type Description Include Key "
+    "1 actionType Choice What the record is. R "
+    "2 errorROEID Unsigned Required for a repair. C "
+    "3 firmROEID Text (64) The record's identifier. R "
+    "4 type Message Type MENO R "
+)
+EQ_FOOT = " Version 4.1.0 r15 51 New Order (MENO) Seq # Field Name Data Type Description Include Key "
+
+
+def _eq_rows(body, page=88):
+    return v.extract([(page, EQ_HEAD + body)], v.EQUITY)
+
+
+def test_equity_plain_rows():
+    rows = _eq_rows("5 CATReporterIMID CAT Reporter IMID The reporter. O 6 orderKeyDate Timestamp The key date. R")
+    assert _keys(rows)["5"] == ("CATReporterIMID", "O")
+    assert all(r["event_code"] == "MENO" and r["section"] == "4.1" and r["table"] == "16" for r in rows)
+
+
+def test_equity_tables_are_not_read_as_multi_leg():
+    # Each family reads its own captions: the multi-leg reader finds no table in equity text.
+    try:
+        v.extract([(88, EQ_HEAD)])
+    except v.ExtractionError as error:
+        assert "no multi-leg event table" in str(error)
+    else:
+        raise AssertionError("the multi-leg reader read an equity table")
+
+
+def test_equity_sub_table_after_the_event_table():
+    # Aggregated Orders, Trade Side Details and Fulfillment Side Details follow their event
+    # table and number their rows <seq>.1.n. The caption is not an event table.
+    body = (
+        "5 askAggregatedOrders Aggregated Orders See Table 40: Aggregated Orders. C "
+        "6 validUntilDuration Real Quantity How long the response stands. O "
+        "Table 40: Aggregated Orders The Aggregated Order Details associated with fields: askAggregatedOrders: "
+        "<seq>.1.1 orderID Text (64) The order represented. R "
+        "<seq>.1.2 orderKeyDate Timestamp Its key date. R "
+        "<seq>.1.3 quantity Real Quantity Required for a partial quantity. C "
+        "Linkage Keys for this Reportable Event: Quote Key"
+    )
+    keys = _keys(_eq_rows(body))
+    assert keys["5"] == ("askAggregatedOrders", "C")
+    assert keys["6"] == ("validUntilDuration", "O")
+    assert keys["<seq>.1.1"] == ("orderID", "R")
+    assert keys["<seq>.1.3"] == ("quantity", "C")
+    assert len(keys) == 9
+
+
+def test_equity_side_details_data_type_starts_a_row():
+    rows = _eq_rows("5 buyDetails Trade Side Details See Table 49: Trade Side Details below. C 6 fulfillmentDetails Fulfillment Side Details The firm side. R")
+    assert _keys(rows)["5"] == ("buyDetails", "C")
+    assert _keys(rows)["6"] == ("fulfillmentDetails", "R")
+
+
+def test_equity_footnote_between_the_key_and_the_footer():
+    # The row's key sits at the foot of the page, then a footnote, then the footer.
+    rows = _eq_rows("5 quoteStatus Choice Whether the quote is a new event, a firm R 13 Refer to CAT FAQ J5 for additional information." + EQ_FOOT + "quote or not. 6 price Price The price. C")
+    assert _keys(rows)["5"] == ("quoteStatus", "R")
+    assert _keys(rows)["6"] == ("price", "C")
+
+
+def test_equity_reference_to_a_section_does_not_end_the_table():
+    rows = _eq_rows("5 multiLegInd Boolean Refer to Section 4.2 for guidance. R 6 price Price The price. C")
+    assert _keys(rows)["6"] == ("price", "C")
+    assert {r["section"] for r in rows} == {"4.1"}
+
+
+def test_equity_heading_ends_the_table():
+    body = (
+        "5 price Price The price. C Linkage Keys for this Reportable Event: Order Key "
+        "4.2. New Order Supplement Event A supplement. 6 notARow Text (10) This is prose, not a row. R"
+    )
+    rows = _eq_rows(body)
+    assert [r["seq"] for r in rows] == ["1", "2", "3", "4", "5"]
+    assert _keys(rows)["5"] == ("price", "C")
+
+
+def test_shape_check_catches_a_table_read_under_the_wrong_heading():
+    rows = _eq_rows("5 price Price The price. C")
+    problems = v.check_shape(rows, {"MENO"}, v.EQUITY, {"MENO": "4.9"})
+    assert any("MENO" in p and "4.9" in p for p in problems), problems
+    assert v.check_shape(rows, {"MENO"}, v.EQUITY, {"MENO": "4.1"}) == []
+
+
+def test_shape_check_catches_a_repeated_sequence_number():
+    rows = _eq_rows("5 price Price The price. C")
+    problems = v.check_shape(rows + [dict(rows[-1])], {"MENO"}, v.EQUITY)
+    assert any("occurs twice" in p for p in problems), problems
+
+
+def test_committed_equity_csv_matches_the_pinned_pdf():
+    import json
+    pins = json.loads(v.PINS_FILE.read_text(encoding="utf-8"))["cat_im_spec"]
+    rows = v.extract(v.section_pages(v.REPO / "primary-sources" / pins["filename"], v.EQUITY), v.EQUITY)
+    sections = v.load_event_sections("ME")
+    assert v.check_shape(rows, set(sections), v.EQUITY, sections) == []
+    assert rows == v.read_csv(v.EQUITY.csv_path)
+    assert len({r["event_code"] for r in rows}) == 39
+
+
+def test_no_equity_table_is_cut_short():
+    # Read another way: in the text of each event's table, no row is numbered one past the last row read.
+    import json
+    import re
+    pins = json.loads(v.PINS_FILE.read_text(encoding="utf-8"))["cat_im_spec"]
+    pages = v.section_pages(v.REPO / "primary-sources" / pins["filename"], v.EQUITY)
+    text = " ".join(v.normalise(pages))
+    starts = [(m.start(), m.group(1)) for m in re.finditer(r"Table \d+: [^\u0000]{0,150}?\((ME[A-Z]+)\) 1 actionType ", text)]
+    assert len(starts) == 39
+    types = "|".join(sorted(v.EQUITY.data_type_starts))
+    top = {}
+    for row in v.read_csv(v.EQUITY.csv_path):
+        if row["seq"].isdigit():
+            top[row["event_code"]] = top.get(row["event_code"], 0) + 1
+    short = []
+    for index, (position, code) in enumerate(starts):
+        end = starts[index + 1][0] if index + 1 < len(starts) else len(text)
+        if re.search(rf" {top[code] + 1} [A-Za-z]+ (?:{types})\b", text[position:end]):
+            short.append(code)
+    assert short == []
+
+
+def test_every_equity_mapping_field_is_in_an_equity_event_table():
+    counts = v.equity_mapping_differences(v.read_csv(v.EQUITY.csv_path))
+    assert counts["rows"] > 0 and counts["field in no event table"] == 0, counts
 
 
 if __name__ == "__main__":
