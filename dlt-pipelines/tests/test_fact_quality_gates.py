@@ -16,6 +16,9 @@
 """Quality gates on the CAT facts: nullability on required fields, referential checks against dims, event-type cardinality."""
 from __future__ import annotations
 
+import pathlib
+import re
+
 import pytest
 from pyspark.sql import SparkSession, functions as F
 
@@ -244,4 +247,40 @@ def test_error_roe_id_agrees_with_action_type(spark, fact_name):
  assert repair_without.count() == 0 and new_with.count() == 0, (
  f"{fact_name}: {repair_without.count()} RPR rows have no error_roe_id "
  f"and {new_with.count()} NEW rows have one"
+)
+
+# ---------------------------------------------------------------------------
+# 12. Columns are in the order the DDL declares them
+#
+# Nothing breaks when the order differs, because Delta resolves columns by
+# name. The order is kept so that SELECT *, positional inserts and a reader
+# comparing the table with ddl/gold/02_fact_tables.sql see the same thing.
+# ---------------------------------------------------------------------------
+FACT_DDL = pathlib.Path(__file__).resolve().parents[2] / "ddl" / "gold" / "02_fact_tables.sql"
+_COLUMN_LINE = re.compile(r"^\s*([a-z_][a-z0-9_]*)\s+(?:STRING|BIGINT|INT|DATE|TIMESTAMP|BOOLEAN|DOUBLE|DECIMAL)\b", re.I)
+
+def _ddl_columns(fact_name):
+ """Column names of one fact in ddl/gold/02_fact_tables.sql, in declaration order."""
+ text = FACT_DDL.read_text(encoding="utf-8")
+ start = text.index(f"CREATE TABLE IF NOT EXISTS {fact_name} (") + len(f"CREATE TABLE IF NOT EXISTS {fact_name} (")
+ body = text[start:text.index("\nUSING DELTA", start)]
+ columns = []
+ for line in body.split("\n"):
+  found = _COLUMN_LINE.match(line)
+  if found:
+   columns.append(found.group(1))
+ return columns
+
+@pytest.mark.parametrize("fact_name", EVENT_GRAIN_FACTS)
+def test_columns_are_in_ddl_order(spark, fact_name):
+ expected = _ddl_columns(fact_name)
+ actual = spark.table(f"{GOLD_DB}.{fact_name}").columns
+ assert sorted(actual) == sorted(expected), (
+ f"{fact_name}: columns differ from the DDL - missing {sorted(set(expected) - set(actual))}, "
+ f"extra {sorted(set(actual) - set(expected))}"
+)
+ first_difference = next((i for i, (a, e) in enumerate(zip(actual, expected)) if a != e), None)
+ assert actual == expected, (
+ f"{fact_name}: column order differs from the DDL from position {first_difference}: "
+ f"table has {actual[first_difference]}, DDL has {expected[first_difference]}"
 )
