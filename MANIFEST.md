@@ -32,11 +32,11 @@ Split-by-subject-area DDL (easier to review) lives under:
 
 ### ddl/dv2/ - Data Vault 2.0 Silver
 
-- `dv2_hubs.sql` - 20 hubs
+- `dv2_hubs.sql` - 21 hubs
 - `dv2_links.sql` - 32 links
-- `dv2_satellites.sql` - 52 satellites
+- `dv2_satellites.sql` - 58 satellites
 - `dv2_reference.sql` - 19 reference tables
-- `dv2_pit_tables.sql` - 16 point-in-time tables
+- `dv2_pit_tables.sql` - 18 point-in-time tables
 - `dv2_bridge_tables.sql` - 8 bridge tables
 - `dv2_business_vault.sql` - 11 business-vault views
 - `dv2_mapping.md` - transactional -> DV2 mapping

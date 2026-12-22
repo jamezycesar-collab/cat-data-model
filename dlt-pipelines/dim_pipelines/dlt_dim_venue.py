@@ -13,10 +13,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""SCD2 dim_venue pipeline. Venue attributes (MIC, operating MIC, market segment) tracked via apply_changes."""
+"""SCD2 dim_venue pipeline. Reads the daily Silver snapshot of the venue hub and its satellite and keeps SCD2 history with apply_changes_from_snapshot."""
 import dlt
 from pyspark.sql import Window, functions as F
-from pyspark.sql.types import DateType, TimestampType
+from pyspark.sql.types import DateType, StringType, TimestampType
 
 SILVER_DB = spark.conf.get("silver_database", "silver")
 
@@ -43,68 +43,94 @@ DIM_VENUE_SCHEMA = [
 # What a version is made of: every column between the business key and the effective dates.
 DIM_VENUE_ATTRIBUTES = [name for name, _ in DIM_VENUE_SCHEMA[2:DIM_VENUE_SCHEMA.index(("effective_start_date", "DATE"))]]
 
-@dlt.view(name="v_venue_cdc")
-def v_venue_cdc():
+# ---------------------------------------------------------------------------
+# The change feed. Silver's point-in-time table holds one snapshot of the
+# dimension's keys a day: for each key, the load date of the row of each
+# satellite in force that day. apply_changes_from_snapshot is given the
+# snapshots one day at a time, oldest first, with the day (an ISO date) as
+# the version, and works out what changed: a new key opens a version, a
+# changed attribute closes one and opens the next, and a key missing from a
+# later snapshot is closed. __START_AT and __END_AT hold those days.
+# Silver keeps its snapshots for a limited time (pit_retention_days). A day
+# that aged out before the pipeline ran cannot be replayed: its changes are
+# dated to the next snapshot still there.
+# This block is kept identical in the six SCD2 dimension notebooks;
+# dlt-pipelines/tests/test_dim_snapshots.py checks that.
+# ---------------------------------------------------------------------------
+def satellite_as_of(alias, hub_key, load_date_column):
+ """Join condition: the satellite row the snapshot points at for this key."""
+ return (F.col(f"pit.{hub_key}") == F.col(f"{alias}.{hub_key}")) & (F.col(f"pit.{load_date_column}") == F.col(f"{alias}.load_date"))
+
+def snapshot_feed(pit_table, snapshot_of):
+ """Source for apply_changes_from_snapshot: (the rows of the next snapshot day, that day), or None when there is none."""
+ def next_snapshot_and_version(latest_version):
+  days = spark.table(pit_table).select("snapshot_date").distinct()
+  if latest_version is not None:
+   days = days.filter(F.col("snapshot_date") > F.lit(latest_version).cast("date"))
+  day = days.agg(F.min("snapshot_date")).first()[0]
+  if day is None:
+   return None
+  return snapshot_of(day), day.isoformat()
+ return next_snapshot_and_version
+
+def venue_snapshot(snapshot_date):
+ """dim_venue's rows as Silver had them on one snapshot day: one row per venue."""
+ pit = spark.table(f"{SILVER_DB}.pit_venue").filter(F.col("snapshot_date") == F.lit(snapshot_date))
  hub = spark.table(f"{SILVER_DB}.hub_venue")
- pit = spark.table(f"{SILVER_DB}.pit_venue")
  sd = spark.table(f"{SILVER_DB}.sat_venue_details")
- # ISO 10383 gives each MIC its operating MIC. One row per MIC, whatever the reference table holds.
- ref = (
-  spark.table(f"{SILVER_DB}.ref_mic_dv").filter(F.col("is_active"))
-  .groupBy("mic_code").agg(F.max("operating_mic").alias("operating_mic"))
- )
 
  return (
- pit.alias("pit").join(hub.alias("h"), F.col("pit.venue_hk") == F.col("h.venue_hk")).join(sd.alias("sd"), F.col("pit.sat_venue_details_pk") == F.col("sd.sat_venue_details_pk")).join(ref.alias("ref"), F.col("sd.mic") == F.col("ref.mic_code"), "left").select(
- F.col("h.venue_id_bk").alias("venue_id_bk"),
- F.col("sd.mic").alias("mic"),
- F.col("ref.operating_mic").alias("operating_mic"),
- F.col("sd.venue_name").alias("venue_name"),
- F.col("sd.venue_category").alias("venue_category"),
- F.col("sd.venue_type").alias("venue_type"),
- F.col("sd.country_code").alias("country_code"),
- # Silver has no market category. The column is written empty until it does.
- F.lit(None).cast("string").alias("market_category"),
- F.col("pit.cdc_operation").alias("cdc_operation"),
- F.col("pit.cdc_sequence").alias("cdc_sequence"),
- F.col("h.venue_hk").alias("dv2_source_hk"),
-).withColumn(
- "row_hash",
- F.sha2(F.concat_ws("|", *[F.coalesce(F.col(name).cast("string"), F.lit("")) for name in DIM_VENUE_ATTRIBUTES]), 256),
-).withColumn("record_source", F.lit(f"{SILVER_DB}.hub_venue")).withColumn("load_date", F.current_timestamp())
-)
+  pit.alias("pit")
+  .join(hub.alias("h"), F.col("pit.venue_hk") == F.col("h.venue_hk"))
+  .join(sd.alias("sd"), satellite_as_of("sd", "venue_hk", "sat_venue_details_load_date"), "left")
+  .select(
+   F.col("h.venue_bk").alias("venue_id_bk"),
+   # ISO 10383: a MIC is an operating MIC or a segment of one. A venue is known by
+   # its segment MIC where it has one, else by its operating MIC.
+   F.coalesce(F.col("sd.mic_segment"), F.col("sd.mic_code")).alias("mic"),
+   F.col("sd.mic_code").alias("operating_mic"),
+   F.col("sd.venue_name").alias("venue_name"),
+   # Silver's venue_type holds the values the DDL lists for venue_category
+   # (EXCHANGE, ATS, MTF, SI, OTC ...). Silver has nothing for the DDL's
+   # venue_type (the MiFID II venue classes) or for market_category.
+   F.col("sd.venue_type").alias("venue_category"),
+   F.lit(None).cast("string").alias("venue_type"),
+   F.col("sd.country_code").alias("country_code"),
+   F.lit(None).cast("string").alias("market_category"),
+   F.col("h.venue_hk").alias("dv2_source_hk"),
+  )
+  .withColumn(
+   "row_hash",
+   F.sha2(F.concat_ws("|", *[F.coalesce(F.col(name).cast("string"), F.lit("")) for name in DIM_VENUE_ATTRIBUTES]), 256),
+  )
+  .withColumn("record_source", F.lit(f"{SILVER_DB}.hub_venue"))
+ )
 
+# ---------------------------------------------------------------------------
+# SCD2 history. apply_changes_from_snapshot writes __START_AT and __END_AT; the
+# effective dates, is_current and the surrogate key are set below, when the
+# dimension is published. The rules stop the pipeline on a violation.
+# ---------------------------------------------------------------------------
 dlt.create_streaming_table(
  name="dim_venue_scd2",
- comment="Gold SCD2 venue dimension (ISO 10383 MIC): version history as apply_changes writes it, before the surrogate key",
+ comment="Gold SCD2 venue dimension (ISO 10383 MIC): version history as apply_changes_from_snapshot writes it, before the surrogate key",
  table_properties={
- "delta.enableChangeDataFeed": "true",
- "scd_type": "2",
- "subject_area": "gold_dim",
+  "delta.enableChangeDataFeed": "true",
+  "scd_type": "2",
+  "subject_area": "gold_dim",
+ },
+ expect_all_or_fail={
+  "venue_id_bk_not_null": "venue_id_bk IS NOT NULL",
+  "row_hash_sha256_len": "length(row_hash) = 64",
  },
 )
 
-@dlt.expect_all_or_fail(
- {
- "venue_id_bk_not_null": "venue_id_bk IS NOT NULL",
- "row_hash_sha256_len": "length(row_hash) = 64",
- "mic_format": "mic IS NULL OR length(mic) = 4",
- "country_code_format": "country_code IS NULL OR length(country_code) = 2",
- }
-)
-@dlt.view(name="v_venue_cdc_validated")
-def v_venue_cdc_validated():
- return dlt.read_stream("v_venue_cdc")
-
-dlt.apply_changes(
+dlt.apply_changes_from_snapshot(
  target="dim_venue_scd2",
- source="v_venue_cdc_validated",
+ source=snapshot_feed(f"{SILVER_DB}.pit_venue", venue_snapshot),
  keys=["venue_id_bk"],
- sequence_by=F.col("cdc_sequence"),
  stored_as_scd_type=2,
  track_history_column_list=[*DIM_VENUE_ATTRIBUTES, "row_hash", "dv2_source_hk"],
- apply_as_deletes=F.expr("cdc_operation = 'DELETE'"),
- except_column_list=["cdc_operation", "cdc_sequence"],
 )
 
 # ---------------------------------------------------------------------------
@@ -137,7 +163,7 @@ def with_surrogate_key(df, sk_col, key_cols, version_start_col="__START_AT"):
 # ---------------------------------------------------------------------------
 # Validity. The dimension is kept at the grain of a day, as its DDL declares
 # it: effective_start_date and effective_end_date are dates, and a fact finds
-# its version with event_date BETWEEN the two. apply_changes keeps a version
+# its version with event_date BETWEEN the two. The history keeps a version
 # from __START_AT up to, but not including, __END_AT, so:
 #  - the version in force on a day is the one in force at the end of that
 #    day. Of several versions that start on one day, only the last is
@@ -155,10 +181,10 @@ OPEN_END_DATE = "9999-12-31"
 def with_validity(df, key_cols, version_start_col="__START_AT", version_end_col="__END_AT"):
  """One row per business key and start day, with effective_start_date, effective_end_date and is_current."""
  for name in (version_start_col, version_end_col):
-  if not isinstance(df.schema[name].dataType, (DateType, TimestampType)):
+  if not isinstance(df.schema[name].dataType, (DateType, TimestampType, StringType)):
    raise TypeError(
-    f"{name} is {df.schema[name].dataType.simpleString()}: the sequence apply_changes is given "
-    "must be a date or a timestamp for the dimension to have effective dates"
+    f"{name} is {df.schema[name].dataType.simpleString()}: the version or sequence the history is built on "
+    "must be a date, a timestamp or an ISO date string for the dimension to have effective dates"
    )
  start_day = F.to_date(F.col(version_start_col))
  last_of_the_day = Window.partitionBy(*key_cols, start_day).orderBy(F.col(version_start_col).desc())
@@ -188,4 +214,7 @@ def with_validity(df, key_cols, version_start_col="__START_AT", version_end_col=
 def dim_venue():
  versions = with_validity(dlt.read("dim_venue_scd2"), ["venue_id_bk"])
  keyed = with_surrogate_key(versions, "dim_venue_sk", ["venue_id_bk"])
+ # load_date is set here and not in the snapshot, where it would differ every day
+ # and rewrite every row of the history.
+ keyed = keyed.withColumn("load_date", F.current_timestamp())
  return keyed.select(*[F.col(name).cast(data_type).alias(name) for name, data_type in DIM_VENUE_SCHEMA])

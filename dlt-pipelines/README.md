@@ -56,6 +56,8 @@ dlt-pipelines/
  ├── test_surrogate_keys.py
  ├── test_dim_validity.py
  ├── test_dim_columns.py
+ ├── test_dim_snapshots.py
+ ├── dim_notebook_harness.py
  └── test_multileg_pipeline.py
 ```
 

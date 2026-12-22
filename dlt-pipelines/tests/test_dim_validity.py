@@ -22,7 +22,7 @@ import pathlib
 
 import pytest
 from pyspark.sql import SparkSession, Window, functions as F
-from pyspark.sql.types import DateType, TimestampType
+from pyspark.sql.types import DateType, StringType, TimestampType
 
 DIM_PIPELINES = pathlib.Path(__file__).resolve().parents[1] / "dim_pipelines"
 GOLD_DB = "gold"
@@ -63,7 +63,7 @@ def spark() -> SparkSession:
 
 @pytest.fixture(scope="module")
 def with_validity():
- namespace = {"F": F, "Window": Window, "DateType": DateType, "TimestampType": TimestampType}
+ namespace = {"F": F, "Window": Window, "DateType": DateType, "StringType": StringType, "TimestampType": TimestampType}
  exec(_block("party"), namespace)
  return namespace["with_validity"]
 
@@ -103,8 +103,8 @@ def test_validity_definition_is_the_same_in_every_notebook(dim):
 @pytest.mark.parametrize("dim", sorted(SCD2_DIMS))
 def test_only_the_published_table_is_partitioned_by_is_current(dim):
  source = (DIM_PIPELINES / f"dlt_dim_{dim}.py").read_text(encoding="utf-8")
- history, published = source.split("dlt.apply_changes(", 1)[0], source.split("def with_validity", 1)[1]
- # The history table apply_changes writes has no is_current column.
+ history, published = source.split("dlt.apply_changes_from_snapshot(", 1)[0], source.split("def with_validity", 1)[1]
+ # The history table has no is_current column.
  assert 'partition_cols=["is_current"]' not in history
  assert 'partition_cols=["is_current"]' in published
 
@@ -182,9 +182,18 @@ def test_a_date_sequence_works(spark, with_validity):
  assert out == [(d(2026, 3, 1), d(2026, 3, 4), False), (d(2026, 3, 5), OPEN, True)]
 
 
+def test_an_iso_date_string_works(spark, with_validity):
+ # apply_changes_from_snapshot stores the snapshot version it was given, here an ISO date.
+ d = datetime.date
+ df = spark.createDataFrame([("P1", "2026-03-01", "2026-03-05"), ("P1", "2026-03-05", None)], "bk STRING, __START_AT STRING, __END_AT STRING")
+ out = [(r["effective_start_date"], r["effective_end_date"], r["is_current"])
+        for r in with_validity(df, ["bk"]).orderBy("effective_start_date").collect()]
+ assert out == [(d(2026, 3, 1), d(2026, 3, 4), False), (d(2026, 3, 5), OPEN, True)]
+
+
 def test_a_sequence_that_is_not_a_date_is_refused(spark, with_validity):
  df = spark.createDataFrame([("P1", 7, None)], "bk STRING, __START_AT BIGINT, __END_AT BIGINT")
- with pytest.raises(TypeError, match="date or a timestamp"):
+ with pytest.raises(TypeError, match="a date, a timestamp or an ISO date string"):
   with_validity(df, ["bk"])
 
 
