@@ -2,6 +2,36 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Equity field requirements extracted from the specification
+
+First step of making the equity facts under `ddl/equity/` the model of record for equity events (decided by the owner on 2026-12-22), as the multi-leg rebuild began.
+
+### Added
+
+- `primary-sources/cat_im_equity_field_requirements.csv`: 1,021 rows for the 39 equity events of CAT IM v4.1.0r15 Section 4 (Tables 16 to 59, PDF pages 88 to 195): event code, section, table, sequence number, field name, Include Key, page. Include Keys: R 511, C 337, A 89, O 51, and 33 retired or reserved positions with none. 129 distinct fields. Extracted by the validator, never typed.
+- `validate_field_requirements.py` reads two families of events, each with its own captions, section numbers and extract. It fails if the equity extract and the PDF differ, as it does for multi-leg.
+- For both families, each table must have been read under the section that `cat_im_event_types.csv` records for its event. All 64 agree.
+
+### Changed in the reader
+
+- Section 4 has sub-tables that follow their event table and number their rows `<seq>.1.1`, `<seq>.1.2` (Aggregated Orders, Trade Side Details, Fulfillment Side Details). Those 32 rows are kept under that number with their event.
+- A page footnote can stand between a row's Include Key and the page footer (the Quote Status table). It is recognised when it is short and holds no other key.
+- "Trade Side Details" and "Fulfillment Side Details" are data types in Section 4.
+- A heading in Section 4 is told from a reference in a sentence ("Refer to Section 4.2") by the word before it.
+- A sequence number that occurs twice in one event is reported.
+- The multi-leg extract did not change: the rewritten reader produces the same 705 rows.
+
+### Found, not fixed
+
+- Of the 120 equity rows of `ddl/gold/06_cat_field_mapping.csv`, all tagged `VERIFIED`, 77 list other events than the tables carry the field on (17 name an event that does not carry it) and 27 differ on `required`. `MEOF`, `MEOFS` and `MEFA` are in no row. The validator prints the counts in a `NOTE` line and does not fail: which events each equity fact holds is decided with the Gold step, and the rows are corrected there.
+- `CATReporterIMID` is optional (`O`) on all 39 equity and all 25 multi-leg events; the reporter is otherwise the IMID in the file name (Section 2.4.1.1). Recorded in `CLAUDE.md`.
+- The three generic facts' pipelines read Silver tables and columns no DDL defines. Recorded in `CLAUDE.md`.
+
+### Verification
+
+- `test_validate_field_requirements.py`: 28 of 28, 12 of them new. One reads the tables a second way: in the text of each event's table, no row is numbered one past the last row read, for all 39.
+- All nine validators pass.
+
 ## [Unreleased] - Deletes that give only an errorROEID are resolved
 
 ### Added
