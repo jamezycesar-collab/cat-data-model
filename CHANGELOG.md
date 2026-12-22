@@ -32,6 +32,35 @@ First step of making the equity facts under `ddl/equity/` the model of record fo
 - `test_validate_field_requirements.py`: 28 of 28, 12 of them new. One reads the tables a second way: in the text of each event's table, no row is numbered one past the last row read, for all 39.
 - All nine validators pass.
 
+## [Unreleased] - Deletes that give only an errorROEID are resolved
+
+### Added
+
+- `dlt_fact_cat_order_events.py`, `dlt_fact_cat_allocations.py` and `dlt_fact_cat_quotes.py` resolve a delete instruction that gives an `errorROEID` and no firmROEID. CAT IM Technical Specifications v4.1.0r15, Section 7.6.3, allows that form for a record that drew a CAT error and requires it where the error was in the firmROEID or the `eventTimestamp`. The delete's `firm_roe_id` and `event_date` are filled in from the record `cat_feedback_error` pairs with the `errorROEID`, and it is then applied by key like any other delete. The code is one block, identical in the three notebooks, and runs before the quality gates.
+- A gate, `delete_names_a_record`: a delete must give a firmROEID or an `errorROEID`.
+- Nine tests in `dlt-pipelines/tests/test_repair_matching.py`: the three notebooks carry the same code and apply it before the gates; a delete by `errorROEID` gets the key of the record the feedback names, once, whatever the number of error codes; a delete that gives a firmROEID and rows that are not deletes are left as they are; a delete whose `errorROEID` is not in the feedback keeps no key.
+
+### Changed
+
+- Before this change a delete without a firmROEID stopped the update in every case, at the `firm_roe_id` gate. It now does so only when its `errorROEID` cannot be found.
+- `ddl/gold/05_etl_silver_to_gold.md` Section 3.1 describes the resolution and restates what Silver must supply for a delete. `CLAUDE.md` follows.
+
+### Decision
+
+- A delete that cannot be resolved stops the update of its fact; it is not dropped or set aside. A skipped delete would leave in Gold a record the firm has told CAT to remove, and nothing would retry it. A firm learns an `errorROEID` from the feedback, so the case arises only while the feedback is not yet loaded. The cost is that a late feedback load delays that fact.
+
+### Limits
+
+- No job in this repository populates `cat_feedback_error`.
+- The delete is taken to concern a record of the reporting party its link row names.
+- A delete instruction carries no event type. Silver has to deliver it to the right detail satellite, or to each.
+- Not run on Databricks. `dlt.apply_changes` was emulated in the local test, and the stream-to-table join this adds has not run as a stream.
+
+### Verification
+
+- The three pipelines were run locally on PySpark 4.3.0 with a stubbed `dlt` module, fake Silver tables and a `cat_feedback_error` table built from the DDL. Two records were added to the scenario, each a new record followed by a delete that gives only the `errorROEID`, one of them dated the day before. In all three pipelines both records are removed, and the nine earlier records give the same result as before. A delete whose `errorROEID` is not in the feedback is stopped by the `firm_roe_id` and `event_date` gates, and a delete with neither identifier by `delete_names_a_record`.
+- The 21 tests of `test_repair_matching.py` that need no Gold table pass, and the repository's Gold tests pass on the emulated output (112 tests). All nine guardrail validators pass.
+
 ## [Unreleased] - CAT Reporter IMID as its own dimension (first part)
 
 Decided by the owner on 2026-12-22 (option A). The specification says "Most Industry Members have multiple IMIDs" and that the CATReporterIMID "identifies the Industry Member whose data is represented in the CAT Event" (CAT IM v4.1.0r15, Sections 2.4.1 and 2.4.1.1, PDF p.43). One IMID on the party cannot hold that.
