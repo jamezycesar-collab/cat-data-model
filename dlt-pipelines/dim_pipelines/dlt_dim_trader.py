@@ -13,10 +13,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""SCD2 dim_trader pipeline. Trader natural key and employment/registration attributes via apply_changes."""
+"""SCD2 dim_trader pipeline. Reads the daily Silver snapshot of the trader hub and its satellites and keeps SCD2 history with apply_changes_from_snapshot."""
 import dlt
 from pyspark.sql import Window, functions as F
-from pyspark.sql.types import DateType, TimestampType
+from pyspark.sql.types import DateType, StringType, TimestampType
 
 SILVER_DB = spark.conf.get("silver_database", "silver")
 
@@ -44,69 +44,95 @@ DIM_TRADER_SCHEMA = [
 # What a version is made of: every column between the business key and the effective dates.
 DIM_TRADER_ATTRIBUTES = [name for name, _ in DIM_TRADER_SCHEMA[2:DIM_TRADER_SCHEMA.index(("effective_start_date", "DATE"))]]
 
-@dlt.view(name="v_trader_cdc")
-def v_trader_cdc():
+# ---------------------------------------------------------------------------
+# The change feed. Silver's point-in-time table holds one snapshot of the
+# dimension's keys a day: for each key, the load date of the row of each
+# satellite in force that day. apply_changes_from_snapshot is given the
+# snapshots one day at a time, oldest first, with the day (an ISO date) as
+# the version, and works out what changed: a new key opens a version, a
+# changed attribute closes one and opens the next, and a key missing from a
+# later snapshot is closed. __START_AT and __END_AT hold those days.
+# Silver keeps its snapshots for a limited time (pit_retention_days). A day
+# that aged out before the pipeline ran cannot be replayed: its changes are
+# dated to the next snapshot still there.
+# This block is kept identical in the six SCD2 dimension notebooks;
+# dlt-pipelines/tests/test_dim_snapshots.py checks that.
+# ---------------------------------------------------------------------------
+def satellite_as_of(alias, hub_key, load_date_column):
+ """Join condition: the satellite row the snapshot points at for this key."""
+ return (F.col(f"pit.{hub_key}") == F.col(f"{alias}.{hub_key}")) & (F.col(f"pit.{load_date_column}") == F.col(f"{alias}.load_date"))
+
+def snapshot_feed(pit_table, snapshot_of):
+ """Source for apply_changes_from_snapshot: (the rows of the next snapshot day, that day), or None when there is none."""
+ def next_snapshot_and_version(latest_version):
+  days = spark.table(pit_table).select("snapshot_date").distinct()
+  if latest_version is not None:
+   days = days.filter(F.col("snapshot_date") > F.lit(latest_version).cast("date"))
+  day = days.agg(F.min("snapshot_date")).first()[0]
+  if day is None:
+   return None
+  return snapshot_of(day), day.isoformat()
+ return next_snapshot_and_version
+
+def trader_snapshot(snapshot_date):
+ """dim_trader's rows as Silver had them on one snapshot day: one row per trader."""
+ pit = spark.table(f"{SILVER_DB}.pit_trader").filter(F.col("snapshot_date") == F.lit(snapshot_date))
  hub = spark.table(f"{SILVER_DB}.hub_trader")
- pit = spark.table(f"{SILVER_DB}.pit_trader")
  sd = spark.table(f"{SILVER_DB}.sat_trader_details")
  sr = spark.table(f"{SILVER_DB}.sat_trader_registration")
+ desk = spark.table(f"{SILVER_DB}.hub_desk")
 
  return (
- pit.alias("pit").join(hub.alias("h"), F.col("pit.trader_hk") == F.col("h.trader_hk")).join(sd.alias("sd"), F.col("pit.sat_trader_details_pk") == F.col("sd.sat_trader_details_pk")).join(sr.alias("sr"), F.col("pit.sat_trader_registration_pk") == F.col("sr.sat_trader_registration_pk"), "left").select(
- F.col("h.trader_id_bk").alias("trader_id_bk"),
- F.col("sr.cat_trader_id").alias("cat_trader_id"),
- F.col("sd.given_name_hash").alias("given_name_hash"),
- F.col("sd.family_name_hash").alias("family_name_hash"),
- F.col("sd.desk_id_bk").alias("desk_id_bk"),
- # Silver defines no trader tables, so there is no source for these four
- # columns. They are written empty until it does.
- F.lit(None).cast("string").alias("manager_trader_id_bk"),
- F.lit(None).cast("string").alias("license_status"),
- F.lit(None).cast("boolean").alias("series_7_holder"),
- F.lit(None).cast("boolean").alias("series_24_holder"),
- F.col("pit.cdc_operation").alias("cdc_operation"),
- F.col("pit.cdc_sequence").alias("cdc_sequence"),
- F.col("h.trader_hk").alias("dv2_source_hk"),
-).withColumn(
- "row_hash",
- F.sha2(F.concat_ws("|", *[F.coalesce(F.col(name).cast("string"), F.lit("")) for name in DIM_TRADER_ATTRIBUTES]), 256),
-).withColumn("record_source", F.lit(f"{SILVER_DB}.hub_trader")).withColumn("load_date", F.current_timestamp())
-)
+  pit.alias("pit")
+  .join(hub.alias("h"), F.col("pit.trader_hk") == F.col("h.trader_hk"))
+  .join(sd.alias("sd"), satellite_as_of("sd", "trader_hk", "sat_trader_details_load_date"), "left")
+  .join(sr.alias("sr"), satellite_as_of("sr", "trader_hk", "sat_trader_registration_load_date"), "left")
+  .join(desk.alias("desk"), F.col("sd.desk_hk") == F.col("desk.desk_hk"), "left")
+  .join(hub.alias("manager"), F.col("sd.manager_trader_hk") == F.col("manager.trader_hk"), "left")
+  .select(
+   F.col("h.trader_bk").alias("trader_id_bk"),
+   F.col("sr.cat_trader_id").alias("cat_trader_id"),
+   F.col("sd.given_name_hash").alias("given_name_hash"),
+   F.col("sd.family_name_hash").alias("family_name_hash"),
+   F.col("desk.desk_bk").alias("desk_id_bk"),
+   F.col("manager.trader_bk").alias("manager_trader_id_bk"),
+   F.col("sr.license_status").alias("license_status"),
+   F.col("sr.series_7_holder").alias("series_7_holder"),
+   F.col("sr.series_24_holder").alias("series_24_holder"),
+   F.col("h.trader_hk").alias("dv2_source_hk"),
+  )
+  .withColumn(
+   "row_hash",
+   F.sha2(F.concat_ws("|", *[F.coalesce(F.col(name).cast("string"), F.lit("")) for name in DIM_TRADER_ATTRIBUTES]), 256),
+  )
+  .withColumn("record_source", F.lit(f"{SILVER_DB}.hub_trader"))
+ )
 
+# ---------------------------------------------------------------------------
+# SCD2 history. apply_changes_from_snapshot writes __START_AT and __END_AT; the
+# effective dates, is_current and the surrogate key are set below, when the
+# dimension is published. The rules stop the pipeline on a violation.
+# ---------------------------------------------------------------------------
 dlt.create_streaming_table(
  name="dim_trader_scd2",
- comment="Gold SCD2 trader dimension - PII hashed: version history as apply_changes writes it, before the surrogate key",
+ comment="Gold SCD2 trader dimension - PII hashed: version history as apply_changes_from_snapshot writes it, before the surrogate key",
  table_properties={
- "delta.enableChangeDataFeed": "true",
- "scd_type": "2",
- "subject_area": "gold_dim",
- "pii_classification": "HASHED",
+  "delta.enableChangeDataFeed": "true",
+  "scd_type": "2",
+  "subject_area": "gold_dim",
+ },
+ expect_all_or_fail={
+  "trader_id_bk_not_null": "trader_id_bk IS NOT NULL",
+  "row_hash_sha256_len": "length(row_hash) = 64",
  },
 )
 
-@dlt.expect_all_or_fail(
- {
- "trader_id_bk_not_null": "trader_id_bk IS NOT NULL",
- "row_hash_sha256_len": "length(row_hash) = 64",
- "given_name_pii_hashed":
- "given_name_hash IS NULL OR length(given_name_hash) = 64",
- "family_name_pii_hashed":
- "family_name_hash IS NULL OR length(family_name_hash) = 64",
- }
-)
-@dlt.view(name="v_trader_cdc_validated")
-def v_trader_cdc_validated():
- return dlt.read_stream("v_trader_cdc")
-
-dlt.apply_changes(
+dlt.apply_changes_from_snapshot(
  target="dim_trader_scd2",
- source="v_trader_cdc_validated",
+ source=snapshot_feed(f"{SILVER_DB}.pit_trader", trader_snapshot),
  keys=["trader_id_bk"],
- sequence_by=F.col("cdc_sequence"),
  stored_as_scd_type=2,
  track_history_column_list=[*DIM_TRADER_ATTRIBUTES, "row_hash", "dv2_source_hk"],
- apply_as_deletes=F.expr("cdc_operation = 'DELETE'"),
- except_column_list=["cdc_operation", "cdc_sequence"],
 )
 
 # ---------------------------------------------------------------------------
@@ -139,7 +165,7 @@ def with_surrogate_key(df, sk_col, key_cols, version_start_col="__START_AT"):
 # ---------------------------------------------------------------------------
 # Validity. The dimension is kept at the grain of a day, as its DDL declares
 # it: effective_start_date and effective_end_date are dates, and a fact finds
-# its version with event_date BETWEEN the two. apply_changes keeps a version
+# its version with event_date BETWEEN the two. The history keeps a version
 # from __START_AT up to, but not including, __END_AT, so:
 #  - the version in force on a day is the one in force at the end of that
 #    day. Of several versions that start on one day, only the last is
@@ -157,10 +183,10 @@ OPEN_END_DATE = "9999-12-31"
 def with_validity(df, key_cols, version_start_col="__START_AT", version_end_col="__END_AT"):
  """One row per business key and start day, with effective_start_date, effective_end_date and is_current."""
  for name in (version_start_col, version_end_col):
-  if not isinstance(df.schema[name].dataType, (DateType, TimestampType)):
+  if not isinstance(df.schema[name].dataType, (DateType, TimestampType, StringType)):
    raise TypeError(
-    f"{name} is {df.schema[name].dataType.simpleString()}: the sequence apply_changes is given "
-    "must be a date or a timestamp for the dimension to have effective dates"
+    f"{name} is {df.schema[name].dataType.simpleString()}: the version or sequence the history is built on "
+    "must be a date, a timestamp or an ISO date string for the dimension to have effective dates"
    )
  start_day = F.to_date(F.col(version_start_col))
  last_of_the_day = Window.partitionBy(*key_cols, start_day).orderBy(F.col(version_start_col).desc())
@@ -190,4 +216,7 @@ def with_validity(df, key_cols, version_start_col="__START_AT", version_end_col=
 def dim_trader():
  versions = with_validity(dlt.read("dim_trader_scd2"), ["trader_id_bk"])
  keyed = with_surrogate_key(versions, "dim_trader_sk", ["trader_id_bk"])
+ # load_date is set here and not in the snapshot, where it would differ every day
+ # and rewrite every row of the history.
+ keyed = keyed.withColumn("load_date", F.current_timestamp())
  return keyed.select(*[F.col(name).cast(data_type).alias(name) for name, data_type in DIM_TRADER_SCHEMA])

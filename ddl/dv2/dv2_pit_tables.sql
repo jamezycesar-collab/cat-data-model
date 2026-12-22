@@ -35,6 +35,8 @@ CREATE TABLE IF NOT EXISTS pit_party (
  party_hk STRING NOT NULL,
  snapshot_date DATE NOT NULL,
  sat_party_details_load_date TIMESTAMP,
+ sat_party_cat_ids_load_date TIMESTAMP,
+ sat_party_regulatory_load_date TIMESTAMP,
  sat_party_classification_load_date TIMESTAMP,
  sat_party_contact_load_date TIMESTAMP,
  record_source STRING NOT NULL,
@@ -52,6 +54,7 @@ CREATE TABLE IF NOT EXISTS pit_account (
  account_hk STRING NOT NULL,
  snapshot_date DATE NOT NULL,
  sat_account_details_load_date TIMESTAMP,
+ sat_account_custodian_load_date TIMESTAMP,
  sat_account_status_load_date TIMESTAMP,
  record_source STRING NOT NULL,
  _pit_load_ts TIMESTAMP NOT NULL
@@ -68,6 +71,7 @@ CREATE TABLE IF NOT EXISTS pit_instrument (
  instrument_hk STRING NOT NULL,
  snapshot_date DATE NOT NULL,
  sat_instrument_details_load_date TIMESTAMP,
+ sat_instrument_identifiers_load_date TIMESTAMP,
  sat_instrument_classification_load_date TIMESTAMP,
  sat_instrument_status_load_date TIMESTAMP,
  sat_instrument_derivative_terms_load_date TIMESTAMP,
@@ -292,10 +296,42 @@ PARTITIONED BY (snapshot_date)
 COMMENT 'PIT for hub_securities_loan'
 TBLPROPERTIES ('delta.enableChangeDataFeed'='true', 'compression.codec'='zstd', 'subject_area'='data_vault_silver_pit', 'pit_retention_days'='30');
 
+-- ----------------------------------------------------------------------------
+-- pit_desk (added 2026-12-22: a source of the Gold dimensions)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS pit_desk (
+ desk_hk STRING NOT NULL,
+ snapshot_date DATE NOT NULL,
+ sat_desk_details_load_date TIMESTAMP,
+ record_source STRING NOT NULL,
+ _pit_load_ts TIMESTAMP NOT NULL
+)
+USING DELTA
+PARTITIONED BY (snapshot_date)
+COMMENT 'PIT for hub_desk'
+TBLPROPERTIES ('delta.enableChangeDataFeed'='true', 'compression.codec'='zstd', 'subject_area'='data_vault_silver_pit', 'pit_retention_days'='7');
+
+-- ----------------------------------------------------------------------------
+-- pit_trader (added 2026-12-22: a source of the Gold dimensions)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS pit_trader (
+ trader_hk STRING NOT NULL,
+ snapshot_date DATE NOT NULL,
+ sat_trader_details_load_date TIMESTAMP,
+ sat_trader_registration_load_date TIMESTAMP,
+ record_source STRING NOT NULL,
+ _pit_load_ts TIMESTAMP NOT NULL
+)
+USING DELTA
+PARTITIONED BY (snapshot_date)
+COMMENT 'PIT for hub_trader'
+TBLPROPERTIES ('delta.enableChangeDataFeed'='true', 'compression.codec'='zstd', 'subject_area'='data_vault_silver_pit', 'pit_retention_days'='7');
+
 -- ============================================================================
--- END OF PIT TABLES - 16 PIT tables
--- Coverage: all 20 hubs -> (missing deliberately): hub_desk (rarely joined in
--- perf paths), hub_rfe, hub_ioi (low volume, on-demand query acceptable)
+-- END OF PIT TABLES - 18 PIT tables
+-- Coverage: all 21 hubs -> (missing deliberately): hub_rfe, hub_ioi (low
+-- volume, on-demand query acceptable). pit_desk and pit_trader were added
+-- 2026-12-22: the Gold dimensions are built from the daily snapshots
 -- Build pattern: DLT @dlt.table with incremental MERGE on (hub_hk, snapshot_date)
 -- Retention: 7-30 days operational, 365 days for pit_submission (audit)
 -- ============================================================================

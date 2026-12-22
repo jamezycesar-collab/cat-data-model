@@ -13,10 +13,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""SCD2 dim_desk pipeline. Internal desk hierarchy tracked via apply_changes."""
+"""SCD2 dim_desk pipeline. Reads the daily Silver snapshot of the desk hub and its satellite and keeps SCD2 history with apply_changes_from_snapshot."""
 import dlt
 from pyspark.sql import Window, functions as F
-from pyspark.sql.types import DateType, TimestampType
+from pyspark.sql.types import DateType, StringType, TimestampType
 
 SILVER_DB = spark.conf.get("silver_database", "silver")
 
@@ -42,63 +42,93 @@ DIM_DESK_SCHEMA = [
 # What a version is made of: every column between the business key and the effective dates.
 DIM_DESK_ATTRIBUTES = [name for name, _ in DIM_DESK_SCHEMA[2:DIM_DESK_SCHEMA.index(("effective_start_date", "DATE"))]]
 
-@dlt.view(name="v_desk_cdc")
-def v_desk_cdc():
+# ---------------------------------------------------------------------------
+# The change feed. Silver's point-in-time table holds one snapshot of the
+# dimension's keys a day: for each key, the load date of the row of each
+# satellite in force that day. apply_changes_from_snapshot is given the
+# snapshots one day at a time, oldest first, with the day (an ISO date) as
+# the version, and works out what changed: a new key opens a version, a
+# changed attribute closes one and opens the next, and a key missing from a
+# later snapshot is closed. __START_AT and __END_AT hold those days.
+# Silver keeps its snapshots for a limited time (pit_retention_days). A day
+# that aged out before the pipeline ran cannot be replayed: its changes are
+# dated to the next snapshot still there.
+# This block is kept identical in the six SCD2 dimension notebooks;
+# dlt-pipelines/tests/test_dim_snapshots.py checks that.
+# ---------------------------------------------------------------------------
+def satellite_as_of(alias, hub_key, load_date_column):
+ """Join condition: the satellite row the snapshot points at for this key."""
+ return (F.col(f"pit.{hub_key}") == F.col(f"{alias}.{hub_key}")) & (F.col(f"pit.{load_date_column}") == F.col(f"{alias}.load_date"))
+
+def snapshot_feed(pit_table, snapshot_of):
+ """Source for apply_changes_from_snapshot: (the rows of the next snapshot day, that day), or None when there is none."""
+ def next_snapshot_and_version(latest_version):
+  days = spark.table(pit_table).select("snapshot_date").distinct()
+  if latest_version is not None:
+   days = days.filter(F.col("snapshot_date") > F.lit(latest_version).cast("date"))
+  day = days.agg(F.min("snapshot_date")).first()[0]
+  if day is None:
+   return None
+  return snapshot_of(day), day.isoformat()
+ return next_snapshot_and_version
+
+def desk_snapshot(snapshot_date):
+ """dim_desk's rows as Silver had them on one snapshot day: one row per desk."""
+ pit = spark.table(f"{SILVER_DB}.pit_desk").filter(F.col("snapshot_date") == F.lit(snapshot_date))
  hub = spark.table(f"{SILVER_DB}.hub_desk")
- pit = spark.table(f"{SILVER_DB}.pit_desk")
  sd = spark.table(f"{SILVER_DB}.sat_desk_details")
  supervisor = spark.table(f"{SILVER_DB}.hub_party")
 
  return (
- pit.alias("pit").join(hub.alias("h"), F.col("pit.desk_hk") == F.col("h.desk_hk")).join(sd.alias("sd"), F.col("pit.sat_desk_details_pk") == F.col("sd.sat_desk_details_pk")).join(supervisor.alias("supervisor"), F.col("sd.supervisor_party_hk") == F.col("supervisor.party_hk"), "left").select(
- F.col("h.desk_id_bk").alias("desk_id_bk"),
- F.col("sd.desk_name").alias("desk_name"),
- F.col("sd.desk_hierarchy").alias("desk_hierarchy_path"),
- F.col("supervisor.party_bk").alias("supervisor_party_id_bk"),
- # Silver has no desk type, parent desk or desk LEI. sat_desk_details holds an
- # asset class and a legal entity, which are not the same things. The three
- # columns are written empty until Silver has them.
- F.lit(None).cast("string").alias("desk_type"),
- F.lit(None).cast("string").alias("parent_desk_id_bk"),
- F.lit(None).cast("string").alias("lei"),
- F.col("pit.cdc_operation").alias("cdc_operation"),
- F.col("pit.cdc_sequence").alias("cdc_sequence"),
- F.col("h.desk_hk").alias("dv2_source_hk"),
-).withColumn(
- "row_hash",
- F.sha2(F.concat_ws("|", *[F.coalesce(F.col(name).cast("string"), F.lit("")) for name in DIM_DESK_ATTRIBUTES]), 256),
-).withColumn("record_source", F.lit(f"{SILVER_DB}.hub_desk")).withColumn("load_date", F.current_timestamp())
-)
+  pit.alias("pit")
+  .join(hub.alias("h"), F.col("pit.desk_hk") == F.col("h.desk_hk"))
+  .join(sd.alias("sd"), satellite_as_of("sd", "desk_hk", "sat_desk_details_load_date"), "left")
+  .join(supervisor.alias("supervisor"), F.col("sd.supervisor_party_hk") == F.col("supervisor.party_hk"), "left")
+  .select(
+   F.col("h.desk_bk").alias("desk_id_bk"),
+   F.col("sd.desk_name").alias("desk_name"),
+   # Silver has no desk type, parent desk or desk LEI. sat_desk_details holds an
+   # asset class and a legal entity, which are not the same things. The three
+   # columns are written empty until Silver has them.
+   F.lit(None).cast("string").alias("desk_type"),
+   F.lit(None).cast("string").alias("parent_desk_id_bk"),
+   F.col("sd.desk_hierarchy_path").alias("desk_hierarchy_path"),
+   F.lit(None).cast("string").alias("lei"),
+   F.col("supervisor.party_bk").alias("supervisor_party_id_bk"),
+   F.col("h.desk_hk").alias("dv2_source_hk"),
+  )
+  .withColumn(
+   "row_hash",
+   F.sha2(F.concat_ws("|", *[F.coalesce(F.col(name).cast("string"), F.lit("")) for name in DIM_DESK_ATTRIBUTES]), 256),
+  )
+  .withColumn("record_source", F.lit(f"{SILVER_DB}.hub_desk"))
+ )
 
+# ---------------------------------------------------------------------------
+# SCD2 history. apply_changes_from_snapshot writes __START_AT and __END_AT; the
+# effective dates, is_current and the surrogate key are set below, when the
+# dimension is published. The rules stop the pipeline on a violation.
+# ---------------------------------------------------------------------------
 dlt.create_streaming_table(
  name="dim_desk_scd2",
- comment="Gold SCD2 desk dimension: version history as apply_changes writes it, before the surrogate key",
+ comment="Gold SCD2 desk dimension: version history as apply_changes_from_snapshot writes it, before the surrogate key",
  table_properties={
- "delta.enableChangeDataFeed": "true",
- "scd_type": "2",
- "subject_area": "gold_dim",
+  "delta.enableChangeDataFeed": "true",
+  "scd_type": "2",
+  "subject_area": "gold_dim",
+ },
+ expect_all_or_fail={
+  "desk_id_bk_not_null": "desk_id_bk IS NOT NULL",
+  "row_hash_sha256_len": "length(row_hash) = 64",
  },
 )
 
-@dlt.expect_all_or_fail(
- {
- "desk_id_bk_not_null": "desk_id_bk IS NOT NULL",
- "row_hash_sha256_len": "length(row_hash) = 64",
- }
-)
-@dlt.view(name="v_desk_cdc_validated")
-def v_desk_cdc_validated():
- return dlt.read_stream("v_desk_cdc")
-
-dlt.apply_changes(
+dlt.apply_changes_from_snapshot(
  target="dim_desk_scd2",
- source="v_desk_cdc_validated",
+ source=snapshot_feed(f"{SILVER_DB}.pit_desk", desk_snapshot),
  keys=["desk_id_bk"],
- sequence_by=F.col("cdc_sequence"),
  stored_as_scd_type=2,
  track_history_column_list=[*DIM_DESK_ATTRIBUTES, "row_hash", "dv2_source_hk"],
- apply_as_deletes=F.expr("cdc_operation = 'DELETE'"),
- except_column_list=["cdc_operation", "cdc_sequence"],
 )
 
 # ---------------------------------------------------------------------------
@@ -131,7 +161,7 @@ def with_surrogate_key(df, sk_col, key_cols, version_start_col="__START_AT"):
 # ---------------------------------------------------------------------------
 # Validity. The dimension is kept at the grain of a day, as its DDL declares
 # it: effective_start_date and effective_end_date are dates, and a fact finds
-# its version with event_date BETWEEN the two. apply_changes keeps a version
+# its version with event_date BETWEEN the two. The history keeps a version
 # from __START_AT up to, but not including, __END_AT, so:
 #  - the version in force on a day is the one in force at the end of that
 #    day. Of several versions that start on one day, only the last is
@@ -149,10 +179,10 @@ OPEN_END_DATE = "9999-12-31"
 def with_validity(df, key_cols, version_start_col="__START_AT", version_end_col="__END_AT"):
  """One row per business key and start day, with effective_start_date, effective_end_date and is_current."""
  for name in (version_start_col, version_end_col):
-  if not isinstance(df.schema[name].dataType, (DateType, TimestampType)):
+  if not isinstance(df.schema[name].dataType, (DateType, TimestampType, StringType)):
    raise TypeError(
-    f"{name} is {df.schema[name].dataType.simpleString()}: the sequence apply_changes is given "
-    "must be a date or a timestamp for the dimension to have effective dates"
+    f"{name} is {df.schema[name].dataType.simpleString()}: the version or sequence the history is built on "
+    "must be a date, a timestamp or an ISO date string for the dimension to have effective dates"
    )
  start_day = F.to_date(F.col(version_start_col))
  last_of_the_day = Window.partitionBy(*key_cols, start_day).orderBy(F.col(version_start_col).desc())
@@ -182,4 +212,7 @@ def with_validity(df, key_cols, version_start_col="__START_AT", version_end_col=
 def dim_desk():
  versions = with_validity(dlt.read("dim_desk_scd2"), ["desk_id_bk"])
  keyed = with_surrogate_key(versions, "dim_desk_sk", ["desk_id_bk"])
+ # load_date is set here and not in the snapshot, where it would differ every day
+ # and rewrite every row of the history.
+ keyed = keyed.withColumn("load_date", F.current_timestamp())
  return keyed.select(*[F.col(name).cast(data_type).alias(name) for name, data_type in DIM_DESK_SCHEMA])

@@ -193,18 +193,9 @@ Rows that use a FIX 4.2 name which a later version changed or removed:
 
 ## CAT fields are not tied to the ontology yet
 
-`ddl/gold/06_cat_field_mapping.csv` ties 134 CAT fields to columns of 13 Gold tables, in 297 rows that `guardrails/validate_field_specifications.py` checks. The ontology describes the model below Gold, so tying a CAT field to a property needs the lineage from each Gold column back to Silver. The only statement of that lineage is the code of the Gold pipelines under `dlt-pipelines/`. They read 49 Silver tables, and 13 of those are not defined by any DDL file, so the lineage cannot be followed:
+`ddl/gold/06_cat_field_mapping.csv` ties 134 CAT fields to columns of 13 Gold tables, in 297 rows that `guardrails/validate_field_specifications.py` checks. The ontology describes the model below Gold, so tying a CAT field to a property needs the lineage from each Gold column back to Silver. The only statement of that lineage is the code of the Gold pipelines under `dlt-pipelines/`. They read 52 Silver tables, and 4 of those are not defined by any DDL file, so the lineage cannot be followed:
 
-- `hub_trader`, read by `dlt_dim_trader.py`
 - `link_allocation`, read by `dlt_fact_cat_allocations.py`
 - `link_order_event`, read by `dlt_fact_cat_order_events.py`
 - `link_quote`, read by `dlt_fact_cat_quotes.py`
-- `pit_desk`, read by `dlt_dim_desk.py`
-- `pit_trader`, read by `dlt_dim_trader.py`
-- `sat_account_custodian`, read by `dlt_dim_account.py`
-- `sat_instrument_identifiers`, read by `dlt_dim_instrument.py`
 - `sat_order_event_details`, read by `dlt_fact_cat_order_events.py`
-- `sat_party_cat_ids`, read by `dlt_dim_party.py`
-- `sat_party_regulatory`, read by `dlt_dim_party.py`
-- `sat_trader_details`, read by `dlt_dim_trader.py`
-- `sat_trader_registration`, read by `dlt_dim_trader.py`

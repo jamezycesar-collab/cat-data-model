@@ -47,46 +47,45 @@ Load order (enforced in Databricks Workflow DAG):
 
 Every SCD2 dim is loaded via the same pattern:
 
-### 2.1 Source - Silver PIT joined to current sats
+### 2.1 Source - the daily Silver snapshot
+
+Each dimension is built from its hub's point-in-time table (`pit_<hub>`), which holds one snapshot a day: for every key, the load date of the row of each satellite in force that day. For one snapshot day the notebook joins the hub and each satellite on the hub key and that load date:
 
 ```sql
--- Example: dim_party source
-WITH current_party AS (SELECT
- h.party_hk,
- h.party_id_bk,
- sd.lei,
- sc.cat_imid,
- sc.crd,
- sc.fdid,
- sd.party_type,
- sd.party_status,
- sd.legal_form,
- sd.incorporation_country,
- sd.domicile_country,
- sd.tax_residency,
- sr.ultimate_parent_party_id,
- sr.g_sib_flag,
- sd.pep_flag,
- sd.mifid_ii_category,
- pit.load_date_effective AS effective_start_date,
- sha2(concat_ws('|', sd.lei, sc.cat_imid, sc.crd, sd.party_type,
- sd.party_status, sd.legal_form, sd.incorporation_country,
- sd.domicile_country, sd.tax_residency),
- 256) AS row_hash,
- h.party_hk AS dv2_source_hk
- FROM silver.hub_party h
- JOIN silver.pit_party pit ON h.party_hk = pit.party_hk
- JOIN silver.sat_party_details sd ON pit.sat_party_details_pk = sd.sat_party_details_pk
- LEFT JOIN silver.sat_party_cat_ids sc ON pit.sat_party_cat_ids_pk = sc.sat_party_cat_ids_pk
- LEFT JOIN silver.sat_party_regulatory sr ON pit.sat_party_regulatory_pk = sr.sat_party_regulatory_pk
- WHERE pit.is_current_snapshot = TRUE)
+-- dim_party, one snapshot day
+SELECT h.party_bk                AS party_id_bk,
+       sd.lei, si.crd, si.fdid,
+       sd.party_type, sd.party_status, sd.legal_form,
+       sd.jurisdiction_country   AS incorporation_country,
+       sd.domicile_country,
+       sc.tax_jurisdiction       AS tax_residency,
+       sr.g_sib_flag, sc.pep_flag, sd.mifid_ii_category,
+       h.party_hk                AS dv2_source_hk
+FROM silver.pit_party pit
+JOIN silver.hub_party h                      ON h.party_hk = pit.party_hk
+LEFT JOIN silver.sat_party_details sd        ON sd.party_hk = pit.party_hk AND sd.load_date = pit.sat_party_details_load_date
+LEFT JOIN silver.sat_party_classification sc ON sc.party_hk = pit.party_hk AND sc.load_date = pit.sat_party_classification_load_date
+LEFT JOIN silver.sat_party_cat_ids si        ON si.party_hk = pit.party_hk AND si.load_date = pit.sat_party_cat_ids_load_date
+LEFT JOIN silver.sat_party_regulatory sr     ON sr.party_hk = pit.party_hk AND sr.load_date = pit.sat_party_regulatory_load_date
+WHERE pit.snapshot_date = :snapshot_day
 ```
+
+The snapshots are given to `dlt.apply_changes_from_snapshot` one day at a time, oldest first, with the day as the version (decided 2026-12-22). It compares each snapshot with the one before: a new key opens a version, a changed attribute closes one and opens the next, and a key missing from a later snapshot is closed. `__START_AT` and `__END_AT` hold those days. Silver has no change stream and no delete marker, so there is nothing else to read.
+
+What follows from reading snapshots:
+
+- Two changes to one key within a day are seen as one.
+- Silver keeps its snapshots for `pit_retention_days` (7). A day that aged out before the pipeline ran cannot be replayed: its changes are dated to the next snapshot still there.
+- The party's ultimate parent is not in a satellite. It is read from `link_party_hierarchy`, through the row of `sat_link_party_hierarchy_control` in force on the snapshot day that carries `ultimate_parent_flag`.
+- `dim_party.cat_imid` is written empty. A firm can report under several CAT IMIDs, so the IMID is not an attribute of the party (decided 2026-12-22); Silver does not hold it yet.
+
+Which Silver column feeds each Gold column is listed in `dlt-pipelines/tests/test_dim_columns.py`, which fails if a notebook reads anything else.
 
 ### 2.2 SCD2 MERGE (atomic close-and-insert)
 
 **The surrogate key** (decided 2026-12-18). `dim_*_sk` on the six SCD2 dimensions is deterministic: the 64-bit xxHash of the business key and the start of the version, joined by the unit separator (character 31). The same version gets the same key on every run and after a full rebuild, so fact rows keep pointing at the version they were loaded against. It is not an identity or a sequence. The DLT notebooks set it after `apply_changes`, from the business key and `__START_AT` (a timestamp start is taken as microseconds since the epoch, so the session time zone does not change the key). The SQL below shows the same rule on `effective_start_date`. `dim_date.date_sk` (YYYYMMDD) and `dim_event_type.dim_event_type_sk` (1 to 99) are unchanged.
 
-**The effective dates** (decided 2026-12-21). The dimension is kept at the grain of a day. `apply_changes` keeps a version from `__START_AT` up to, but not including, `__END_AT`; the published dimension turns that into dates a fact can use with `BETWEEN`:
+**The effective dates** (decided 2026-12-21). The dimension is kept at the grain of a day. The history keeps a version from `__START_AT` up to, but not including, `__END_AT`; the published dimension turns that into dates a fact can use with `BETWEEN`:
 
 - `effective_start_date` is the day of `__START_AT`.
 - `effective_end_date` is the day before `__END_AT`, or 9999-12-31 for a current version. Two versions of one business key therefore never share a day.
@@ -94,7 +93,7 @@ WITH current_party AS (SELECT
 - The version in force on a day is the one in force at the end of that day. Where several versions start on one day, only the last is published, and it keeps its own `__START_AT` for the surrogate key. The others stay in the `dim_*_scd2` history table.
 - A version closed on the day it started covers no day and is not published.
 
-The day is taken in the session time zone, as `event_date` is on the facts. The sequence given to `apply_changes` must be a date or a timestamp; the notebooks refuse anything else.
+The day is taken in the session time zone, as `event_date` is on the facts. The version the history is built on must be a date, a timestamp or an ISO date string; the notebooks refuse anything else.
 
 ```sql
 MERGE INTO gold.dim_party AS tgt
