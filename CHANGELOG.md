@@ -28,6 +28,55 @@ All notable changes to the data model are documented here. The format is based o
 - Silver. The notebooks read `cat_reporter_imid` from `sat_order_event_details`, `sat_allocation_details` and `sat_quote_details`, which `ddl/dv2/` does not define. `CATReporterIMID` is optional on an event (Section 2.4.1.1), so Silver has to take it from the file name where the record has none; nothing in the repository does that.
 - `dim_party.cat_imid` stays in the DDL, empty. Nothing reads it now.
 - The three facts are still to be retired in favour of the equity facts (decided 2026-12-22).
+## [Unreleased] - Equity Gold rebuilt from the specification
+
+Third step of making the equity facts the model of record for equity events. Two decisions by the owner on 2026-12-23: rebuild the facts from the extract, and name them `fact_equity_*`. No pipeline changes; nothing loads these tables yet.
+
+### Changed
+
+- `ddl/equity/02_equity_gold_delta.sql`, `04_equity_gold_hive.sql`, `05_equity_gold_fabric_lakehouse.sql`, `06_equity_gold_fabric_warehouse.sql` are rewritten, generated from `primary-sources/cat_im_equity_field_requirements.csv` and the equity Silver model. Seven tables replace four:
+
+| Table | Events | Columns | `NOT NULL` | Per-event rules |
+|---|---|---:|---:|---:|
+| `fact_equity_order_events` (was `fact_order_events`) | 24 | 86 | 17 | 29 |
+| `fact_equity_quote_events` (was `fact_quotes`) | 8 | 57 | 17 | 15 |
+| `fact_equity_trade_events` (was `fact_execution_events`) | 2 | 42 | 18 | 6 |
+| `fact_equity_trade_sides`, new | 2 | 14 | 7 | 1 |
+| `fact_equity_fulfillment_events`, new | 3 | 32 | 17 | 6 |
+| `fact_equity_fulfillment_sides`, new | 3 | 13 | 7 | 3 |
+| `fact_equity_allocation_events` (was `fact_allocations`) | 2 | 37 | 26 | 0 |
+
+- Every field of every equity event table is a column. The four old facts lacked 38 between them, `action_type` and `error_roe_id` on three.
+- `NOT NULL` is kept for what every event of the fact requires. A field that only some events require has a `CHECK` naming those events, for example `cat_event_code NOT IN ('MENO', 'MEOA', 'MEIR', 'MEIM', 'MEIMR') OR dept_type IS NOT NULL`.
+- Row keys are deterministic hashes of `event_date`, `cat_reporter_imid` and `firm_roe_id`, set by the pipeline. They were identity columns.
+- Every fact carries the reporter: `cat_reporter_imid`, `NOT NULL`, the IMID the event was reported under, and `cat_reporter_sk` to `dim_cat_reporter`. `party_sk` is the firm found through the reporter.
+- `date_sk` and `event_type_sk` are `INT`, as on the dimensions. They were `BIGINT`, which no foreign key could be created on.
+- The trade and fulfillment side details (`buyDetails`, `sellDetails`; `clientDetails`, `firmDetails`) are tables of their own, one row per side given.
+- `ddl/gold/06_cat_field_mapping.csv`: the 120 rows of the four old facts are replaced by 212 generated rows. Of the 120, 77 listed other events than the specification carries the field on and 27 differed on `required`.
+- `ddl/gold/07_submission_generator.py` reads `gold.fact_equity_order_events` and `gold.fact_equity_allocation_events`.
+
+### Order fulfillment is covered
+
+- `MEOF`, `MEOFS` and `MEFA` had no fact and no mapping row, and were allowlisted in `guardrails/known_uncovered_events.csv` (finding F4.1). They are in `fact_equity_fulfillment_events`, and the three rows are gone from the allowlist: 94 of 99 event codes now have mapping rows. The five left are the simple-option quote events. `docs/event_coverage_status.md` is brought up to date.
+- Six rows are gone from `guardrails/known_diagram_gaps.csv`: the diagrams named equity facts no DDL defined under those names. They now name the seven tables. Two allowlisted diagram entities remain.
+
+### Validator
+
+- `validate_field_requirements.py` holds the equity mapping rows to the extract, where it only counted them before. A row of `fact_equity_<family>_events` must list exactly the family's events that carry the field; a row of a side table, the events whose side details carry it; `required` is `Y` only when the Include Key is `R` on all of them. It also fails if any field of any equity event table has no row, which is stricter than the multi-leg check.
+
+### Not done
+
+- No pipeline loads these tables, and the three generic facts (`fact_cat_order_events`, `fact_cat_allocations`, `fact_cat_quotes`) and their pipelines are unchanged. That is the fourth step.
+- The facts have no venue, trader, desk or account key, and `instrument_sk` is nullable: Silver has no source for the first four, and nothing says how a CAT symbol reaches `dim_instrument`.
+- The submission generator reads one table per file type: for `OrderEvents` the order fact, not the quote, trade or fulfillment facts.
+- The generator script is not in the repository.
+
+### Verification
+
+- `dlt-pipelines/tests/test_equity_gold.py`, new, 41 tests: the seven tables in four dialects; each fact admits its family's events; every field is a column and no column claims a field the family lacks; `NOT NULL` and the per-event rules are exactly what the extract requires; the reporter and the key are required on every fact; Gold and Silver give a field the same name and type; Spark evaluates every `CHECK`, and one rule is run on the event it names and on one it does not. With one event dropped from a rule and one `NOT NULL` removed, three tests fail.
+- `guardrails/test_validate_field_requirements.py`: 31 of 31, four new for the equity mapping check.
+- All nine validators pass. Spark SQL parser: no statement rejected in the Delta, Hive and Fabric Lakehouse files (7 each). The Fabric Warehouse file was not parsed.
+- Ontology: the extract, the taxonomy and the mapping report were regenerated. The concept scope does not change.
 
 ## [Unreleased] - Equity Silver
 

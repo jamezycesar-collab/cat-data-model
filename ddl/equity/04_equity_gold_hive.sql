@@ -1,234 +1,330 @@
--- ============================================================================
--- Equity Gold Layer (Apache Hive)
--- ============================================================================
---
--- Tier 13 (WS2 burndown sub-tier 1): builds fact_execution_events.
---
--- Hive does not enforce PRIMARY KEY / FOREIGN KEY / CHECK constraints; they
--- are documented as comments only (matching the pattern in
--- ddl/option/04_option_gold_hive.sql and ddl/cais/06_cais_gold_hive.sql).
--- ============================================================================
+-- Equity Gold-layer DDL (Apache Hive).
+-- Hive mirror of 02_equity_gold_delta.sql: five event facts, one per key the
+-- specification gives the equity events, and two side-detail tables.
+-- Notes: Hive does not enforce PRIMARY KEY / FOREIGN KEY / CHECK constraints;
+-- they are documented as comments only. Which fields an event must carry is in
+-- primary-sources/cat_im_equity_field_requirements.csv and is enforced
+-- upstream.
 
-CREATE TABLE IF NOT EXISTS gold.fact_execution_events (
-    execution_event_sk          BIGINT,
-    event_dts                   TIMESTAMP,
-    -- conformed dimension FKs
-    date_sk                     BIGINT,
-    instrument_sk               BIGINT,
-    party_sk                    BIGINT,
-    venue_sk                    BIGINT,
-    event_type_sk               BIGINT,
-    -- equity execution event specifics (CAT IM v4.1.0r15 section 4.11.1)
-    cat_order_id                STRING,
-    cat_event_code              STRING COMMENT 'CHECK in (MEOT, MEOTS)',
-    trade_key_date              TIMESTAMP,
-    trade_id                    STRING,
-    quantity                    DECIMAL(38, 18),
-    price                       DECIMAL(38, 18),
-    capacity                    STRING,
-    tape_trade_id               STRING,
-    market_center_id            STRING,
-    side_details_ind            STRING,
-    reporting_exception_code    STRING,
-    clearing_firm               STRING,
-    counterparty                STRING,
-    cancel_flag                 BOOLEAN,
-    cancel_timestamp            TIMESTAMP,
-    -- lineage
-    source_file                 STRING,
-    source_batch_id             STRING,
-    dv2_source_hk               STRING,
-    quality_outcome             STRING
+
+CREATE TABLE IF NOT EXISTS gold.fact_equity_order_events (
+    equity_order_event_sk    BIGINT COMMENT 'Row key: 64-bit hash of event_date, cat_reporter_imid and firm_roe_id, set by the pipeline',
+    event_timestamp          TIMESTAMP COMMENT 'CAT eventTimestamp',
+    date_sk                  INT COMMENT 'FK to dim_date',
+    cat_reporter_sk          BIGINT COMMENT 'FK to dim_cat_reporter: the IMID the event was reported under',
+    party_sk                 BIGINT COMMENT 'FK to dim_party: the reporting firm, found through the reporter',
+    instrument_sk            BIGINT COMMENT 'FK to dim_instrument: the symbol',
+    event_type_sk            INT COMMENT 'FK to dim_event_type',
+    rfq_sk                   BIGINT COMMENT 'FK to dim_rfq, set where the event carries an RFQID',
+    firm_roe_id              STRING COMMENT 'CAT firmROEID, unique for the Event Date and CAT Reporter IMID (CAT IM 2.3.3)',
+    action_type              STRING COMMENT 'CAT actionType of the version held: NEW, COR or RPR (CAT IM 7.6)',
+    error_roe_id             STRING COMMENT 'CAT errorROEID, required when action_type is RPR',
+    cat_event_code           STRING COMMENT 'CHECK in MENO,MENOS,MEOR,MEMR,MECR,MEORS,MEMRS,MECRS,MEOA,MEIR,MEIM,MEIC,MEIMR,MEICR,MECO,MECOM,MECOC,MEOM,MEOMS,MEOMR,MEOJ,MEOC,MEOCR,MEOE',
+    cat_reporter_imid        STRING COMMENT 'CAT CATReporterIMID of the event when given, else of the file it came in (CAT IM 2.4.1.1): the IMID the event was reported under',
+    order_key_date           TIMESTAMP COMMENT 'CAT orderKeyDate, part of the Order Key',
+    cat_order_id             STRING COMMENT 'CAT orderID, part of the Order Key',
+    symbol                   STRING COMMENT 'CAT symbol, part of the Order Key',
+    manual_flag              BOOLEAN COMMENT 'CAT manualFlag',
+    electronic_dup_flag      BOOLEAN COMMENT 'CAT electronicDupFlag',
+    electronic_timestamp     TIMESTAMP COMMENT 'CAT electronicTimestamp',
+    manual_order_key_date    TIMESTAMP COMMENT 'CAT manualOrderKeyDate',
+    manual_order_id          STRING COMMENT 'CAT manualOrderID',
+    dept_type                STRING COMMENT 'CAT deptType',
+    solicitation_flag        BOOLEAN COMMENT 'CAT solicitationFlag',
+    rfq_id                   STRING COMMENT 'CAT RFQID',
+    side                     STRING COMMENT 'CAT side',
+    price                    DECIMAL(38, 18) COMMENT 'CAT price',
+    quantity                 DECIMAL(38, 18) COMMENT 'CAT quantity',
+    min_qty                  DECIMAL(38, 18) COMMENT 'CAT minQty',
+    order_type               STRING COMMENT 'CAT orderType',
+    time_in_force            STRING COMMENT 'CAT timeInForce',
+    trading_session          STRING COMMENT 'CAT tradingSession',
+    handling_instructions    STRING COMMENT 'CAT handlingInstructions',
+    cust_dsp_intr_flag       BOOLEAN COMMENT 'CAT custDspIntrFlag',
+    firm_designated_id       STRING COMMENT 'CAT firmDesignatedID',
+    account_holder_type      STRING COMMENT 'CAT accountHolderType',
+    affiliate_flag           BOOLEAN COMMENT 'CAT affiliateFlag',
+    info_barrier_id          STRING COMMENT 'CAT infoBarrierID',
+    negotiated_trade_flag    BOOLEAN COMMENT 'CAT negotiatedTradeFlag',
+    representative_ind       STRING COMMENT 'CAT representativeInd',
+    seq_num                  STRING COMMENT 'CAT seqNum',
+    ats_display_ind          STRING COMMENT 'CAT atsDisplayInd',
+    display_price            DECIMAL(38, 18) COMMENT 'CAT displayPrice',
+    working_price            DECIMAL(38, 18) COMMENT 'CAT workingPrice',
+    display_qty              DECIMAL(38, 18) COMMENT 'CAT displayQty',
+    ats_order_type           STRING COMMENT 'CAT atsOrderType',
+    nbb_price                DECIMAL(38, 18) COMMENT 'CAT nbbPrice',
+    nbb_qty                  DECIMAL(38, 18) COMMENT 'CAT nbbQty',
+    nbo_price                DECIMAL(38, 18) COMMENT 'CAT nboPrice',
+    nbo_qty                  DECIMAL(38, 18) COMMENT 'CAT nboQty',
+    nbbo_source              STRING COMMENT 'CAT nbboSource',
+    nbbo_timestamp           TIMESTAMP COMMENT 'CAT nbboTimestamp',
+    net_price                DECIMAL(38, 18) COMMENT 'CAT netPrice',
+    bfmm_flag                BOOLEAN COMMENT 'CAT BFMMFlag',
+    originating_imid         STRING COMMENT 'CAT originatingIMID',
+    sender_imid              STRING COMMENT 'CAT senderIMID',
+    destination              STRING COMMENT 'CAT destination',
+    destination_type         STRING COMMENT 'CAT destinationType',
+    routed_order_id          STRING COMMENT 'CAT routedOrderID',
+    session                  STRING COMMENT 'CAT session',
+    iso_ind                  STRING COMMENT 'CAT isoInd',
+    route_rejected_flag      BOOLEAN COMMENT 'CAT routeRejectedFlag',
+    dup_roid_cond            BOOLEAN COMMENT 'CAT dupROIDCond',
+    multi_leg_ind            BOOLEAN COMMENT 'CAT multiLegInd',
+    paired_order_id          STRING COMMENT 'CAT pairedOrderID',
+    quote_key_date           TIMESTAMP COMMENT 'CAT quoteKeyDate',
+    quote_id                 STRING COMMENT 'CAT quoteID',
+    prior_routed_order_id    STRING COMMENT 'CAT priorRoutedOrderID',
+    cancel_qty               DECIMAL(38, 18) COMMENT 'CAT cancelQty',
+    receiver_imid            STRING COMMENT 'CAT receiverIMID',
+    sender_type              STRING COMMENT 'CAT senderType',
+    parent_order_key_date    TIMESTAMP COMMENT 'CAT parentOrderKeyDate',
+    parent_order_id          STRING COMMENT 'CAT parentOrderID',
+    receiving_desk_type      STRING COMMENT 'CAT receivingDeskType',
+    desk_order_id            STRING COMMENT 'CAT deskOrderID',
+    prior_order_key_date     TIMESTAMP COMMENT 'CAT priorOrderKeyDate',
+    prior_order_id           STRING COMMENT 'CAT priorOrderID',
+    initiator                STRING COMMENT 'CAT initiator',
+    leaves_quantity          DECIMAL(38, 18) COMMENT 'CAT leavesQty',
+    request_timestamp        TIMESTAMP COMMENT 'CAT requestTimestamp',
+    prior_desk_order_id      STRING COMMENT 'CAT priorDeskOrderID',
+    aggregated_orders_json   STRING COMMENT 'CAT aggregatedOrders, as reported',
+    source_file              STRING,
+    source_batch_id          STRING,
+    dv2_source_hk            STRING COMMENT 'hash key of the Silver event link',
+    quality_outcome          STRING COMMENT 'PASS / QUARANTINE'
 )
 PARTITIONED BY (event_date DATE)
 STORED AS PARQUET
-TBLPROPERTIES ('comment' = 'Gold fact: one row per equity execution event (MEOT/MEOTS).');
+TBLPROPERTIES ('comment' = 'Gold fact: one row per equity order event, as held after corrections (24 event codes, CAT IM Tech Specs v4.1.0r15, Section 4). Keyed in CAT by the Order Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.');
 
 
--- ----------------------------------------------------------------------------
--- 2. fact_allocations  -- equity allocation events (MEPA/MEAA)
---    Tier 14 (WS2 sub-tier 2)
--- ----------------------------------------------------------------------------
-
-CREATE TABLE IF NOT EXISTS gold.fact_allocations (
-    allocation_event_sk         BIGINT,
-    event_dts                   TIMESTAMP,
-    -- conformed dimension FKs
-    date_sk                     BIGINT,
-    instrument_sk               BIGINT,
-    party_sk                    BIGINT,
-    account_sk                  BIGINT,
-    event_type_sk               BIGINT,
-    -- allocation specifics (CAT IM v4.1.0r15 section 4.13.1 / 4.13.2)
-    cat_event_code              STRING COMMENT 'CHECK in (MEPA, MEAA)',
-    allocation_id               STRING,
-    allocation_key_date         TIMESTAMP,
-    prior_allocation_id         STRING,
-    prior_allocation_key_date   TIMESTAMP,
-    side                        STRING,
-    quantity                    DECIMAL(38, 18),
-    price                       DECIMAL(38, 18),
-    firm_designated_id          STRING,
-    new_order_fdid              STRING,
-    correspondent_crd           STRING,
-    trade_date                  DATE,
-    settlement_date             DATE,
-    allocation_type             STRING,
-    dvp_custodian_id            STRING,
-    institution_flag            BOOLEAN,
-    account_holder_type         STRING,
-    allocation_instruction_time TIMESTAMP,
-    cancel_flag                 BOOLEAN,
-    cancel_timestamp            TIMESTAMP,
-    -- lineage
-    source_file                 STRING,
-    source_batch_id             STRING,
-    dv2_source_hk               STRING,
-    quality_outcome             STRING
+CREATE TABLE IF NOT EXISTS gold.fact_equity_quote_events (
+    equity_quote_event_sk        BIGINT COMMENT 'Row key: 64-bit hash of event_date, cat_reporter_imid and firm_roe_id, set by the pipeline',
+    event_timestamp              TIMESTAMP COMMENT 'CAT eventTimestamp',
+    date_sk                      INT COMMENT 'FK to dim_date',
+    cat_reporter_sk              BIGINT COMMENT 'FK to dim_cat_reporter: the IMID the event was reported under',
+    party_sk                     BIGINT COMMENT 'FK to dim_party: the reporting firm, found through the reporter',
+    instrument_sk                BIGINT COMMENT 'FK to dim_instrument: the symbol',
+    event_type_sk                INT COMMENT 'FK to dim_event_type',
+    rfq_sk                       BIGINT COMMENT 'FK to dim_rfq, set where the event carries an RFQID',
+    firm_roe_id                  STRING COMMENT 'CAT firmROEID, unique for the Event Date and CAT Reporter IMID (CAT IM 2.3.3)',
+    action_type                  STRING COMMENT 'CAT actionType of the version held: NEW, COR or RPR (CAT IM 7.6)',
+    error_roe_id                 STRING COMMENT 'CAT errorROEID, required when action_type is RPR',
+    cat_event_code               STRING COMMENT 'CHECK in MENQ,MENQS,MERQ,MERQS,MEQR,MEQC,MEQM,MEQS',
+    cat_reporter_imid            STRING COMMENT 'CAT CATReporterIMID of the event when given, else of the file it came in (CAT IM 2.4.1.1): the IMID the event was reported under',
+    quote_key_date               TIMESTAMP COMMENT 'CAT quoteKeyDate, part of the Quote Key',
+    quote_id                     STRING COMMENT 'CAT quoteID, part of the Quote Key',
+    symbol                       STRING COMMENT 'CAT symbol, part of the Quote Key',
+    seq_num                      STRING COMMENT 'CAT seqNum',
+    only_one_quote_flag          BOOLEAN COMMENT 'CAT onlyOneQuoteFlag',
+    bid_price                    DECIMAL(38, 18) COMMENT 'CAT bidPrice',
+    bid_qty                      DECIMAL(38, 18) COMMENT 'CAT bidQty',
+    ask_price                    DECIMAL(38, 18) COMMENT 'CAT askPrice',
+    ask_qty                      DECIMAL(38, 18) COMMENT 'CAT askQty',
+    firm_designated_id           STRING COMMENT 'CAT firmDesignatedID',
+    account_holder_type          STRING COMMENT 'CAT accountHolderType',
+    unsolicited_ind              STRING COMMENT 'CAT unsolicitedInd',
+    unpriced_ind                 BOOLEAN COMMENT 'CAT unpricedInd',
+    manual_flag                  BOOLEAN COMMENT 'CAT manualFlag',
+    electronic_timestamp         TIMESTAMP COMMENT 'CAT electronicTimestamp',
+    representative_quote_ind     STRING COMMENT 'CAT representativeQuoteInd',
+    rfq_id                       STRING COMMENT 'CAT RFQID',
+    rfq_flag                     BOOLEAN COMMENT 'CAT RFQFlag',
+    bid_relative_price           STRING COMMENT 'CAT bidRelativePrice',
+    ask_relative_price           STRING COMMENT 'CAT askRelativePrice',
+    valid_until_duration         DECIMAL(38, 18) COMMENT 'CAT validUntilDuration',
+    sender_imid                  STRING COMMENT 'CAT senderIMID',
+    destination                  STRING COMMENT 'CAT destination',
+    routed_quote_id              STRING COMMENT 'CAT routedQuoteID',
+    quote_rejected_flag          BOOLEAN COMMENT 'CAT quoteRejectedFlag',
+    dup_roid_cond                BOOLEAN COMMENT 'CAT dupROIDCond',
+    destination_type             STRING COMMENT 'CAT destinationType',
+    session                      STRING COMMENT 'CAT session',
+    received_quote_id            STRING COMMENT 'CAT receivedQuoteID',
+    receiver_imid                STRING COMMENT 'CAT receiverIMID',
+    quote_wanted_ind             STRING COMMENT 'CAT quoteWantedInd',
+    sender_type                  STRING COMMENT 'CAT senderType',
+    originating_imid             STRING COMMENT 'CAT originatingIMID',
+    initiator                    STRING COMMENT 'CAT initiator',
+    prior_quote_key_date         TIMESTAMP COMMENT 'CAT priorQuoteKeyDate',
+    prior_quote_id               STRING COMMENT 'CAT priorQuoteID',
+    mp_status_code               STRING COMMENT 'CAT mpStatusCode',
+    ask_aggregated_orders_json   STRING COMMENT 'CAT askAggregatedOrders, as reported',
+    bid_aggregated_orders_json   STRING COMMENT 'CAT bidAggregatedOrders, as reported',
+    source_file                  STRING,
+    source_batch_id              STRING,
+    dv2_source_hk                STRING COMMENT 'hash key of the Silver event link',
+    quality_outcome              STRING COMMENT 'PASS / QUARANTINE'
 )
 PARTITIONED BY (event_date DATE)
 STORED AS PARQUET
-TBLPROPERTIES ('comment' = 'Gold fact: one row per equity allocation event (MEPA/MEAA).');
+TBLPROPERTIES ('comment' = 'Gold fact: one row per equity quote event, as held after corrections (8 event codes, CAT IM Tech Specs v4.1.0r15, Section 4). Keyed in CAT by the Quote Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.');
 
 
--- ----------------------------------------------------------------------------
--- 3. fact_quotes  -- equity quote events (MENQ/MENQS/MERQ/MERQS/MEQR/MEQC/MEQM/MEQS)
---    Tier 15 (WS2 sub-tier 3)
--- ----------------------------------------------------------------------------
-
-CREATE TABLE IF NOT EXISTS gold.fact_quotes (
-    quote_event_sk              BIGINT,
-    event_dts                   TIMESTAMP,
-    -- conformed dimension FKs
-    date_sk                     BIGINT,
-    instrument_sk               BIGINT,
-    party_sk                    BIGINT,
-    venue_sk                    BIGINT,
-    event_type_sk               BIGINT,
-    -- equity quote event specifics (CAT IM v4.1.0r15 section 4.10.x)
-    cat_event_code              STRING COMMENT 'CHECK in (MENQ, MENQS, MERQ, MERQS, MEQR, MEQC, MEQM, MEQS)',
-    quote_key_date              TIMESTAMP,
-    quote_id                    STRING,
-    prior_quote_key_date        TIMESTAMP,
-    prior_quote_id              STRING,
-    received_quote_id           STRING,
-    routed_quote_id             STRING,
-    bid_price                   DECIMAL(38, 18),
-    bid_qty                     DECIMAL(38, 18),
-    ask_price                   DECIMAL(38, 18),
-    ask_qty                     DECIMAL(38, 18),
-    bid_relative_price          STRING,
-    ask_relative_price          STRING,
-    valid_until_duration        DECIMAL(38, 18),
-    only_one_quote_flag         BOOLEAN,
-    unsolicited_ind             STRING,
-    unpriced_ind                BOOLEAN,
-    quote_wanted_ind            STRING,
-    representative_quote_ind    STRING,
-    ask_aggregated_orders       STRING,
-    bid_aggregated_orders       STRING,
-    quote_rejected_flag         BOOLEAN,
-    sender_imid                 STRING,
-    destination                 STRING,
-    destination_type            STRING,
-    session                     STRING,
-    receiver_imid               STRING,
-    initiator                   STRING,
-    mp_status_code              STRING,
-    dup_roid_cond               BOOLEAN,
-    rfq_id                      STRING,
-    originating_imid            STRING,
-    -- lineage
-    source_file                 STRING,
-    source_batch_id             STRING,
-    dv2_source_hk               STRING,
-    quality_outcome             STRING
+CREATE TABLE IF NOT EXISTS gold.fact_equity_trade_events (
+    equity_trade_event_sk      BIGINT COMMENT 'Row key: 64-bit hash of event_date, cat_reporter_imid and firm_roe_id, set by the pipeline',
+    event_timestamp            TIMESTAMP COMMENT 'CAT eventTimestamp',
+    date_sk                    INT COMMENT 'FK to dim_date',
+    cat_reporter_sk            BIGINT COMMENT 'FK to dim_cat_reporter: the IMID the event was reported under',
+    party_sk                   BIGINT COMMENT 'FK to dim_party: the reporting firm, found through the reporter',
+    instrument_sk              BIGINT COMMENT 'FK to dim_instrument: the symbol',
+    event_type_sk              INT COMMENT 'FK to dim_event_type',
+    firm_roe_id                STRING COMMENT 'CAT firmROEID, unique for the Event Date and CAT Reporter IMID (CAT IM 2.3.3)',
+    action_type                STRING COMMENT 'CAT actionType of the version held: NEW, COR or RPR (CAT IM 7.6)',
+    error_roe_id               STRING COMMENT 'CAT errorROEID, required when action_type is RPR',
+    cat_event_code             STRING COMMENT 'CHECK in MEOT,MEOTS',
+    cat_reporter_imid          STRING COMMENT 'CAT CATReporterIMID of the event when given, else of the file it came in (CAT IM 2.4.1.1): the IMID the event was reported under',
+    trade_key_date             TIMESTAMP COMMENT 'CAT tradeKeyDate, part of the Trade Key',
+    trade_id                   STRING COMMENT 'CAT tradeID, part of the Trade Key',
+    symbol                     STRING COMMENT 'CAT symbol, part of the Trade Key',
+    manual_flag                BOOLEAN COMMENT 'CAT manualFlag',
+    electronic_timestamp       TIMESTAMP COMMENT 'CAT electronicTimestamp',
+    cancel_flag                BOOLEAN COMMENT 'CAT cancelFlag',
+    cancel_timestamp           TIMESTAMP COMMENT 'CAT cancelTimestamp',
+    quantity                   DECIMAL(38, 18) COMMENT 'CAT quantity',
+    price                      DECIMAL(38, 18) COMMENT 'CAT price',
+    capacity                   STRING COMMENT 'CAT capacity',
+    tape_trade_id              STRING COMMENT 'CAT tapeTradeID',
+    market_center_id           STRING COMMENT 'CAT marketCenterID',
+    side_details_ind           STRING COMMENT 'CAT sideDetailsInd',
+    reporting_exception_code   STRING COMMENT 'CAT reportingExceptionCode',
+    seq_num                    STRING COMMENT 'CAT seqNum',
+    nbb_price                  DECIMAL(38, 18) COMMENT 'CAT nbbPrice',
+    nbb_qty                    DECIMAL(38, 18) COMMENT 'CAT nbbQty',
+    nbo_price                  DECIMAL(38, 18) COMMENT 'CAT nboPrice',
+    nbo_qty                    DECIMAL(38, 18) COMMENT 'CAT nboQty',
+    nbbo_source                STRING COMMENT 'CAT nbboSource',
+    nbbo_timestamp             TIMESTAMP COMMENT 'CAT nbboTimestamp',
+    clearing_firm              BIGINT COMMENT 'CAT clearingFirm',
+    counterparty               STRING COMMENT 'CAT counterparty',
+    multi_leg_ind              BOOLEAN COMMENT 'CAT multiLegInd',
+    info_barrier_id            STRING COMMENT 'CAT infoBarrierID',
+    source_file                STRING,
+    source_batch_id            STRING,
+    dv2_source_hk              STRING COMMENT 'hash key of the Silver event link',
+    quality_outcome            STRING COMMENT 'PASS / QUARANTINE'
 )
 PARTITIONED BY (event_date DATE)
 STORED AS PARQUET
-TBLPROPERTIES ('comment' = 'Gold fact: one row per equity quote event (MENQ/MENQS/MERQ/MERQS/MEQR/MEQC/MEQM/MEQS).');
+TBLPROPERTIES ('comment' = 'Gold fact: one row per equity trade event, as held after corrections (2 event codes, CAT IM Tech Specs v4.1.0r15, Section 4). Keyed in CAT by the Trade Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.');
 
 
--- ----------------------------------------------------------------------------
--- 4. fact_order_events  -- equity order lifecycle events (24 codes)
---    Tier 16 (WS2 sub-tier 4 - final phantom-table burndown)
--- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS gold.fact_equity_trade_sides (
+    equity_trade_side_sk    BIGINT COMMENT 'Row key: 64-bit hash of event_date, cat_reporter_imid and firm_roe_id of the event, and detail_field, set by the pipeline',
+    equity_trade_event_sk   BIGINT COMMENT 'FK to fact_equity_trade_events',
+    cat_event_code          STRING COMMENT 'CHECK in MEOT,MEOTS',
+    detail_field            STRING COMMENT 'the CAT field the details were given in: buyDetails or sellDetails',
+    order_key_date          TIMESTAMP COMMENT 'CAT orderKeyDate',
+    order_id                STRING COMMENT 'CAT orderID',
+    side                    STRING COMMENT 'CAT side',
+    firm_designated_id      STRING COMMENT 'CAT firmDesignatedID',
+    account_holder_type     STRING COMMENT 'CAT accountHolderType',
+    originating_imid        STRING COMMENT 'CAT originatingIMID',
+    bfmm_flag               BOOLEAN COMMENT 'CAT BFMMFlag',
+    quantity                DECIMAL(38, 18) COMMENT 'CAT quantity',
+    source_file             STRING,
+    source_batch_id         STRING
+)
+STORED AS PARQUET
+TBLPROPERTIES ('comment' = 'Gold fact: the Trade Side Details of an equity trade event, one row per side given (buyDetails or sellDetails).');
 
-CREATE TABLE IF NOT EXISTS gold.fact_order_events (
-    order_event_sk              BIGINT,
-    event_dts                   TIMESTAMP,
-    -- conformed dimension FKs
-    date_sk                     BIGINT,
-    instrument_sk               BIGINT,
-    party_sk                    BIGINT,
-    venue_sk                    BIGINT,
-    event_type_sk               BIGINT,
-    -- equity order event specifics (CAT IM v4.1.0r15 sections 4.1 - 4.9 + 4.14)
-    action_type                 STRING COMMENT 'CHECK in (NEW, COR, RPR)',
-    error_roe_id                STRING,
-    firm_roe_id                 STRING,
-    event_type_code             STRING COMMENT 'CHECK in (MENO, MENOS, MEOR, MEORS, MEMR, MEMRS, MECR, MECRS, MEOA, MEIR, MEIM, MEIC, MEIMR, MEICR, MECO, MECOM, MECOC, MEOM, MEOMS, MEOMR, MEOJ, MEOC, MEOCR, MEOE)',
-    cat_reporter_imid           STRING,
-    order_key_date              TIMESTAMP,
-    cat_order_id                STRING,
-    symbol                      STRING,
-    event_timestamp             TIMESTAMP,
-    manual_flag                 BOOLEAN,
-    electronic_dup_flag         BOOLEAN,
-    electronic_timestamp        TIMESTAMP,
-    manual_order_key_date       TIMESTAMP,
-    manual_order_id             STRING,
-    dept_type                   STRING,
-    solicitation_flag           BOOLEAN,
-    rfq_id                      STRING,
-    side                        STRING,
-    price                       DECIMAL(38, 18),
-    quantity                    DECIMAL(38, 18),
-    leaves_quantity             DECIMAL(38, 18),
-    parent_order_id             STRING,
-    min_qty                     DECIMAL(38, 18),
-    order_type                  STRING,
-    time_in_force               STRING,
-    trading_session             STRING,
-    handling_instructions       STRING,
-    cust_dsp_intr_flag          BOOLEAN,
-    firm_designated_id          STRING,
-    account_holder_type         STRING,
-    affiliate_flag              BOOLEAN,
-    info_barrier_id             STRING,
-    negotiated_trade_flag       BOOLEAN,
-    representative_ind          STRING,
-    seq_num                     STRING,
-    ats_display_ind             STRING,
-    display_price               DECIMAL(38, 18),
-    working_price               DECIMAL(38, 18),
-    display_qty                 DECIMAL(38, 18),
-    nbb_price                   DECIMAL(38, 18),
-    nbb_qty                     DECIMAL(38, 18),
-    nbo_price                   DECIMAL(38, 18),
-    nbo_qty                     DECIMAL(38, 18),
-    nbbo_source                 STRING,
-    nbbo_timestamp              TIMESTAMP,
-    net_price                   DECIMAL(38, 18),
-    bfmm_flag                   BOOLEAN,
-    originating_imid            STRING,
-    sender_imid                 STRING,
-    destination                 STRING,
-    destination_type            STRING,
-    routed_order_id             STRING,
-    session                     STRING,
-    iso_ind                     STRING,
-    route_rejected_flag         BOOLEAN,
-    multi_leg_ind               BOOLEAN,
-    paired_order_id             STRING,
-    quote_key_date              TIMESTAMP,
-    quote_id                    STRING,
-    -- lineage
-    source_file                 STRING,
-    source_batch_id             STRING,
-    dv2_source_hk               STRING,
-    quality_outcome             STRING
+
+CREATE TABLE IF NOT EXISTS gold.fact_equity_fulfillment_events (
+    equity_fulfillment_event_sk   BIGINT COMMENT 'Row key: 64-bit hash of event_date, cat_reporter_imid and firm_roe_id, set by the pipeline',
+    event_timestamp               TIMESTAMP COMMENT 'CAT eventTimestamp',
+    date_sk                       INT COMMENT 'FK to dim_date',
+    cat_reporter_sk               BIGINT COMMENT 'FK to dim_cat_reporter: the IMID the event was reported under',
+    party_sk                      BIGINT COMMENT 'FK to dim_party: the reporting firm, found through the reporter',
+    instrument_sk                 BIGINT COMMENT 'FK to dim_instrument: the symbol',
+    event_type_sk                 INT COMMENT 'FK to dim_event_type',
+    firm_roe_id                   STRING COMMENT 'CAT firmROEID, unique for the Event Date and CAT Reporter IMID (CAT IM 2.3.3)',
+    action_type                   STRING COMMENT 'CAT actionType of the version held: NEW, COR or RPR (CAT IM 7.6)',
+    error_roe_id                  STRING COMMENT 'CAT errorROEID, required when action_type is RPR',
+    cat_event_code                STRING COMMENT 'CHECK in MEOF,MEOFS,MEFA',
+    cat_reporter_imid             STRING COMMENT 'CAT CATReporterIMID of the event when given, else of the file it came in (CAT IM 2.4.1.1): the IMID the event was reported under',
+    fill_key_date                 TIMESTAMP COMMENT 'CAT fillKeyDate, part of the Fulfillment Key',
+    fulfillment_id                STRING COMMENT 'CAT fulfillmentID, part of the Fulfillment Key',
+    symbol                        STRING COMMENT 'CAT symbol, part of the Fulfillment Key',
+    manual_flag                   BOOLEAN COMMENT 'CAT manualFlag',
+    electronic_timestamp          TIMESTAMP COMMENT 'CAT electronicTimestamp',
+    fulfillment_link_type         STRING COMMENT 'CAT fulfillmentLinkType',
+    cancel_flag                   BOOLEAN COMMENT 'CAT cancelFlag',
+    cancel_timestamp              TIMESTAMP COMMENT 'CAT cancelTimestamp',
+    quantity                      DECIMAL(38, 18) COMMENT 'CAT quantity',
+    price                         DECIMAL(38, 18) COMMENT 'CAT price',
+    capacity                      STRING COMMENT 'CAT capacity',
+    info_barrier_id               STRING COMMENT 'CAT infoBarrierID',
+    prior_fill_key_date           TIMESTAMP COMMENT 'CAT priorFillKeyDate',
+    prior_fulfillment_id          STRING COMMENT 'CAT priorFulfillmentID',
+    originating_imid              STRING COMMENT 'CAT originatingIMID',
+    source_file                   STRING,
+    source_batch_id               STRING,
+    dv2_source_hk                 STRING COMMENT 'hash key of the Silver event link',
+    quality_outcome               STRING COMMENT 'PASS / QUARANTINE'
 )
 PARTITIONED BY (event_date DATE)
 STORED AS PARQUET
-TBLPROPERTIES ('comment' = 'Gold fact: one row per equity order lifecycle event (24 codes from sections 4.1-4.9 + 4.14, excluding trades MEOT/MEOTS).');
+TBLPROPERTIES ('comment' = 'Gold fact: one row per equity fulfillment event, as held after corrections (3 event codes, CAT IM Tech Specs v4.1.0r15, Section 4). Keyed in CAT by the Fulfillment Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.');
+
+
+CREATE TABLE IF NOT EXISTS gold.fact_equity_fulfillment_sides (
+    equity_fulfillment_side_sk    BIGINT COMMENT 'Row key: 64-bit hash of event_date, cat_reporter_imid and firm_roe_id of the event, and detail_field, set by the pipeline',
+    equity_fulfillment_event_sk   BIGINT COMMENT 'FK to fact_equity_fulfillment_events',
+    cat_event_code                STRING COMMENT 'CHECK in MEOF,MEOFS',
+    detail_field                  STRING COMMENT 'the CAT field the details were given in: clientDetails or firmDetails',
+    order_key_date                TIMESTAMP COMMENT 'CAT orderKeyDate',
+    order_id                      STRING COMMENT 'CAT orderID',
+    side                          STRING COMMENT 'CAT side',
+    firm_designated_id            STRING COMMENT 'CAT firmDesignatedID',
+    account_holder_type           STRING COMMENT 'CAT accountHolderType',
+    originating_imid              STRING COMMENT 'CAT originatingIMID',
+    quantity                      DECIMAL(38, 18) COMMENT 'CAT quantity',
+    source_file                   STRING,
+    source_batch_id               STRING
+)
+STORED AS PARQUET
+TBLPROPERTIES ('comment' = 'Gold fact: the Fulfillment Side Details of an equity fulfillment event, one row per side given (clientDetails or firmDetails).');
+
+
+CREATE TABLE IF NOT EXISTS gold.fact_equity_allocation_events (
+    equity_allocation_event_sk    BIGINT COMMENT 'Row key: 64-bit hash of event_date, cat_reporter_imid and firm_roe_id, set by the pipeline',
+    event_timestamp               TIMESTAMP COMMENT 'CAT eventTimestamp',
+    date_sk                       INT COMMENT 'FK to dim_date',
+    cat_reporter_sk               BIGINT COMMENT 'FK to dim_cat_reporter: the IMID the event was reported under',
+    party_sk                      BIGINT COMMENT 'FK to dim_party: the reporting firm, found through the reporter',
+    instrument_sk                 BIGINT COMMENT 'FK to dim_instrument: the symbol',
+    event_type_sk                 INT COMMENT 'FK to dim_event_type',
+    firm_roe_id                   STRING COMMENT 'CAT firmROEID, unique for the Event Date and CAT Reporter IMID (CAT IM 2.3.3)',
+    action_type                   STRING COMMENT 'CAT actionType of the version held: NEW, COR or RPR (CAT IM 7.6)',
+    error_roe_id                  STRING COMMENT 'CAT errorROEID, required when action_type is RPR',
+    cat_event_code                STRING COMMENT 'CHECK in MEPA,MEAA',
+    cat_reporter_imid             STRING COMMENT 'CAT CATReporterIMID of the event when given, else of the file it came in (CAT IM 2.4.1.1): the IMID the event was reported under',
+    allocation_key_date           TIMESTAMP COMMENT 'CAT allocationKeyDate, part of the Allocation Key',
+    allocation_id                 STRING COMMENT 'CAT allocationID, part of the Allocation Key',
+    symbol                        STRING COMMENT 'CAT symbol, part of the Allocation Key',
+    cancel_flag                   BOOLEAN COMMENT 'CAT cancelFlag',
+    cancel_timestamp              TIMESTAMP COMMENT 'CAT cancelTimestamp',
+    quantity                      DECIMAL(38, 18) COMMENT 'CAT quantity',
+    price                         DECIMAL(38, 18) COMMENT 'CAT price',
+    side                          STRING COMMENT 'CAT side',
+    firm_designated_id            STRING COMMENT 'CAT firmDesignatedID',
+    institution_flag              BOOLEAN COMMENT 'CAT institutionFlag',
+    trade_date                    DATE COMMENT 'CAT tradeDate',
+    settlement_date               DATE COMMENT 'CAT settlementDate',
+    allocation_type               STRING COMMENT 'CAT allocationType',
+    dvp_custodian_id              STRING COMMENT 'CAT DVPCustodianID',
+    correspondent_crd             BIGINT COMMENT 'CAT correspondentCRD',
+    new_order_fdid                STRING COMMENT 'CAT newOrderFDID',
+    allocation_instruction_time   TIMESTAMP COMMENT 'CAT allocationInstructionTime',
+    account_holder_type           STRING COMMENT 'CAT accountHolderType',
+    prior_allocation_key_date     TIMESTAMP COMMENT 'CAT priorAllocationKeyDate',
+    prior_allocation_id           STRING COMMENT 'CAT priorAllocationID',
+    source_file                   STRING,
+    source_batch_id               STRING,
+    dv2_source_hk                 STRING COMMENT 'hash key of the Silver event link',
+    quality_outcome               STRING COMMENT 'PASS / QUARANTINE'
+)
+PARTITIONED BY (event_date DATE)
+STORED AS PARQUET
+TBLPROPERTIES ('comment' = 'Gold fact: one row per equity allocation event, as held after corrections (2 event codes, CAT IM Tech Specs v4.1.0r15, Section 4). Keyed in CAT by the Allocation Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.');

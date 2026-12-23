@@ -32,7 +32,7 @@ flowchart TD
 
  subgraph G [Gold - Star Schema]
  G_DIM["8 conformed dims (SCD2)\ndim_date, dim_party,\n dim_instrument, dim_venue,\n dim_account, dim_event_type,\n dim_desk, dim_trader"]
- G_FCT["14 fact tables\nEquity: fact_order_events, fact_execution_events,\n fact_allocations\nSimple option: fact_option_order_events,\n fact_option_executions, fact_option_allocations\nMulti-leg: fact_multileg_order_events,\n fact_multileg_order_legs, fact_multileg_quote_events,\n fact_multileg_quote_legs\nCAIS: fact_cais_fdid, fact_cais_customer,\n fact_cais_submission, fact_cais_inconsistency"]
+ G_FCT["18 fact tables\nEquity: fact_equity_order_events, fact_equity_quote_events,\n fact_equity_trade_events, fact_equity_trade_sides,\n fact_equity_fulfillment_events, fact_equity_fulfillment_sides,\n fact_equity_allocation_events\nSimple option: fact_option_order_events,\n fact_option_executions, fact_option_allocations\nMulti-leg: fact_multileg_order_events,\n fact_multileg_order_legs, fact_multileg_quote_events,\n fact_multileg_quote_legs\nCAIS: fact_cais_fdid, fact_cais_customer,\n fact_cais_submission, fact_cais_inconsistency"]
  G_OPS["Operational tables\ncat_submission_batch,\ncat_feedback_error"]
  G_VW["Consumption views\nv_cat_order_reconstruction,\nv_cat_daily_submission_status,\nv_cat_best_execution_audit"]
  end

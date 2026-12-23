@@ -1,7 +1,6 @@
 table,column,scheme,scheme_iri,collection_iri,values_allowed
 dim_cais_account_type,cais_account_type_bk,cais_accountType,https://w3id.org/cat-tlc/code/cais_accountType,https://w3id.org/cat-tlc/collection/allowed_values/dim_cais_account_type.cais_account_type_bk,14
 dim_cais_fdid_type,cais_fdid_type_bk,cais_fdidType,https://w3id.org/cat-tlc/code/cais_fdidType,https://w3id.org/cat-tlc/collection/allowed_values/dim_cais_fdid_type.cais_fdid_type_bk,3
-fact_allocations,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_allocations.cat_event_code,2
 fact_cais_customer,customer_type,cais_customerType,https://w3id.org/cat-tlc/code/cais_customerType,https://w3id.org/cat-tlc/collection/allowed_values/fact_cais_customer.customer_type,2
 fact_cais_fdid,fdid_end_reason,cais_fdidEndReason,https://w3id.org/cat-tlc/code/cais_fdidEndReason,https://w3id.org/cat-tlc/collection/allowed_values/fact_cais_fdid.fdid_end_reason,6
 fact_cais_inconsistency,affected_record_type,affected_record_type,https://w3id.org/cat-tlc/code/affected_record_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_cais_inconsistency.affected_record_type,2
@@ -13,7 +12,18 @@ fact_cais_submission,submission_action,cais_submissionAction,https://w3id.org/ca
 fact_cat_allocations,action_type,cat_action_type,https://w3id.org/cat-tlc/code/cat_action_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_cat_allocations.action_type,3
 fact_cat_order_events,action_type,cat_action_type,https://w3id.org/cat-tlc/code/cat_action_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_cat_order_events.action_type,3
 fact_cat_quotes,action_type,cat_action_type,https://w3id.org/cat-tlc/code/cat_action_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_cat_quotes.action_type,3
-fact_execution_events,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_execution_events.cat_event_code,2
+fact_equity_allocation_events,action_type,cat_action_type,https://w3id.org/cat-tlc/code/cat_action_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_allocation_events.action_type,3
+fact_equity_allocation_events,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_allocation_events.cat_event_code,2
+fact_equity_fulfillment_events,action_type,cat_action_type,https://w3id.org/cat-tlc/code/cat_action_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_fulfillment_events.action_type,3
+fact_equity_fulfillment_events,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_fulfillment_events.cat_event_code,3
+fact_equity_fulfillment_sides,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_fulfillment_sides.cat_event_code,2
+fact_equity_order_events,action_type,cat_action_type,https://w3id.org/cat-tlc/code/cat_action_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_order_events.action_type,3
+fact_equity_order_events,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_order_events.cat_event_code,24
+fact_equity_quote_events,action_type,cat_action_type,https://w3id.org/cat-tlc/code/cat_action_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_quote_events.action_type,3
+fact_equity_quote_events,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_quote_events.cat_event_code,8
+fact_equity_trade_events,action_type,cat_action_type,https://w3id.org/cat-tlc/code/cat_action_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_trade_events.action_type,3
+fact_equity_trade_events,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_trade_events.cat_event_code,2
+fact_equity_trade_sides,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_trade_sides.cat_event_code,2
 fact_multileg_order_events,action_type,cat_action_type,https://w3id.org/cat-tlc/code/cat_action_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_multileg_order_events.action_type,3
 fact_multileg_order_events,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_multileg_order_events.cat_event_code,19
 fact_multileg_quote_events,action_type,cat_action_type,https://w3id.org/cat-tlc/code/cat_action_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_multileg_quote_events.action_type,3
@@ -21,9 +31,6 @@ fact_multileg_quote_events,cat_event_code,cat_event_type,https://w3id.org/cat-tl
 fact_option_allocations,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_option_allocations.cat_event_code,2
 fact_option_executions,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_option_executions.cat_event_code,4
 fact_option_order_events,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_option_order_events.cat_event_code,29
-fact_order_events,action_type,cat_action_type,https://w3id.org/cat-tlc/code/cat_action_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_order_events.action_type,3
-fact_order_events,event_type_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_order_events.event_type_code,24
-fact_quotes,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_quotes.cat_event_code,8
 hub_cais_customer,customer_type,cais_customerType,https://w3id.org/cat-tlc/code/cais_customerType,https://w3id.org/cat-tlc/collection/allowed_values/hub_cais_customer.customer_type,2
 hub_cais_large_trader,large_trader_type,cais_largeTraderType,https://w3id.org/cat-tlc/code/cais_largeTraderType,https://w3id.org/cat-tlc/collection/allowed_values/hub_cais_large_trader.large_trader_type,2
 link_cais_fdid_customer,customer_role,cais_customerRole,https://w3id.org/cat-tlc/code/cais_customerRole,https://w3id.org/cat-tlc/collection/allowed_values/link_cais_fdid_customer.customer_role,3
