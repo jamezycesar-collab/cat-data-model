@@ -161,7 +161,7 @@ def test_gold_dimension_key_is_populated_and_unique(spark, dim):
 
 # ===========================================================================
 # The row key of the three CAT event facts: the 64-bit xxHash of the record's
-# business key (Event Date, reporting party business key, firmROEID)
+# business key (Event Date, CAT Reporter IMID, firmROEID)
 # ===========================================================================
 FACT_PIPELINES = pathlib.Path(__file__).resolve().parents[1] / "fact_pipelines"
 
@@ -191,11 +191,11 @@ def with_fact_key():
  return namespace["with_fact_key"]
 
 def _records(spark, rows):
- return spark.createDataFrame(rows, "event_date DATE, party_id_bk STRING, firm_roe_id STRING, attr STRING")
+ return spark.createDataFrame(rows, "event_date DATE, cat_reporter_imid STRING, firm_roe_id STRING, attr STRING")
 
 # ---------------------------------------------------------------------------
 # 6. One definition: the three notebooks carry the same key code, and each
-# keys its fact through it and keeps the helper column out of the fact
+# keys its fact through it, on the parts the fact is loaded on
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize("fact", sorted(EVENT_FACTS))
 def test_fact_key_definition_is_the_same_in_every_notebook(fact):
@@ -211,8 +211,11 @@ def test_notebook_keys_the_fact(fact):
  f"dlt_fact_cat_{fact}.py does not key its fact with with_fact_key(..., \"{sk}\")"
 )
  assert f'"{sk}_not_null": "{sk} IS NOT NULL"' in source, f"dlt_fact_cat_{fact}.py has no NOT NULL gate on {sk}"
- assert 'except_column_list=["silver_load_date", "party_id_bk"]' in source, (
- f"dlt_fact_cat_{fact}.py does not drop party_id_bk before writing the fact"
+ assert 'FACT_KEY_PARTS = ["event_date", "cat_reporter_imid", "firm_roe_id"]' in source, (
+ f"dlt_fact_cat_{fact}.py does not key its fact on the Event Date, the CAT Reporter IMID and the firmROEID"
+)
+ assert 'keys=["event_date", "cat_reporter_imid", "firm_roe_id"]' in source, (
+ f"dlt_fact_cat_{fact}.py does not load its fact on the key the row key is made from"
 )
 
 # ---------------------------------------------------------------------------
@@ -221,8 +224,8 @@ def test_notebook_keys_the_fact(fact):
 # ---------------------------------------------------------------------------
 def test_fact_key_is_deterministic_and_first(spark, with_fact_key):
  day = datetime.date(2026, 3, 10)
- first = with_fact_key(_records(spark, [(day, "P1", "20260310_1", "as submitted")]), "sk")
- again = with_fact_key(_records(spark, [(day, "P1", "20260310_1", "as corrected")]), "sk")
+ first = with_fact_key(_records(spark, [(day, "ABCD", "20260310_1", "as submitted")]), "sk")
+ again = with_fact_key(_records(spark, [(day, "ABCD", "20260310_1", "as corrected")]), "sk")
  assert first.columns[0] == "sk"
  assert first.first()["sk"] is not None and first.first()["sk"] == again.first()["sk"]
 
@@ -232,32 +235,32 @@ def test_fact_key_does_not_depend_on_session_time_zone(spark, with_fact_key):
  try:
   for zone in ("UTC", "America/New_York", "Asia/Kolkata"):
    spark.conf.set("spark.sql.session.timeZone", zone)
-   keys.append(with_fact_key(_records(spark, [(datetime.date(2026, 3, 10), "P1", "20260310_1", "a")]), "sk").first()["sk"])
+   keys.append(with_fact_key(_records(spark, [(datetime.date(2026, 3, 10), "ABCD", "20260310_1", "a")]), "sk").first()["sk"])
  finally:
   spark.conf.set("spark.sql.session.timeZone", before)
  assert len(set(keys)) == 1, f"key changes with the session time zone: {keys}"
 
 # ---------------------------------------------------------------------------
-# 8. One key per record: a different date, reporting party or firmROEID gives
+# 8. One key per record: a different date, reporter IMID or firmROEID gives
 # a different key, and the separator keeps adjoining parts apart
 # ---------------------------------------------------------------------------
 def test_fact_key_differs_by_each_part(spark, with_fact_key):
  d1, d2 = datetime.date(2026, 3, 10), datetime.date(2026, 3, 11)
  rows = [
- (d1, "P1", "20260310_1", "a"), (d2, "P1", "20260310_1", "a"),
- (d1, "P2", "20260310_1", "a"), (d1, "P1", "20260310_2", "a"),
- (d1, "P1_", "20260310", "a"), (d1, "P1", "_20260310", "a"),
+ (d1, "ABCD", "20260310_1", "a"), (d2, "ABCD", "20260310_1", "a"),
+ (d1, "WXYZ", "20260310_1", "a"), (d1, "ABCD", "20260310_2", "a"),
+ (d1, "ABCD_", "20260310", "a"), (d1, "ABCD", "_20260310", "a"),
  ]
  keys = [r["sk"] for r in with_fact_key(_records(spark, rows), "sk").collect()]
  assert len(set(keys)) == len(rows), f"records share a key: {keys}"
 
 def test_fact_key_has_no_collision_in_a_large_sample(spark, with_fact_key):
- # 1,000,000 records: 20 dates by 50 reporting parties by 1,000 firmROEIDs
+ # 1,000,000 records: 20 dates by 50 reporter IMIDs by 1,000 firmROEIDs
  ids = spark.range(1_000_000)
  day = F.date_add(F.lit(datetime.date(2026, 1, 1)), (F.col("id") % 20).cast("int"))
  df = ids.select(
  day.alias("event_date"),
- F.concat(F.lit("P"), (F.floor(F.col("id") / 20) % 50).cast("string")).alias("party_id_bk"),
+ F.concat(F.lit("IM"), (F.floor(F.col("id") / 20) % 50).cast("string")).alias("cat_reporter_imid"),
  F.concat(F.date_format(day, "yyyyMMdd"), F.lit("_"), F.floor(F.col("id") / 1000).cast("string")).alias("firm_roe_id"),
 )
  assert df.distinct().count() == 1_000_000
@@ -269,7 +272,7 @@ def test_fact_key_has_no_collision_in_a_large_sample(spark, with_fact_key):
 # ---------------------------------------------------------------------------
 def test_fact_key_missing_part_gives_null_key(spark, with_fact_key):
  day = datetime.date(2026, 3, 10)
- rows = [(None, "P1", "20260310_1", "a"), (day, None, "20260310_1", "a"), (day, "P1", None, "a")]
+ rows = [(None, "ABCD", "20260310_1", "a"), (day, None, "20260310_1", "a"), (day, "ABCD", None, "a")]
  keys = [r["sk"] for r in with_fact_key(_records(spark, rows), "sk").collect()]
  assert keys == [None, None, None]
 

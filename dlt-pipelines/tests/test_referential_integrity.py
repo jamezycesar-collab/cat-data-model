@@ -202,64 +202,83 @@ def test_firm_roe_id_is_well_formed(spark, fact, date_col):
 # facts are checked together and a value used once in two different facts is
 # a duplicate.
 #
-# The facts carry no reporter IMID column. The reporter is the party behind
-# dim_party_sk, which each fact documents as its reporting (or quoting) firm,
-# and its IMID is dim_party.cat_imid. Rows whose reporter has no cat_imid are
-# grouped together under NULL, so a duplicate among them is still reported.
+# Each fact carries the reporter's IMID in cat_reporter_imid, so the rule is
+# checked on the facts' own columns.
 #
 # fact_cat_customer_records is left out, as in test 7.
 # ---------------------------------------------------------------------------
 EVENT_FACTS = ["fact_cat_order_events", "fact_cat_allocations", "fact_cat_quotes"]
 
 def test_firm_roe_id_unique_per_event_date_and_reporter_imid(spark):
- reporters = spark.table(f"{GOLD_DB}.dim_party").select("dim_party_sk", "cat_imid")
  events = None
  for fact in EVENT_FACTS:
   rows = (
-  spark.table(f"{GOLD_DB}.{fact}").filter(F.col("firm_roe_id").isNotNull()).select("event_date", "dim_party_sk", "firm_roe_id", F.lit(fact).alias("fact"))
+  spark.table(f"{GOLD_DB}.{fact}").filter(F.col("firm_roe_id").isNotNull()).select("event_date", "cat_reporter_imid", "firm_roe_id", F.lit(fact).alias("fact"))
  )
   events = rows if events is None else events.unionByName(rows)
  duplicates = (
- events.join(reporters, "dim_party_sk", "left").groupBy("event_date", "cat_imid", "firm_roe_id").agg(F.count(F.lit(1)).alias("records"), F.collect_set("fact").alias("facts")).filter(F.col("records") > F.lit(1))
+ events.groupBy("event_date", "cat_reporter_imid", "firm_roe_id").agg(F.count(F.lit(1)).alias("records"), F.collect_set("fact").alias("facts")).filter(F.col("records") > 1)
 )
  sample = [
- (str(r["event_date"]), r["cat_imid"], r["firm_roe_id"], r["records"], sorted(r["facts"]))
- for r in duplicates.orderBy("event_date", "cat_imid", "firm_roe_id").limit(5).collect()
+ (str(r["event_date"]), r["cat_reporter_imid"], r["firm_roe_id"], r["records"], sorted(r["facts"]))
+ for r in duplicates.orderBy("event_date", "cat_reporter_imid", "firm_roe_id").limit(5).collect()
  ]
  assert duplicates.count() == 0, (
  f"{duplicates.count()} firm_roe_id values are used by more than one "
- f"record for the same event_date and reporter cat_imid; first few as "
- f"(event_date, cat_imid, firm_roe_id, records, facts): {sample}"
+ f"record for the same event_date and cat_reporter_imid; first few as "
+ f"(event_date, cat_reporter_imid, firm_roe_id, records, facts): {sample}"
 )
 
 # ---------------------------------------------------------------------------
-# 9. The reporting firm of every CAT event carries a CAT IMID
+# 9. Every CAT event names the IMID it was reported under, and that IMID is a
+# known reporter
 #
 # The CATReporterIMID "identifies the Industry Member whose data is represented
 # in the CAT Event" (CAT IM Tech Specs v4.1.0r15, Section 2.4.1.1), and
-# firmROEID is unique only within it (Section 2.3.3). In Gold the reporter's
-# IMID is read from dim_party.cat_imid through dim_party_sk
-# (v_cat_order_reconstruction in ddl/gold/04_consumption_views.sql), so a
-# reporting firm without one is a defect. Tests 1 to 3 check that the firm
-# resolves; this checks that it can be named to CAT. Test 8 groups reporters
-# with no cat_imid together, so it does not report them.
+# firmROEID is unique only within it (Section 2.3.3). Each event fact carries
+# it in cat_reporter_imid, and cat_reporter_sk points at the version of
+# dim_cat_reporter in force on the event date. The IMID on the fact must be the
+# IMID of that version.
 #
-# fact_cat_customer_records is left out: it is a CAIS snapshot, and its DDL
-# does not say that dim_party_sk is the reporting firm.
+# fact_cat_customer_records is left out: it is a CAIS snapshot and has no
+# reporter column.
 # ---------------------------------------------------------------------------
-@pytest.mark.parametrize("fact", [
- "fact_cat_order_events",
- "fact_cat_allocations",
- "fact_cat_quotes",
-])
-def test_reporting_firm_has_cat_imid(spark, fact):
- f = spark.table(f"{GOLD_DB}.{fact}").select("dim_party_sk").distinct()
- p = (
- spark.table(f"{GOLD_DB}.dim_party").filter(F.col("cat_imid").isNotNull()).select("dim_party_sk").distinct()
+@pytest.mark.parametrize("fact", EVENT_FACTS)
+def test_event_names_a_known_reporter(spark, fact):
+ f = spark.table(f"{GOLD_DB}.{fact}").select("event_date", "cat_reporter_imid", "cat_reporter_sk")
+ unnamed = f.filter(F.col("cat_reporter_imid").isNull() | F.col("cat_reporter_sk").isNull()).count()
+ assert unnamed == 0, f"{fact}: {unnamed} rows have no cat_reporter_imid or no cat_reporter_sk"
+ r = spark.table(f"{GOLD_DB}.dim_cat_reporter").select(
+ F.col("dim_cat_reporter_sk").alias("cat_reporter_sk"), F.col("cat_reporter_imid").alias("r_imid"),
+ "effective_start_date", "effective_end_date",
 )
- missing = f.join(p, "dim_party_sk", "left_anti")
- assert missing.count() == 0, (
- f"{fact}: {missing.count()} distinct dim_party_sk values are reporting "
- f"firms with no dim_party.cat_imid - the events cannot be attributed "
- f"to a CAT Reporter IMID"
+ joined = f.join(r, "cat_reporter_sk", "left")
+ wrong = joined.filter(
+ F.col("r_imid").isNull()
+ | (F.col("r_imid") != F.col("cat_reporter_imid"))
+ | ~F.col("event_date").between(F.col("effective_start_date"), F.col("effective_end_date"))
+).count()
+ assert wrong == 0, (
+ f"{fact}: {wrong} rows have a cat_reporter_sk that is not in dim_cat_reporter, "
+ f"is another IMID's, or is not the version in force on the event date"
+)
+
+# ---------------------------------------------------------------------------
+# 10. The reporting firm on an event is the firm its IMID belongs to
+#
+# dim_party_sk is read from Silver's party on the event; dim_cat_reporter says
+# which party an IMID belonged to on a day. The two are loaded separately, so
+# they can disagree, and a disagreement means one of them is wrong.
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize("fact", EVENT_FACTS)
+def test_reporting_firm_is_the_firm_of_the_reporter_imid(spark, fact):
+ f = spark.table(f"{GOLD_DB}.{fact}").select("dim_party_sk", "cat_reporter_sk")
+ r = spark.table(f"{GOLD_DB}.dim_cat_reporter").select(
+ F.col("dim_cat_reporter_sk").alias("cat_reporter_sk"), F.col("party_id_bk").alias("reporter_party_id_bk"))
+ p = spark.table(f"{GOLD_DB}.dim_party").select("dim_party_sk", "party_id_bk")
+ differing = f.join(r, "cat_reporter_sk").join(p, "dim_party_sk").filter(
+ F.col("party_id_bk") != F.col("reporter_party_id_bk")).count()
+ assert differing == 0, (
+ f"{fact}: {differing} rows name a reporting firm (dim_party_sk) that is not the firm "
+ f"their cat_reporter_imid belongs to in dim_cat_reporter"
 )
