@@ -2,6 +2,50 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Equity Silver
+
+Second step of making the equity facts the model of record for equity events (decided 2026-12-22). There was no equity Silver. No pipeline or Gold table changes.
+
+### Added
+
+- `ddl/equity/01_equity_silver_delta.sql`, `03_equity_silver_hive.sql`, `07_equity_silver_fabric_lakehouse.sql`, `08_equity_silver_fabric_warehouse.sql`: 19 tables each, generated from one model.
+- Five families, one per key the specification gives the 39 equity events of Section 4 (the "Linkage Keys" of each event):
+
+| Family | Events | Key (CAT IM Section 4) |
+|---|---:|---|
+| order | 24 | Order Key: orderKeyDate, CATReporterIMID, symbol, orderID |
+| quote | 8 | Quote Key: quoteKeyDate, CATReporterIMID, symbol, quoteID |
+| trade | 2 | Trade Key: tradeKeyDate, CATReporterIMID, symbol, tradeID |
+| fulfillment | 3 | Fulfillment Key: fillKeyDate, CATReporterIMID, symbol, fulfillmentID |
+| allocation | 2 | Allocation Key: allocationKeyDate, CATReporterIMID, symbol, allocationID |
+
+- Per family: `hub_equity_<family>`, `link_equity_<family>_event` (one row per reported record, with `firm_roe_id`, and a `CHECK` that admits the family's events only) and `sat_equity_<family>_event_state` (the fields of the family's event tables: 66, 36, 24, 14 and 19 CAT fields, besides the keys, which are on the hub and the link).
+- `link_equity_order_rfq` and `link_equity_quote_rfq`, to `hub_rfq`, which the multi-leg model defines.
+- `sat_equity_trade_side` and `sat_equity_fulfillment_side`: the side details of a trade (`buyDetails`, `sellDetails`) and of an order fulfillment (`clientDetails`, `firmDetails`), one row per side given.
+- `dlt-pipelines/tests/test_equity_silver.py`, 30 tests.
+
+### Decisions in the model
+
+- A family is decided by the data: an event belongs to the family whose identifier and key date its table requires. Every event has exactly one.
+- Key dates are `TIMESTAMP`, as the specification has them. The multi-leg hubs hold them as `DATE`; that is an open issue there and is not repeated here.
+- The reporter. `CATReporterIMID` is optional on every equity event; the specification has it populated in file names and optionally on events (Section 2.4.1.1). The event links carry `cat_reporter_imid` and `cat_reporter_hk` (to `hub_cat_reporter`), both `NOT NULL`: the IMID the record was reported under, from the event when given, else from the file. The satellite keeps what the event gave, in `cat_reporter_imid_on_event`.
+- RFQID is not part of the quote hub key, as it is for multi-leg: three of the eight equity quote events (`MENQS`, `MERQS`, `MEQS`) do not carry it, and the specification lists the Quote Key both with and without it.
+- Aggregated orders are kept as reported, in JSON columns.
+- Column types follow the specification's data types: Text and Alphanumeric to `STRING`, Price and the quantities to `DECIMAL(38, 18)`, Timestamp to `TIMESTAMP`, Date to `DATE`, Boolean to `BOOLEAN`, Unsigned to `BIGINT`. `error_roe_id` is `STRING`, as on the Gold facts. No field is given two data types anywhere in Section 4.
+
+### Not done
+
+- Nothing loads these tables. The Gold facts (step 3) and the pipeline (step 4) follow.
+- Parent and prior order keys, and the route linkage fields, are satellite columns only: no link relates an order to its parent, to the order it replaces, or to the other side of a route.
+- The five hubs are not ontology concepts. `scripts/extract_model.py` takes concept hubs from the CAIS, multi-leg and option folders; it now lists the equity hubs without making them concepts. The concept scope stays at 92. The extract and the taxonomy were regenerated: five new `CHECK` columns, 39 values.
+- The script that read the data types from the PDF and wrote the four files is not in the repository.
+
+### Verification
+
+- `test_equity_silver.py`: every event has one family; each event link admits its family and no other; each hub's key is the specification's; every field of every event's table has a column, and no satellite holds a field its events do not carry; the side satellites hold the side details' fields; the reporter columns are required on the link and optional in the satellite; the four dialect files define the same 19 tables. With one field's column removed from the Delta file, the test names the field.
+- Cross-dialect parity passes for the new tables. The Spark SQL parser rejects no statement in the Delta, Hive and Fabric Lakehouse files (19 each). The Fabric Warehouse file was not parsed.
+- All nine validators pass.
+
 ## [Unreleased] - CLAUDE.md brought in line with how the repository works
 
 ### Changed
