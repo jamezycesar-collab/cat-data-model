@@ -28410,13 +28410,6 @@ cat:valuesHeldIn
         <https://w3id.org/cat-tlc/code/cais_fdidType/ENTITYID> ,
         <https://w3id.org/cat-tlc/code/cais_fdidType/RELATIONSHIP> .
 
-<https://w3id.org/cat-tlc/collection/allowed_values/fact_allocations.cat_event_code>
-    a owl:NamedIndividual , skos:Collection ;
-    skos:prefLabel "Values allowed in fact_allocations.cat_event_code"@en ;
-    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_allocations.cat_event_code allows, read from ddl/equity/02_equity_gold_delta.sql, ddl/equity/05_equity_gold_fabric_lakehouse.sql, ddl/equity/06_equity_gold_fabric_warehouse.sql."@en ;
-    skos:member <https://w3id.org/cat-tlc/code/cat_event_type/MEAA> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MEPA> .
-
 <https://w3id.org/cat-tlc/collection/allowed_values/fact_cais_customer.customer_type>
     a owl:NamedIndividual , skos:Collection ;
     skos:prefLabel "Values allowed in fact_cais_customer.customer_type"@en ;
@@ -28509,10 +28502,121 @@ cat:valuesHeldIn
         <https://w3id.org/cat-tlc/code/cat_action_type/NEW> ,
         <https://w3id.org/cat-tlc/code/cat_action_type/RPR> .
 
-<https://w3id.org/cat-tlc/collection/allowed_values/fact_execution_events.cat_event_code>
+<https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_allocation_events.action_type>
     a owl:NamedIndividual , skos:Collection ;
-    skos:prefLabel "Values allowed in fact_execution_events.cat_event_code"@en ;
-    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_execution_events.cat_event_code allows, read from ddl/equity/02_equity_gold_delta.sql, ddl/equity/05_equity_gold_fabric_lakehouse.sql, ddl/equity/06_equity_gold_fabric_warehouse.sql."@en ;
+    skos:prefLabel "Values allowed in fact_equity_allocation_events.action_type"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_equity_allocation_events.action_type allows, read from ddl/equity/02_equity_gold_delta.sql, ddl/equity/05_equity_gold_fabric_lakehouse.sql, ddl/equity/06_equity_gold_fabric_warehouse.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_action_type/COR> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/NEW> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/RPR> .
+
+<https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_allocation_events.cat_event_code>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in fact_equity_allocation_events.cat_event_code"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_equity_allocation_events.cat_event_code allows, read from ddl/equity/02_equity_gold_delta.sql, ddl/equity/05_equity_gold_fabric_lakehouse.sql, ddl/equity/06_equity_gold_fabric_warehouse.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_event_type/MEAA> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MEPA> .
+
+<https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_fulfillment_events.action_type>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in fact_equity_fulfillment_events.action_type"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_equity_fulfillment_events.action_type allows, read from ddl/equity/02_equity_gold_delta.sql, ddl/equity/05_equity_gold_fabric_lakehouse.sql, ddl/equity/06_equity_gold_fabric_warehouse.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_action_type/COR> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/NEW> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/RPR> .
+
+<https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_fulfillment_events.cat_event_code>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in fact_equity_fulfillment_events.cat_event_code"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_equity_fulfillment_events.cat_event_code allows, read from ddl/equity/02_equity_gold_delta.sql, ddl/equity/05_equity_gold_fabric_lakehouse.sql, ddl/equity/06_equity_gold_fabric_warehouse.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_event_type/MEFA> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MEOF> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MEOFS> .
+
+<https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_fulfillment_sides.cat_event_code>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in fact_equity_fulfillment_sides.cat_event_code"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_equity_fulfillment_sides.cat_event_code allows, read from ddl/equity/02_equity_gold_delta.sql, ddl/equity/05_equity_gold_fabric_lakehouse.sql, ddl/equity/06_equity_gold_fabric_warehouse.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_event_type/MEOF> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MEOFS> .
+
+<https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_order_events.action_type>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in fact_equity_order_events.action_type"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_equity_order_events.action_type allows, read from ddl/equity/02_equity_gold_delta.sql, ddl/equity/05_equity_gold_fabric_lakehouse.sql, ddl/equity/06_equity_gold_fabric_warehouse.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_action_type/COR> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/NEW> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/RPR> .
+
+<https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_order_events.cat_event_code>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in fact_equity_order_events.cat_event_code"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_equity_order_events.cat_event_code allows, read from ddl/equity/02_equity_gold_delta.sql, ddl/equity/05_equity_gold_fabric_lakehouse.sql, ddl/equity/06_equity_gold_fabric_warehouse.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_event_type/MECO> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MECOC> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MECOM> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MECR> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MECRS> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MEIC> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MEICR> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MEIM> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MEIMR> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MEIR> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MEMR> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MEMRS> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MENO> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MENOS> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MEOA> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MEOC> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MEOCR> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MEOE> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MEOJ> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MEOM> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MEOMR> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MEOMS> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MEOR> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MEORS> .
+
+<https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_quote_events.action_type>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in fact_equity_quote_events.action_type"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_equity_quote_events.action_type allows, read from ddl/equity/02_equity_gold_delta.sql, ddl/equity/05_equity_gold_fabric_lakehouse.sql, ddl/equity/06_equity_gold_fabric_warehouse.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_action_type/COR> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/NEW> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/RPR> .
+
+<https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_quote_events.cat_event_code>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in fact_equity_quote_events.cat_event_code"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_equity_quote_events.cat_event_code allows, read from ddl/equity/02_equity_gold_delta.sql, ddl/equity/05_equity_gold_fabric_lakehouse.sql, ddl/equity/06_equity_gold_fabric_warehouse.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_event_type/MENQ> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MENQS> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MEQC> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MEQM> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MEQR> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MEQS> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MERQ> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MERQS> .
+
+<https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_trade_events.action_type>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in fact_equity_trade_events.action_type"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_equity_trade_events.action_type allows, read from ddl/equity/02_equity_gold_delta.sql, ddl/equity/05_equity_gold_fabric_lakehouse.sql, ddl/equity/06_equity_gold_fabric_warehouse.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_action_type/COR> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/NEW> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/RPR> .
+
+<https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_trade_events.cat_event_code>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in fact_equity_trade_events.cat_event_code"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_equity_trade_events.cat_event_code allows, read from ddl/equity/02_equity_gold_delta.sql, ddl/equity/05_equity_gold_fabric_lakehouse.sql, ddl/equity/06_equity_gold_fabric_warehouse.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_event_type/MEOT> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MEOTS> .
+
+<https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_trade_sides.cat_event_code>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in fact_equity_trade_sides.cat_event_code"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_equity_trade_sides.cat_event_code allows, read from ddl/equity/02_equity_gold_delta.sql, ddl/equity/05_equity_gold_fabric_lakehouse.sql, ddl/equity/06_equity_gold_fabric_warehouse.sql."@en ;
     skos:member <https://w3id.org/cat-tlc/code/cat_event_type/MEOT> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MEOTS> .
 
@@ -28616,56 +28720,6 @@ cat:valuesHeldIn
         <https://w3id.org/cat-tlc/code/cat_event_type/MOQM> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MOQR> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MORQ> .
-
-<https://w3id.org/cat-tlc/collection/allowed_values/fact_order_events.action_type>
-    a owl:NamedIndividual , skos:Collection ;
-    skos:prefLabel "Values allowed in fact_order_events.action_type"@en ;
-    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_order_events.action_type allows, read from ddl/equity/02_equity_gold_delta.sql, ddl/equity/05_equity_gold_fabric_lakehouse.sql, ddl/equity/06_equity_gold_fabric_warehouse.sql."@en ;
-    skos:member <https://w3id.org/cat-tlc/code/cat_action_type/COR> ,
-        <https://w3id.org/cat-tlc/code/cat_action_type/NEW> ,
-        <https://w3id.org/cat-tlc/code/cat_action_type/RPR> .
-
-<https://w3id.org/cat-tlc/collection/allowed_values/fact_order_events.event_type_code>
-    a owl:NamedIndividual , skos:Collection ;
-    skos:prefLabel "Values allowed in fact_order_events.event_type_code"@en ;
-    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_order_events.event_type_code allows, read from ddl/equity/02_equity_gold_delta.sql, ddl/equity/05_equity_gold_fabric_lakehouse.sql, ddl/equity/06_equity_gold_fabric_warehouse.sql."@en ;
-    skos:member <https://w3id.org/cat-tlc/code/cat_event_type/MECO> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MECOC> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MECOM> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MECR> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MECRS> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MEIC> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MEICR> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MEIM> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MEIMR> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MEIR> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MEMR> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MEMRS> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MENO> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MENOS> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MEOA> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MEOC> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MEOCR> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MEOE> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MEOJ> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MEOM> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MEOMR> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MEOMS> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MEOR> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MEORS> .
-
-<https://w3id.org/cat-tlc/collection/allowed_values/fact_quotes.cat_event_code>
-    a owl:NamedIndividual , skos:Collection ;
-    skos:prefLabel "Values allowed in fact_quotes.cat_event_code"@en ;
-    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_quotes.cat_event_code allows, read from ddl/equity/02_equity_gold_delta.sql, ddl/equity/05_equity_gold_fabric_lakehouse.sql, ddl/equity/06_equity_gold_fabric_warehouse.sql."@en ;
-    skos:member <https://w3id.org/cat-tlc/code/cat_event_type/MENQ> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MENQS> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MEQC> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MEQM> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MEQR> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MEQS> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MERQ> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MERQS> .
 
 <https://w3id.org/cat-tlc/collection/allowed_values/hub_cais_customer.customer_type>
     a owl:NamedIndividual , skos:Collection ;

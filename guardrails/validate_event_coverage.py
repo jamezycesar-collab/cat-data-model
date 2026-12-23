@@ -8,9 +8,9 @@ unless they're documented in guardrails/known_uncovered_events.csv as
 deferred coverage with a written rationale.
 
 This converts audit finding F4.1 from a hidden gap into a tracked one.
-The 8 currently-uncovered codes (MEOF/MEOFS/MEFA, MONQ/MORQ/MOQR/MOQC/MOQM)
+The 5 currently-uncovered codes (MONQ/MORQ/MOQR/MOQC/MOQM)
 are explicitly allowlisted with target gold table and per-section deferral
-notes. Adding a 9th uncovered code (e.g. when a future spec version adds
+notes. Adding a 6th uncovered code (e.g. when a future spec version adds
 new events) fails the validator unless it's also added to the allowlist
 with rationale.
 
