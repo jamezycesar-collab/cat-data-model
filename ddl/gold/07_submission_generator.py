@@ -294,9 +294,9 @@ def collect_rows_from_gold(spark: Any, file_type: str, event_date: date) -> list
     of work visible.
     """
     table = {
-        "OrderEvents":  "gold.fact_order_events",
+        "OrderEvents":  "gold.fact_equity_order_events",
         "OptionEvents": "gold.fact_multileg_order_events",
-        "Allocations":  "gold.fact_allocations",
+        "Allocations":  "gold.fact_equity_allocation_events",
         "CAIS":         "gold.fact_cais_submission",
     }.get(file_type)
     if table is None:

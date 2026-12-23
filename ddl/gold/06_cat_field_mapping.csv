@@ -1,124 +1,216 @@
 gold_table,gold_column,cat_json_field,cat_submission_file_type,cat_event_codes,data_type,required,max_length,description,verification_status
-fact_order_events,action_type,actionType,OrderEvents,ALL,STRING,Y,8,"Section 4.1 row 1: Indicates whether the event is a new event (NEW) a firm initiated correction (COR) or a repair of a CAT error (RPR)",VERIFIED
-fact_order_events,error_roe_id,errorROEID,OrderEvents,ALL,STRING,N,40,Section 4.1 row 2: Required when actionType is RPR. Must be blank when actionType is NEW,VERIFIED
-fact_order_events,firm_roe_id,firmROEID,OrderEvents,ALL,STRING,Y,64,Section 2.3.3: Firm-assigned identifier formatted as <Event Date>_<firm ROE Identifier>. Unique per Event Date and CAT Reporter IMID,VERIFIED
-fact_order_events,event_type_code,type,OrderEvents,ALL,STRING,Y,8,"Section 6.1.5: The Message Type code (MENO, MEOR, MEOT etc) carried in the JSON 'type' field",VERIFIED
-fact_order_events,cat_reporter_imid,CATReporterIMID,OrderEvents,ALL,STRING,N,8,Section 2.4.1: SRO-assigned IMID for the Industry Member,VERIFIED
-fact_order_events,order_key_date,orderKeyDate,OrderEvents,"MENO,MENOS,MEOR,MEMR,MECR,MEORS,MEMRS,MECRS,MEOA,MEIR,MEIM,MEIC,MEIMR,MEICR,MECO,MECOM,MECOC,MEOM,MEOMS,MEOMR,MEOJ,MEOC,MEOCR,MEOE",DATETIME,Y,30,Section 4.1 row 6: Date and time the orderID was assigned,VERIFIED
-fact_order_events,cat_order_id,orderID,OrderEvents,"MENO,MENOS,MEOR,MEMR,MECR,MEORS,MEMRS,MECRS,MEOA,MEIR,MEIM,MEIC,MEIMR,MEICR,MECO,MECOM,MECOC,MEOM,MEOMS,MEOMR,MEOJ,MEOC,MEOCR,MEOE",STRING,Y,64,Section 4.1 row 7: Internal order ID. Unique within orderKeyDate CATReporterIMID and symbol,VERIFIED
-fact_order_events,symbol,symbol,OrderEvents,ALL,STRING,Y,14,Section 2.4.3: Symbol of the stock in the symbology of the primary listing exchange,VERIFIED
-fact_order_events,event_timestamp,eventTimestamp,OrderEvents,ALL,DATETIME,Y,30,Section 4.1 row 9: Date/time of the event. Millisecond precision required when manualFlag is false,VERIFIED
-fact_order_events,manual_flag,manualFlag,OrderEvents,"MENO,MEOR,MEMR,MECR,MEOA,MEIR,MEOM,MEOJ,MEOC,MEOT",BOOLEAN,Y,1,Section 4.1 row 10: True if the event was received or captured manually,VERIFIED
-fact_order_events,electronic_dup_flag,electronicDupFlag,OrderEvents,"MENO,MENOS,MEOR,MEMR,MECR,MEOA,MEIR,MEOM,MEOJ,MEOC",BOOLEAN,Y,1,Section 4.1 row 11: True if this is a duplicative electronic message of a manual event,VERIFIED
-fact_order_events,electronic_timestamp,electronicTimestamp,OrderEvents,"MENO,MEOR,MEMR,MECR,MEOA,MEIR,MEOM,MEOJ,MEOC",DATETIME,N,30,Section 4.1 row 12: Time at which the manual event was systematized. Required when manualFlag is true and event is systematized,VERIFIED
-fact_order_events,manual_order_key_date,manualOrderKeyDate,OrderEvents,"MENO,MEOR",DATETIME,N,30,Section 4.1 row 13: orderKeyDate of the related manual order,VERIFIED
-fact_order_events,manual_order_id,manualOrderID,OrderEvents,"MENO,MEOR",STRING,N,64,Section 4.1 row 14: orderID of the related manual order. Required when electronicDupFlag is true,VERIFIED
-fact_order_events,dept_type,deptType,OrderEvents,"MENO,MEOM",STRING,Y,16,Section 4.1 row 15: Category of internal department unit or desk originating or receiving the order,VERIFIED
-fact_order_events,solicitation_flag,solicitationFlag,OrderEvents,MENO,BOOLEAN,Y,1,Section 4.1 row 16: True if the order was originated in response to an RFQ or other solicitation,VERIFIED
-fact_order_events,rfq_id,RFQID,OrderEvents,MENO,STRING,N,64,Section 4.1 row 17: For New Order events representing a response to an RFQ,VERIFIED
-fact_order_events,side,side,OrderEvents,"MENO,MEOR,MEMR,MEOM,MEOE",STRING,Y,8,Section 4.1 row 18: Side of the order,VERIFIED
-fact_order_events,price,price,OrderEvents,"MENO,MEOR,MEMR,MEOM,MEOT",DECIMAL,N,18,Section 4.1 row 19: Limit or trade price,VERIFIED
-fact_order_events,quantity,quantity,OrderEvents,"MENO,MEOR,MEMR,MEOM,MEOT",DECIMAL,Y,15,Section 4.1 row 20: Order or trade quantity,VERIFIED
-fact_order_events,leaves_quantity,leavesQty,OrderEvents,"MEOM,MEOT",DECIMAL,N,15,Section 4.1 / 4.7 / 4.11.1: Open remaining quantity on the order,VERIFIED
-fact_order_events,parent_order_id,parentOrderID,OrderEvents,"MENO,MEOM",STRING,N,64,Section 4.1: Parent order link for child-order linkage,VERIFIED
-fact_order_events,min_qty,minQty,OrderEvents,"MENO,MEOR,MEMR,MEOM",DECIMAL,N,15,Section 4.1 row 21: Minimum quantity of an order to be executed,VERIFIED
-fact_order_events,order_type,orderType,OrderEvents,"MENO,MEOR,MEMR,MEOM",STRING,Y,12,Section 4.1 row 22: Type of order being submitted,VERIFIED
-fact_order_events,time_in_force,timeInForce,OrderEvents,"MENO,MEOR,MEMR,MEOM,MEOE",STRING,Y,3,Section 4.1 row 23: Time in Force,VERIFIED
-fact_order_events,trading_session,tradingSession,OrderEvents,"MENO,MEOR,MEMR,MEOM,MEOE",STRING,Y,12,Section 4.1 row 24: Trading session(s) during which an order is eligible to trade,VERIFIED
-fact_order_events,handling_instructions,handlingInstructions,OrderEvents,"MENO,MEOR,MEMR,MEOM",STRING,N,40,Section 4.1 row 25 / Section 4.3 row 28,VERIFIED
-fact_order_events,cust_dsp_intr_flag,custDspIntrFlag,OrderEvents,MENO,BOOLEAN,N,1,Section 4.1 row 26: Customer/client display instruction flag,VERIFIED
-fact_order_events,firm_designated_id,firmDesignatedID,OrderEvents,MENO,STRING,N,40,Section 2.4.2 / Appendix G: FDID of the account,VERIFIED
-fact_order_events,account_holder_type,accountHolderType,OrderEvents,"MENO,MEOM",STRING,N,2,Section 4.1 row 28: Beneficial owner type,VERIFIED
-fact_order_events,affiliate_flag,affiliateFlag,OrderEvents,"MENO,MEOR,MEMR",BOOLEAN,N,1,Section 4.1 row 29 / 4.3 row 26: Routing party is an affiliate of the IM,VERIFIED
-fact_order_events,info_barrier_id,infoBarrierID,OrderEvents,"MENO,MEOR,MEOT",STRING,N,20,Section 4.1 row 30: Identifier of the information barrier (FINRA Rule 5320.02),VERIFIED
-fact_order_events,negotiated_trade_flag,negotiatedTradeFlag,OrderEvents,MENO,BOOLEAN,Y,1,Section 4.1 row 32: True if the trade is a result of a negotiation,VERIFIED
-fact_order_events,representative_ind,representativeInd,OrderEvents,MENO,STRING,N,4,Section 4.1 row 33: Indicates if the order is a representative order,VERIFIED
-fact_order_events,seq_num,seqNum,OrderEvents,"MENO,MEOR,MEOT",STRING,N,40,Section 4.1 row 34: Sequence number assigned to the CAT event by the firm,VERIFIED
-fact_order_events,ats_display_ind,atsDisplayInd,OrderEvents,MENO,STRING,N,4,Section 4.1 row 35: ATS display indicator,VERIFIED
-fact_order_events,display_price,displayPrice,OrderEvents,MENO,DECIMAL,N,18,Section 4.1 row 36: Displayed price for this order,VERIFIED
-fact_order_events,working_price,workingPrice,OrderEvents,MENO,DECIMAL,N,18,Section 4.1 row 37: Working price of the order,VERIFIED
-fact_order_events,display_qty,displayQty,OrderEvents,MENO,DECIMAL,N,15,Section 4.1 row 38: Displayed quantity,VERIFIED
-fact_order_events,nbb_price,nbbPrice,OrderEvents,"MENO,MEOT",DECIMAL,N,18,Section 4.1 row 40 / 4.11.1 row 26: National best bid price at moment of receipt or trade,VERIFIED
-fact_order_events,nbb_qty,nbbQty,OrderEvents,"MENO,MEOT",DECIMAL,N,15,Section 4.1 row 41 / 4.11.1 row 27: NBB quantity,VERIFIED
-fact_order_events,nbo_price,nboPrice,OrderEvents,"MENO,MEOT",DECIMAL,N,18,Section 4.1 row 42 / 4.11.1 row 28: NBO price,VERIFIED
-fact_order_events,nbo_qty,nboQty,OrderEvents,"MENO,MEOT",DECIMAL,N,15,Section 4.1 row 43 / 4.11.1 row 29: NBO quantity,VERIFIED
-fact_order_events,nbbo_source,nbboSource,OrderEvents,"MENO,MEOT",STRING,N,8,Section 4.1 row 44 / 4.11.1 row 30: Source of NBBO data,VERIFIED
-fact_order_events,nbbo_timestamp,nbboTimestamp,OrderEvents,"MENO,MEOT",DATETIME,N,30,Section 4.1 row 45 / 4.11.1 row 31: Date/time NBBO was referenced,VERIFIED
-fact_order_events,net_price,netPrice,OrderEvents,"MENO,MEOR",DECIMAL,N,18,Section 4.1 row 46: Net price of the order when tied to stock,VERIFIED
-fact_order_events,bfmm_flag,BFMMFlag,OrderEvents,MENO,BOOLEAN,N,1,Section 4.1 row 47: Identifies if a Short Sale order event relies on the bona fide market making exception,VERIFIED
-fact_order_events,originating_imid,originatingIMID,OrderEvents,"MEOR,MEMR,MECR,MEOA,MEOJ,MEOC,MEOM,MEOE",STRING,N,8,Section 4.3 row 9: Used in mergers/acquisitions where prior firm orders are still open,VERIFIED
-fact_order_events,sender_imid,senderIMID,OrderEvents,"MEOR,MEMR,MECR",STRING,N,8,Section 4.3 row 14: The IMID actually sending the route,VERIFIED
-fact_order_events,destination,destination,OrderEvents,"MEOR,MEMR,MECR",STRING,Y,8,Section 4.3 row 15: The destination IMID (or special value for foreign / non-CAT-reporting),VERIFIED
-fact_order_events,destination_type,destinationType,OrderEvents,"MEOR,MEMR,MECR",STRING,Y,4,Section 4.3 row 16: Whether the destination is an exchange affiliated firm or other type,VERIFIED
-fact_order_events,routed_order_id,routedOrderID,OrderEvents,"MEOR,MEMR",STRING,N,64,Section 4.3 row 17: ID assigned to the routed order by the IM,VERIFIED
-fact_order_events,session,session,OrderEvents,"MEOR,MEMR",STRING,N,40,Section 4.3 row 18: Session ID used when routing the order,VERIFIED
-fact_order_events,iso_ind,isoInd,OrderEvents,"MEOR,MEMR",STRING,N,4,Section 4.3 row 27: Intermarket Sweep Order indicator,VERIFIED
-fact_order_events,route_rejected_flag,routeRejectedFlag,OrderEvents,"MEOR,MEORS,MEMR,MEMRS,MECR,MECRS",BOOLEAN,N,1,Section 4.3 row 29: True if the routed order was not accepted by the destination,VERIFIED
-fact_order_events,multi_leg_ind,multiLegInd,OrderEvents,"MEOR,MEOT",BOOLEAN,N,1,Section 4.3 row 32 / 4.11.1 row 35: Order is related to a multi-leg order,VERIFIED
-fact_order_events,paired_order_id,pairedOrderID,OrderEvents,MEOR,STRING,N,64,Section 4.3 row 33: Paired order identifier when reporting two related orders,VERIFIED
-fact_order_events,quote_key_date,quoteKeyDate,OrderEvents,MEOR,DATETIME,N,30,Section 4.3 row 36: Date and time the quoteID was assigned,VERIFIED
-fact_order_events,quote_id,quoteID,OrderEvents,MEOR,STRING,N,64,Section 4.3 row 37: Required for Order Route events reported in response to a quote,VERIFIED
-fact_execution_events,trade_key_date,tradeKeyDate,OrderEvents,"MEOT,MEOTS",DATETIME,Y,30,Section 4.11.1 row 6: Date and time the tradeID was assigned,VERIFIED
-fact_execution_events,trade_id,tradeID,OrderEvents,"MEOT,MEOTS",STRING,Y,64,Section 4.11.1 row 7: Unique ID for this execution assigned by the executing IM,VERIFIED
-fact_execution_events,cancel_flag,cancelFlag,OrderEvents,"MEOT,MEOTS",BOOLEAN,N,1,Section 4.11.1 row 12: True if the execution was cancelled,VERIFIED
-fact_execution_events,cancel_timestamp,cancelTimestamp,OrderEvents,"MEOT,MEOTS",DATETIME,N,30,Section 4.11.1 row 13: Time at which the cancellation occurred,VERIFIED
-fact_execution_events,capacity,capacity,OrderEvents,"MEOT,MEOTS",STRING,Y,12,Section 4.11.1 row 18: Capacity in which the IM acted (PRINCIPAL/AGENT/etc),VERIFIED
-fact_allocations,cancel_flag,cancelFlag,Allocations,"MEPA,MEAA",BOOLEAN,N,1,Section 4.13.1 row 10: True if the allocation was cancelled,VERIFIED
-fact_allocations,cancel_timestamp,cancelTimestamp,Allocations,"MEPA,MEAA",DATETIME,N,30,Section 4.13.1 row 11: Time at which the allocation cancellation occurred,VERIFIED
-fact_allocations,side,side,Allocations,"MEPA,MEAA",STRING,Y,8,Section 4.13.1 row 14: Side of customer/client receiving the allocation,VERIFIED
-fact_allocations,price,price,Allocations,"MEPA,MEAA",DECIMAL,N,18,Section 4.13.1 row 13: Price of the allocated shares,VERIFIED
-fact_allocations,quantity,quantity,Allocations,"MEPA,MEAA",DECIMAL,Y,15,Section 4.13.1 row 12: Quantity of the allocated shares,VERIFIED
-fact_allocations,firm_designated_id,firmDesignatedID,Allocations,"MEPA,MEAA",STRING,Y,40,Section 4.13.1 row 15: FDID of the account receiving the allocation,VERIFIED
-fact_allocations,account_holder_type,accountHolderType,Allocations,"MEPA,MEAA",STRING,N,2,Section 4.13.1 row 26 / 4.13.2 row 28: Beneficial owner type,VERIFIED
-fact_execution_events,tape_trade_id,tapeTradeID,OrderEvents,"MEOT,MEOTS",STRING,N,40,Section 4.11.1 row 19: Unique tape identifier reported,VERIFIED
-fact_execution_events,market_center_id,marketCenterID,OrderEvents,"MEOT,MEOTS",STRING,Y,4,Section 4.11.1 row 20: National securities exchange or transaction venue,VERIFIED
-fact_execution_events,side_details_ind,sideDetailsInd,OrderEvents,"MEOT,MEOTS",STRING,N,4,Section 4.11.1 row 21: One-sided or two-sided trade indicator,VERIFIED
-fact_execution_events,reporting_exception_code,reportingExceptionCode,OrderEvents,"MEOT,MEOTS",STRING,N,8,Section 4.11.1 row 24: Reason a unique identifier could not be reported,VERIFIED
-fact_execution_events,clearing_firm,clearingFirm,OrderEvents,"MEOT,MEOTS",STRING,N,16,Section 4.11.1 row 33: Clearing number of the IM's clearing firm,VERIFIED
-fact_execution_events,counterparty,counterparty,OrderEvents,"MEOT,MEOTS",STRING,N,8,Section 4.11.1 row 34: Counterparty IMID to the trade,VERIFIED
-fact_allocations,allocation_key_date,allocationKeyDate,Allocations,"MEPA,MEAA,MOPA,MOAA",DATETIME,Y,30,Section 4.13.1 row 6: Date and time the allocationID was assigned,VERIFIED
-fact_allocations,allocation_id,allocationID,Allocations,"MEPA,MEAA,MOPA,MOAA",STRING,Y,64,Section 4.13.1 row 7: Internal allocation ID assigned by the IM,VERIFIED
-fact_allocations,prior_allocation_key_date,priorAllocationKeyDate,Allocations,"MEAA,MOAA",DATETIME,N,30,Section 4.13.2 row 8: Prior allocationKeyDate when a new allocationID is assigned,VERIFIED
-fact_allocations,prior_allocation_id,priorAllocationID,Allocations,"MEAA,MOAA",STRING,N,64,Section 4.13.2 row 9: Prior allocationID,VERIFIED
-fact_allocations,trade_date,tradeDate,Allocations,"MEPA,MEAA,MOPA,MOAA",DATE,N,10,Section 4.13.1 row 18: Trade date of the securities being allocated,VERIFIED
-fact_allocations,settlement_date,settlementDate,Allocations,"MEPA,MEAA,MOPA,MOAA",DATE,N,10,Section 4.13.1 row 19: Settlement date,VERIFIED
-fact_allocations,allocation_type,allocationType,Allocations,"MEPA,MEAA,MOPA,MOAA",STRING,N,8,Section 4.13.1 row 20: Type of allocation (e.g. DVP DVPF),VERIFIED
-fact_allocations,dvp_custodian_id,DVPCustodianID,Allocations,"MEPA,MEAA",STRING,N,40,Section 4.13.1 row 21: Required when allocationType is DVP or DVPF,VERIFIED
-fact_allocations,correspondent_crd,correspondentCRD,Allocations,"MEPA,MEAA",STRING,N,16,Section 4.13.1 row 22: CRD number of related Introducing Broker,VERIFIED
-fact_allocations,new_order_fdid,newOrderFDID,Allocations,"MEPA,MEAA",STRING,N,40,Section 4.13.1 row 23: FDID of the related New Order event if available,VERIFIED
-fact_allocations,allocation_instruction_time,allocationInstructionTime,Allocations,"MEPA,MEAA",DATETIME,N,30,Section 4.13.1 row 24: Date/time the allocation instruction was received,VERIFIED
-fact_allocations,institution_flag,institutionFlag,Allocations,"MEPA,MEAA",BOOLEAN,N,1,Section 4.13.1 row 17: True if the account meets the institutional definition,VERIFIED
-fact_quotes,quote_key_date,quoteKeyDate,OrderEvents,"MENQ,MENQS,MERQ,MERQS,MEQR,MEQC,MEQM,MEQS",DATETIME,Y,30,Section 4.10.1 row 6: Date and time the quoteID was assigned,VERIFIED
-fact_quotes,quote_id,quoteID,OrderEvents,"MENQ,MENQS,MERQ,MERQS,MEQR,MEQC,MEQM,MEQS",STRING,Y,64,Section 4.10.1 row 7: Internal quote ID assigned to the quote by the IM,VERIFIED
-fact_quotes,prior_quote_key_date,priorQuoteKeyDate,OrderEvents,MEQM,DATETIME,N,30,Section 4.10.7 row 9: Prior quoteKeyDate when a new quoteID is assigned,VERIFIED
-fact_quotes,prior_quote_id,priorQuoteID,OrderEvents,MEQM,STRING,N,64,Section 4.10.7 row 10: Prior quoteID when a new quoteID is assigned,VERIFIED
-fact_quotes,received_quote_id,receivedQuoteID,OrderEvents,MEQR,STRING,N,64,Section 4.10.5 row 9: Quote ID as received by the Industry Member internally,VERIFIED
-fact_quotes,routed_quote_id,routedQuoteID,OrderEvents,"MERQ,MERQS",STRING,N,64,Section 4.10.3 row 13: Quote ID sent to the recipient,VERIFIED
-fact_quotes,bid_price,bidPrice,OrderEvents,"MENQ,MERQ,MEQR,MEQM",DECIMAL,N,18,Section 4.10.1 row 17: Price being bid,VERIFIED
-fact_quotes,bid_qty,bidQty,OrderEvents,"MENQ,MERQ,MEQR,MEQM",DECIMAL,N,15,Section 4.10.1 row 18: Quantity being bid,VERIFIED
-fact_quotes,ask_price,askPrice,OrderEvents,"MENQ,MERQ,MEQR,MEQM",DECIMAL,N,18,Section 4.10.1 row 19: Price being asked,VERIFIED
-fact_quotes,ask_qty,askQty,OrderEvents,"MENQ,MERQ,MEQR,MEQM",DECIMAL,N,15,Section 4.10.1 row 20: Quantity being asked,VERIFIED
-fact_quotes,bid_relative_price,bidRelativePrice,OrderEvents,"MERQ,MEQM",STRING,N,40,Section 4.10.3: RFQ-only relative price for bid,VERIFIED
-fact_quotes,ask_relative_price,askRelativePrice,OrderEvents,"MERQ,MEQM",STRING,N,40,Section 4.10.3: RFQ-only relative price for ask,VERIFIED
-fact_quotes,valid_until_duration,validUntilDuration,OrderEvents,"MERQ,MEQM",DECIMAL,N,15,Section 4.10.3: RFQ-only duration in seconds,VERIFIED
-fact_quotes,only_one_quote_flag,onlyOneQuoteFlag,OrderEvents,"MENQ,MEQR",BOOLEAN,N,1,Section 4.10.1 row 16: True if the recipient only allows one quote at a time per symbol,VERIFIED
-fact_quotes,unsolicited_ind,unsolicitedInd,OrderEvents,"MENQ,MEQR,MEQM",STRING,N,4,Section 4.10.1 row 23: Indicates whether this is an unsolicited quote,VERIFIED
-fact_quotes,unpriced_ind,unpricedInd,OrderEvents,"MENQ,MERQ,MEQR,MEQM",BOOLEAN,N,1,Section 4.10.1 row 26: True when the quote is unpriced,VERIFIED
-fact_quotes,quote_wanted_ind,quoteWantedInd,OrderEvents,MEQR,STRING,N,4,Section 4.10.5 row 23: IDQS-only indicator that the quote message is a quote-wanted,VERIFIED
-fact_quotes,representative_quote_ind,representativeQuoteInd,OrderEvents,"MENQ,MENQS",STRING,N,4,Section 4.10.1 row 29: ADF-only indicator that the quote represents customer/client orders,VERIFIED
-fact_quotes,ask_aggregated_orders,askAggregatedOrders,OrderEvents,"MENQ,MENQS",STRING,N,4000,Section 4.10.1 row 30: ADF-only orderID list for asks (JSON-encoded array),VERIFIED
-fact_quotes,bid_aggregated_orders,bidAggregatedOrders,OrderEvents,"MENQ,MENQS",STRING,N,4000,Section 4.10.1 row 31: ADF-only orderID list for bids (JSON-encoded array),VERIFIED
-fact_quotes,quote_rejected_flag,quoteRejectedFlag,OrderEvents,"MERQ,MERQS",BOOLEAN,N,1,Section 4.10.3 row 18: True if the routed quote was rejected by destination,VERIFIED
-fact_quotes,sender_imid,senderIMID,OrderEvents,"MERQ,MERQS,MEQR",STRING,N,8,Section 4.10.3 row 11: IMID of the IM sending the quote,VERIFIED
-fact_quotes,destination,destination,OrderEvents,"MERQ,MERQS",STRING,Y,8,Section 4.10.3 row 12: Destination IMID,VERIFIED
-fact_quotes,destination_type,destinationType,OrderEvents,"MERQ,MERQS",STRING,Y,4,Section 4.10.3 row 23: Whether the destination is exchange / affiliated firm / other,VERIFIED
-fact_quotes,session,session,OrderEvents,"MERQ,MERQS",STRING,N,40,Section 4.10.3 row 24: IDQS/ADF-only session ID used when routing the quote,VERIFIED
-fact_quotes,receiver_imid,receiverIMID,OrderEvents,MEQR,STRING,N,8,Section 4.10.5 row 12: IMID of the IM receiving the quote,VERIFIED
-fact_quotes,initiator,initiator,OrderEvents,MEQC,STRING,Y,4,Section 4.10.6 row 13: Indicates who initiated the quote cancellation,VERIFIED
-fact_quotes,mp_status_code,mpStatusCode,OrderEvents,MEQS,STRING,Y,4,Section 4.10.8 row 12: Market Participant Status Code,VERIFIED
-fact_quotes,dup_roid_cond,dupROIDCond,OrderEvents,"MERQ,MEQR",BOOLEAN,N,1,Section 4.10.3 row 20 / 4.10.5 row 25: True when the quote event maintains the prior quote's ROE ID,VERIFIED
-fact_quotes,rfq_id,RFQID,OrderEvents,"MENQ,MERQ,MEQR,MEQC,MEQM",STRING,N,64,Section 4.10.1 row 32: For quote events representing a response to an RFQ,VERIFIED
-fact_quotes,originating_imid,originatingIMID,OrderEvents,"MEQC,MEQS",STRING,N,8,Section 4.10.6 row 9: Used in mergers/acquisitions where prior firm quotes are still open,VERIFIED
+fact_equity_order_events,event_timestamp,eventTimestamp,OrderEvents,"MENO,MENOS,MEOR,MEMR,MECR,MEORS,MEMRS,MECRS,MEOA,MEIR,MEIM,MEIC,MEIMR,MEICR,MECO,MECOM,MECOC,MEOM,MEOMS,MEOMR,MEOJ,MEOC,MEOCR,MEOE",TIMESTAMP,Y,,Section 4.1 row 9: CAT eventTimestamp,VERIFIED
+fact_equity_order_events,firm_roe_id,firmROEID,OrderEvents,"MENO,MENOS,MEOR,MEMR,MECR,MEORS,MEMRS,MECRS,MEOA,MEIR,MEIM,MEIC,MEIMR,MEICR,MECO,MECOM,MECOC,MEOM,MEOMS,MEOMR,MEOJ,MEOC,MEOCR,MEOE",STRING,Y,64,Section 4.1 row 3: CAT firmROEID,VERIFIED
+fact_equity_order_events,action_type,actionType,OrderEvents,"MENO,MENOS,MEOR,MEMR,MECR,MEORS,MEMRS,MECRS,MEOA,MEIR,MEIM,MEIC,MEIMR,MEICR,MECO,MECOM,MECOC,MEOM,MEOMS,MEOMR,MEOJ,MEOC,MEOCR,MEOE",STRING,Y,16,Section 4.1 row 1: CAT actionType,VERIFIED
+fact_equity_order_events,error_roe_id,errorROEID,OrderEvents,"MENO,MENOS,MEOR,MEMR,MECR,MEORS,MEMRS,MECRS,MEOA,MEIR,MEIM,MEIC,MEIMR,MEICR,MECO,MECOM,MECOC,MEOM,MEOMS,MEOMR,MEOJ,MEOC,MEOCR,MEOE",STRING,N,40,Section 4.1 row 2: CAT errorROEID,VERIFIED
+fact_equity_order_events,cat_event_code,type,OrderEvents,"MENO,MENOS,MEOR,MEMR,MECR,MEORS,MEMRS,MECRS,MEOA,MEIR,MEIM,MEIC,MEIMR,MEICR,MECO,MECOM,MECOC,MEOM,MEOMS,MEOMR,MEOJ,MEOC,MEOCR,MEOE",STRING,Y,8,Section 4.1 row 4: CAT type,VERIFIED
+fact_equity_order_events,cat_reporter_imid,CATReporterIMID,OrderEvents,"MENO,MENOS,MEOR,MEMR,MECR,MEORS,MEMRS,MECRS,MEOA,MEIR,MEIM,MEIC,MEIMR,MEICR,MECO,MECOM,MECOC,MEOM,MEOMS,MEOMR,MEOJ,MEOC,MEOCR,MEOE",STRING,N,8,Section 4.1 row 5: CAT CATReporterIMID,VERIFIED
+fact_equity_order_events,order_key_date,orderKeyDate,OrderEvents,"MENO,MENOS,MEOR,MEMR,MECR,MEORS,MEMRS,MECRS,MEOA,MEIR,MEIM,MEIC,MEIMR,MEICR,MECO,MECOM,MECOC,MEOM,MEOMS,MEOMR,MEOJ,MEOC,MEOCR,MEOE",TIMESTAMP,Y,,Section 4.1 row 6: CAT orderKeyDate,VERIFIED
+fact_equity_order_events,cat_order_id,orderID,OrderEvents,"MENO,MENOS,MEOR,MEMR,MECR,MEORS,MEMRS,MECRS,MEOA,MEIR,MEIM,MEIC,MEIMR,MEICR,MECO,MECOM,MECOC,MEOM,MEOMS,MEOMR,MEOJ,MEOC,MEOCR,MEOE",STRING,Y,64,Section 4.1 row 7: CAT orderID,VERIFIED
+fact_equity_order_events,symbol,symbol,OrderEvents,"MENO,MENOS,MEOR,MEMR,MECR,MEORS,MEMRS,MECRS,MEOA,MEIR,MEIM,MEIC,MEIMR,MEICR,MECO,MECOM,MECOC,MEOM,MEOMS,MEOMR,MEOJ,MEOC,MEOCR,MEOE",STRING,Y,22,Section 4.1 row 8: CAT symbol,VERIFIED
+fact_equity_order_events,manual_flag,manualFlag,OrderEvents,"MENO,MEOR,MEMR,MECR,MEORS,MEMRS,MECRS,MEOA,MEIR,MEIM,MEIC,MEIMR,MEICR,MECO,MECOM,MECOC,MEOM,MEOMR,MEOJ,MEOC,MEOCR",BOOLEAN,N,,Section 4.1 row 10: CAT manualFlag,VERIFIED
+fact_equity_order_events,electronic_dup_flag,electronicDupFlag,OrderEvents,"MENO,MEOR,MEOA,MEOM",BOOLEAN,Y,,Section 4.1 row 11: CAT electronicDupFlag,VERIFIED
+fact_equity_order_events,electronic_timestamp,electronicTimestamp,OrderEvents,"MENO,MEOR,MEMR,MECR,MEOA,MEIR,MEIM,MEIC,MEIMR,MEICR,MECO,MECOM,MECOC,MEOM,MEOMR,MEOJ,MEOC,MEOCR",TIMESTAMP,N,,Section 4.1 row 12: CAT electronicTimestamp,VERIFIED
+fact_equity_order_events,manual_order_key_date,manualOrderKeyDate,OrderEvents,"MENO,MEOA,MEOM",TIMESTAMP,N,,Section 4.1 row 13: CAT manualOrderKeyDate,VERIFIED
+fact_equity_order_events,manual_order_id,manualOrderID,OrderEvents,"MENO,MEOA,MEOM",STRING,N,64,Section 4.1 row 14: CAT manualOrderID,VERIFIED
+fact_equity_order_events,dept_type,deptType,OrderEvents,"MENO,MEOA,MEIR,MEIM,MEIMR",STRING,Y,16,Section 4.1 row 15: CAT deptType,VERIFIED
+fact_equity_order_events,solicitation_flag,solicitationFlag,OrderEvents,"MENO,MEOA",BOOLEAN,Y,,Section 4.1 row 16: CAT solicitationFlag,VERIFIED
+fact_equity_order_events,rfq_id,RFQID,OrderEvents,MENO,STRING,N,64,Section 4.1 row 17: CAT RFQID,VERIFIED
+fact_equity_order_events,side,side,OrderEvents,"MENO,MEOR,MEMR,MEOA,MEIR,MEIM,MEIMR,MECO,MECOM,MECOC,MEOM,MEOMR,MEOE",STRING,N,16,Section 4.1 row 18: CAT side,VERIFIED
+fact_equity_order_events,price,price,OrderEvents,"MENO,MEOR,MEMR,MEOA,MEIR,MEIM,MEIMR,MECO,MECOM,MEOM,MEOMR,MEOJ,MEOE",DECIMAL,N,,Section 4.1 row 19: CAT price,VERIFIED
+fact_equity_order_events,quantity,quantity,OrderEvents,"MENO,MEOR,MEMR,MEOA,MEIR,MEIM,MEIMR,MECO,MECOM,MEOM,MEOMR,MEOJ",DECIMAL,N,,Section 4.1 row 20: CAT quantity,VERIFIED
+fact_equity_order_events,min_qty,minQty,OrderEvents,"MENO,MEOR,MEMR,MEOA,MEIR,MEIM,MEIMR,MECO,MECOM,MEOM,MEOMR,MEOJ",DECIMAL,N,,Section 4.1 row 21: CAT minQty,VERIFIED
+fact_equity_order_events,order_type,orderType,OrderEvents,"MENO,MEOR,MEMR,MEOA,MEIR,MEIM,MEIMR,MECO,MECOM,MEOM,MEOMR",STRING,Y,16,Section 4.1 row 22: CAT orderType,VERIFIED
+fact_equity_order_events,time_in_force,timeInForce,OrderEvents,"MENO,MEOR,MEMR,MEOA,MEIR,MEIM,MEIMR,MECO,MECOM,MEOM,MEOMR,MEOJ,MEOE",STRING,Y,256,Section 4.1 row 23: CAT timeInForce,VERIFIED
+fact_equity_order_events,trading_session,tradingSession,OrderEvents,"MENO,MEOR,MEMR,MEOA,MEIR,MEIM,MEIMR,MECO,MECOM,MEOM,MEOMR,MEOE",STRING,Y,16,Section 4.1 row 24: CAT tradingSession,VERIFIED
+fact_equity_order_events,handling_instructions,handlingInstructions,OrderEvents,"MENO,MEOR,MEMR,MEOA,MEIR,MEIM,MEIMR,MECO,MECOM,MEOM,MEOMR",STRING,N,256,Section 4.1 row 25: CAT handlingInstructions,VERIFIED
+fact_equity_order_events,cust_dsp_intr_flag,custDspIntrFlag,OrderEvents,"MENO,MEOA,MEOM,MEOMR",BOOLEAN,Y,,Section 4.1 row 26: CAT custDspIntrFlag,VERIFIED
+fact_equity_order_events,firm_designated_id,firmDesignatedID,OrderEvents,"MENO,MENOS",STRING,N,40,Section 4.1 row 27: CAT firmDesignatedID,VERIFIED
+fact_equity_order_events,account_holder_type,accountHolderType,OrderEvents,MENO,STRING,Y,16,Section 4.1 row 28: CAT accountHolderType,VERIFIED
+fact_equity_order_events,affiliate_flag,affiliateFlag,OrderEvents,"MENO,MEOR,MEMR,MEOA",BOOLEAN,Y,,Section 4.1 row 29: CAT affiliateFlag,VERIFIED
+fact_equity_order_events,info_barrier_id,infoBarrierID,OrderEvents,"MENO,MEOR,MEOA,MEIR,MEIM,MEIC,MEIMR,MECO,MEOM,MEOMR,MEOC,MEOCR",STRING,N,20,Section 4.1 row 30: CAT infoBarrierID,VERIFIED
+fact_equity_order_events,negotiated_trade_flag,negotiatedTradeFlag,OrderEvents,MENO,BOOLEAN,Y,,Section 4.1 row 32: CAT negotiatedTradeFlag,VERIFIED
+fact_equity_order_events,representative_ind,representativeInd,OrderEvents,"MENO,MEOM",STRING,Y,16,Section 4.1 row 33: CAT representativeInd,VERIFIED
+fact_equity_order_events,seq_num,seqNum,OrderEvents,"MENO,MEOR,MEMR,MECR,MEOA,MECO,MECOM,MECOC,MEOM,MEOMR,MEOJ,MEOC,MEOCR",STRING,N,40,Section 4.1 row 34: CAT seqNum,VERIFIED
+fact_equity_order_events,ats_display_ind,atsDisplayInd,OrderEvents,"MENO,MEOA,MECO,MECOM,MEOM,MEOMR,MEOJ",STRING,N,16,Section 4.1 row 35: CAT atsDisplayInd,VERIFIED
+fact_equity_order_events,display_price,displayPrice,OrderEvents,"MENO,MEOA,MECO,MECOM,MEOM,MEOMR,MEOJ",DECIMAL,N,,Section 4.1 row 36: CAT displayPrice,VERIFIED
+fact_equity_order_events,working_price,workingPrice,OrderEvents,"MENO,MEOA,MECO,MECOM,MEOM,MEOMR,MEOJ",DECIMAL,N,,Section 4.1 row 37: CAT workingPrice,VERIFIED
+fact_equity_order_events,display_qty,displayQty,OrderEvents,"MENO,MEOA,MECO,MECOM,MEOM,MEOMR,MEOJ",DECIMAL,N,,Section 4.1 row 38: CAT displayQty,VERIFIED
+fact_equity_order_events,ats_order_type,atsOrderType,OrderEvents,"MENO,MEOA,MEOM,MEOMR",STRING,N,256,Section 4.1 row 39: CAT atsOrderType,VERIFIED
+fact_equity_order_events,nbb_price,nbbPrice,OrderEvents,"MENO,MEOA,MECO,MECOM,MEOM,MEOMR,MEOJ",DECIMAL,N,,Section 4.1 row 40: CAT nbbPrice,VERIFIED
+fact_equity_order_events,nbb_qty,nbbQty,OrderEvents,"MENO,MEOA,MECO,MECOM,MEOM,MEOMR,MEOJ",DECIMAL,N,,Section 4.1 row 41: CAT nbbQty,VERIFIED
+fact_equity_order_events,nbo_price,nboPrice,OrderEvents,"MENO,MEOA,MECO,MECOM,MEOM,MEOMR,MEOJ",DECIMAL,N,,Section 4.1 row 42: CAT nboPrice,VERIFIED
+fact_equity_order_events,nbo_qty,nboQty,OrderEvents,"MENO,MEOA,MECO,MECOM,MEOM,MEOMR,MEOJ",DECIMAL,N,,Section 4.1 row 43: CAT nboQty,VERIFIED
+fact_equity_order_events,nbbo_source,nbboSource,OrderEvents,"MENO,MEOA,MECO,MECOM,MEOMR,MEOJ",STRING,N,16,Section 4.1 row 44: CAT nbboSource,VERIFIED
+fact_equity_order_events,nbbo_timestamp,nbboTimestamp,OrderEvents,"MENO,MEOA,MECO,MECOM,MEOMR,MEOJ",TIMESTAMP,N,,Section 4.1 row 45: CAT nbboTimestamp,VERIFIED
+fact_equity_order_events,net_price,netPrice,OrderEvents,"MENO,MEOR,MEMR,MEOA,MEIR,MEIM,MEIMR,MECO,MECOM,MEOMR,MEOJ",DECIMAL,N,,Section 4.1 row 46: CAT netPrice,VERIFIED
+fact_equity_order_events,bfmm_flag,BFMMFlag,OrderEvents,MENO,BOOLEAN,N,,Section 4.1 row 47: CAT BFMMFlag,VERIFIED
+fact_equity_order_events,originating_imid,originatingIMID,OrderEvents,"MENOS,MEOR,MEMR,MECR,MEORS,MEMRS,MECRS,MEIR,MEIM,MEIC,MEIMR,MEICR,MECO,MECOM,MECOC,MEOM,MEOMS,MEOMR,MEOJ,MEOC,MEOCR,MEOE",STRING,N,8,Section 4.2 row 9: CAT originatingIMID,VERIFIED
+fact_equity_order_events,sender_imid,senderIMID,OrderEvents,"MEOR,MEMR,MECR,MEORS,MEMRS,MECRS,MEOA,MEOM,MEOMR",STRING,N,8,Section 4.3 row 14: CAT senderIMID,VERIFIED
+fact_equity_order_events,destination,destination,OrderEvents,"MEOR,MEMR,MECR,MEORS,MEMRS,MECRS",STRING,N,8,Section 4.3 row 15: CAT destination,VERIFIED
+fact_equity_order_events,destination_type,destinationType,OrderEvents,"MEOR,MEMR,MECR,MEORS,MEMRS,MECRS",STRING,Y,16,Section 4.3 row 16: CAT destinationType,VERIFIED
+fact_equity_order_events,routed_order_id,routedOrderID,OrderEvents,"MEOR,MEMR,MECR,MEORS,MEMRS,MECRS,MEOA,MEOM",STRING,N,64,Section 4.3 row 17: CAT routedOrderID,VERIFIED
+fact_equity_order_events,session,session,OrderEvents,"MEOR,MEMR,MECR,MEORS,MEMRS,MECRS",STRING,N,40,Section 4.3 row 18: CAT session,VERIFIED
+fact_equity_order_events,iso_ind,isoInd,OrderEvents,"MEOR,MEMR,MEOA,MEOM,MEOMR",STRING,Y,16,Section 4.3 row 27: CAT isoInd,VERIFIED
+fact_equity_order_events,route_rejected_flag,routeRejectedFlag,OrderEvents,"MEOR,MEMR,MECR,MEORS,MEMRS,MECRS",BOOLEAN,Y,,Section 4.3 row 29: CAT routeRejectedFlag,VERIFIED
+fact_equity_order_events,dup_roid_cond,dupROIDCond,OrderEvents,"MEOR,MEMR",BOOLEAN,Y,,Section 4.3 row 30: CAT dupROIDCond,VERIFIED
+fact_equity_order_events,multi_leg_ind,multiLegInd,OrderEvents,"MEOR,MEMR,MECR,MEMRS,MECRS,MEIR,MECO",BOOLEAN,Y,,Section 4.3 row 32: CAT multiLegInd,VERIFIED
+fact_equity_order_events,paired_order_id,pairedOrderID,OrderEvents,"MEOR,MEOA",STRING,N,64,Section 4.3 row 33: CAT pairedOrderID,VERIFIED
+fact_equity_order_events,quote_key_date,quoteKeyDate,OrderEvents,MEOR,TIMESTAMP,N,,Section 4.3 row 36: CAT quoteKeyDate,VERIFIED
+fact_equity_order_events,quote_id,quoteID,OrderEvents,MEOR,STRING,N,64,Section 4.3 row 37: CAT quoteID,VERIFIED
+fact_equity_order_events,prior_routed_order_id,priorRoutedOrderID,OrderEvents,MEMR,STRING,N,64,Section 4.3.1 row 17: CAT priorRoutedOrderID,VERIFIED
+fact_equity_order_events,cancel_qty,cancelQty,OrderEvents,"MECR,MEIC,MEICR,MECOC,MEOC,MEOCR",DECIMAL,Y,,Section 4.3.2 row 13: CAT cancelQty,VERIFIED
+fact_equity_order_events,receiver_imid,receiverIMID,OrderEvents,"MEOA,MEOM,MEOMR",STRING,N,8,Section 4.4 row 13: CAT receiverIMID,VERIFIED
+fact_equity_order_events,sender_type,senderType,OrderEvents,"MEOA,MEOM,MEOMR",STRING,N,16,Section 4.4 row 15: CAT senderType,VERIFIED
+fact_equity_order_events,parent_order_key_date,parentOrderKeyDate,OrderEvents,"MEIR,MECO",TIMESTAMP,N,,Section 4.5.1 row 9: CAT parentOrderKeyDate,VERIFIED
+fact_equity_order_events,parent_order_id,parentOrderID,OrderEvents,"MEIR,MECO",STRING,N,64,Section 4.5.1 row 10: CAT parentOrderID,VERIFIED
+fact_equity_order_events,receiving_desk_type,receivingDeskType,OrderEvents,"MEIR,MEIM,MEIMR",STRING,Y,16,Section 4.5.1 row 16: CAT receivingDeskType,VERIFIED
+fact_equity_order_events,desk_order_id,deskOrderID,OrderEvents,"MEIR,MEIM,MEIC,MEIMR,MEICR",STRING,N,64,Section 4.5.1 row 28: CAT deskOrderID,VERIFIED
+fact_equity_order_events,prior_order_key_date,priorOrderKeyDate,OrderEvents,"MEIM,MECOM,MEOM,MEOJ,MEOE",TIMESTAMP,N,,Section 4.5.2 row 9: CAT priorOrderKeyDate,VERIFIED
+fact_equity_order_events,prior_order_id,priorOrderID,OrderEvents,"MEIM,MECOM,MEOM,MEOJ,MEOE",STRING,N,64,Section 4.5.2 row 10: CAT priorOrderID,VERIFIED
+fact_equity_order_events,initiator,initiator,OrderEvents,"MEIM,MEIC,MEOM,MEOJ,MEOC",STRING,Y,16,Section 4.5.2 row 18: CAT initiator,VERIFIED
+fact_equity_order_events,leaves_quantity,leavesQty,OrderEvents,"MEIM,MEIC,MECOM,MECOC,MEOM,MEOJ,MEOC",DECIMAL,N,,Section 4.5.2 row 23: CAT leavesQty,VERIFIED
+fact_equity_order_events,request_timestamp,requestTimestamp,OrderEvents,"MEIM,MEIC,MEOM,MEOC",TIMESTAMP,N,,Section 4.5.2 row 28: CAT requestTimestamp,VERIFIED
+fact_equity_order_events,prior_desk_order_id,priorDeskOrderID,OrderEvents,MEIM,STRING,N,64,Section 4.5.2 row 31: CAT priorDeskOrderID,VERIFIED
+fact_equity_order_events,aggregated_orders_json,aggregatedOrders,OrderEvents,"MENO,MENOS,MEOM,MEOMS",STRING,N,,Section 4.1 row 31: CAT aggregatedOrders,VERIFIED
+fact_equity_quote_events,event_timestamp,eventTimestamp,OrderEvents,"MENQ,MENQS,MERQ,MERQS,MEQR,MEQC,MEQM,MEQS",TIMESTAMP,Y,,Section 4.10.1 row 11: CAT eventTimestamp,VERIFIED
+fact_equity_quote_events,firm_roe_id,firmROEID,OrderEvents,"MENQ,MENQS,MERQ,MERQS,MEQR,MEQC,MEQM,MEQS",STRING,Y,64,Section 4.10.1 row 3: CAT firmROEID,VERIFIED
+fact_equity_quote_events,action_type,actionType,OrderEvents,"MENQ,MENQS,MERQ,MERQS,MEQR,MEQC,MEQM,MEQS",STRING,Y,16,Section 4.10.1 row 1: CAT actionType,VERIFIED
+fact_equity_quote_events,error_roe_id,errorROEID,OrderEvents,"MENQ,MENQS,MERQ,MERQS,MEQR,MEQC,MEQM,MEQS",STRING,N,40,Section 4.10.1 row 2: CAT errorROEID,VERIFIED
+fact_equity_quote_events,cat_event_code,type,OrderEvents,"MENQ,MENQS,MERQ,MERQS,MEQR,MEQC,MEQM,MEQS",STRING,Y,8,Section 4.10.1 row 4: CAT type,VERIFIED
+fact_equity_quote_events,cat_reporter_imid,CATReporterIMID,OrderEvents,"MENQ,MENQS,MERQ,MERQS,MEQR,MEQC,MEQM,MEQS",STRING,N,8,Section 4.10.1 row 5: CAT CATReporterIMID,VERIFIED
+fact_equity_quote_events,quote_key_date,quoteKeyDate,OrderEvents,"MENQ,MENQS,MERQ,MERQS,MEQR,MEQC,MEQM,MEQS",TIMESTAMP,Y,,Section 4.10.1 row 6: CAT quoteKeyDate,VERIFIED
+fact_equity_quote_events,quote_id,quoteID,OrderEvents,"MENQ,MENQS,MERQ,MERQS,MEQR,MEQC,MEQM,MEQS",STRING,Y,64,Section 4.10.1 row 7: CAT quoteID,VERIFIED
+fact_equity_quote_events,symbol,symbol,OrderEvents,"MENQ,MENQS,MERQ,MERQS,MEQR,MEQC,MEQM,MEQS",STRING,Y,22,Section 4.10.1 row 8: CAT symbol,VERIFIED
+fact_equity_quote_events,seq_num,seqNum,OrderEvents,"MENQ,MERQ,MEQR,MEQC,MEQM,MEQS",STRING,N,40,Section 4.10.1 row 12: CAT seqNum,VERIFIED
+fact_equity_quote_events,only_one_quote_flag,onlyOneQuoteFlag,OrderEvents,"MENQ,MEQR",BOOLEAN,Y,,Section 4.10.1 row 16: CAT onlyOneQuoteFlag,VERIFIED
+fact_equity_quote_events,bid_price,bidPrice,OrderEvents,"MENQ,MERQ,MEQR,MEQM",DECIMAL,N,,Section 4.10.1 row 17: CAT bidPrice,VERIFIED
+fact_equity_quote_events,bid_qty,bidQty,OrderEvents,"MENQ,MERQ,MEQR,MEQM",DECIMAL,N,,Section 4.10.1 row 18: CAT bidQty,VERIFIED
+fact_equity_quote_events,ask_price,askPrice,OrderEvents,"MENQ,MERQ,MEQR,MEQM",DECIMAL,N,,Section 4.10.1 row 19: CAT askPrice,VERIFIED
+fact_equity_quote_events,ask_qty,askQty,OrderEvents,"MENQ,MERQ,MEQR,MEQM",DECIMAL,N,,Section 4.10.1 row 20: CAT askQty,VERIFIED
+fact_equity_quote_events,firm_designated_id,firmDesignatedID,OrderEvents,MENQ,STRING,N,40,Section 4.10.1 row 21: CAT firmDesignatedID,VERIFIED
+fact_equity_quote_events,account_holder_type,accountHolderType,OrderEvents,MENQ,STRING,N,16,Section 4.10.1 row 22: CAT accountHolderType,VERIFIED
+fact_equity_quote_events,unsolicited_ind,unsolicitedInd,OrderEvents,"MENQ,MEQR,MEQM",STRING,N,16,Section 4.10.1 row 23: CAT unsolicitedInd,VERIFIED
+fact_equity_quote_events,unpriced_ind,unpricedInd,OrderEvents,"MENQ,MERQ,MEQR,MEQM",BOOLEAN,Y,,Section 4.10.1 row 26: CAT unpricedInd,VERIFIED
+fact_equity_quote_events,manual_flag,manualFlag,OrderEvents,"MENQ,MERQ,MEQR,MEQC,MEQM,MEQS",BOOLEAN,Y,,Section 4.10.1 row 27: CAT manualFlag,VERIFIED
+fact_equity_quote_events,electronic_timestamp,electronicTimestamp,OrderEvents,"MENQ,MERQ,MEQR,MEQC,MEQM,MEQS",TIMESTAMP,N,,Section 4.10.1 row 28: CAT electronicTimestamp,VERIFIED
+fact_equity_quote_events,representative_quote_ind,representativeQuoteInd,OrderEvents,"MENQ,MENQS",STRING,N,16,Section 4.10.1 row 29: CAT representativeQuoteInd,VERIFIED
+fact_equity_quote_events,rfq_id,RFQID,OrderEvents,"MENQ,MERQ,MEQR,MEQC,MEQM",STRING,N,64,Section 4.10.1 row 32: CAT RFQID,VERIFIED
+fact_equity_quote_events,rfq_flag,RFQFlag,OrderEvents,"MENQ,MEQR",BOOLEAN,N,,Section 4.10.1 row 33: CAT RFQFlag,VERIFIED
+fact_equity_quote_events,bid_relative_price,bidRelativePrice,OrderEvents,"MENQ,MERQ,MEQR,MEQM",STRING,N,256,Section 4.10.1 row 34: CAT bidRelativePrice,VERIFIED
+fact_equity_quote_events,ask_relative_price,askRelativePrice,OrderEvents,"MENQ,MERQ,MEQR,MEQM",STRING,N,256,Section 4.10.1 row 35: CAT askRelativePrice,VERIFIED
+fact_equity_quote_events,valid_until_duration,validUntilDuration,OrderEvents,"MENQ,MERQ,MEQR,MEQM",DECIMAL,N,,Section 4.10.1 row 36: CAT validUntilDuration,VERIFIED
+fact_equity_quote_events,sender_imid,senderIMID,OrderEvents,"MERQ,MERQS,MEQR",STRING,N,8,Section 4.10.3 row 11: CAT senderIMID,VERIFIED
+fact_equity_quote_events,destination,destination,OrderEvents,"MERQ,MERQS",STRING,N,8,Section 4.10.3 row 12: CAT destination,VERIFIED
+fact_equity_quote_events,routed_quote_id,routedQuoteID,OrderEvents,"MERQ,MERQS",STRING,N,64,Section 4.10.3 row 13: CAT routedQuoteID,VERIFIED
+fact_equity_quote_events,quote_rejected_flag,quoteRejectedFlag,OrderEvents,"MERQ,MERQS",BOOLEAN,Y,,Section 4.10.3 row 18: CAT quoteRejectedFlag,VERIFIED
+fact_equity_quote_events,dup_roid_cond,dupROIDCond,OrderEvents,"MERQ,MEQR",BOOLEAN,Y,,Section 4.10.3 row 20: CAT dupROIDCond,VERIFIED
+fact_equity_quote_events,destination_type,destinationType,OrderEvents,"MERQ,MERQS",STRING,N,16,Section 4.10.3 row 23: CAT destinationType,VERIFIED
+fact_equity_quote_events,session,session,OrderEvents,"MERQ,MERQS",STRING,N,40,Section 4.10.3 row 24: CAT session,VERIFIED
+fact_equity_quote_events,received_quote_id,receivedQuoteID,OrderEvents,MEQR,STRING,N,64,Section 4.10.5 row 9: CAT receivedQuoteID,VERIFIED
+fact_equity_quote_events,receiver_imid,receiverIMID,OrderEvents,MEQR,STRING,Y,8,Section 4.10.5 row 12: CAT receiverIMID,VERIFIED
+fact_equity_quote_events,quote_wanted_ind,quoteWantedInd,OrderEvents,MEQR,STRING,N,16,Section 4.10.5 row 23: CAT quoteWantedInd,VERIFIED
+fact_equity_quote_events,sender_type,senderType,OrderEvents,MEQR,STRING,N,16,Section 4.10.5 row 32: CAT senderType,VERIFIED
+fact_equity_quote_events,originating_imid,originatingIMID,OrderEvents,"MEQC,MEQS",STRING,N,8,Section 4.10.6 row 9: CAT originatingIMID,VERIFIED
+fact_equity_quote_events,initiator,initiator,OrderEvents,MEQC,STRING,Y,16,Section 4.10.6 row 13: CAT initiator,VERIFIED
+fact_equity_quote_events,prior_quote_key_date,priorQuoteKeyDate,OrderEvents,MEQM,TIMESTAMP,N,,Section 4.10.7 row 9: CAT priorQuoteKeyDate,VERIFIED
+fact_equity_quote_events,prior_quote_id,priorQuoteID,OrderEvents,MEQM,STRING,N,64,Section 4.10.7 row 10: CAT priorQuoteID,VERIFIED
+fact_equity_quote_events,mp_status_code,mpStatusCode,OrderEvents,MEQS,STRING,Y,16,Section 4.10.8 row 12: CAT mpStatusCode,VERIFIED
+fact_equity_quote_events,ask_aggregated_orders_json,askAggregatedOrders,OrderEvents,"MENQ,MENQS",STRING,N,,Section 4.10.1 row 30: CAT askAggregatedOrders,VERIFIED
+fact_equity_quote_events,bid_aggregated_orders_json,bidAggregatedOrders,OrderEvents,"MENQ,MENQS",STRING,N,,Section 4.10.1 row 31: CAT bidAggregatedOrders,VERIFIED
+fact_equity_trade_events,event_timestamp,eventTimestamp,OrderEvents,"MEOT,MEOTS",TIMESTAMP,Y,,Section 4.11.1 row 9: CAT eventTimestamp,VERIFIED
+fact_equity_trade_events,firm_roe_id,firmROEID,OrderEvents,"MEOT,MEOTS",STRING,Y,64,Section 4.11.1 row 3: CAT firmROEID,VERIFIED
+fact_equity_trade_events,action_type,actionType,OrderEvents,"MEOT,MEOTS",STRING,Y,16,Section 4.11.1 row 1: CAT actionType,VERIFIED
+fact_equity_trade_events,error_roe_id,errorROEID,OrderEvents,"MEOT,MEOTS",STRING,N,40,Section 4.11.1 row 2: CAT errorROEID,VERIFIED
+fact_equity_trade_events,cat_event_code,type,OrderEvents,"MEOT,MEOTS",STRING,Y,8,Section 4.11.1 row 4: CAT type,VERIFIED
+fact_equity_trade_events,cat_reporter_imid,CATReporterIMID,OrderEvents,"MEOT,MEOTS",STRING,N,8,Section 4.11.1 row 5: CAT CATReporterIMID,VERIFIED
+fact_equity_trade_events,trade_key_date,tradeKeyDate,OrderEvents,"MEOT,MEOTS",TIMESTAMP,Y,,Section 4.11.1 row 6: CAT tradeKeyDate,VERIFIED
+fact_equity_trade_events,trade_id,tradeID,OrderEvents,"MEOT,MEOTS",STRING,Y,64,Section 4.11.1 row 7: CAT tradeID,VERIFIED
+fact_equity_trade_events,symbol,symbol,OrderEvents,"MEOT,MEOTS",STRING,Y,22,Section 4.11.1 row 8: CAT symbol,VERIFIED
+fact_equity_trade_events,manual_flag,manualFlag,OrderEvents,MEOT,BOOLEAN,Y,,Section 4.11.1 row 10: CAT manualFlag,VERIFIED
+fact_equity_trade_events,electronic_timestamp,electronicTimestamp,OrderEvents,MEOT,TIMESTAMP,N,,Section 4.11.1 row 11: CAT electronicTimestamp,VERIFIED
+fact_equity_trade_events,cancel_flag,cancelFlag,OrderEvents,MEOT,BOOLEAN,Y,,Section 4.11.1 row 12: CAT cancelFlag,VERIFIED
+fact_equity_trade_events,cancel_timestamp,cancelTimestamp,OrderEvents,MEOT,TIMESTAMP,N,,Section 4.11.1 row 13: CAT cancelTimestamp,VERIFIED
+fact_equity_trade_events,quantity,quantity,OrderEvents,MEOT,DECIMAL,Y,,Section 4.11.1 row 16: CAT quantity,VERIFIED
+fact_equity_trade_events,price,price,OrderEvents,MEOT,DECIMAL,Y,,Section 4.11.1 row 17: CAT price,VERIFIED
+fact_equity_trade_events,capacity,capacity,OrderEvents,MEOT,STRING,Y,16,Section 4.11.1 row 18: CAT capacity,VERIFIED
+fact_equity_trade_events,tape_trade_id,tapeTradeID,OrderEvents,MEOT,STRING,N,40,Section 4.11.1 row 19: CAT tapeTradeID,VERIFIED
+fact_equity_trade_events,market_center_id,marketCenterID,OrderEvents,MEOT,STRING,N,16,Section 4.11.1 row 20: CAT marketCenterID,VERIFIED
+fact_equity_trade_events,side_details_ind,sideDetailsInd,OrderEvents,MEOT,STRING,Y,16,Section 4.11.1 row 21: CAT sideDetailsInd,VERIFIED
+fact_equity_trade_events,reporting_exception_code,reportingExceptionCode,OrderEvents,MEOT,STRING,N,16,Section 4.11.1 row 24: CAT reportingExceptionCode,VERIFIED
+fact_equity_trade_events,seq_num,seqNum,OrderEvents,MEOT,STRING,N,40,Section 4.11.1 row 25: CAT seqNum,VERIFIED
+fact_equity_trade_events,nbb_price,nbbPrice,OrderEvents,MEOT,DECIMAL,N,,Section 4.11.1 row 26: CAT nbbPrice,VERIFIED
+fact_equity_trade_events,nbb_qty,nbbQty,OrderEvents,MEOT,DECIMAL,N,,Section 4.11.1 row 27: CAT nbbQty,VERIFIED
+fact_equity_trade_events,nbo_price,nboPrice,OrderEvents,MEOT,DECIMAL,N,,Section 4.11.1 row 28: CAT nboPrice,VERIFIED
+fact_equity_trade_events,nbo_qty,nboQty,OrderEvents,MEOT,DECIMAL,N,,Section 4.11.1 row 29: CAT nboQty,VERIFIED
+fact_equity_trade_events,nbbo_source,nbboSource,OrderEvents,MEOT,STRING,N,16,Section 4.11.1 row 30: CAT nbboSource,VERIFIED
+fact_equity_trade_events,nbbo_timestamp,nbboTimestamp,OrderEvents,MEOT,TIMESTAMP,N,,Section 4.11.1 row 31: CAT nbboTimestamp,VERIFIED
+fact_equity_trade_events,clearing_firm,clearingFirm,OrderEvents,MEOT,BIGINT,N,,Section 4.11.1 row 33: CAT clearingFirm,VERIFIED
+fact_equity_trade_events,counterparty,counterparty,OrderEvents,MEOT,STRING,N,8,Section 4.11.1 row 34: CAT counterparty,VERIFIED
+fact_equity_trade_events,multi_leg_ind,multiLegInd,OrderEvents,"MEOT,MEOTS",BOOLEAN,Y,,Section 4.11.1 row 35: CAT multiLegInd,VERIFIED
+fact_equity_trade_events,info_barrier_id,infoBarrierID,OrderEvents,MEOT,STRING,N,20,Section 4.11.1 row 36: CAT infoBarrierID,VERIFIED
+fact_equity_trade_sides,order_key_date,orderKeyDate,OrderEvents,"MEOT,MEOTS",TIMESTAMP,N,,Section 4.11.1 row <seq>.1.1: CAT orderKeyDate,VERIFIED
+fact_equity_trade_sides,order_id,orderID,OrderEvents,"MEOT,MEOTS",STRING,N,64,Section 4.11.1 row <seq>.1.2: CAT orderID,VERIFIED
+fact_equity_trade_sides,side,side,OrderEvents,"MEOT,MEOTS",STRING,Y,16,Section 4.11.1 row <seq>.1.3: CAT side,VERIFIED
+fact_equity_trade_sides,firm_designated_id,firmDesignatedID,OrderEvents,"MEOT,MEOTS",STRING,N,40,Section 4.11.1 row <seq>.1.5: CAT firmDesignatedID,VERIFIED
+fact_equity_trade_sides,account_holder_type,accountHolderType,OrderEvents,"MEOT,MEOTS",STRING,N,16,Section 4.11.1 row <seq>.1.6: CAT accountHolderType,VERIFIED
+fact_equity_trade_sides,originating_imid,originatingIMID,OrderEvents,"MEOT,MEOTS",STRING,N,8,Section 4.11.1 row <seq>.1.7: CAT originatingIMID,VERIFIED
+fact_equity_trade_sides,bfmm_flag,BFMMFlag,OrderEvents,"MEOT,MEOTS",BOOLEAN,N,,Section 4.11.1 row <seq>.1.8: CAT BFMMFlag,VERIFIED
+fact_equity_trade_sides,quantity,quantity,OrderEvents,MEOTS,DECIMAL,Y,,Section 4.11.2 row <seq>.1.4: CAT quantity,VERIFIED
+fact_equity_fulfillment_events,event_timestamp,eventTimestamp,OrderEvents,"MEOF,MEOFS,MEFA",TIMESTAMP,Y,,Section 4.12.1 row 9: CAT eventTimestamp,VERIFIED
+fact_equity_fulfillment_events,firm_roe_id,firmROEID,OrderEvents,"MEOF,MEOFS,MEFA",STRING,Y,64,Section 4.12.1 row 3: CAT firmROEID,VERIFIED
+fact_equity_fulfillment_events,action_type,actionType,OrderEvents,"MEOF,MEOFS,MEFA",STRING,Y,16,Section 4.12.1 row 1: CAT actionType,VERIFIED
+fact_equity_fulfillment_events,error_roe_id,errorROEID,OrderEvents,"MEOF,MEOFS,MEFA",STRING,N,40,Section 4.12.1 row 2: CAT errorROEID,VERIFIED
+fact_equity_fulfillment_events,cat_event_code,type,OrderEvents,"MEOF,MEOFS,MEFA",STRING,Y,8,Section 4.12.1 row 4: CAT type,VERIFIED
+fact_equity_fulfillment_events,cat_reporter_imid,CATReporterIMID,OrderEvents,"MEOF,MEOFS,MEFA",STRING,N,8,Section 4.12.1 row 5: CAT CATReporterIMID,VERIFIED
+fact_equity_fulfillment_events,fill_key_date,fillKeyDate,OrderEvents,"MEOF,MEOFS,MEFA",TIMESTAMP,Y,,Section 4.12.1 row 6: CAT fillKeyDate,VERIFIED
+fact_equity_fulfillment_events,fulfillment_id,fulfillmentID,OrderEvents,"MEOF,MEOFS,MEFA",STRING,Y,64,Section 4.12.1 row 7: CAT fulfillmentID,VERIFIED
+fact_equity_fulfillment_events,symbol,symbol,OrderEvents,"MEOF,MEOFS,MEFA",STRING,Y,22,Section 4.12.1 row 8: CAT symbol,VERIFIED
+fact_equity_fulfillment_events,manual_flag,manualFlag,OrderEvents,"MEOF,MEFA",BOOLEAN,Y,,Section 4.12.1 row 10: CAT manualFlag,VERIFIED
+fact_equity_fulfillment_events,electronic_timestamp,electronicTimestamp,OrderEvents,"MEOF,MEFA",TIMESTAMP,N,,Section 4.12.1 row 11: CAT electronicTimestamp,VERIFIED
+fact_equity_fulfillment_events,fulfillment_link_type,fulfillmentLinkType,OrderEvents,"MEOF,MEFA",STRING,Y,16,Section 4.12.1 row 12: CAT fulfillmentLinkType,VERIFIED
+fact_equity_fulfillment_events,cancel_flag,cancelFlag,OrderEvents,MEOF,BOOLEAN,Y,,Section 4.12.1 row 13: CAT cancelFlag,VERIFIED
+fact_equity_fulfillment_events,cancel_timestamp,cancelTimestamp,OrderEvents,MEOF,TIMESTAMP,N,,Section 4.12.1 row 14: CAT cancelTimestamp,VERIFIED
+fact_equity_fulfillment_events,quantity,quantity,OrderEvents,"MEOF,MEFA",DECIMAL,Y,,Section 4.12.1 row 15: CAT quantity,VERIFIED
+fact_equity_fulfillment_events,price,price,OrderEvents,"MEOF,MEFA",DECIMAL,Y,,Section 4.12.1 row 16: CAT price,VERIFIED
+fact_equity_fulfillment_events,capacity,capacity,OrderEvents,"MEOF,MEFA",STRING,Y,16,Section 4.12.1 row 17: CAT capacity,VERIFIED
+fact_equity_fulfillment_events,info_barrier_id,infoBarrierID,OrderEvents,MEOF,STRING,N,20,Section 4.12.1 row 20: CAT infoBarrierID,VERIFIED
+fact_equity_fulfillment_events,prior_fill_key_date,priorFillKeyDate,OrderEvents,MEFA,TIMESTAMP,N,,Section 4.12.3 row 8: CAT priorFillKeyDate,VERIFIED
+fact_equity_fulfillment_events,prior_fulfillment_id,priorFulfillmentID,OrderEvents,MEFA,STRING,N,64,Section 4.12.3 row 9: CAT priorFulfillmentID,VERIFIED
+fact_equity_fulfillment_events,originating_imid,originatingIMID,OrderEvents,MEFA,STRING,N,8,Section 4.12.3 row 11: CAT originatingIMID,VERIFIED
+fact_equity_fulfillment_sides,order_key_date,orderKeyDate,OrderEvents,"MEOF,MEOFS",TIMESTAMP,N,,Section 4.12.1 row <seq>.1.1: CAT orderKeyDate,VERIFIED
+fact_equity_fulfillment_sides,order_id,orderID,OrderEvents,"MEOF,MEOFS",STRING,N,64,Section 4.12.1 row <seq>.1.2: CAT orderID,VERIFIED
+fact_equity_fulfillment_sides,side,side,OrderEvents,"MEOF,MEOFS",STRING,Y,16,Section 4.12.1 row <seq>.1.3: CAT side,VERIFIED
+fact_equity_fulfillment_sides,firm_designated_id,firmDesignatedID,OrderEvents,MEOF,STRING,N,40,Section 4.12.1 row <seq>.1.5: CAT firmDesignatedID,VERIFIED
+fact_equity_fulfillment_sides,account_holder_type,accountHolderType,OrderEvents,MEOF,STRING,N,16,Section 4.12.1 row <seq>.1.6: CAT accountHolderType,VERIFIED
+fact_equity_fulfillment_sides,originating_imid,originatingIMID,OrderEvents,"MEOF,MEOFS",STRING,N,8,Section 4.12.1 row <seq>.1.7: CAT originatingIMID,VERIFIED
+fact_equity_fulfillment_sides,quantity,quantity,OrderEvents,MEOFS,DECIMAL,Y,,Section 4.12.2 row <seq>.1.4: CAT quantity,VERIFIED
+fact_equity_allocation_events,event_timestamp,eventTimestamp,Allocations,"MEPA,MEAA",TIMESTAMP,Y,,Section 4.13.1 row 9: CAT eventTimestamp,VERIFIED
+fact_equity_allocation_events,firm_roe_id,firmROEID,Allocations,"MEPA,MEAA",STRING,Y,64,Section 4.13.1 row 3: CAT firmROEID,VERIFIED
+fact_equity_allocation_events,action_type,actionType,Allocations,"MEPA,MEAA",STRING,Y,16,Section 4.13.1 row 1: CAT actionType,VERIFIED
+fact_equity_allocation_events,error_roe_id,errorROEID,Allocations,"MEPA,MEAA",STRING,N,40,Section 4.13.1 row 2: CAT errorROEID,VERIFIED
+fact_equity_allocation_events,cat_event_code,type,Allocations,"MEPA,MEAA",STRING,Y,8,Section 4.13.1 row 4: CAT type,VERIFIED
+fact_equity_allocation_events,cat_reporter_imid,CATReporterIMID,Allocations,"MEPA,MEAA",STRING,N,8,Section 4.13.1 row 5: CAT CATReporterIMID,VERIFIED
+fact_equity_allocation_events,allocation_key_date,allocationKeyDate,Allocations,"MEPA,MEAA",TIMESTAMP,Y,,Section 4.13.1 row 6: CAT allocationKeyDate,VERIFIED
+fact_equity_allocation_events,allocation_id,allocationID,Allocations,"MEPA,MEAA",STRING,Y,64,Section 4.13.1 row 7: CAT allocationID,VERIFIED
+fact_equity_allocation_events,symbol,symbol,Allocations,"MEPA,MEAA",STRING,Y,22,Section 4.13.1 row 8: CAT symbol,VERIFIED
+fact_equity_allocation_events,cancel_flag,cancelFlag,Allocations,"MEPA,MEAA",BOOLEAN,Y,,Section 4.13.1 row 10: CAT cancelFlag,VERIFIED
+fact_equity_allocation_events,cancel_timestamp,cancelTimestamp,Allocations,"MEPA,MEAA",TIMESTAMP,N,,Section 4.13.1 row 11: CAT cancelTimestamp,VERIFIED
+fact_equity_allocation_events,quantity,quantity,Allocations,"MEPA,MEAA",DECIMAL,Y,,Section 4.13.1 row 12: CAT quantity,VERIFIED
+fact_equity_allocation_events,price,price,Allocations,"MEPA,MEAA",DECIMAL,Y,,Section 4.13.1 row 13: CAT price,VERIFIED
+fact_equity_allocation_events,side,side,Allocations,"MEPA,MEAA",STRING,Y,16,Section 4.13.1 row 14: CAT side,VERIFIED
+fact_equity_allocation_events,firm_designated_id,firmDesignatedID,Allocations,"MEPA,MEAA",STRING,Y,40,Section 4.13.1 row 15: CAT firmDesignatedID,VERIFIED
+fact_equity_allocation_events,institution_flag,institutionFlag,Allocations,"MEPA,MEAA",BOOLEAN,Y,,Section 4.13.1 row 17: CAT institutionFlag,VERIFIED
+fact_equity_allocation_events,trade_date,tradeDate,Allocations,"MEPA,MEAA",DATE,Y,,Section 4.13.1 row 18: CAT tradeDate,VERIFIED
+fact_equity_allocation_events,settlement_date,settlementDate,Allocations,"MEPA,MEAA",DATE,N,,Section 4.13.1 row 19: CAT settlementDate,VERIFIED
+fact_equity_allocation_events,allocation_type,allocationType,Allocations,"MEPA,MEAA",STRING,Y,16,Section 4.13.1 row 20: CAT allocationType,VERIFIED
+fact_equity_allocation_events,dvp_custodian_id,DVPCustodianID,Allocations,"MEPA,MEAA",STRING,N,40,Section 4.13.1 row 21: CAT DVPCustodianID,VERIFIED
+fact_equity_allocation_events,correspondent_crd,correspondentCRD,Allocations,"MEPA,MEAA",BIGINT,N,,Section 4.13.1 row 22: CAT correspondentCRD,VERIFIED
+fact_equity_allocation_events,new_order_fdid,newOrderFDID,Allocations,"MEPA,MEAA",STRING,N,40,Section 4.13.1 row 23: CAT newOrderFDID,VERIFIED
+fact_equity_allocation_events,allocation_instruction_time,allocationInstructionTime,Allocations,"MEPA,MEAA",TIMESTAMP,N,,Section 4.13.1 row 24: CAT allocationInstructionTime,VERIFIED
+fact_equity_allocation_events,account_holder_type,accountHolderType,Allocations,"MEPA,MEAA",STRING,Y,16,Section 4.13.1 row 26: CAT accountHolderType,VERIFIED
+fact_equity_allocation_events,prior_allocation_key_date,priorAllocationKeyDate,Allocations,MEAA,TIMESTAMP,N,,Section 4.13.2 row 8: CAT priorAllocationKeyDate,VERIFIED
+fact_equity_allocation_events,prior_allocation_id,priorAllocationID,Allocations,MEAA,STRING,N,64,Section 4.13.2 row 9: CAT priorAllocationID,VERIFIED
 fact_option_order_events,option_id,optionID,OrderEvents,"MONO,MONOS,MOOR,MOMR,MOCR,MOORS,MOMRS,MOCRS,MOOA,MOIR,MOIM,MOIC,MOIMR,MOICR,MOCO,MOCOM,MOCOC,MOOM,MOOMS,MOOMR,MOOJ,MOOC,MOOCR,MOOE",STRING,Y,22,Section 5.1.1 row 8: 21-character OSI Symbol of the option (FLEX uses % prefix),VERIFIED
 fact_option_order_events,order_key_date,orderKeyDate,OrderEvents,"MONO,MONOS,MOOR,MOMR,MOCR,MOORS,MOMRS,MOCRS,MOOA,MOIR,MOIM,MOIC,MOIMR,MOICR,MOCO,MOCOM,MOCOC,MOOM,MOOMS,MOOMR,MOOJ,MOOC,MOOCR,MOOE",DATETIME,Y,30,Section 5.1.1 row 6: Date and time the orderID was assigned,VERIFIED
 fact_option_order_events,cat_order_id,orderID,OrderEvents,"MONO,MONOS,MOOR,MOMR,MOCR,MOORS,MOMRS,MOCRS,MOOA,MOIR,MOIM,MOIC,MOIMR,MOICR,MOCO,MOCOM,MOCOC,MOOM,MOOMS,MOOMR,MOOJ,MOOC,MOOCR,MOOE",STRING,Y,64,Section 5.1.1 row 7: Internal order ID assigned by the IM,VERIFIED

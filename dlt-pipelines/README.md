@@ -60,6 +60,7 @@ dlt-pipelines/
  ├── test_dim_snapshots.py      (seven SCD2 dimensions, dim_cat_reporter included)
  ├── dim_notebook_harness.py
  ├── test_equity_silver.py      (the equity Silver DDL against the specification extract)
+ ├── test_equity_gold.py        (the equity Gold DDL against the extract and against Silver)
  └── test_multileg_pipeline.py
 ```
 

@@ -8,9 +8,9 @@ specification): R required, C conditional, O optional, A applicable to ATSs
 only. This script reads those tables from the pinned PDF and compares them,
 row for row, with primary-sources/cat_im_equity_field_requirements.csv and
 primary-sources/cat_im_multileg_field_requirements.csv. It then checks the
-multi-leg rows of ddl/gold/06_cat_field_mapping.csv against them: the events
-a row lists, and whether it calls the field required. The equity rows of the
-mapping are counted against the extract and reported, not yet enforced.
+equity and multi-leg rows of ddl/gold/06_cat_field_mapping.csv against them:
+the events a row lists, and whether it calls the field required. For equity
+it also requires every field of every event table to have a row.
 
 The CSVs are extracted, never typed. To regenerate them after a
 specification upgrade, run with --write and review the diff.
@@ -415,47 +415,90 @@ def write_csv(rows: list[dict[str, str]], path: Path = CSV_PATH) -> None:
         writer.writerows(rows)
 
 
-EQUITY_FACTS = ("fact_order_events", "fact_execution_events", "fact_allocations", "fact_quotes")
+EQUITY_FAMILIES = {
+    # family: the identifier and the key date its events' tables require
+    "order": ("orderID", "orderKeyDate"),
+    "quote": ("quoteID", "quoteKeyDate"),
+    "trade": ("tradeID", "tradeKeyDate"),
+    "fulfillment": ("fulfillmentID", "fillKeyDate"),
+    "allocation": ("allocationID", "allocationKeyDate"),
+}
+# Fields of an event table that are a sub-table. Their own fields are mapped, on the side-detail tables.
+EQUITY_SIDE_PARENTS = {"buyDetails", "sellDetails", "clientDetails", "firmDetails"}
+EQUITY_TABLE_RE = re.compile(r"^fact_equity_(order|quote|trade|fulfillment|allocation)_(events|sides)$")
 
 
-def equity_mapping_differences(rows: list[dict[str, str]]) -> dict[str, int]:
-    """How far the equity rows of the Gold field mapping are from the specification. Counted, not enforced.
+def check_equity_field_mapping(rows: list[dict[str, str]]) -> list[str]:
+    """The equity rows of the Gold field mapping must agree with the specification, and be complete.
 
-    The equity facts are not settled (which events each holds is decided with
-    the Gold rebuild), so these rows are not yet held to the extract the way
-    the multi-leg rows are. A row is counted when it lists an event whose
-    table does not carry the field, when the events it lists are not all the
-    equity events that carry the field, or when it calls a field required
-    that is not R on every listed event that carries it.
+    The equity events fall into five families, by the key their table
+    requires, and each family has its own fact (fact_equity_<family>_events).
+    A row of a fact names a field of the family's event tables; a row of a
+    side-detail table (fact_equity_<family>_sides) names a field of the
+    family's side-detail sub-table. Either way the events the row lists must
+    be exactly the family's events that carry the field, and required is Y
+    only when the Include Key is R on all of them. Every field of every equity
+    event table must have a row, except retired and reserved positions and
+    the four fields that are themselves a sub-table.
     """
     order: list[str] = []
-    carried: dict[str, dict[str, str]] = {}
+    top: dict[str, dict[str, str]] = {}
     for row in rows:
         if row["event_code"] not in order:
             order.append(row["event_code"])
         if row["seq"].isdigit():
-            carried.setdefault(row["field_name"], {})[row["event_code"]] = row["include_key"]
-    counts = {"rows": 0, "lists an event without the field": 0, "events differ": 0, "required differs": 0, "field in no event table": 0}
+            top.setdefault(row["event_code"], {})[row["field_name"]] = row["include_key"]
+    family_of: dict[str, str] = {}
+    problems: list[str] = []
+    for code in order:
+        found = [f for f, (identifier, key_date) in EQUITY_FAMILIES.items()
+                 if top[code].get(identifier) == "R" and top[code].get(key_date) == "R"]
+        if len(found) != 1:
+            problems.append(f"{code}: its table carries the key of {found or 'no family'}; expected exactly one")
+            continue
+        family_of[code] = found[0]
+    if problems:
+        return problems
+    # {(family, "events" or "sides"): {field: {event: include key}}}
+    carried: dict[tuple[str, str], dict[str, dict[str, str]]] = {}
+    for row in rows:
+        if row["field_name"] in KEYLESS_FIELDS:
+            continue
+        kind = "events" if row["seq"].isdigit() else "sides" if PLACEHOLDER_SEQ_RE.match(row["seq"]) else None
+        if kind is None:
+            continue  # a row of an aggregated-orders sub-table: kept as reported, under its parent field
+        family = family_of[row["event_code"]]
+        if kind == "sides" and family not in ("trade", "fulfillment"):
+            continue  # the aggregated orders of a quote: kept as reported, under their parent fields
+        carried.setdefault((family, kind), {}).setdefault(row["field_name"], {})[row["event_code"]] = row["include_key"]
+    mapped: dict[tuple[str, str], set[str]] = {}
     with FIELD_MAPPING_CSV.open(newline="", encoding="utf-8") as handle:
-        for row in csv.DictReader(handle):
-            if row["gold_table"] not in EQUITY_FACTS:
-                continue
-            counts["rows"] += 1
-            field = row["cat_json_field"]
-            if field not in carried:
-                counts["field in no event table"] += 1
-                continue
+        for line, row in enumerate(csv.DictReader(handle), start=2):
+            table = EQUITY_TABLE_RE.match(row["gold_table"])
             listed = [c for c in (row.get("cat_event_codes") or "").split(",") if c]
-            named = set(order) if listed == ["ALL"] else {c for c in listed if c in order}
-            held = [c for c in named if c in carried[field]]
-            if named - set(carried[field]):
-                counts["lists an event without the field"] += 1
-            if named != set(carried[field]):
-                counts["events differ"] += 1
-            required = "Y" if held and all(carried[field][c] == "R" for c in held) else "N"
+            where = f"{FIELD_MAPPING_CSV.name} line {line} ({row['gold_table']}.{row['gold_column']})"
+            if not table:
+                if any(c in order for c in listed):
+                    problems.append(f"{where}: lists equity events, but {row['gold_table']} is not an equity fact")
+                continue
+            key = (table.group(1), table.group(2))
+            field = row["cat_json_field"]
+            if field not in carried.get(key, {}):
+                problems.append(f"{where}: {field} is in no {key[0]} event table" + (" side details" if key[1] == "sides" else ""))
+                continue
+            mapped.setdefault(key, set()).add(field)
+            actual = [c for c in order if c in carried[key][field]]
+            if listed != actual:
+                problems.append(f"{where}: {field} is carried by {','.join(actual)}, the row lists {','.join(listed)}")
+            required = "Y" if all(carried[key][field][c] == "R" for c in actual) else "N"
             if row.get("required") != required:
-                counts["required differs"] += 1
-    return counts
+                problems.append(f"{where}: required should be {required}; Include Keys are {carried[key][field]}")
+    for key, fields in sorted(carried.items()):
+        for field in fields:
+            if field not in mapped.get(key, set()) and not (key[1] == "events" and field in EQUITY_SIDE_PARENTS):
+                problems.append(f"{FIELD_MAPPING_CSV.name}: no row maps {field} for fact_equity_{key[0]}_{key[1]}; "
+                                f"it is carried by {','.join(c for c in order if c in fields[field])}")
+    return problems
 
 
 def check_scope(scope: Scope, pdf_path: Path, version: str, write: bool) -> int:
@@ -493,21 +536,12 @@ def check_scope(scope: Scope, pdf_path: Path, version: str, write: bool) -> int:
                 print(f"{tag}[FAIL] {k[0]} {k[1]}: PDF {from_pdf.get(k)} / CSV {from_csv.get(k)}")
         print(f"{tag}[FAIL] {relative} does not match the pinned specification")
         return 1
-    if scope is MULTILEG:
-        mapping_problems = check_field_mapping(rows)
-        for problem in mapping_problems:
-            print(f"{tag}[FAIL] {problem}")
-        if mapping_problems:
-            return 1
+    mapping_problems = check_field_mapping(rows) if scope is MULTILEG else check_equity_field_mapping(rows)
+    for problem in mapping_problems:
+        print(f"{tag}[FAIL] {problem}")
+    if mapping_problems:
+        return 1
     print(f"{tag} PASS: {len(rows)} rows for {events} {scope.name} events match CAT IM {version}, {scope.where}")
-    if scope is EQUITY:
-        counts = equity_mapping_differences(rows)
-        print(
-            f"{tag} NOTE: the {counts['rows']} equity rows of {FIELD_MAPPING_CSV.name} are not held to this extract yet. "
-            f"{counts['events differ']} list other events than the tables carry the field on "
-            f"({counts['lists an event without the field']} name an event that does not carry it), "
-            f"and {counts['required differs']} differ on required."
-        )
     return 0
 
 

@@ -1,255 +1,431 @@
 -- ============================================================================
--- Equity Gold Layer (Microsoft Fabric Lakehouse)
+-- Equity Gold layer (Microsoft Fabric Lakehouse)
 -- ============================================================================
 --
--- Tier 13 (WS2 burndown sub-tier 1): builds fact_execution_events.
---
--- Fabric Lakehouse uses Delta under the hood with Spark SQL DDL syntax, so
--- this is structurally identical to the Delta variant. Distinguished by
--- TBLPROPERTIES being slightly more conservative (no autoOptimize - Fabric
--- manages that via workspace settings).
+-- Mirror of 02_equity_gold_delta.sql for Fabric Lakehouse (Spark SQL on
+-- OneLake / Delta Lake): five event facts, one per key the specification gives
+-- the equity events, and two side-detail tables. CHECK constraints are kept.
+-- Primary and foreign keys are in the Delta file.
 -- ============================================================================
 
-CREATE TABLE IF NOT EXISTS gold.fact_execution_events (
-    execution_event_sk          BIGINT GENERATED ALWAYS AS IDENTITY,
-    event_dts                   TIMESTAMP NOT NULL,
-    event_date                  DATE      NOT NULL,
-    -- conformed dimension FKs
-    date_sk                     BIGINT NOT NULL,
-    instrument_sk               BIGINT NOT NULL,
-    party_sk                    BIGINT NOT NULL,
-    venue_sk                    BIGINT,
-    event_type_sk               BIGINT NOT NULL,
-    -- equity execution event specifics (CAT IM v4.1.0r15 section 4.11.1)
-    cat_order_id                STRING NOT NULL,
-    cat_event_code              STRING NOT NULL,
-    trade_key_date              TIMESTAMP,
-    trade_id                    STRING NOT NULL,
-    quantity                    DECIMAL(38, 18) NOT NULL,
-    price                       DECIMAL(38, 18) NOT NULL,
-    capacity                    STRING NOT NULL,
-    tape_trade_id               STRING,
-    market_center_id            STRING NOT NULL,
-    side_details_ind            STRING,
-    reporting_exception_code    STRING,
-    clearing_firm               STRING,
-    counterparty                STRING,
-    cancel_flag                 BOOLEAN,
-    cancel_timestamp            TIMESTAMP,
-    -- lineage
-    source_file                 STRING NOT NULL,
-    source_batch_id             STRING NOT NULL,
-    dv2_source_hk               STRING NOT NULL,
-    quality_outcome             STRING,
-    CONSTRAINT chk_fact_exec_code CHECK (cat_event_code IN (
-        'MEOT','MEOTS'
-    ))
-)
-USING DELTA
-PARTITIONED BY (event_date)
-COMMENT 'CAT equity execution event fact - one row per MEOT or MEOTS submission';
 
-
--- ----------------------------------------------------------------------------
--- 2. fact_allocations  -- equity allocation events (MEPA/MEAA)
---    Tier 14 (WS2 sub-tier 2)
--- ----------------------------------------------------------------------------
-
-CREATE TABLE IF NOT EXISTS gold.fact_allocations (
-    allocation_event_sk         BIGINT GENERATED ALWAYS AS IDENTITY,
-    event_dts                   TIMESTAMP NOT NULL,
-    event_date                  DATE      NOT NULL,
-    -- conformed dimension FKs
-    date_sk                     BIGINT NOT NULL,
-    instrument_sk               BIGINT NOT NULL,
-    party_sk                    BIGINT NOT NULL,
-    account_sk                  BIGINT,
-    event_type_sk               BIGINT NOT NULL,
-    -- allocation specifics
-    cat_event_code              STRING NOT NULL,
-    allocation_id               STRING NOT NULL,
-    allocation_key_date         TIMESTAMP NOT NULL,
-    prior_allocation_id         STRING,
-    prior_allocation_key_date   TIMESTAMP,
-    side                        STRING NOT NULL,
-    quantity                    DECIMAL(38, 18) NOT NULL,
-    price                       DECIMAL(38, 18),
-    firm_designated_id          STRING NOT NULL,
-    new_order_fdid              STRING,
-    correspondent_crd           STRING,
-    trade_date                  DATE,
-    settlement_date             DATE,
-    allocation_type             STRING,
-    dvp_custodian_id            STRING,
-    institution_flag            BOOLEAN,
-    account_holder_type         STRING,
-    allocation_instruction_time TIMESTAMP,
-    cancel_flag                 BOOLEAN,
-    cancel_timestamp            TIMESTAMP,
-    -- lineage
-    source_file                 STRING NOT NULL,
-    source_batch_id             STRING NOT NULL,
-    dv2_source_hk               STRING NOT NULL,
-    quality_outcome             STRING,
-    CONSTRAINT chk_fact_alloc_code CHECK (cat_event_code IN (
-        'MEPA','MEAA'
-    ))
-)
-USING DELTA
-PARTITIONED BY (event_date)
-COMMENT 'CAT equity allocation event fact - one row per MEPA or MEAA submission';
-
-
--- ----------------------------------------------------------------------------
--- 3. fact_quotes  -- equity quote events (MENQ/MENQS/MERQ/MERQS/MEQR/MEQC/MEQM/MEQS)
---    Tier 15 (WS2 sub-tier 3)
--- ----------------------------------------------------------------------------
-
-CREATE TABLE IF NOT EXISTS gold.fact_quotes (
-    quote_event_sk              BIGINT GENERATED ALWAYS AS IDENTITY,
-    event_dts                   TIMESTAMP NOT NULL,
-    event_date                  DATE      NOT NULL,
-    -- conformed dimension FKs
-    date_sk                     BIGINT NOT NULL,
-    instrument_sk               BIGINT NOT NULL,
-    party_sk                    BIGINT NOT NULL,
-    venue_sk                    BIGINT,
-    event_type_sk               BIGINT NOT NULL,
-    -- equity quote event specifics (CAT IM v4.1.0r15 section 4.10.x)
-    cat_event_code              STRING NOT NULL,
-    quote_key_date              TIMESTAMP NOT NULL,
-    quote_id                    STRING NOT NULL,
-    prior_quote_key_date        TIMESTAMP,
-    prior_quote_id              STRING,
-    received_quote_id           STRING,
-    routed_quote_id             STRING,
-    bid_price                   DECIMAL(38, 18),
-    bid_qty                     DECIMAL(38, 18),
-    ask_price                   DECIMAL(38, 18),
-    ask_qty                     DECIMAL(38, 18),
-    bid_relative_price          STRING,
-    ask_relative_price          STRING,
-    valid_until_duration        DECIMAL(38, 18),
-    only_one_quote_flag         BOOLEAN,
-    unsolicited_ind             STRING,
-    unpriced_ind                BOOLEAN,
-    quote_wanted_ind            STRING,
-    representative_quote_ind    STRING,
-    ask_aggregated_orders       STRING,
-    bid_aggregated_orders       STRING,
-    quote_rejected_flag         BOOLEAN,
-    sender_imid                 STRING,
-    destination                 STRING,
-    destination_type            STRING,
-    session                     STRING,
-    receiver_imid               STRING,
-    initiator                   STRING,
-    mp_status_code              STRING,
-    dup_roid_cond               BOOLEAN,
-    rfq_id                      STRING,
-    originating_imid            STRING,
-    -- lineage
-    source_file                 STRING NOT NULL,
-    source_batch_id             STRING NOT NULL,
-    dv2_source_hk               STRING NOT NULL,
-    quality_outcome             STRING,
-    CONSTRAINT chk_fact_quote_code CHECK (cat_event_code IN (
-        'MENQ','MENQS','MERQ','MERQS','MEQR','MEQC','MEQM','MEQS'
-    ))
-)
-USING DELTA
-PARTITIONED BY (event_date)
-COMMENT 'CAT equity quote event fact - one row per MENQ/MENQS/MERQ/MERQS/MEQR/MEQC/MEQM/MEQS submission';
-
-
--- ----------------------------------------------------------------------------
--- 4. fact_order_events  -- equity order lifecycle events (24 codes)
---    Tier 16 (WS2 sub-tier 4 - final phantom-table burndown)
--- ----------------------------------------------------------------------------
-
-CREATE TABLE IF NOT EXISTS gold.fact_order_events (
-    order_event_sk              BIGINT GENERATED ALWAYS AS IDENTITY,
-    event_dts                   TIMESTAMP NOT NULL,
-    event_date                  DATE      NOT NULL,
-    -- conformed dimension FKs
-    date_sk                     BIGINT NOT NULL,
-    instrument_sk               BIGINT NOT NULL,
-    party_sk                    BIGINT NOT NULL,
-    venue_sk                    BIGINT,
-    event_type_sk               BIGINT NOT NULL,
-    -- equity order event specifics (CAT IM v4.1.0r15 sections 4.1 - 4.9 + 4.14)
-    action_type                 STRING NOT NULL,
-    error_roe_id                STRING,
-    firm_roe_id                 STRING NOT NULL,
-    event_type_code             STRING NOT NULL,
-    cat_reporter_imid           STRING,
-    order_key_date              TIMESTAMP NOT NULL,
-    cat_order_id                STRING NOT NULL,
-    symbol                      STRING NOT NULL,
-    event_timestamp             TIMESTAMP NOT NULL,
-    manual_flag                 BOOLEAN NOT NULL,
-    electronic_dup_flag         BOOLEAN NOT NULL,
-    electronic_timestamp        TIMESTAMP,
-    manual_order_key_date       TIMESTAMP,
-    manual_order_id             STRING,
-    dept_type                   STRING,
-    solicitation_flag           BOOLEAN,
-    rfq_id                      STRING,
-    side                        STRING,
-    price                       DECIMAL(38, 18),
-    quantity                    DECIMAL(38, 18),
-    leaves_quantity             DECIMAL(38, 18),
-    parent_order_id             STRING,
-    min_qty                     DECIMAL(38, 18),
-    order_type                  STRING,
-    time_in_force               STRING,
-    trading_session             STRING,
-    handling_instructions       STRING,
-    cust_dsp_intr_flag          BOOLEAN,
-    firm_designated_id          STRING,
-    account_holder_type         STRING,
-    affiliate_flag              BOOLEAN,
-    info_barrier_id             STRING,
-    negotiated_trade_flag       BOOLEAN,
-    representative_ind          STRING,
-    seq_num                     STRING,
-    ats_display_ind             STRING,
-    display_price               DECIMAL(38, 18),
-    working_price               DECIMAL(38, 18),
-    display_qty                 DECIMAL(38, 18),
-    nbb_price                   DECIMAL(38, 18),
-    nbb_qty                     DECIMAL(38, 18),
-    nbo_price                   DECIMAL(38, 18),
-    nbo_qty                     DECIMAL(38, 18),
-    nbbo_source                 STRING,
-    nbbo_timestamp              TIMESTAMP,
-    net_price                   DECIMAL(38, 18),
-    bfmm_flag                   BOOLEAN,
-    originating_imid            STRING,
-    sender_imid                 STRING,
-    destination                 STRING,
-    destination_type            STRING,
-    routed_order_id             STRING,
-    session                     STRING,
-    iso_ind                     STRING,
-    route_rejected_flag         BOOLEAN,
-    multi_leg_ind               BOOLEAN,
-    paired_order_id             STRING,
-    quote_key_date              TIMESTAMP,
-    quote_id                    STRING,
-    -- lineage
-    source_file                 STRING NOT NULL,
-    source_batch_id             STRING NOT NULL,
-    dv2_source_hk               STRING NOT NULL,
-    quality_outcome             STRING,
-    CONSTRAINT chk_fact_order_code CHECK (event_type_code IN (
-        'MENO','MENOS','MEOR','MEORS','MEMR','MEMRS','MECR','MECRS',
-        'MEOA','MEIR','MEIM','MEIC','MEIMR','MEICR',
-        'MECO','MECOM','MECOC','MEOM','MEOMS','MEOMR',
+CREATE TABLE IF NOT EXISTS gold.fact_equity_order_events (
+    equity_order_event_sk    BIGINT NOT NULL,
+    event_date               DATE NOT NULL,
+    event_timestamp          TIMESTAMP NOT NULL,
+    date_sk                  INT NOT NULL,
+    cat_reporter_sk          BIGINT NOT NULL,
+    party_sk                 BIGINT NOT NULL,
+    instrument_sk            BIGINT,
+    event_type_sk            INT NOT NULL,
+    rfq_sk                   BIGINT,
+    firm_roe_id              STRING NOT NULL,
+    action_type              STRING NOT NULL,
+    error_roe_id             STRING,
+    cat_event_code           STRING NOT NULL,
+    cat_reporter_imid        STRING NOT NULL,
+    order_key_date           TIMESTAMP NOT NULL,
+    cat_order_id             STRING NOT NULL,
+    symbol                   STRING NOT NULL,
+    manual_flag              BOOLEAN,
+    electronic_dup_flag      BOOLEAN,
+    electronic_timestamp     TIMESTAMP,
+    manual_order_key_date    TIMESTAMP,
+    manual_order_id          STRING,
+    dept_type                STRING,
+    solicitation_flag        BOOLEAN,
+    rfq_id                   STRING,
+    side                     STRING,
+    price                    DECIMAL(38, 18),
+    quantity                 DECIMAL(38, 18),
+    min_qty                  DECIMAL(38, 18),
+    order_type               STRING,
+    time_in_force            STRING,
+    trading_session          STRING,
+    handling_instructions    STRING,
+    cust_dsp_intr_flag       BOOLEAN,
+    firm_designated_id       STRING,
+    account_holder_type      STRING,
+    affiliate_flag           BOOLEAN,
+    info_barrier_id          STRING,
+    negotiated_trade_flag    BOOLEAN,
+    representative_ind       STRING,
+    seq_num                  STRING,
+    ats_display_ind          STRING,
+    display_price            DECIMAL(38, 18),
+    working_price            DECIMAL(38, 18),
+    display_qty              DECIMAL(38, 18),
+    ats_order_type           STRING,
+    nbb_price                DECIMAL(38, 18),
+    nbb_qty                  DECIMAL(38, 18),
+    nbo_price                DECIMAL(38, 18),
+    nbo_qty                  DECIMAL(38, 18),
+    nbbo_source              STRING,
+    nbbo_timestamp           TIMESTAMP,
+    net_price                DECIMAL(38, 18),
+    bfmm_flag                BOOLEAN,
+    originating_imid         STRING,
+    sender_imid              STRING,
+    destination              STRING,
+    destination_type         STRING,
+    routed_order_id          STRING,
+    session                  STRING,
+    iso_ind                  STRING,
+    route_rejected_flag      BOOLEAN,
+    dup_roid_cond            BOOLEAN,
+    multi_leg_ind            BOOLEAN,
+    paired_order_id          STRING,
+    quote_key_date           TIMESTAMP,
+    quote_id                 STRING,
+    prior_routed_order_id    STRING,
+    cancel_qty               DECIMAL(38, 18),
+    receiver_imid            STRING,
+    sender_type              STRING,
+    parent_order_key_date    TIMESTAMP,
+    parent_order_id          STRING,
+    receiving_desk_type      STRING,
+    desk_order_id            STRING,
+    prior_order_key_date     TIMESTAMP,
+    prior_order_id           STRING,
+    initiator                STRING,
+    leaves_quantity          DECIMAL(38, 18),
+    request_timestamp        TIMESTAMP,
+    prior_desk_order_id      STRING,
+    aggregated_orders_json   STRING,
+    source_file              STRING NOT NULL,
+    source_batch_id          STRING NOT NULL,
+    dv2_source_hk            STRING NOT NULL,
+    quality_outcome          STRING,
+    CONSTRAINT chk_fact_eqoe_code CHECK (cat_event_code IN (
+        'MENO','MENOS','MEOR','MEMR','MECR','MEORS','MEMRS','MECRS','MEOA','MEIR',
+        'MEIM','MEIC','MEIMR','MEICR','MECO','MECOM','MECOC','MEOM','MEOMS','MEOMR',
         'MEOJ','MEOC','MEOCR','MEOE'
-    )),
-    CONSTRAINT chk_fact_order_action CHECK (action_type IN ('NEW','COR','RPR'))
+        )),
+    CONSTRAINT chk_fact_eqoe_action_type CHECK (action_type IN ('NEW','COR','RPR')),
+    CONSTRAINT chk_fact_eqoe_rpr_error_roe_id CHECK (action_type <> 'RPR' OR error_roe_id IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_new_error_roe_id CHECK (action_type <> 'NEW' OR error_roe_id IS NULL),
+    CONSTRAINT chk_fact_eqoe_req_manual_flag CHECK (cat_event_code NOT IN ('MENO', 'MEOR', 'MEMR', 'MECR', 'MEORS', 'MEMRS', 'MECRS', 'MEOA', 'MEIR', 'MEIM', 'MEIC', 'MEIMR', 'MEICR', 'MEOM', 'MEOMR', 'MEOJ', 'MEOC', 'MEOCR') OR manual_flag IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_electronic_dup_flag CHECK (cat_event_code NOT IN ('MENO', 'MEOR', 'MEOA', 'MEOM') OR electronic_dup_flag IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_dept_type CHECK (cat_event_code NOT IN ('MENO', 'MEOA', 'MEIR', 'MEIM', 'MEIMR') OR dept_type IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_solicitation_flag CHECK (cat_event_code NOT IN ('MENO', 'MEOA') OR solicitation_flag IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_side CHECK (cat_event_code NOT IN ('MENO', 'MEOR', 'MEMR', 'MEOA', 'MEIR', 'MEIM', 'MEIMR', 'MECO', 'MECOM', 'MECOC', 'MEOM', 'MEOMR') OR side IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_quantity CHECK (cat_event_code NOT IN ('MENO', 'MEOR', 'MEMR', 'MEOA', 'MEIR', 'MEIM', 'MEIMR', 'MECO', 'MECOM', 'MEOM', 'MEOMR') OR quantity IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_order_type CHECK (cat_event_code NOT IN ('MENO', 'MEOR', 'MEMR', 'MEOA', 'MEIR', 'MEIM', 'MEIMR', 'MECO', 'MECOM', 'MEOM', 'MEOMR') OR order_type IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_time_in_force CHECK (cat_event_code NOT IN ('MENO', 'MEOR', 'MEMR', 'MEOA', 'MEIR', 'MEIM', 'MEIMR', 'MECO', 'MECOM', 'MEOM', 'MEOMR', 'MEOJ', 'MEOE') OR time_in_force IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_trading_session CHECK (cat_event_code NOT IN ('MENO', 'MEOR', 'MEMR', 'MEOA', 'MEIR', 'MEIM', 'MEIMR', 'MECO', 'MECOM', 'MEOM', 'MEOMR', 'MEOE') OR trading_session IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_cust_dsp_intr_flag CHECK (cat_event_code NOT IN ('MENO', 'MEOA', 'MEOM', 'MEOMR') OR cust_dsp_intr_flag IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_firm_designated_id CHECK (cat_event_code NOT IN ('MENO') OR firm_designated_id IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_account_holder_type CHECK (cat_event_code NOT IN ('MENO') OR account_holder_type IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_affiliate_flag CHECK (cat_event_code NOT IN ('MENO', 'MEOR', 'MEMR', 'MEOA') OR affiliate_flag IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_negotiated_trade_flag CHECK (cat_event_code NOT IN ('MENO') OR negotiated_trade_flag IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_representative_ind CHECK (cat_event_code NOT IN ('MENO', 'MEOM') OR representative_ind IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_sender_imid CHECK (cat_event_code NOT IN ('MEOA') OR sender_imid IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_destination_type CHECK (cat_event_code NOT IN ('MEOR', 'MEMR', 'MECR', 'MEORS', 'MEMRS', 'MECRS') OR destination_type IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_iso_ind CHECK (cat_event_code NOT IN ('MEOR', 'MEMR', 'MEOA', 'MEOM', 'MEOMR') OR iso_ind IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_route_rejected_flag CHECK (cat_event_code NOT IN ('MEOR', 'MEMR', 'MECR', 'MEORS', 'MEMRS', 'MECRS') OR route_rejected_flag IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_dup_roid_cond CHECK (cat_event_code NOT IN ('MEOR', 'MEMR') OR dup_roid_cond IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_multi_leg_ind CHECK (cat_event_code NOT IN ('MEOR', 'MEMR', 'MECR', 'MEMRS', 'MECRS', 'MEIR', 'MECO') OR multi_leg_ind IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_cancel_qty CHECK (cat_event_code NOT IN ('MECR', 'MEIC', 'MEICR', 'MECOC', 'MEOC', 'MEOCR') OR cancel_qty IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_receiver_imid CHECK (cat_event_code NOT IN ('MEOA') OR receiver_imid IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_sender_type CHECK (cat_event_code NOT IN ('MEOA') OR sender_type IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_parent_order_key_date CHECK (cat_event_code NOT IN ('MECO') OR parent_order_key_date IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_parent_order_id CHECK (cat_event_code NOT IN ('MECO') OR parent_order_id IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_receiving_desk_type CHECK (cat_event_code NOT IN ('MEIR', 'MEIM', 'MEIMR') OR receiving_desk_type IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_initiator CHECK (cat_event_code NOT IN ('MEIM', 'MEIC', 'MEOM', 'MEOJ', 'MEOC') OR initiator IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_leaves_quantity CHECK (cat_event_code NOT IN ('MEIM', 'MEIC', 'MECOM', 'MECOC', 'MEOM', 'MEOC') OR leaves_quantity IS NOT NULL)
 )
 USING DELTA
 PARTITIONED BY (event_date)
-COMMENT 'CAT equity order event fact - one row per equity order lifecycle event (24 distinct codes from sections 4.1-4.9 + 4.14, excluding trades MEOT/MEOTS)';
+COMMENT 'Gold fact: one row per equity order event, as held after corrections (24 event codes, CAT IM Tech Specs v4.1.0r15, Section 4). Keyed in CAT by the Order Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.';
+
+
+CREATE TABLE IF NOT EXISTS gold.fact_equity_quote_events (
+    equity_quote_event_sk        BIGINT NOT NULL,
+    event_date                   DATE NOT NULL,
+    event_timestamp              TIMESTAMP NOT NULL,
+    date_sk                      INT NOT NULL,
+    cat_reporter_sk              BIGINT NOT NULL,
+    party_sk                     BIGINT NOT NULL,
+    instrument_sk                BIGINT,
+    event_type_sk                INT NOT NULL,
+    rfq_sk                       BIGINT,
+    firm_roe_id                  STRING NOT NULL,
+    action_type                  STRING NOT NULL,
+    error_roe_id                 STRING,
+    cat_event_code               STRING NOT NULL,
+    cat_reporter_imid            STRING NOT NULL,
+    quote_key_date               TIMESTAMP NOT NULL,
+    quote_id                     STRING NOT NULL,
+    symbol                       STRING NOT NULL,
+    seq_num                      STRING,
+    only_one_quote_flag          BOOLEAN,
+    bid_price                    DECIMAL(38, 18),
+    bid_qty                      DECIMAL(38, 18),
+    ask_price                    DECIMAL(38, 18),
+    ask_qty                      DECIMAL(38, 18),
+    firm_designated_id           STRING,
+    account_holder_type          STRING,
+    unsolicited_ind              STRING,
+    unpriced_ind                 BOOLEAN,
+    manual_flag                  BOOLEAN,
+    electronic_timestamp         TIMESTAMP,
+    representative_quote_ind     STRING,
+    rfq_id                       STRING,
+    rfq_flag                     BOOLEAN,
+    bid_relative_price           STRING,
+    ask_relative_price           STRING,
+    valid_until_duration         DECIMAL(38, 18),
+    sender_imid                  STRING,
+    destination                  STRING,
+    routed_quote_id              STRING,
+    quote_rejected_flag          BOOLEAN,
+    dup_roid_cond                BOOLEAN,
+    destination_type             STRING,
+    session                      STRING,
+    received_quote_id            STRING,
+    receiver_imid                STRING,
+    quote_wanted_ind             STRING,
+    sender_type                  STRING,
+    originating_imid             STRING,
+    initiator                    STRING,
+    prior_quote_key_date         TIMESTAMP,
+    prior_quote_id               STRING,
+    mp_status_code               STRING,
+    ask_aggregated_orders_json   STRING,
+    bid_aggregated_orders_json   STRING,
+    source_file                  STRING NOT NULL,
+    source_batch_id              STRING NOT NULL,
+    dv2_source_hk                STRING NOT NULL,
+    quality_outcome              STRING,
+    CONSTRAINT chk_fact_eqqe_code CHECK (cat_event_code IN (
+        'MENQ','MENQS','MERQ','MERQS','MEQR','MEQC','MEQM','MEQS'
+        )),
+    CONSTRAINT chk_fact_eqqe_action_type CHECK (action_type IN ('NEW','COR','RPR')),
+    CONSTRAINT chk_fact_eqqe_rpr_error_roe_id CHECK (action_type <> 'RPR' OR error_roe_id IS NOT NULL),
+    CONSTRAINT chk_fact_eqqe_new_error_roe_id CHECK (action_type <> 'NEW' OR error_roe_id IS NULL),
+    CONSTRAINT chk_fact_eqqe_req_seq_num CHECK (cat_event_code NOT IN ('MEQR') OR seq_num IS NOT NULL),
+    CONSTRAINT chk_fact_eqqe_req_only_one_quote_flag CHECK (cat_event_code NOT IN ('MENQ', 'MEQR') OR only_one_quote_flag IS NOT NULL),
+    CONSTRAINT chk_fact_eqqe_req_unsolicited_ind CHECK (cat_event_code NOT IN ('MEQR', 'MEQM') OR unsolicited_ind IS NOT NULL),
+    CONSTRAINT chk_fact_eqqe_req_unpriced_ind CHECK (cat_event_code NOT IN ('MENQ', 'MERQ', 'MEQR', 'MEQM') OR unpriced_ind IS NOT NULL),
+    CONSTRAINT chk_fact_eqqe_req_manual_flag CHECK (cat_event_code NOT IN ('MENQ', 'MERQ', 'MEQR', 'MEQC', 'MEQM', 'MEQS') OR manual_flag IS NOT NULL),
+    CONSTRAINT chk_fact_eqqe_req_representative_quote_ind CHECK (cat_event_code NOT IN ('MENQS') OR representative_quote_ind IS NOT NULL),
+    CONSTRAINT chk_fact_eqqe_req_sender_imid CHECK (cat_event_code NOT IN ('MERQ', 'MERQS') OR sender_imid IS NOT NULL),
+    CONSTRAINT chk_fact_eqqe_req_destination CHECK (cat_event_code NOT IN ('MERQS') OR destination IS NOT NULL),
+    CONSTRAINT chk_fact_eqqe_req_routed_quote_id CHECK (cat_event_code NOT IN ('MERQS') OR routed_quote_id IS NOT NULL),
+    CONSTRAINT chk_fact_eqqe_req_quote_rejected_flag CHECK (cat_event_code NOT IN ('MERQ', 'MERQS') OR quote_rejected_flag IS NOT NULL),
+    CONSTRAINT chk_fact_eqqe_req_dup_roid_cond CHECK (cat_event_code NOT IN ('MERQ', 'MEQR') OR dup_roid_cond IS NOT NULL),
+    CONSTRAINT chk_fact_eqqe_req_destination_type CHECK (cat_event_code NOT IN ('MERQS') OR destination_type IS NOT NULL),
+    CONSTRAINT chk_fact_eqqe_req_receiver_imid CHECK (cat_event_code NOT IN ('MEQR') OR receiver_imid IS NOT NULL),
+    CONSTRAINT chk_fact_eqqe_req_initiator CHECK (cat_event_code NOT IN ('MEQC') OR initiator IS NOT NULL),
+    CONSTRAINT chk_fact_eqqe_req_mp_status_code CHECK (cat_event_code NOT IN ('MEQS') OR mp_status_code IS NOT NULL)
+)
+USING DELTA
+PARTITIONED BY (event_date)
+COMMENT 'Gold fact: one row per equity quote event, as held after corrections (8 event codes, CAT IM Tech Specs v4.1.0r15, Section 4). Keyed in CAT by the Quote Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.';
+
+
+CREATE TABLE IF NOT EXISTS gold.fact_equity_trade_events (
+    equity_trade_event_sk      BIGINT NOT NULL,
+    event_date                 DATE NOT NULL,
+    event_timestamp            TIMESTAMP NOT NULL,
+    date_sk                    INT NOT NULL,
+    cat_reporter_sk            BIGINT NOT NULL,
+    party_sk                   BIGINT NOT NULL,
+    instrument_sk              BIGINT,
+    event_type_sk              INT NOT NULL,
+    firm_roe_id                STRING NOT NULL,
+    action_type                STRING NOT NULL,
+    error_roe_id               STRING,
+    cat_event_code             STRING NOT NULL,
+    cat_reporter_imid          STRING NOT NULL,
+    trade_key_date             TIMESTAMP NOT NULL,
+    trade_id                   STRING NOT NULL,
+    symbol                     STRING NOT NULL,
+    manual_flag                BOOLEAN,
+    electronic_timestamp       TIMESTAMP,
+    cancel_flag                BOOLEAN,
+    cancel_timestamp           TIMESTAMP,
+    quantity                   DECIMAL(38, 18),
+    price                      DECIMAL(38, 18),
+    capacity                   STRING,
+    tape_trade_id              STRING,
+    market_center_id           STRING,
+    side_details_ind           STRING,
+    reporting_exception_code   STRING,
+    seq_num                    STRING,
+    nbb_price                  DECIMAL(38, 18),
+    nbb_qty                    DECIMAL(38, 18),
+    nbo_price                  DECIMAL(38, 18),
+    nbo_qty                    DECIMAL(38, 18),
+    nbbo_source                STRING,
+    nbbo_timestamp             TIMESTAMP,
+    clearing_firm              BIGINT,
+    counterparty               STRING,
+    multi_leg_ind              BOOLEAN NOT NULL,
+    info_barrier_id            STRING,
+    source_file                STRING NOT NULL,
+    source_batch_id            STRING NOT NULL,
+    dv2_source_hk              STRING NOT NULL,
+    quality_outcome            STRING,
+    CONSTRAINT chk_fact_eqte_code CHECK (cat_event_code IN (
+        'MEOT','MEOTS'
+        )),
+    CONSTRAINT chk_fact_eqte_action_type CHECK (action_type IN ('NEW','COR','RPR')),
+    CONSTRAINT chk_fact_eqte_rpr_error_roe_id CHECK (action_type <> 'RPR' OR error_roe_id IS NOT NULL),
+    CONSTRAINT chk_fact_eqte_new_error_roe_id CHECK (action_type <> 'NEW' OR error_roe_id IS NULL),
+    CONSTRAINT chk_fact_eqte_req_manual_flag CHECK (cat_event_code NOT IN ('MEOT') OR manual_flag IS NOT NULL),
+    CONSTRAINT chk_fact_eqte_req_cancel_flag CHECK (cat_event_code NOT IN ('MEOT') OR cancel_flag IS NOT NULL),
+    CONSTRAINT chk_fact_eqte_req_quantity CHECK (cat_event_code NOT IN ('MEOT') OR quantity IS NOT NULL),
+    CONSTRAINT chk_fact_eqte_req_price CHECK (cat_event_code NOT IN ('MEOT') OR price IS NOT NULL),
+    CONSTRAINT chk_fact_eqte_req_capacity CHECK (cat_event_code NOT IN ('MEOT') OR capacity IS NOT NULL),
+    CONSTRAINT chk_fact_eqte_req_side_details_ind CHECK (cat_event_code NOT IN ('MEOT') OR side_details_ind IS NOT NULL)
+)
+USING DELTA
+PARTITIONED BY (event_date)
+COMMENT 'Gold fact: one row per equity trade event, as held after corrections (2 event codes, CAT IM Tech Specs v4.1.0r15, Section 4). Keyed in CAT by the Trade Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.';
+
+
+CREATE TABLE IF NOT EXISTS gold.fact_equity_trade_sides (
+    equity_trade_side_sk    BIGINT NOT NULL,
+    equity_trade_event_sk   BIGINT NOT NULL,
+    cat_event_code          STRING NOT NULL,
+    detail_field            STRING NOT NULL,
+    order_key_date          TIMESTAMP,
+    order_id                STRING,
+    side                    STRING NOT NULL,
+    firm_designated_id      STRING,
+    account_holder_type     STRING,
+    originating_imid        STRING,
+    bfmm_flag               BOOLEAN,
+    quantity                DECIMAL(38, 18),
+    source_file             STRING NOT NULL,
+    source_batch_id         STRING NOT NULL,
+    CONSTRAINT chk_fact_eqts_code CHECK (cat_event_code IN ('MEOT','MEOTS')),
+    CONSTRAINT chk_fact_eqts_req_quantity CHECK (cat_event_code NOT IN ('MEOTS') OR quantity IS NOT NULL)
+)
+USING DELTA
+COMMENT 'Gold fact: the Trade Side Details of an equity trade event, one row per side given (buyDetails or sellDetails).';
+
+
+CREATE TABLE IF NOT EXISTS gold.fact_equity_fulfillment_events (
+    equity_fulfillment_event_sk   BIGINT NOT NULL,
+    event_date                    DATE NOT NULL,
+    event_timestamp               TIMESTAMP NOT NULL,
+    date_sk                       INT NOT NULL,
+    cat_reporter_sk               BIGINT NOT NULL,
+    party_sk                      BIGINT NOT NULL,
+    instrument_sk                 BIGINT,
+    event_type_sk                 INT NOT NULL,
+    firm_roe_id                   STRING NOT NULL,
+    action_type                   STRING NOT NULL,
+    error_roe_id                  STRING,
+    cat_event_code                STRING NOT NULL,
+    cat_reporter_imid             STRING NOT NULL,
+    fill_key_date                 TIMESTAMP NOT NULL,
+    fulfillment_id                STRING NOT NULL,
+    symbol                        STRING NOT NULL,
+    manual_flag                   BOOLEAN,
+    electronic_timestamp          TIMESTAMP,
+    fulfillment_link_type         STRING,
+    cancel_flag                   BOOLEAN,
+    cancel_timestamp              TIMESTAMP,
+    quantity                      DECIMAL(38, 18),
+    price                         DECIMAL(38, 18),
+    capacity                      STRING,
+    info_barrier_id               STRING,
+    prior_fill_key_date           TIMESTAMP,
+    prior_fulfillment_id          STRING,
+    originating_imid              STRING,
+    source_file                   STRING NOT NULL,
+    source_batch_id               STRING NOT NULL,
+    dv2_source_hk                 STRING NOT NULL,
+    quality_outcome               STRING,
+    CONSTRAINT chk_fact_eqfe_code CHECK (cat_event_code IN (
+        'MEOF','MEOFS','MEFA'
+        )),
+    CONSTRAINT chk_fact_eqfe_action_type CHECK (action_type IN ('NEW','COR','RPR')),
+    CONSTRAINT chk_fact_eqfe_rpr_error_roe_id CHECK (action_type <> 'RPR' OR error_roe_id IS NOT NULL),
+    CONSTRAINT chk_fact_eqfe_new_error_roe_id CHECK (action_type <> 'NEW' OR error_roe_id IS NULL),
+    CONSTRAINT chk_fact_eqfe_req_manual_flag CHECK (cat_event_code NOT IN ('MEOF', 'MEFA') OR manual_flag IS NOT NULL),
+    CONSTRAINT chk_fact_eqfe_req_fulfillment_link_type CHECK (cat_event_code NOT IN ('MEOF', 'MEFA') OR fulfillment_link_type IS NOT NULL),
+    CONSTRAINT chk_fact_eqfe_req_cancel_flag CHECK (cat_event_code NOT IN ('MEOF') OR cancel_flag IS NOT NULL),
+    CONSTRAINT chk_fact_eqfe_req_quantity CHECK (cat_event_code NOT IN ('MEOF', 'MEFA') OR quantity IS NOT NULL),
+    CONSTRAINT chk_fact_eqfe_req_price CHECK (cat_event_code NOT IN ('MEOF', 'MEFA') OR price IS NOT NULL),
+    CONSTRAINT chk_fact_eqfe_req_capacity CHECK (cat_event_code NOT IN ('MEOF', 'MEFA') OR capacity IS NOT NULL)
+)
+USING DELTA
+PARTITIONED BY (event_date)
+COMMENT 'Gold fact: one row per equity fulfillment event, as held after corrections (3 event codes, CAT IM Tech Specs v4.1.0r15, Section 4). Keyed in CAT by the Fulfillment Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.';
+
+
+CREATE TABLE IF NOT EXISTS gold.fact_equity_fulfillment_sides (
+    equity_fulfillment_side_sk    BIGINT NOT NULL,
+    equity_fulfillment_event_sk   BIGINT NOT NULL,
+    cat_event_code                STRING NOT NULL,
+    detail_field                  STRING NOT NULL,
+    order_key_date                TIMESTAMP,
+    order_id                      STRING,
+    side                          STRING NOT NULL,
+    firm_designated_id            STRING,
+    account_holder_type           STRING,
+    originating_imid              STRING,
+    quantity                      DECIMAL(38, 18),
+    source_file                   STRING NOT NULL,
+    source_batch_id               STRING NOT NULL,
+    CONSTRAINT chk_fact_eqfs_code CHECK (cat_event_code IN ('MEOF','MEOFS')),
+    CONSTRAINT chk_fact_eqfs_req_order_key_date CHECK (cat_event_code NOT IN ('MEOFS') OR order_key_date IS NOT NULL),
+    CONSTRAINT chk_fact_eqfs_req_order_id CHECK (cat_event_code NOT IN ('MEOFS') OR order_id IS NOT NULL),
+    CONSTRAINT chk_fact_eqfs_req_quantity CHECK (cat_event_code NOT IN ('MEOFS') OR quantity IS NOT NULL)
+)
+USING DELTA
+COMMENT 'Gold fact: the Fulfillment Side Details of an equity fulfillment event, one row per side given (clientDetails or firmDetails).';
+
+
+CREATE TABLE IF NOT EXISTS gold.fact_equity_allocation_events (
+    equity_allocation_event_sk    BIGINT NOT NULL,
+    event_date                    DATE NOT NULL,
+    event_timestamp               TIMESTAMP NOT NULL,
+    date_sk                       INT NOT NULL,
+    cat_reporter_sk               BIGINT NOT NULL,
+    party_sk                      BIGINT NOT NULL,
+    instrument_sk                 BIGINT,
+    event_type_sk                 INT NOT NULL,
+    firm_roe_id                   STRING NOT NULL,
+    action_type                   STRING NOT NULL,
+    error_roe_id                  STRING,
+    cat_event_code                STRING NOT NULL,
+    cat_reporter_imid             STRING NOT NULL,
+    allocation_key_date           TIMESTAMP NOT NULL,
+    allocation_id                 STRING NOT NULL,
+    symbol                        STRING NOT NULL,
+    cancel_flag                   BOOLEAN NOT NULL,
+    cancel_timestamp              TIMESTAMP,
+    quantity                      DECIMAL(38, 18) NOT NULL,
+    price                         DECIMAL(38, 18) NOT NULL,
+    side                          STRING NOT NULL,
+    firm_designated_id            STRING NOT NULL,
+    institution_flag              BOOLEAN NOT NULL,
+    trade_date                    DATE NOT NULL,
+    settlement_date               DATE,
+    allocation_type               STRING NOT NULL,
+    dvp_custodian_id              STRING,
+    correspondent_crd             BIGINT,
+    new_order_fdid                STRING,
+    allocation_instruction_time   TIMESTAMP,
+    account_holder_type           STRING NOT NULL,
+    prior_allocation_key_date     TIMESTAMP,
+    prior_allocation_id           STRING,
+    source_file                   STRING NOT NULL,
+    source_batch_id               STRING NOT NULL,
+    dv2_source_hk                 STRING NOT NULL,
+    quality_outcome               STRING,
+    CONSTRAINT chk_fact_eqae_code CHECK (cat_event_code IN (
+        'MEPA','MEAA'
+        )),
+    CONSTRAINT chk_fact_eqae_action_type CHECK (action_type IN ('NEW','COR','RPR')),
+    CONSTRAINT chk_fact_eqae_rpr_error_roe_id CHECK (action_type <> 'RPR' OR error_roe_id IS NOT NULL),
+    CONSTRAINT chk_fact_eqae_new_error_roe_id CHECK (action_type <> 'NEW' OR error_roe_id IS NULL)
+)
+USING DELTA
+PARTITIONED BY (event_date)
+COMMENT 'Gold fact: one row per equity allocation event, as held after corrections (2 event codes, CAT IM Tech Specs v4.1.0r15, Section 4). Keyed in CAT by the Allocation Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.';

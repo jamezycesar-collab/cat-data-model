@@ -305,9 +305,38 @@ def test_no_equity_table_is_cut_short():
     assert short == []
 
 
-def test_every_equity_mapping_field_is_in_an_equity_event_table():
-    counts = v.equity_mapping_differences(v.read_csv(v.EQUITY.csv_path))
-    assert counts["rows"] > 0 and counts["field in no event table"] == 0, counts
+def test_committed_equity_field_mapping_agrees_with_the_csv():
+    assert v.check_equity_field_mapping(v.read_csv(v.EQUITY.csv_path)) == []
+
+
+def test_equity_mapping_check_catches_a_wrong_row():
+    rows = [dict(r) for r in v.read_csv(v.EQUITY.csv_path)]
+    # Make symbol optional on MENO: the mapping calls it required, and must now be reported.
+    for row in rows:
+        if row["event_code"] == "MENO" and row["field_name"] == "symbol":
+            row["include_key"] = "O"
+    problems = v.check_equity_field_mapping(rows)
+    assert any("fact_equity_order_events.symbol" in p and "required should be N" in p for p in problems), problems
+    # Take quantity off MEFA: the mapping lists MEFA for it, and must now be reported.
+    rows = [r for r in v.read_csv(v.EQUITY.csv_path) if not (r["event_code"] == "MEFA" and r["field_name"] == "quantity" and r["seq"].isdigit())]
+    problems = v.check_equity_field_mapping(rows)
+    assert any("fact_equity_fulfillment_events.quantity" in p and "the row lists" in p for p in problems), problems
+
+
+def test_equity_mapping_check_catches_an_unmapped_field():
+    # A field the specification adds to an event table has no mapping row, and must be reported.
+    rows = [dict(r) for r in v.read_csv(v.EQUITY.csv_path)]
+    extra = dict(next(r for r in rows if r["event_code"] == "MEPA" and r["field_name"] == "symbol"), field_name="newField", seq="99", include_key="C")
+    problems = v.check_equity_field_mapping(rows + [extra])
+    assert any("no row maps newField for fact_equity_allocation_events" in p for p in problems), problems
+
+
+def test_equity_mapping_check_catches_a_side_detail_row():
+    # quantity is required in the side details of MEOTS only; say so for MEOT as well and the row no longer matches.
+    rows = [dict(r) for r in v.read_csv(v.EQUITY.csv_path)]
+    extra = dict(next(r for r in rows if r["event_code"] == "MEOT" and r["seq"] == "<seq>.1.3"), field_name="quantity", seq="<seq>.1.9", include_key="C")
+    problems = v.check_equity_field_mapping(rows + [extra])
+    assert any("fact_equity_trade_sides.quantity" in p for p in problems), problems
 
 
 if __name__ == "__main__":

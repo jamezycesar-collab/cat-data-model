@@ -94,8 +94,8 @@
     "constraint_comments_without_an_owner": []
   },
   "enumerations": {
-    "check_constrained_columns": 42,
-    "check_values": 291,
+    "check_constrained_columns": 49,
+    "check_values": 310,
     "check_constrained_columns_on_transactional_entities": 0,
     "reference_entities": [
       "ref_cat_event_type",
@@ -134,11 +134,11 @@
     }
   },
   "tables": {
-    "create_table_statements": 1349,
-    "distinct_tables": 339,
+    "create_table_statements": 1361,
+    "distinct_tables": 342,
     "distinct_by_layer_and_type": {
       "gold/dimension": 13,
-      "gold/fact": 20,
+      "gold/fact": 23,
       "gold/operational": 2,
       "silver_dv2/bridge": 12,
       "silver_dv2/hub": 39,
@@ -222,6 +222,6 @@
         "submissionAction": 7
       }
     },
-    "cat_field_mapping_rows": 297
+    "cat_field_mapping_rows": 389
   }
 }
