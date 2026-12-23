@@ -160,7 +160,7 @@ Commented-out `CONSTRAINT` lines whose column is not in the table above them:
 
 ## 5. Enumerations
 
-`CHECK (column IN (...))` constraints enforce 310 values on 49 columns
+`CHECK (column IN (...))` constraints enforce 311 values on 49 columns
 across all DDL files; 0 of those columns are on transactional entities.
 Most enumerations of the transactional model are held in its reference entities, whose rows are
 loaded by `ref-data-pipelines/` and are not part of the DDL:

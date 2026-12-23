@@ -28537,7 +28537,8 @@ cat:valuesHeldIn
     a owl:NamedIndividual , skos:Collection ;
     skos:prefLabel "Values allowed in fact_equity_fulfillment_sides.cat_event_code"@en ;
     skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_equity_fulfillment_sides.cat_event_code allows, read from ddl/equity/02_equity_gold_delta.sql, ddl/equity/05_equity_gold_fabric_lakehouse.sql, ddl/equity/06_equity_gold_fabric_warehouse.sql."@en ;
-    skos:member <https://w3id.org/cat-tlc/code/cat_event_type/MEOF> ,
+    skos:member <https://w3id.org/cat-tlc/code/cat_event_type/MEFA> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MEOF> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MEOFS> .
 
 <https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_order_events.action_type>

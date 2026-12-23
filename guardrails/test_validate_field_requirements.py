@@ -339,6 +339,36 @@ def test_equity_mapping_check_catches_a_side_detail_row():
     assert any("fact_equity_trade_sides.quantity" in p for p in problems), problems
 
 
+def test_side_details_by_reference_are_what_the_pdf_says():
+    # MEFA has clientDetails and firmDetails but no sub-table of its own. Its rows refer to a table by
+    # number, and that table is the sub-table that follows the Order Fulfillment event (MEOF).
+    import json
+    import re
+    pins = json.loads(v.PINS_FILE.read_text(encoding="utf-8"))["cat_im_spec"]
+    text = " ".join(v.normalise(v.section_pages(v.REPO / "primary-sources" / pins["filename"], v.EQUITY)))
+    starts = [(m.start(), m.group(1)) for m in re.finditer(r"Table \d+: [^\u0000]{0,150}?\((ME[A-Z]+)\) 1 actionType ", text)]
+    span = {code: text[position:(starts[i + 1][0] if i + 1 < len(starts) else len(text))] for i, (position, code) in enumerate(starts)}
+    for event, source in v.EQUITY_SIDE_DETAILS_BY_REFERENCE.items():
+        referred = set(re.findall(r"(?:clientDetails|firmDetails|buyDetails|sellDetails) (?:Fulfillment|Trade) Side Details Refer to [A-Za-z ]+ in Table (\d+):", span[event]))
+        assert len(referred) == 1, (event, referred)
+        table = referred.pop()
+        # The table of that number is captioned inside the source event's part of the text, and has rows there.
+        assert re.search(rf"Table {table}: (?:Fulfillment|Trade) Side Details [^\u0000]{{0,400}}?<seq>\.1\.1 ", span[source]), (event, source, table)
+        assert "<seq>.1.1 " not in span[event], f"{event} has a sub-table of its own"
+
+
+def test_an_event_with_side_detail_fields_and_no_sub_table_is_reported():
+    # Without the reference, MEFA's side details have no definition, and the check must say so.
+    rows = v.read_csv(v.EQUITY.csv_path)
+    saved = dict(v.EQUITY_SIDE_DETAILS_BY_REFERENCE)
+    v.EQUITY_SIDE_DETAILS_BY_REFERENCE.clear()
+    try:
+        problems = v.check_equity_field_mapping(rows)
+    finally:
+        v.EQUITY_SIDE_DETAILS_BY_REFERENCE.update(saved)
+    assert any(p.startswith("MEFA: its table has a side-detail field but no side-detail sub-table") for p in problems), problems[:3]
+
+
 if __name__ == "__main__":
     tests = [value for name, value in globals().items() if name.startswith("test_") and callable(value)]
     failed = 0

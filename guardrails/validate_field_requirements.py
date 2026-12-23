@@ -425,6 +425,11 @@ EQUITY_FAMILIES = {
 }
 # Fields of an event table that are a sub-table. Their own fields are mapped, on the side-detail tables.
 EQUITY_SIDE_PARENTS = {"buyDetails", "sellDetails", "clientDetails", "firmDetails"}
+# An event that carries side details without a sub-table of its own, and the event whose
+# sub-table its field rows refer to. The Order Fulfillment Amendment table (Section 4.12.3)
+# says of clientDetails and firmDetails: "Refer to Fulfillment Side Details in Table 53",
+# the sub-table that follows the Order Fulfillment event. A test reads this from the PDF.
+EQUITY_SIDE_DETAILS_BY_REFERENCE = {"MEFA": "MEOF"}
 EQUITY_TABLE_RE = re.compile(r"^fact_equity_(order|quote|trade|fulfillment|allocation)_(events|sides)$")
 
 
@@ -471,6 +476,15 @@ def check_equity_field_mapping(rows: list[dict[str, str]]) -> list[str]:
         if kind == "sides" and family not in ("trade", "fulfillment"):
             continue  # the aggregated orders of a quote: kept as reported, under their parent fields
         carried.setdefault((family, kind), {}).setdefault(row["field_name"], {})[row["event_code"]] = row["include_key"]
+    for event, source in EQUITY_SIDE_DETAILS_BY_REFERENCE.items():
+        for fields in carried.get((family_of[event], "sides"), {}).values():
+            if source in fields:
+                fields[event] = fields[source]
+    # An event that has a side-detail field must have side details: its own sub-table, or one it refers to.
+    with_sides = {c for fields in list(carried.get(("trade", "sides"), {}).values()) + list(carried.get(("fulfillment", "sides"), {}).values()) for c in fields}
+    for code in order:
+        if family_of[code] in ("trade", "fulfillment") and EQUITY_SIDE_PARENTS & set(top[code]) and code not in with_sides:
+            problems.append(f"{code}: its table has a side-detail field but no side-detail sub-table is known for it")
     mapped: dict[tuple[str, str], set[str]] = {}
     with FIELD_MAPPING_CSV.open(newline="", encoding="utf-8") as handle:
         for line, row in enumerate(csv.DictReader(handle), start=2):

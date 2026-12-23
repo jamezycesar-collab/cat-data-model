@@ -111,7 +111,7 @@ Some pipeline rows carry a value of an outside standard. Each is checked against
 | `fact_equity_allocation_events.cat_event_code` | `cat_event_type` | 2 | 99 |
 | `fact_equity_fulfillment_events.action_type` | `cat_action_type` | 3 | 4 |
 | `fact_equity_fulfillment_events.cat_event_code` | `cat_event_type` | 3 | 99 |
-| `fact_equity_fulfillment_sides.cat_event_code` | `cat_event_type` | 2 | 99 |
+| `fact_equity_fulfillment_sides.cat_event_code` | `cat_event_type` | 3 | 99 |
 | `fact_equity_order_events.action_type` | `cat_action_type` | 3 | 4 |
 | `fact_equity_order_events.cat_event_code` | `cat_event_type` | 24 | 99 |
 | `fact_equity_quote_events.action_type` | `cat_action_type` | 3 | 4 |

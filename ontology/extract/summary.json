@@ -95,7 +95,7 @@
   },
   "enumerations": {
     "check_constrained_columns": 49,
-    "check_values": 310,
+    "check_values": 311,
     "check_constrained_columns_on_transactional_entities": 0,
     "reference_entities": [
       "ref_cat_event_type",

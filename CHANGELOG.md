@@ -2,6 +2,35 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Equity pipeline, and a correction to equity Gold
+
+Fourth step of making the equity facts the model of record, first part: the loader. The repair and delete matching of the generic pipelines is not ported, and the generic facts are not retired.
+
+### Fixed: order fulfillment amendments and their side details
+
+- `fact_equity_fulfillment_sides` did not admit `MEFA`. The Order Fulfillment Amendment event carries `clientDetails` and `firmDetails` (Section 4.12.3) with no sub-table of its own: its rows say "Refer to Fulfillment Side Details in Table 53", the sub-table that follows the Order Fulfillment event. The extract has side-detail rows under `MEOF` and `MEOFS` only, and the Gold build of earlier today took the events from those rows. The table's event `CHECK` now lists `MEOF`, `MEOFS`, `MEFA` in the four dialect files, and six rows of `06_cat_field_mapping.csv` list `MEFA` as well. No column changes.
+- `validate_field_requirements.py` has `EQUITY_SIDE_DETAILS_BY_REFERENCE` (`MEFA` to `MEOF`). A test reads the reference from the PDF: the table number in `MEFA`'s rows is the number of the sub-table captioned inside `MEOF`'s part of the text. The validator now fails on any trade or fulfillment event that has a side-detail field and no side-detail sub-table, its own or by reference.
+
+### Added
+
+- `dlt-pipelines/fact_pipelines/dlt_fact_equity_events.py`, registered in `gold_fact_pipeline`. One loader serves the five families: it joins a family's event link to its hub and to the current row of its event satellite, resolves the reporter in `dim_cat_reporter` and the firm through it, sets the row key, and writes the fact. Two more tables hold the side details of trades and order fulfillments.
+- The notebook's `FAMILIES` and `SIDES` (events, satellite columns, the fact's columns in DDL order, the `NOT NULL` columns, the per-event rules) are generated from the Gold DDL. Every `NOT NULL` column and every per-event rule is an `expect_all_or_fail` rule.
+- What Gold holds is each record as it stands. A correction is a new satellite row for the same firmROEID, and the current row is loaded. A record whose current row is a `DEL` is left out.
+- `dlt-pipelines/tests/test_equity_pipeline.py`, 46 tests.
+
+### Not done
+
+- A repair (`RPR`) has a firmROEID of its own; the record it replaces stays in the fact. The generic pipelines match the two through `errorROEID`; that is not ported. A delete that gives only an `errorROEID` is not resolved.
+- The three generic facts and their pipelines are unchanged.
+- The tables are rebuilt on each run. `instrument_sk` is always NULL.
+- Nothing loads equity Silver, so the two things the loader relies on Silver for are untested against real data: the reporter on the event link, and end-dating a satellite row when a later version arrives.
+
+### Verification
+
+- `test_equity_pipeline.py`: the notebook's columns, `NOT NULL` list, rules and event codes equal the Gold DDL's for all seven tables; the Silver columns it reads exist in the Silver DDL. Then a run with a stand-in for `dlt` over a Silver scenario built from the Silver DDL: twelve events across the five families, one firm under two IMIDs, a corrected record, a deleted record, an order missing a required field, a trade supplement side missing its quantity, and an amendment with side details. With the delete filter removed and all satellite versions read, four tests fail.
+- `guardrails/test_validate_field_requirements.py`: 33 of 33, two new.
+- Local PySpark 4.3.0 only. Not run on Databricks.
+
 ## [Unreleased] - Equity Gold rebuilt from the specification
 
 Third step of making the equity facts the model of record for equity events. Two decisions by the owner on 2026-12-23: rebuild the facts from the extract, and name them `fact_equity_*`. No pipeline changes; nothing loads these tables yet.
