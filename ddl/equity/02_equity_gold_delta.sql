@@ -31,7 +31,11 @@ CREATE TABLE IF NOT EXISTS gold.fact_equity_order_events (
  date_sk INT NOT NULL, -- FK to dim_date
  cat_reporter_sk BIGINT NOT NULL, -- FK to dim_cat_reporter: the IMID the event was reported under
  party_sk BIGINT NOT NULL, -- FK to dim_party: the reporting firm, found through the reporter
- instrument_sk BIGINT, -- FK to dim_instrument: the symbol
+ instrument_sk BIGINT, -- FK to dim_instrument: the instrument the symbol names, where Silver has resolved it
+ venue_sk BIGINT, -- FK to dim_venue, where the event names a venue and Silver has resolved it
+ account_sk BIGINT, -- FK to dim_account, where the event names an account and Silver has resolved it
+ desk_sk BIGINT, -- FK to dim_desk: the desk the firm attributes the event to. Not a CAT field
+ trader_sk BIGINT, -- FK to dim_trader: the trader the firm attributes the event to. Not a CAT field
  event_type_sk INT NOT NULL, -- FK to dim_event_type
  rfq_sk BIGINT, -- FK to dim_rfq, set where the event carries an RFQID
  firm_roe_id STRING NOT NULL, -- CAT firmROEID, unique for the Event Date and CAT Reporter IMID (CAT IM 2.3.3)
@@ -120,6 +124,14 @@ CREATE TABLE IF NOT EXISTS gold.fact_equity_order_events (
  REFERENCES gold.dim_party (dim_party_sk),
  CONSTRAINT fk_fact_eqoe_instr FOREIGN KEY (instrument_sk)
  REFERENCES gold.dim_instrument (dim_instrument_sk),
+ CONSTRAINT fk_fact_eqoe_venue FOREIGN KEY (venue_sk)
+ REFERENCES gold.dim_venue (dim_venue_sk),
+ CONSTRAINT fk_fact_eqoe_account FOREIGN KEY (account_sk)
+ REFERENCES gold.dim_account (dim_account_sk),
+ CONSTRAINT fk_fact_eqoe_desk FOREIGN KEY (desk_sk)
+ REFERENCES gold.dim_desk (dim_desk_sk),
+ CONSTRAINT fk_fact_eqoe_trader FOREIGN KEY (trader_sk)
+ REFERENCES gold.dim_trader (dim_trader_sk),
  CONSTRAINT fk_fact_eqoe_evtype FOREIGN KEY (event_type_sk)
  REFERENCES gold.dim_event_type (dim_event_type_sk),
  CONSTRAINT fk_fact_eqoe_rfq FOREIGN KEY (rfq_sk)
@@ -174,7 +186,11 @@ CREATE TABLE IF NOT EXISTS gold.fact_equity_quote_events (
  date_sk INT NOT NULL, -- FK to dim_date
  cat_reporter_sk BIGINT NOT NULL, -- FK to dim_cat_reporter: the IMID the event was reported under
  party_sk BIGINT NOT NULL, -- FK to dim_party: the reporting firm, found through the reporter
- instrument_sk BIGINT, -- FK to dim_instrument: the symbol
+ instrument_sk BIGINT, -- FK to dim_instrument: the instrument the symbol names, where Silver has resolved it
+ venue_sk BIGINT, -- FK to dim_venue, where the event names a venue and Silver has resolved it
+ account_sk BIGINT, -- FK to dim_account, where the event names an account and Silver has resolved it
+ desk_sk BIGINT, -- FK to dim_desk: the desk the firm attributes the event to. Not a CAT field
+ trader_sk BIGINT, -- FK to dim_trader: the trader the firm attributes the event to. Not a CAT field
  event_type_sk INT NOT NULL, -- FK to dim_event_type
  rfq_sk BIGINT, -- FK to dim_rfq, set where the event carries an RFQID
  firm_roe_id STRING NOT NULL, -- CAT firmROEID, unique for the Event Date and CAT Reporter IMID (CAT IM 2.3.3)
@@ -234,6 +250,14 @@ CREATE TABLE IF NOT EXISTS gold.fact_equity_quote_events (
  REFERENCES gold.dim_party (dim_party_sk),
  CONSTRAINT fk_fact_eqqe_instr FOREIGN KEY (instrument_sk)
  REFERENCES gold.dim_instrument (dim_instrument_sk),
+ CONSTRAINT fk_fact_eqqe_venue FOREIGN KEY (venue_sk)
+ REFERENCES gold.dim_venue (dim_venue_sk),
+ CONSTRAINT fk_fact_eqqe_account FOREIGN KEY (account_sk)
+ REFERENCES gold.dim_account (dim_account_sk),
+ CONSTRAINT fk_fact_eqqe_desk FOREIGN KEY (desk_sk)
+ REFERENCES gold.dim_desk (dim_desk_sk),
+ CONSTRAINT fk_fact_eqqe_trader FOREIGN KEY (trader_sk)
+ REFERENCES gold.dim_trader (dim_trader_sk),
  CONSTRAINT fk_fact_eqqe_evtype FOREIGN KEY (event_type_sk)
  REFERENCES gold.dim_event_type (dim_event_type_sk),
  CONSTRAINT fk_fact_eqqe_rfq FOREIGN KEY (rfq_sk)
@@ -272,7 +296,11 @@ CREATE TABLE IF NOT EXISTS gold.fact_equity_trade_events (
  date_sk INT NOT NULL, -- FK to dim_date
  cat_reporter_sk BIGINT NOT NULL, -- FK to dim_cat_reporter: the IMID the event was reported under
  party_sk BIGINT NOT NULL, -- FK to dim_party: the reporting firm, found through the reporter
- instrument_sk BIGINT, -- FK to dim_instrument: the symbol
+ instrument_sk BIGINT, -- FK to dim_instrument: the instrument the symbol names, where Silver has resolved it
+ venue_sk BIGINT, -- FK to dim_venue, where the event names a venue and Silver has resolved it
+ account_sk BIGINT, -- FK to dim_account, where the event names an account and Silver has resolved it
+ desk_sk BIGINT, -- FK to dim_desk: the desk the firm attributes the event to. Not a CAT field
+ trader_sk BIGINT, -- FK to dim_trader: the trader the firm attributes the event to. Not a CAT field
  event_type_sk INT NOT NULL, -- FK to dim_event_type
  firm_roe_id STRING NOT NULL, -- CAT firmROEID, unique for the Event Date and CAT Reporter IMID (CAT IM 2.3.3)
  action_type STRING NOT NULL, -- CAT actionType of the version held: NEW, COR or RPR (CAT IM 7.6)
@@ -317,6 +345,14 @@ CREATE TABLE IF NOT EXISTS gold.fact_equity_trade_events (
  REFERENCES gold.dim_party (dim_party_sk),
  CONSTRAINT fk_fact_eqte_instr FOREIGN KEY (instrument_sk)
  REFERENCES gold.dim_instrument (dim_instrument_sk),
+ CONSTRAINT fk_fact_eqte_venue FOREIGN KEY (venue_sk)
+ REFERENCES gold.dim_venue (dim_venue_sk),
+ CONSTRAINT fk_fact_eqte_account FOREIGN KEY (account_sk)
+ REFERENCES gold.dim_account (dim_account_sk),
+ CONSTRAINT fk_fact_eqte_desk FOREIGN KEY (desk_sk)
+ REFERENCES gold.dim_desk (dim_desk_sk),
+ CONSTRAINT fk_fact_eqte_trader FOREIGN KEY (trader_sk)
+ REFERENCES gold.dim_trader (dim_trader_sk),
  CONSTRAINT fk_fact_eqte_evtype FOREIGN KEY (event_type_sk)
  REFERENCES gold.dim_event_type (dim_event_type_sk),
  CONSTRAINT chk_fact_eqte_code CHECK (cat_event_code IN (
@@ -369,7 +405,11 @@ CREATE TABLE IF NOT EXISTS gold.fact_equity_fulfillment_events (
  date_sk INT NOT NULL, -- FK to dim_date
  cat_reporter_sk BIGINT NOT NULL, -- FK to dim_cat_reporter: the IMID the event was reported under
  party_sk BIGINT NOT NULL, -- FK to dim_party: the reporting firm, found through the reporter
- instrument_sk BIGINT, -- FK to dim_instrument: the symbol
+ instrument_sk BIGINT, -- FK to dim_instrument: the instrument the symbol names, where Silver has resolved it
+ venue_sk BIGINT, -- FK to dim_venue, where the event names a venue and Silver has resolved it
+ account_sk BIGINT, -- FK to dim_account, where the event names an account and Silver has resolved it
+ desk_sk BIGINT, -- FK to dim_desk: the desk the firm attributes the event to. Not a CAT field
+ trader_sk BIGINT, -- FK to dim_trader: the trader the firm attributes the event to. Not a CAT field
  event_type_sk INT NOT NULL, -- FK to dim_event_type
  firm_roe_id STRING NOT NULL, -- CAT firmROEID, unique for the Event Date and CAT Reporter IMID (CAT IM 2.3.3)
  action_type STRING NOT NULL, -- CAT actionType of the version held: NEW, COR or RPR (CAT IM 7.6)
@@ -404,6 +444,14 @@ CREATE TABLE IF NOT EXISTS gold.fact_equity_fulfillment_events (
  REFERENCES gold.dim_party (dim_party_sk),
  CONSTRAINT fk_fact_eqfe_instr FOREIGN KEY (instrument_sk)
  REFERENCES gold.dim_instrument (dim_instrument_sk),
+ CONSTRAINT fk_fact_eqfe_venue FOREIGN KEY (venue_sk)
+ REFERENCES gold.dim_venue (dim_venue_sk),
+ CONSTRAINT fk_fact_eqfe_account FOREIGN KEY (account_sk)
+ REFERENCES gold.dim_account (dim_account_sk),
+ CONSTRAINT fk_fact_eqfe_desk FOREIGN KEY (desk_sk)
+ REFERENCES gold.dim_desk (dim_desk_sk),
+ CONSTRAINT fk_fact_eqfe_trader FOREIGN KEY (trader_sk)
+ REFERENCES gold.dim_trader (dim_trader_sk),
  CONSTRAINT fk_fact_eqfe_evtype FOREIGN KEY (event_type_sk)
  REFERENCES gold.dim_event_type (dim_event_type_sk),
  CONSTRAINT chk_fact_eqfe_code CHECK (cat_event_code IN (
@@ -457,7 +505,11 @@ CREATE TABLE IF NOT EXISTS gold.fact_equity_allocation_events (
  date_sk INT NOT NULL, -- FK to dim_date
  cat_reporter_sk BIGINT NOT NULL, -- FK to dim_cat_reporter: the IMID the event was reported under
  party_sk BIGINT NOT NULL, -- FK to dim_party: the reporting firm, found through the reporter
- instrument_sk BIGINT, -- FK to dim_instrument: the symbol
+ instrument_sk BIGINT, -- FK to dim_instrument: the instrument the symbol names, where Silver has resolved it
+ venue_sk BIGINT, -- FK to dim_venue, where the event names a venue and Silver has resolved it
+ account_sk BIGINT, -- FK to dim_account, where the event names an account and Silver has resolved it
+ desk_sk BIGINT, -- FK to dim_desk: the desk the firm attributes the event to. Not a CAT field
+ trader_sk BIGINT, -- FK to dim_trader: the trader the firm attributes the event to. Not a CAT field
  event_type_sk INT NOT NULL, -- FK to dim_event_type
  firm_roe_id STRING NOT NULL, -- CAT firmROEID, unique for the Event Date and CAT Reporter IMID (CAT IM 2.3.3)
  action_type STRING NOT NULL, -- CAT actionType of the version held: NEW, COR or RPR (CAT IM 7.6)
@@ -497,6 +549,14 @@ CREATE TABLE IF NOT EXISTS gold.fact_equity_allocation_events (
  REFERENCES gold.dim_party (dim_party_sk),
  CONSTRAINT fk_fact_eqae_instr FOREIGN KEY (instrument_sk)
  REFERENCES gold.dim_instrument (dim_instrument_sk),
+ CONSTRAINT fk_fact_eqae_venue FOREIGN KEY (venue_sk)
+ REFERENCES gold.dim_venue (dim_venue_sk),
+ CONSTRAINT fk_fact_eqae_account FOREIGN KEY (account_sk)
+ REFERENCES gold.dim_account (dim_account_sk),
+ CONSTRAINT fk_fact_eqae_desk FOREIGN KEY (desk_sk)
+ REFERENCES gold.dim_desk (dim_desk_sk),
+ CONSTRAINT fk_fact_eqae_trader FOREIGN KEY (trader_sk)
+ REFERENCES gold.dim_trader (dim_trader_sk),
  CONSTRAINT fk_fact_eqae_evtype FOREIGN KEY (event_type_sk)
  REFERENCES gold.dim_event_type (dim_event_type_sk),
  CONSTRAINT chk_fact_eqae_code CHECK (cat_event_code IN (
