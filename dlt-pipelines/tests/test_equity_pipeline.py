@@ -507,3 +507,81 @@ def test_rules_pass_complete_rows_and_stop_the_incomplete_ones(run):
   assert rules[table] and _failures(result[table], rules[table]) == {}, table
  # The side of the trade supplement that came without its quantity breaks that rule; the sides of the trade do not need one.
  assert _failures(result["fact_equity_trade_sides"], rules["fact_equity_trade_sides"]) == {"quantity_required": 1}
+
+
+# ---------------------------------------------------------------- checks the generic facts had (see test_fact_quality_gates.py)
+
+import datetime  # noqa: E402
+
+from test_fact_quality_gates import (  # noqa: E402
+ CAT_IM_FILE_KIND, EQUITY_DDL, EQUITY_EVENT_FACTS, EQUITY_FACTS, equity_ddl_columns, event_date_mismatches, events_of_another_file_kind)
+
+DIM_EVENT_TYPE_NOTEBOOK = REPO / "dlt-pipelines" / "dim_pipelines" / "dlt_dim_event_type.py"
+
+
+def _seeded_file_kinds() -> dict:
+ """{event code: submission file type} as the dim_event_type notebook seeds them from the pinned event list."""
+ source = DIM_EVENT_TYPE_NOTEBOOK.read_text(encoding="utf-8")
+ wanted = {"CAT_SPEC_VERSION", "SOURCE_CSV", "_category_to_flags", "_csv_to_rows"}
+ namespace = {"Path": pathlib.Path, "csv": __import__("csv"), "__file__": str(DIM_EVENT_TYPE_NOTEBOOK)}
+ for node in ast.parse(source).body:
+  name = node.name if isinstance(node, ast.FunctionDef) else getattr(getattr(node, "targets", [None])[0], "id", None)
+  if name in wanted:
+   exec(ast.get_source_segment(source, node), namespace)
+   wanted.discard(name)
+ assert not wanted, f"dlt_dim_event_type.py no longer defines {sorted(wanted)}"
+ return {row[1]: row[5] for row in namespace["_csv_to_rows"]()}
+
+
+def test_these_checks_read_the_same_facts_and_ddl_as_the_pipeline_tests():
+ assert EQUITY_FACTS == GOLD_TABLES and EQUITY_DDL == GOLD_DDL
+ assert EQUITY_EVENT_FACTS == [t for t in GOLD_TABLES if t.endswith("_events")]
+
+
+@pytest.mark.parametrize("table", [t for t in GOLD_TABLES if t.endswith("_events")])
+def test_loaded_event_dates_are_the_dates_of_their_event_timestamps(run, table):
+ result, _ = run
+ assert result[table].count() > 0
+ assert event_date_mismatches(result[table]).count() == 0
+
+
+def test_the_event_date_check_finds_a_wrong_date_and_reads_the_date_in_eastern_time(spark):
+ before = spark.conf.get("spark.sql.session.timeZone")
+ try:
+  # 23:30 on 6 March in New York is 04:30 on 7 March in UTC. The event date is 6 March.
+  spark.conf.set("spark.sql.session.timeZone", "UTC")
+  rows = spark.sql("SELECT TIMESTAMP'2026-03-07 04:30:00' AS event_timestamp, d AS event_date, n FROM VALUES "
+                   "(DATE'2026-03-06', 'the Eastern date'), (DATE'2026-03-07', 'the UTC date'), (CAST(NULL AS DATE), 'no date') AS t(d, n)").collect()
+  rows = spark.createDataFrame(rows)
+  found = {}
+  for zone in ("UTC", "America/New_York", "Asia/Kolkata"):
+   spark.conf.set("spark.sql.session.timeZone", zone)
+   found[zone] = sorted(r["n"] for r in event_date_mismatches(rows).collect())
+ finally:
+  spark.conf.set("spark.sql.session.timeZone", before)
+ # The same answer in every session time zone: only the Eastern date is right.
+ assert found == {zone: ["no date", "the UTC date"] for zone in found}
+
+
+def test_every_equity_event_code_is_seeded_with_the_order_events_file_kind():
+ kinds = _seeded_file_kinds()
+ assert len(kinds) == 99
+ for family, config in _constants()["FAMILIES"].items():
+  wrong = {code: kinds.get(code) for code in config["events"] if kinds.get(code) != CAT_IM_FILE_KIND}
+  assert not wrong, f"{family}: dim_event_type seeds these events with another file kind, or not at all: {wrong}"
+
+
+def test_the_file_kind_check_finds_an_event_of_another_kind_and_one_that_is_unknown(spark):
+ fact = spark.createDataFrame([("MENO",), ("MENO",), ("MEPA",), ("MONO",), ("XXXX",)], "cat_event_code STRING")
+ kinds = _seeded_file_kinds()
+ event_types = spark.createDataFrame([(code, kind) for code, kind in kinds.items()], "cat_event_code STRING, submission_file_type STRING")
+ found = sorted((r["cat_event_code"], r["file_kind"]) for r in events_of_another_file_kind(fact, event_types).collect())
+ # The equity order and the equity allocation are OrderEvents. The option order is seeded as something
+ # else, and XXXX is not an event at all.
+ assert found == [("MONO", kinds["MONO"]), ("XXXX", None)]
+ assert kinds["MONO"] != CAT_IM_FILE_KIND
+
+
+@pytest.mark.parametrize("table", GOLD_TABLES)
+def test_the_ddl_reader_of_the_data_checks_agrees_with_this_files(table):
+ assert equity_ddl_columns(table) == [name for name, _t, _nn in _tables(GOLD_DDL)[table]["columns"]]
