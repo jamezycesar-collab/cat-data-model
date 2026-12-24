@@ -38,9 +38,6 @@ dlt-pipelines/
 │ ├── dlt_dim_desk.py
 │ └── dlt_dim_trader.py
 ├── fact_pipelines/ Event-grain and snapshot facts
-│ ├── dlt_fact_cat_order_events.py
-│ ├── dlt_fact_cat_allocations.py
-│ ├── dlt_fact_cat_quotes.py
 │ ├── dlt_fact_option_order_events.py
 │ ├── dlt_fact_option_executions.py
 │ ├── dlt_fact_option_allocations.py
@@ -55,7 +52,6 @@ dlt-pipelines/
  ├── test_fact_quality_gates.py
  ├── test_referential_integrity.py
  ├── test_surrogate_keys.py
- ├── test_repair_matching.py
  ├── test_dim_validity.py
  ├── test_dim_columns.py
  ├── test_dim_snapshots.py      (seven SCD2 dimensions, dim_cat_reporter included)

@@ -143,7 +143,7 @@ def test_structure_classification():
         ("reference_entity", "transactional")
     assert em.structure_of("ref_mic", "ddl/dv2/dv2_reference.sql") == ("reference", "silver_dv2")
     assert em.structure_of("hub_party", "ddl/dv2/dv2_hubs.sql") == ("hub", "silver_dv2")
-    assert em.structure_of("fact_cat_quotes", "ddl/gold/02_fact_tables.sql") == ("fact", "gold")
+    assert em.structure_of("fact_cat_customer_records", "ddl/gold/02_fact_tables.sql") == ("fact", "gold")
     assert em.dialect_of("ddl/cais/04_cais_fabric_warehouse.sql") == "fabric_warehouse"
     assert em.dialect_of("ddl/expanded-model-hive/01_party_model_hive.sql") == "hive"
     assert em.dialect_of("ddl/dv2/dv2_hubs.sql") == "delta"

@@ -27,28 +27,33 @@ def spark() -> SparkSession:
  SparkSession.builder.appName("ws8-referential-integrity").getOrCreate()
 )
 
+# The equity event facts (ddl/equity). The three generic event facts they
+# replaced (fact_cat_order_events, fact_cat_allocations, fact_cat_quotes) were
+# retired on 2026-12-24.
+EVENT_FACTS = [
+ "fact_equity_order_events",
+ "fact_equity_quote_events",
+ "fact_equity_trade_events",
+ "fact_equity_fulfillment_events",
+ "fact_equity_allocation_events",
+]
+
+# What an equity event refers to: (dim table, fact SK col, dim SK col). Only the
+# reporting firm is required; the other five are optional (see CLAUDE.md,
+# "Equity references").
+EQUITY_REFERENCES = [
+ ("dim_party", "party_sk", "dim_party_sk"),
+ ("dim_instrument", "instrument_sk", "dim_instrument_sk"),
+ ("dim_venue", "venue_sk", "dim_venue_sk"),
+ ("dim_account", "account_sk", "dim_account_sk"),
+ ("dim_desk", "desk_sk", "dim_desk_sk"),
+ ("dim_trader", "trader_sk", "dim_trader_sk"),
+]
+
 # Fact -> (dim table, fact SK col, dim SK col, fact date col)
 FACT_DIM_MATRIX = [
- # fact_cat_order_events
- ("fact_cat_order_events", "dim_party", "dim_party_sk", "dim_party_sk", "event_date"),
- ("fact_cat_order_events", "dim_instrument", "dim_instrument_sk", "dim_instrument_sk", "event_date"),
- ("fact_cat_order_events", "dim_venue", "dim_venue_sk", "dim_venue_sk", "event_date"),
- ("fact_cat_order_events", "dim_account", "dim_account_sk", "dim_account_sk", "event_date"),
- ("fact_cat_order_events", "dim_desk", "dim_desk_sk", "dim_desk_sk", "event_date"),
- ("fact_cat_order_events", "dim_trader", "dim_trader_sk", "dim_trader_sk", "event_date"),
-
- # fact_cat_allocations
- ("fact_cat_allocations", "dim_party", "dim_party_sk", "dim_party_sk", "event_date"),
- ("fact_cat_allocations", "dim_instrument", "dim_instrument_sk", "dim_instrument_sk", "event_date"),
- ("fact_cat_allocations", "dim_account", "dim_account_sk", "dim_account_sk", "event_date"),
- ("fact_cat_allocations", "dim_desk", "dim_desk_sk", "dim_desk_sk", "event_date"),
-
- # fact_cat_quotes
- ("fact_cat_quotes", "dim_party", "dim_party_sk", "dim_party_sk", "event_date"),
- ("fact_cat_quotes", "dim_instrument", "dim_instrument_sk", "dim_instrument_sk", "event_date"),
- ("fact_cat_quotes", "dim_venue", "dim_venue_sk", "dim_venue_sk", "event_date"),
- ("fact_cat_quotes", "dim_trader", "dim_trader_sk", "dim_trader_sk", "event_date"),
-
+ (fact, dim, fact_sk, dim_sk, "event_date") for fact in EVENT_FACTS for dim, fact_sk, dim_sk in EQUITY_REFERENCES
+] + [
  # fact_cat_customer_records (CAIS snapshot grain)
  ("fact_cat_customer_records", "dim_party", "dim_party_sk", "dim_party_sk", "snapshot_date"),
  ("fact_cat_customer_records", "dim_account", "dim_account_sk", "dim_account_sk", "snapshot_date"),
@@ -58,7 +63,7 @@ FACT_DIM_MATRIX = [
 # 1. Critical SKs are NOT NULL (hard fail - already enforced in DLT)
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize("fact,dim,fact_sk,dim_sk,date_col", [
- r for r in FACT_DIM_MATRIX if r[1] in ("dim_party", "dim_instrument")
+ r for r in FACT_DIM_MATRIX if r[1] == "dim_party"
 ])
 def test_critical_sks_not_null(spark, fact, dim, fact_sk, dim_sk, date_col):
  df = spark.table(f"{GOLD_DB}.{fact}")
@@ -105,41 +110,6 @@ def test_point_in_time_correctness(spark, fact, dim, fact_sk, dim_sk, date_col):
 )
 
 # ---------------------------------------------------------------------------
-# 4. counterparty_party_sk (where populated) must resolve to dim_party
-# ---------------------------------------------------------------------------
-@pytest.mark.parametrize("fact", ["fact_cat_order_events", "fact_cat_quotes"])
-def test_counterparty_party_sk_resolves(spark, fact):
- f = (
- spark.table(f"{GOLD_DB}.{fact}").filter(F.col("counterparty_party_sk").isNotNull()).select("counterparty_party_sk").distinct()
-)
- d = spark.table(f"{GOLD_DB}.dim_party").select("dim_party_sk").distinct()
- orphans = f.join(d, f.counterparty_party_sk == d.dim_party_sk, "left_anti")
- assert orphans.count() == 0, (
- f"{fact}.counterparty_party_sk: {orphans.count()} orphan references"
-)
-
-# ---------------------------------------------------------------------------
-# 5. allocations.parent_execution_id must trace back to order events
-# ---------------------------------------------------------------------------
-def test_allocations_parent_execution_in_order_events(spark):
- a = (
- spark.table(f"{GOLD_DB}.fact_cat_allocations").filter(F.col("parent_execution_id").isNotNull()).select(F.col("parent_execution_id").alias("exec_id"),
- F.col("cat_order_id")).distinct()
-)
- o = (
- spark.table(f"{GOLD_DB}.fact_cat_order_events").select("cat_order_id").distinct()
-)
- orphans = a.join(o, "cat_order_id", "left_anti")
- # Allow a small tolerance - some allocations may arrive before the
- # matching order event in intraday windows; FINRA CAT permits
- # cross-file linkage completion within T+3.
- assert orphans.count() == 0, (
- f"fact_cat_allocations: {orphans.count()} parent_execution_id / "
- f"cat_order_id pairs have no matching order event - "
- f"late-arriving OR orphan allocation"
-)
-
-# ---------------------------------------------------------------------------
 # 6. feedback errors must reference a real submission batch
 # ---------------------------------------------------------------------------
 def test_feedback_error_batch_id_resolves(spark):
@@ -166,7 +136,7 @@ def test_feedback_error_batch_id_resolves(spark):
 # portion of the eventTimestamp reported in the record". dim_party has no such
 # column, so there is nothing to join on. That the reporting firm exists in
 # dim_party, and was effective on the event date, is covered by tests 2 and 3
-# through dim_party_sk.
+# through party_sk.
 #
 # fact_cat_customer_records is left out: its firm_roe_id is a CAIS submission
 # identifier, not a CAT Firm ROE ID.
@@ -174,11 +144,7 @@ def test_feedback_error_batch_id_resolves(spark):
 FIRM_ROE_ID_MAX_LENGTH = 64
 FIRM_ROE_ID_PATTERN = r"^[0-9]{8}_.+$"
 
-@pytest.mark.parametrize("fact,date_col", [
- ("fact_cat_order_events", "event_date"),
- ("fact_cat_allocations", "event_date"),
- ("fact_cat_quotes", "event_date"),
-])
+@pytest.mark.parametrize("fact,date_col", [(fact, "event_date") for fact in EVENT_FACTS])
 def test_firm_roe_id_is_well_formed(spark, fact, date_col):
  df = spark.table(f"{GOLD_DB}.{fact}").filter(F.col("firm_roe_id").isNotNull())
  expected_prefix = F.concat(F.date_format(F.col(date_col), "yyyyMMdd"), F.lit("_"))
@@ -198,7 +164,7 @@ def test_firm_roe_id_is_well_formed(spark, fact, date_col):
 #
 # "The firmROEID must be unique for the Event Date and CAT Reporter IMID"
 # (CAT IM Tech Specs v4.1.0r15, Section 2.3.3). The rule covers every record a
-# reporter submits for a date, whatever its event type, so the three event
+# reporter submits for a date, whatever its event type, so the equity event
 # facts are checked together and a value used once in two different facts is
 # a duplicate.
 #
@@ -207,8 +173,6 @@ def test_firm_roe_id_is_well_formed(spark, fact, date_col):
 #
 # fact_cat_customer_records is left out, as in test 7.
 # ---------------------------------------------------------------------------
-EVENT_FACTS = ["fact_cat_order_events", "fact_cat_allocations", "fact_cat_quotes"]
-
 def test_firm_roe_id_unique_per_event_date_and_reporter_imid(spark):
  events = None
  for fact in EVENT_FACTS:
@@ -266,19 +230,19 @@ def test_event_names_a_known_reporter(spark, fact):
 # ---------------------------------------------------------------------------
 # 10. The reporting firm on an event is the firm its IMID belongs to
 #
-# dim_party_sk is read from Silver's party on the event; dim_cat_reporter says
-# which party an IMID belonged to on a day. The two are loaded separately, so
-# they can disagree, and a disagreement means one of them is wrong.
+# party_sk is found through the reporter (the pipeline looks up the party the
+# IMID belonged to on the event date), and dim_cat_reporter says which party
+# that is. A disagreement means the fact was not loaded that way.
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize("fact", EVENT_FACTS)
 def test_reporting_firm_is_the_firm_of_the_reporter_imid(spark, fact):
- f = spark.table(f"{GOLD_DB}.{fact}").select("dim_party_sk", "cat_reporter_sk")
+ f = spark.table(f"{GOLD_DB}.{fact}").select(F.col("party_sk").alias("dim_party_sk"), "cat_reporter_sk")
  r = spark.table(f"{GOLD_DB}.dim_cat_reporter").select(
  F.col("dim_cat_reporter_sk").alias("cat_reporter_sk"), F.col("party_id_bk").alias("reporter_party_id_bk"))
  p = spark.table(f"{GOLD_DB}.dim_party").select("dim_party_sk", "party_id_bk")
  differing = f.join(r, "cat_reporter_sk").join(p, "dim_party_sk").filter(
  F.col("party_id_bk") != F.col("reporter_party_id_bk")).count()
  assert differing == 0, (
- f"{fact}: {differing} rows name a reporting firm (dim_party_sk) that is not the firm "
+ f"{fact}: {differing} rows name a reporting firm (party_sk) that is not the firm "
  f"their cat_reporter_imid belongs to in dim_cat_reporter"
 )

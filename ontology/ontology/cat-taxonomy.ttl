@@ -28478,30 +28478,6 @@ cat:valuesHeldIn
         <https://w3id.org/cat-tlc/code/cais_submissionAction/REPLACEMENT> ,
         <https://w3id.org/cat-tlc/code/cais_submissionAction/UPDATE> .
 
-<https://w3id.org/cat-tlc/collection/allowed_values/fact_cat_allocations.action_type>
-    a owl:NamedIndividual , skos:Collection ;
-    skos:prefLabel "Values allowed in fact_cat_allocations.action_type"@en ;
-    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_cat_allocations.action_type allows, read from ddl/gold/02_fact_tables.sql."@en ;
-    skos:member <https://w3id.org/cat-tlc/code/cat_action_type/COR> ,
-        <https://w3id.org/cat-tlc/code/cat_action_type/NEW> ,
-        <https://w3id.org/cat-tlc/code/cat_action_type/RPR> .
-
-<https://w3id.org/cat-tlc/collection/allowed_values/fact_cat_order_events.action_type>
-    a owl:NamedIndividual , skos:Collection ;
-    skos:prefLabel "Values allowed in fact_cat_order_events.action_type"@en ;
-    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_cat_order_events.action_type allows, read from ddl/gold/02_fact_tables.sql."@en ;
-    skos:member <https://w3id.org/cat-tlc/code/cat_action_type/COR> ,
-        <https://w3id.org/cat-tlc/code/cat_action_type/NEW> ,
-        <https://w3id.org/cat-tlc/code/cat_action_type/RPR> .
-
-<https://w3id.org/cat-tlc/collection/allowed_values/fact_cat_quotes.action_type>
-    a owl:NamedIndividual , skos:Collection ;
-    skos:prefLabel "Values allowed in fact_cat_quotes.action_type"@en ;
-    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_cat_quotes.action_type allows, read from ddl/gold/02_fact_tables.sql."@en ;
-    skos:member <https://w3id.org/cat-tlc/code/cat_action_type/COR> ,
-        <https://w3id.org/cat-tlc/code/cat_action_type/NEW> ,
-        <https://w3id.org/cat-tlc/code/cat_action_type/RPR> .
-
 <https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_allocation_events.action_type>
     a owl:NamedIndividual , skos:Collection ;
     skos:prefLabel "Values allowed in fact_equity_allocation_events.action_type"@en ;

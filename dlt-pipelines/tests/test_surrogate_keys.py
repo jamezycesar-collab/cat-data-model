@@ -160,63 +160,57 @@ def test_gold_dimension_key_is_populated_and_unique(spark, dim):
  assert shared == 0, f"dim_{dim}: {shared} values of {sk} are on more than one row"
 
 # ===========================================================================
-# The row key of the three CAT event facts: the 64-bit xxHash of the record's
-# business key (Event Date, CAT Reporter IMID, firmROEID)
+# The row key of the equity event facts: the 64-bit xxHash of the record's
+# business key (Event Date, CAT Reporter IMID, firmROEID). The three generic
+# event facts these tests were written for (fact_cat_order_events,
+# fact_cat_allocations, fact_cat_quotes) were retired on 2026-12-24; the tests
+# now read the key of dlt_fact_equity_events.py, which loads all five equity
+# event facts through one definition.
 # ===========================================================================
 FACT_PIPELINES = pathlib.Path(__file__).resolve().parents[1] / "fact_pipelines"
+EQUITY_NOTEBOOK = FACT_PIPELINES / "dlt_fact_equity_events.py"
 
 EVENT_FACTS = {
- "order_events": ("fact_cat_order_events", "order_event_fact_sk"),
- "allocations": ("fact_cat_allocations", "allocation_fact_sk"),
- "quotes": ("fact_cat_quotes", "quote_fact_sk"),
+ family: (f"fact_equity_{family}_events", f"equity_{family}_event_sk")
+ for family in ("order", "quote", "trade", "fulfillment", "allocation")
 }
-FACT_KEY_BLOCK_NAMES = ("FACT_KEY_SEPARATOR", "FACT_KEY_PARTS", "with_fact_key")
+FACT_KEY_BLOCK_NAMES = ("KEY_SEPARATOR", "row_key", "event_key")
 
-def _fact_key_block(fact: str) -> str:
- """Source of the row-key definitions in one fact notebook, in file order."""
- source = (FACT_PIPELINES / f"dlt_fact_cat_{fact}.py").read_text(encoding="utf-8")
+def _fact_key_block() -> str:
+ """Source of the row-key definitions in the equity notebook, in file order."""
+ source = EQUITY_NOTEBOOK.read_text(encoding="utf-8")
  found = {}
  for node in ast.parse(source).body:
   if isinstance(node, ast.FunctionDef) and node.name in FACT_KEY_BLOCK_NAMES:
    found[node.name] = ast.get_source_segment(source, node)
   elif isinstance(node, ast.Assign) and getattr(node.targets[0], "id", None) in FACT_KEY_BLOCK_NAMES:
    found[node.targets[0].id] = ast.get_source_segment(source, node)
- assert set(found) == set(FACT_KEY_BLOCK_NAMES), f"dlt_fact_cat_{fact}.py: found only {sorted(found)}"
+ assert set(found) == set(FACT_KEY_BLOCK_NAMES), f"{EQUITY_NOTEBOOK.name}: found only {sorted(found)}"
  return "\n\n".join(found[name] for name in FACT_KEY_BLOCK_NAMES)
 
 @pytest.fixture(scope="module")
 def with_fact_key():
+ """The notebook's own event key, applied as the notebook applies it: as the first column."""
  namespace = {"F": F}
- exec(_fact_key_block("order_events"), namespace)
- return namespace["with_fact_key"]
+ exec(_fact_key_block(), namespace)
+ event_key = namespace["event_key"]
+ return lambda df, sk: df.select(event_key().alias(sk), *df.columns)
 
 def _records(spark, rows):
  return spark.createDataFrame(rows, "event_date DATE, cat_reporter_imid STRING, firm_roe_id STRING, attr STRING")
 
 # ---------------------------------------------------------------------------
-# 6. One definition: the three notebooks carry the same key code, and each
-# keys its fact through it, on the parts the fact is loaded on
+# 6. One definition: every equity event fact is keyed through the notebook's
+# event key, on the Event Date, the CAT Reporter IMID and the firmROEID
 # ---------------------------------------------------------------------------
-@pytest.mark.parametrize("fact", sorted(EVENT_FACTS))
-def test_fact_key_definition_is_the_same_in_every_notebook(fact):
- assert _fact_key_block(fact) == _fact_key_block("order_events"), (
- f"dlt_fact_cat_{fact}.py defines the row key differently from dlt_fact_cat_order_events.py"
-)
-
-@pytest.mark.parametrize("fact", sorted(EVENT_FACTS))
-def test_notebook_keys_the_fact(fact):
- source = (FACT_PIPELINES / f"dlt_fact_cat_{fact}.py").read_text(encoding="utf-8")
- sk = EVENT_FACTS[fact][1]
- assert f'return with_fact_key(changes, "{sk}")' in source, (
- f"dlt_fact_cat_{fact}.py does not key its fact with with_fact_key(..., \"{sk}\")"
-)
- assert f'"{sk}_not_null": "{sk} IS NOT NULL"' in source, f"dlt_fact_cat_{fact}.py has no NOT NULL gate on {sk}"
- assert 'FACT_KEY_PARTS = ["event_date", "cat_reporter_imid", "firm_roe_id"]' in source, (
- f"dlt_fact_cat_{fact}.py does not key its fact on the Event Date, the CAT Reporter IMID and the firmROEID"
-)
- assert 'keys=["event_date", "cat_reporter_imid", "firm_roe_id"]' in source, (
- f"dlt_fact_cat_{fact}.py does not load its fact on the key the row key is made from"
-)
+def test_notebook_keys_every_event_fact_through_one_definition():
+ source = EQUITY_NOTEBOOK.read_text(encoding="utf-8")
+ assert 'return row_key("event_date", "cat_reporter_imid", "firm_roe_id")' in source, (
+  "the equity notebook does not key an event on the Event Date, the CAT Reporter IMID and the firmROEID")
+ assert '.withColumn(f"equity_{family}_event_sk", event_key())' in source, (
+  "the equity notebook does not key its event facts with event_key()")
+ assert source.count("event_key()") >= 2 and source.count("F.xxhash64(") == 1, (
+  "the equity notebook hashes a key somewhere other than row_key")
 
 # ---------------------------------------------------------------------------
 # 7. Deterministic: the same record gets the same key whatever its other

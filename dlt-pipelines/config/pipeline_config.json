@@ -77,9 +77,6 @@
  "target": "gold",
  "storage": "abfss://gold@oneLake.dfs.fabric.microsoft.com/pipelines/gold_fact",
  "libraries": [
- { "notebook": { "path": "/dlt-pipelines/fact_pipelines/dlt_fact_cat_order_events" } },
- { "notebook": { "path": "/dlt-pipelines/fact_pipelines/dlt_fact_cat_allocations" } },
- { "notebook": { "path": "/dlt-pipelines/fact_pipelines/dlt_fact_cat_quotes" } },
  { "notebook": { "path": "/dlt-pipelines/fact_pipelines/dlt_fact_equity_events" } },
  { "notebook": { "path": "/dlt-pipelines/fact_pipelines/dlt_fact_option_order_events" } },
  { "notebook": { "path": "/dlt-pipelines/fact_pipelines/dlt_fact_option_executions" } },

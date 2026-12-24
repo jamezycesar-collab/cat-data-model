@@ -44,15 +44,6 @@ fact_cais_submission,submission_action,REFRESH,ddl/cais/02_cais_gold_delta.sql d
 fact_cais_submission,submission_action,REPAIR,ddl/cais/02_cais_gold_delta.sql ddl/cais/04_cais_fabric_warehouse.sql ddl/cais/05_cais_fabric_lakehouse.sql
 fact_cais_submission,submission_action,REPLACEMENT,ddl/cais/02_cais_gold_delta.sql ddl/cais/04_cais_fabric_warehouse.sql ddl/cais/05_cais_fabric_lakehouse.sql
 fact_cais_submission,submission_action,UPDATE,ddl/cais/02_cais_gold_delta.sql ddl/cais/04_cais_fabric_warehouse.sql ddl/cais/05_cais_fabric_lakehouse.sql
-fact_cat_allocations,action_type,COR,ddl/gold/02_fact_tables.sql
-fact_cat_allocations,action_type,NEW,ddl/gold/02_fact_tables.sql
-fact_cat_allocations,action_type,RPR,ddl/gold/02_fact_tables.sql
-fact_cat_order_events,action_type,COR,ddl/gold/02_fact_tables.sql
-fact_cat_order_events,action_type,NEW,ddl/gold/02_fact_tables.sql
-fact_cat_order_events,action_type,RPR,ddl/gold/02_fact_tables.sql
-fact_cat_quotes,action_type,COR,ddl/gold/02_fact_tables.sql
-fact_cat_quotes,action_type,NEW,ddl/gold/02_fact_tables.sql
-fact_cat_quotes,action_type,RPR,ddl/gold/02_fact_tables.sql
 fact_equity_allocation_events,action_type,COR,ddl/equity/02_equity_gold_delta.sql ddl/equity/05_equity_gold_fabric_lakehouse.sql ddl/equity/06_equity_gold_fabric_warehouse.sql
 fact_equity_allocation_events,action_type,NEW,ddl/equity/02_equity_gold_delta.sql ddl/equity/05_equity_gold_fabric_lakehouse.sql ddl/equity/06_equity_gold_fabric_warehouse.sql
 fact_equity_allocation_events,action_type,RPR,ddl/equity/02_equity_gold_delta.sql ddl/equity/05_equity_gold_fabric_lakehouse.sql ddl/equity/06_equity_gold_fabric_warehouse.sql
