@@ -32,6 +32,7 @@ SCHEMA = StructType([
 
 CAT_SPEC_VERSION = "v4.1.0r15"
 SOURCE_CSV = "primary-sources/cat_im_event_types.csv"
+CAT_IM_FILE_KIND = "OrderEvents"
 
 # Map CSV category to dim_event_type compatibility columns.
 def _category_to_flags(category: str) -> tuple[bool, bool, bool, bool]:
@@ -55,7 +56,10 @@ def _csv_to_rows():
         reader = csv.DictReader(f)
         for sk, r in enumerate(reader, start=1):
             is_manual, is_electronic, is_options, is_multileg = _category_to_flags(r["category"])
-            file_type = "OptionEvents" if is_options else "OrderEvents"
+            # Every Industry Member event is of File Kind 'OrderEvents' (CAT IM Tech Specs
+            # v4.1.0r15, Section 6.1.1, Table 143, and Section 6.1 on the Schema Version).
+            # Options and multi-leg events are told apart by is_options and is_multileg.
+            file_type = CAT_IM_FILE_KIND
             rows.append((
                 sk,
                 r["message_type"],
@@ -86,7 +90,7 @@ def _csv_to_rows():
     "cat_event_code_unique": "cat_event_code IS NOT NULL",
     "valid_section": "section_number IS NOT NULL",
     "submission_file_type_enum":
-        "submission_file_type IN ('OrderEvents','OptionEvents','QuoteEvents','Allocations','CAIS')",
+        "submission_file_type IN ('OrderEvents','CAIS')",
 })
 @dlt.table(
     name="dim_event_type",

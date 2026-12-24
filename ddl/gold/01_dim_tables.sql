@@ -212,7 +212,7 @@ CREATE TABLE IF NOT EXISTS dim_event_type (
  event_name STRING NOT NULL,
  event_description STRING,
  event_phase STRING NOT NULL COMMENT 'ORDER | ROUTING | INTERNAL_ROUTE | CHILD_ORDER | MODIFICATION | QUOTE | EXECUTION | FULFILLMENT | POST_TRADE | LIFECYCLE',
- submission_file_type STRING NOT NULL COMMENT 'OrderEvents | QuoteEvents | Allocations | CAIS',
+ submission_file_type STRING NOT NULL COMMENT 'OrderEvents | CAIS',
  order_of_events INT COMMENT 'Canonical lifecycle ordinal for audit',
  is_manual BOOLEAN,
  is_electronic BOOLEAN,

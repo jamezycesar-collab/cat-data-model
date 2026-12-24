@@ -185,32 +185,32 @@ fact_equity_fulfillment_sides,firm_designated_id,firmDesignatedID,OrderEvents,"M
 fact_equity_fulfillment_sides,account_holder_type,accountHolderType,OrderEvents,"MEOF,MEFA",STRING,N,16,Section 4.12.1 row <seq>.1.6: CAT accountHolderType,VERIFIED
 fact_equity_fulfillment_sides,originating_imid,originatingIMID,OrderEvents,"MEOF,MEOFS,MEFA",STRING,N,8,Section 4.12.1 row <seq>.1.7: CAT originatingIMID,VERIFIED
 fact_equity_fulfillment_sides,quantity,quantity,OrderEvents,MEOFS,DECIMAL,Y,,Section 4.12.2 row <seq>.1.4: CAT quantity,VERIFIED
-fact_equity_allocation_events,event_timestamp,eventTimestamp,Allocations,"MEPA,MEAA",TIMESTAMP,Y,,Section 4.13.1 row 9: CAT eventTimestamp,VERIFIED
-fact_equity_allocation_events,firm_roe_id,firmROEID,Allocations,"MEPA,MEAA",STRING,Y,64,Section 4.13.1 row 3: CAT firmROEID,VERIFIED
-fact_equity_allocation_events,action_type,actionType,Allocations,"MEPA,MEAA",STRING,Y,16,Section 4.13.1 row 1: CAT actionType,VERIFIED
-fact_equity_allocation_events,error_roe_id,errorROEID,Allocations,"MEPA,MEAA",STRING,N,40,Section 4.13.1 row 2: CAT errorROEID,VERIFIED
-fact_equity_allocation_events,cat_event_code,type,Allocations,"MEPA,MEAA",STRING,Y,8,Section 4.13.1 row 4: CAT type,VERIFIED
-fact_equity_allocation_events,cat_reporter_imid,CATReporterIMID,Allocations,"MEPA,MEAA",STRING,N,8,Section 4.13.1 row 5: CAT CATReporterIMID,VERIFIED
-fact_equity_allocation_events,allocation_key_date,allocationKeyDate,Allocations,"MEPA,MEAA",TIMESTAMP,Y,,Section 4.13.1 row 6: CAT allocationKeyDate,VERIFIED
-fact_equity_allocation_events,allocation_id,allocationID,Allocations,"MEPA,MEAA",STRING,Y,64,Section 4.13.1 row 7: CAT allocationID,VERIFIED
-fact_equity_allocation_events,symbol,symbol,Allocations,"MEPA,MEAA",STRING,Y,22,Section 4.13.1 row 8: CAT symbol,VERIFIED
-fact_equity_allocation_events,cancel_flag,cancelFlag,Allocations,"MEPA,MEAA",BOOLEAN,Y,,Section 4.13.1 row 10: CAT cancelFlag,VERIFIED
-fact_equity_allocation_events,cancel_timestamp,cancelTimestamp,Allocations,"MEPA,MEAA",TIMESTAMP,N,,Section 4.13.1 row 11: CAT cancelTimestamp,VERIFIED
-fact_equity_allocation_events,quantity,quantity,Allocations,"MEPA,MEAA",DECIMAL,Y,,Section 4.13.1 row 12: CAT quantity,VERIFIED
-fact_equity_allocation_events,price,price,Allocations,"MEPA,MEAA",DECIMAL,Y,,Section 4.13.1 row 13: CAT price,VERIFIED
-fact_equity_allocation_events,side,side,Allocations,"MEPA,MEAA",STRING,Y,16,Section 4.13.1 row 14: CAT side,VERIFIED
-fact_equity_allocation_events,firm_designated_id,firmDesignatedID,Allocations,"MEPA,MEAA",STRING,Y,40,Section 4.13.1 row 15: CAT firmDesignatedID,VERIFIED
-fact_equity_allocation_events,institution_flag,institutionFlag,Allocations,"MEPA,MEAA",BOOLEAN,Y,,Section 4.13.1 row 17: CAT institutionFlag,VERIFIED
-fact_equity_allocation_events,trade_date,tradeDate,Allocations,"MEPA,MEAA",DATE,Y,,Section 4.13.1 row 18: CAT tradeDate,VERIFIED
-fact_equity_allocation_events,settlement_date,settlementDate,Allocations,"MEPA,MEAA",DATE,N,,Section 4.13.1 row 19: CAT settlementDate,VERIFIED
-fact_equity_allocation_events,allocation_type,allocationType,Allocations,"MEPA,MEAA",STRING,Y,16,Section 4.13.1 row 20: CAT allocationType,VERIFIED
-fact_equity_allocation_events,dvp_custodian_id,DVPCustodianID,Allocations,"MEPA,MEAA",STRING,N,40,Section 4.13.1 row 21: CAT DVPCustodianID,VERIFIED
-fact_equity_allocation_events,correspondent_crd,correspondentCRD,Allocations,"MEPA,MEAA",BIGINT,N,,Section 4.13.1 row 22: CAT correspondentCRD,VERIFIED
-fact_equity_allocation_events,new_order_fdid,newOrderFDID,Allocations,"MEPA,MEAA",STRING,N,40,Section 4.13.1 row 23: CAT newOrderFDID,VERIFIED
-fact_equity_allocation_events,allocation_instruction_time,allocationInstructionTime,Allocations,"MEPA,MEAA",TIMESTAMP,N,,Section 4.13.1 row 24: CAT allocationInstructionTime,VERIFIED
-fact_equity_allocation_events,account_holder_type,accountHolderType,Allocations,"MEPA,MEAA",STRING,Y,16,Section 4.13.1 row 26: CAT accountHolderType,VERIFIED
-fact_equity_allocation_events,prior_allocation_key_date,priorAllocationKeyDate,Allocations,MEAA,TIMESTAMP,N,,Section 4.13.2 row 8: CAT priorAllocationKeyDate,VERIFIED
-fact_equity_allocation_events,prior_allocation_id,priorAllocationID,Allocations,MEAA,STRING,N,64,Section 4.13.2 row 9: CAT priorAllocationID,VERIFIED
+fact_equity_allocation_events,event_timestamp,eventTimestamp,OrderEvents,"MEPA,MEAA",TIMESTAMP,Y,,Section 4.13.1 row 9: CAT eventTimestamp,VERIFIED
+fact_equity_allocation_events,firm_roe_id,firmROEID,OrderEvents,"MEPA,MEAA",STRING,Y,64,Section 4.13.1 row 3: CAT firmROEID,VERIFIED
+fact_equity_allocation_events,action_type,actionType,OrderEvents,"MEPA,MEAA",STRING,Y,16,Section 4.13.1 row 1: CAT actionType,VERIFIED
+fact_equity_allocation_events,error_roe_id,errorROEID,OrderEvents,"MEPA,MEAA",STRING,N,40,Section 4.13.1 row 2: CAT errorROEID,VERIFIED
+fact_equity_allocation_events,cat_event_code,type,OrderEvents,"MEPA,MEAA",STRING,Y,8,Section 4.13.1 row 4: CAT type,VERIFIED
+fact_equity_allocation_events,cat_reporter_imid,CATReporterIMID,OrderEvents,"MEPA,MEAA",STRING,N,8,Section 4.13.1 row 5: CAT CATReporterIMID,VERIFIED
+fact_equity_allocation_events,allocation_key_date,allocationKeyDate,OrderEvents,"MEPA,MEAA",TIMESTAMP,Y,,Section 4.13.1 row 6: CAT allocationKeyDate,VERIFIED
+fact_equity_allocation_events,allocation_id,allocationID,OrderEvents,"MEPA,MEAA",STRING,Y,64,Section 4.13.1 row 7: CAT allocationID,VERIFIED
+fact_equity_allocation_events,symbol,symbol,OrderEvents,"MEPA,MEAA",STRING,Y,22,Section 4.13.1 row 8: CAT symbol,VERIFIED
+fact_equity_allocation_events,cancel_flag,cancelFlag,OrderEvents,"MEPA,MEAA",BOOLEAN,Y,,Section 4.13.1 row 10: CAT cancelFlag,VERIFIED
+fact_equity_allocation_events,cancel_timestamp,cancelTimestamp,OrderEvents,"MEPA,MEAA",TIMESTAMP,N,,Section 4.13.1 row 11: CAT cancelTimestamp,VERIFIED
+fact_equity_allocation_events,quantity,quantity,OrderEvents,"MEPA,MEAA",DECIMAL,Y,,Section 4.13.1 row 12: CAT quantity,VERIFIED
+fact_equity_allocation_events,price,price,OrderEvents,"MEPA,MEAA",DECIMAL,Y,,Section 4.13.1 row 13: CAT price,VERIFIED
+fact_equity_allocation_events,side,side,OrderEvents,"MEPA,MEAA",STRING,Y,16,Section 4.13.1 row 14: CAT side,VERIFIED
+fact_equity_allocation_events,firm_designated_id,firmDesignatedID,OrderEvents,"MEPA,MEAA",STRING,Y,40,Section 4.13.1 row 15: CAT firmDesignatedID,VERIFIED
+fact_equity_allocation_events,institution_flag,institutionFlag,OrderEvents,"MEPA,MEAA",BOOLEAN,Y,,Section 4.13.1 row 17: CAT institutionFlag,VERIFIED
+fact_equity_allocation_events,trade_date,tradeDate,OrderEvents,"MEPA,MEAA",DATE,Y,,Section 4.13.1 row 18: CAT tradeDate,VERIFIED
+fact_equity_allocation_events,settlement_date,settlementDate,OrderEvents,"MEPA,MEAA",DATE,N,,Section 4.13.1 row 19: CAT settlementDate,VERIFIED
+fact_equity_allocation_events,allocation_type,allocationType,OrderEvents,"MEPA,MEAA",STRING,Y,16,Section 4.13.1 row 20: CAT allocationType,VERIFIED
+fact_equity_allocation_events,dvp_custodian_id,DVPCustodianID,OrderEvents,"MEPA,MEAA",STRING,N,40,Section 4.13.1 row 21: CAT DVPCustodianID,VERIFIED
+fact_equity_allocation_events,correspondent_crd,correspondentCRD,OrderEvents,"MEPA,MEAA",BIGINT,N,,Section 4.13.1 row 22: CAT correspondentCRD,VERIFIED
+fact_equity_allocation_events,new_order_fdid,newOrderFDID,OrderEvents,"MEPA,MEAA",STRING,N,40,Section 4.13.1 row 23: CAT newOrderFDID,VERIFIED
+fact_equity_allocation_events,allocation_instruction_time,allocationInstructionTime,OrderEvents,"MEPA,MEAA",TIMESTAMP,N,,Section 4.13.1 row 24: CAT allocationInstructionTime,VERIFIED
+fact_equity_allocation_events,account_holder_type,accountHolderType,OrderEvents,"MEPA,MEAA",STRING,Y,16,Section 4.13.1 row 26: CAT accountHolderType,VERIFIED
+fact_equity_allocation_events,prior_allocation_key_date,priorAllocationKeyDate,OrderEvents,MEAA,TIMESTAMP,N,,Section 4.13.2 row 8: CAT priorAllocationKeyDate,VERIFIED
+fact_equity_allocation_events,prior_allocation_id,priorAllocationID,OrderEvents,MEAA,STRING,N,64,Section 4.13.2 row 9: CAT priorAllocationID,VERIFIED
 fact_option_order_events,option_id,optionID,OrderEvents,"MONO,MONOS,MOOR,MOMR,MOCR,MOORS,MOMRS,MOCRS,MOOA,MOIR,MOIM,MOIC,MOIMR,MOICR,MOCO,MOCOM,MOCOC,MOOM,MOOMS,MOOMR,MOOJ,MOOC,MOOCR,MOOE",STRING,Y,22,Section 5.1.1 row 8: 21-character OSI Symbol of the option (FLEX uses % prefix),VERIFIED
 fact_option_order_events,order_key_date,orderKeyDate,OrderEvents,"MONO,MONOS,MOOR,MOMR,MOCR,MOORS,MOMRS,MOCRS,MOOA,MOIR,MOIM,MOIC,MOIMR,MOICR,MOCO,MOCOM,MOCOC,MOOM,MOOMS,MOOMR,MOOJ,MOOC,MOOCR,MOOE",DATETIME,Y,30,Section 5.1.1 row 6: Date and time the orderID was assigned,VERIFIED
 fact_option_order_events,cat_order_id,orderID,OrderEvents,"MONO,MONOS,MOOR,MOMR,MOCR,MOORS,MOMRS,MOCRS,MOOA,MOIR,MOIM,MOIC,MOIMR,MOICR,MOCO,MOCOM,MOCOC,MOOM,MOOMS,MOOMR,MOOJ,MOOC,MOOCR,MOOE",STRING,Y,64,Section 5.1.1 row 7: Internal order ID assigned by the IM,VERIFIED
@@ -273,20 +273,20 @@ fact_option_executions,fulfillment_id,fulfillmentID,OrderEvents,"MOOF,MOOFS,MOFA
 fact_option_executions,fulfillment_link_type,fulfillmentLinkType,OrderEvents,"MOOF,MOFA",STRING,N,4,Section 5.1.13.1 row 14 / 5.1.14 row 15: Combined order linkage type (Appendix C),VERIFIED
 fact_option_executions,prior_fill_key_date,priorFillKeyDate,OrderEvents,MOFA,DATETIME,N,30,Section 5.1.12.3 row 9: Prior fillKeyDate when a new fulfillmentID is assigned,VERIFIED
 fact_option_executions,prior_fulfillment_id,priorFulfillmentID,OrderEvents,MOFA,STRING,N,64,Section 5.1.14 row 10: Prior fulfillmentID,VERIFIED
-fact_option_allocations,allocation_key_date,allocationKeyDate,Allocations,"MOPA,MOAA",DATETIME,Y,30,Section 5.1.13.1 row 6: Date and time the allocationID was assigned,VERIFIED
-fact_option_allocations,allocation_id,allocationID,Allocations,"MOPA,MOAA",STRING,Y,64,Section 5.1.13.1 row 7: Internal allocation ID,VERIFIED
-fact_option_allocations,prior_allocation_key_date,priorAllocationKeyDate,Allocations,MOAA,DATETIME,N,30,Section 5.1.13.2 row 8: Prior allocationKeyDate,VERIFIED
-fact_option_allocations,prior_allocation_id,priorAllocationID,Allocations,MOAA,STRING,N,64,Section 5.1.13.2 row 9: Prior allocationID,VERIFIED
-fact_option_allocations,option_id,optionID,Allocations,"MOPA,MOAA",STRING,Y,22,Section 5.1.13.1 row 8: OSI Symbol of the option,VERIFIED
-fact_option_allocations,occ_clearing_member_id,occClearingMemberID,Allocations,"MOPA,MOAA",STRING,N,40,Section 5.1.13.1 row 26: OCC Clearing Member ID,VERIFIED
-fact_option_allocations,trade_date,tradeDate,Allocations,"MOPA,MOAA",DATE,N,10,Section 5.1.13.1 row 18: Trade date of the allocated contracts,VERIFIED
-fact_option_allocations,settlement_date,settlementDate,Allocations,"MOPA,MOAA",DATE,N,10,Section 5.1.13.1 row 19: Settlement date,VERIFIED
-fact_option_allocations,allocation_type,allocationType,Allocations,"MOPA,MOAA",STRING,N,8,Section 5.1.13.1 row 20: Type of allocation,VERIFIED
-fact_option_allocations,correspondent_crd,correspondentCRD,Allocations,"MOPA,MOAA",STRING,N,16,Section 5.1.13.1 row 22: CRD of related Introducing Broker,VERIFIED
-fact_option_allocations,new_order_fdid,newOrderFDID,Allocations,"MOPA,MOAA",STRING,N,40,Section 5.1.13.1 row 23: FDID of related Option New Order event,VERIFIED
-fact_option_allocations,allocation_instruction_time,allocationInstructionTime,Allocations,"MOPA,MOAA",DATETIME,N,30,Section 5.1.13.1 row 24: Date/time the allocation instruction was received,VERIFIED
-fact_option_allocations,institution_flag,institutionFlag,Allocations,"MOPA,MOAA",BOOLEAN,N,1,Section 5.1.13.1 row 17: True if the account meets the institutional definition,VERIFIED
-fact_option_allocations,account_holder_type,accountHolderType,Allocations,"MOPA,MOAA",STRING,N,2,Section 5.1.13.1 row 27: Beneficial owner type,VERIFIED
+fact_option_allocations,allocation_key_date,allocationKeyDate,OrderEvents,"MOPA,MOAA",DATETIME,Y,30,Section 5.1.13.1 row 6: Date and time the allocationID was assigned,VERIFIED
+fact_option_allocations,allocation_id,allocationID,OrderEvents,"MOPA,MOAA",STRING,Y,64,Section 5.1.13.1 row 7: Internal allocation ID,VERIFIED
+fact_option_allocations,prior_allocation_key_date,priorAllocationKeyDate,OrderEvents,MOAA,DATETIME,N,30,Section 5.1.13.2 row 8: Prior allocationKeyDate,VERIFIED
+fact_option_allocations,prior_allocation_id,priorAllocationID,OrderEvents,MOAA,STRING,N,64,Section 5.1.13.2 row 9: Prior allocationID,VERIFIED
+fact_option_allocations,option_id,optionID,OrderEvents,"MOPA,MOAA",STRING,Y,22,Section 5.1.13.1 row 8: OSI Symbol of the option,VERIFIED
+fact_option_allocations,occ_clearing_member_id,occClearingMemberID,OrderEvents,"MOPA,MOAA",STRING,N,40,Section 5.1.13.1 row 26: OCC Clearing Member ID,VERIFIED
+fact_option_allocations,trade_date,tradeDate,OrderEvents,"MOPA,MOAA",DATE,N,10,Section 5.1.13.1 row 18: Trade date of the allocated contracts,VERIFIED
+fact_option_allocations,settlement_date,settlementDate,OrderEvents,"MOPA,MOAA",DATE,N,10,Section 5.1.13.1 row 19: Settlement date,VERIFIED
+fact_option_allocations,allocation_type,allocationType,OrderEvents,"MOPA,MOAA",STRING,N,8,Section 5.1.13.1 row 20: Type of allocation,VERIFIED
+fact_option_allocations,correspondent_crd,correspondentCRD,OrderEvents,"MOPA,MOAA",STRING,N,16,Section 5.1.13.1 row 22: CRD of related Introducing Broker,VERIFIED
+fact_option_allocations,new_order_fdid,newOrderFDID,OrderEvents,"MOPA,MOAA",STRING,N,40,Section 5.1.13.1 row 23: FDID of related Option New Order event,VERIFIED
+fact_option_allocations,allocation_instruction_time,allocationInstructionTime,OrderEvents,"MOPA,MOAA",DATETIME,N,30,Section 5.1.13.1 row 24: Date/time the allocation instruction was received,VERIFIED
+fact_option_allocations,institution_flag,institutionFlag,OrderEvents,"MOPA,MOAA",BOOLEAN,N,1,Section 5.1.13.1 row 17: True if the account meets the institutional definition,VERIFIED
+fact_option_allocations,account_holder_type,accountHolderType,OrderEvents,"MOPA,MOAA",STRING,N,2,Section 5.1.13.1 row 27: Beneficial owner type,VERIFIED
 fact_multileg_order_events,event_timestamp,eventTimestamp,OrderEvents,"MLNO,MLOR,MLMR,MLCR,MLOA,MLIR,MLIM,MLIC,MLIMR,MLICR,MLCO,MLCOM,MLCOC,MLOM,MLOMR,MLOC,MLOCR,MLOS,MLOE",DATETIME,Y,30,Section 5.2.1 row 9: Date/time of the event,VERIFIED
 fact_multileg_order_events,firm_roe_id,firmROEID,OrderEvents,"MLNO,MLOR,MLMR,MLCR,MLOA,MLIR,MLIM,MLIC,MLIMR,MLICR,MLCO,MLCOM,MLCOC,MLOM,MLOMR,MLOC,MLOCR,MLOS,MLOE",STRING,Y,64,Section 5.2.1 row 3: CAT firmROEID,VERIFIED
 fact_multileg_order_events,action_type,actionType,OrderEvents,"MLNO,MLOR,MLMR,MLCR,MLOA,MLIR,MLIM,MLIC,MLIMR,MLICR,MLCO,MLCOM,MLCOC,MLOM,MLOMR,MLOC,MLOCR,MLOS,MLOE",STRING,Y,16,Section 5.2.1 row 1: CAT actionType,VERIFIED

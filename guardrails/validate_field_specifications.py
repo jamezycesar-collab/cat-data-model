@@ -146,6 +146,123 @@ def extract_pdf_text(spec_filename: str) -> str:
     return "".join((p.extract_text() or "") for p in reader.pages)
 
 
+# ---------------------------------------------------------------------------
+# File Kind (check 4)
+#
+# CAT IM Tech Specs v4.1.0r15, Section 6.1.1, Table 143: "File Kind
+# Alphanumeric (20) Set to 'OrderEvents'. Case sensitive." And Section 6.1 on
+# the Schema Version: "The events within this Technical Specifications are
+# assigned to File Kind 'OrderEvents'." Every Industry Member file and event
+# has that one kind. Until 2026-12-24 the repository also used OptionEvents,
+# Allocations and QuoteEvents, which the specification does not have.
+#
+# The kind is read from the pinned PDF, not written here, so the check follows
+# the specification if a later version names another. CAIS files are named by
+# the CAIS specification; 'CAIS' is this repository's own label for them and is
+# allowed only on the CAIS tables.
+# ---------------------------------------------------------------------------
+CAIS_FILE_KIND = "CAIS"
+FIELD_MAPPING = REPO / "ddl" / "gold" / "06_cat_field_mapping.csv"
+EVENT_TYPE_SEED = REPO / "dlt-pipelines" / "dim_pipelines" / "dlt_dim_event_type.py"
+SUBMISSION_GENERATOR = REPO / "ddl" / "gold" / "07_submission_generator.py"
+GOLD_DDL_DIR = REPO / "ddl" / "gold"
+_FILE_KIND_IN_SPEC = re.compile(r"File Kind\s+Alphanumeric\s*\(20\)\s+Set to\s+[\u2018\u2019'\"](\w+)[\u2018\u2019'\"]")
+_QUOTED_NAME = re.compile(r"""['"]([A-Za-z]\w*)['"]""")
+
+
+def im_file_kinds_in_spec(cat_pdf_text: str) -> set[str]:
+    """Every value the CAT IM specification sets the File Kind of a file name to."""
+    return set(_FILE_KIND_IN_SPEC.findall(" ".join(cat_pdf_text.split())))
+
+
+def check_mapping_file_kinds(mappings: list[dict[str, str]], im_kind: str) -> list[str]:
+    """Rows of the field mapping whose file kind is not the one their table's files have."""
+    errors = []
+    for line, row in enumerate(mappings, start=2):
+        table, kind = (row.get("gold_table") or "").strip(), (row.get("cat_submission_file_type") or "").strip()
+        expected = CAIS_FILE_KIND if table.startswith("fact_cais_") else im_kind
+        if kind != expected:
+            errors.append(
+                f"06_cat_field_mapping.csv:{line} ({table}.{row.get('gold_column', '')}) has "
+                f"cat_submission_file_type {kind!r}; the File Kind of its file is {expected!r}")
+    return errors
+
+
+def _assigned_literals(source: str, name: str) -> set[str]:
+    """Quoted names in the statement that assigns `name`, or uses it as its target, at any depth."""
+    import ast
+    found: set[str] = set()
+    for node in ast.walk(ast.parse(source)):
+        targets = getattr(node, "targets", None) or ([node.target] if isinstance(node, ast.AnnAssign) else [])
+        if any(getattr(t, "id", None) == name for t in targets) and getattr(node, "value", None) is not None:
+            found |= {n.value for n in ast.walk(node.value) if isinstance(n, ast.Constant) and isinstance(n.value, str)}
+    return found
+
+
+def check_seed_file_kinds(source: str, im_kind: str) -> list[str]:
+    """The event-type seed gives every event the Industry Member file kind, and its rule allows no other."""
+    errors = []
+    assigned = _assigned_literals(source, "file_type") | _assigned_literals(source, "CAT_IM_FILE_KIND")
+    if assigned != {im_kind}:
+        errors.append(
+            f"dlt_dim_event_type.py seeds submission_file_type with {sorted(assigned)}; every Industry Member "
+            f"event is of File Kind {im_kind!r}")
+    for rule in re.findall(r"submission_file_type IN \(([^)]*)\)", source):
+        allowed = set(_QUOTED_NAME.findall(rule))
+        if not allowed <= {im_kind, CAIS_FILE_KIND}:
+            errors.append(
+                f"dlt_dim_event_type.py allows submission_file_type {sorted(allowed - {im_kind, CAIS_FILE_KIND})}, "
+                f"which the specification does not have")
+    return errors
+
+
+def check_generator_file_kinds(source: str, im_kind: str) -> list[str]:
+    """The submission generator names Industry Member files with the one File Kind and knows no other."""
+    errors = []
+    constant = _assigned_literals(source, "CAT_IM_FILE_KIND")
+    if constant != {im_kind}:
+        errors.append(f"07_submission_generator.py sets CAT_IM_FILE_KIND to {sorted(constant)}; the File Kind is {im_kind!r}")
+    stray = {name for name in _QUOTED_NAME.findall(source) if re.fullmatch(r"[A-Z][A-Za-z]*Events|Allocations", name)} - {im_kind}
+    if stray:
+        errors.append(
+            f"07_submission_generator.py names the file kinds {sorted(stray)}, which the specification does not have")
+    if "{file_kind}" not in "".join(_assigned_literals(source, "FILE_NAME_TEMPLATE")):
+        errors.append("07_submission_generator.py: FILE_NAME_TEMPLATE has no File Kind, which Table 143 requires in a file name")
+    return errors
+
+
+def check_comment_file_kinds(ddl_texts: dict[str, str], im_kind: str) -> list[str]:
+    """Column comments on submission_file_type list only file kinds that exist."""
+    errors = []
+    for name, text in sorted(ddl_texts.items()):
+        for number, line in enumerate(text.splitlines(), start=1):
+            found = re.search(r"\bsubmission_file_type\b.*COMMENT\s+'([^']*)'", line)
+            if not found or "|" not in found.group(1):
+                continue
+            listed = {part.strip() for part in found.group(1).split("|")}
+            if not listed <= {im_kind, CAIS_FILE_KIND}:
+                errors.append(
+                    f"{name}:{number} lists the file kinds {sorted(listed - {im_kind, CAIS_FILE_KIND})} for "
+                    f"submission_file_type, which the specification does not have")
+    return errors
+
+
+def check_file_kinds(cat_pdf_text: str, mappings: list[dict[str, str]]) -> list[str]:
+    """Every use of a file kind in the repository against the one the pinned specification gives."""
+    kinds = im_file_kinds_in_spec(cat_pdf_text)
+    if len(kinds) != 1:
+        return [f"the pinned CAT IM specification sets the File Kind of a file name to {sorted(kinds)}; "
+                f"expected exactly one value (Section 6.1.1, Table 143)"]
+    im_kind = next(iter(kinds))
+    ddl = {path.name: path.read_text(encoding="utf-8") for path in sorted(GOLD_DDL_DIR.glob("*.sql"))}
+    return (
+        check_mapping_file_kinds(mappings, im_kind)
+        + check_seed_file_kinds(EVENT_TYPE_SEED.read_text(encoding="utf-8"), im_kind)
+        + check_generator_file_kinds(SUBMISSION_GENERATOR.read_text(encoding="utf-8"), im_kind)
+        + check_comment_file_kinds(ddl, im_kind)
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--strict", action="store_true",
@@ -216,8 +333,7 @@ def main() -> int:
     # Generic ASCII names like "OrderEvents", "Allocations" are file types,
     # not field names.
     skip_fields = {
-        "ALL", "OrderEvents", "OptionEvents", "Allocations", "QuoteEvents",
-        "CAIS", "recordType",  # recordType is per-CAIS-row, not per-event
+        "ALL", "OrderEvents", "CAIS", "recordType",  # recordType is per-CAIS-row, not per-event
     }
     missing_fields: list[tuple[int, str, str]] = []
     for i, row in enumerate(mappings, start=2):
@@ -297,6 +413,10 @@ def main() -> int:
             f"{len(backlog_column)} field-mapping rows reference missing "
             f"gold_columns (allowlisted as backlog per F3.2)."
         )
+
+    # ----- Check 4: every file kind is the one the specification gives -----
+    if cat_pdf_text:
+        errors.extend(check_file_kinds(cat_pdf_text, mappings))
 
     # ----- Also count unverified candidates (informational only) -----
     candidates = load_unverified_candidates()

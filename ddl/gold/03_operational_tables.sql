@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS cat_submission_batch (
  batch_id STRING NOT NULL COMMENT 'UUID assigned at file generation',
  event_date DATE NOT NULL COMMENT 'CAT activity date - partition key',
  cat_reporter_imid STRING NOT NULL COMMENT 'Firm IMID per FINRA CAT registration',
- submission_file_type STRING NOT NULL COMMENT 'OrderEvents | QuoteEvents | Allocations | CAIS',
+ submission_file_type STRING NOT NULL COMMENT 'OrderEvents | CAIS',
  submission_cycle STRING NOT NULL COMMENT 'INITIAL | CORRECTION | REPAIR | LATE',
  correction_cycle_number INT COMMENT 'Sequence for correction files',
  file_name STRING NOT NULL COMMENT 'Format: <IMID>_<Type>_<YYYYMMDD>_<Seq>.json.bz2',

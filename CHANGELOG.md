@@ -2,6 +2,45 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - One File Kind for Industry Member files: OrderEvents
+
+On the owner's ask (2026-12-24), after the equity data checks found the disagreement.
+
+### The rule
+
+CAT IM Tech Specs v4.1.0r15, Section 6.1.1, Table 143 (PDF p.359): "File Kind Alphanumeric (20) Set to 'OrderEvents'. Case sensitive." Section 6.1 on the Schema Version (PDF p.364): "The events within this Technical Specifications are assigned to File Kind 'OrderEvents'." Every Industry Member file and event has that one kind. The repository also used `OptionEvents`, `Allocations` and `QuoteEvents`, which the specification does not have.
+
+### Fixed
+
+- **Seed.** `dlt_dim_event_type.py` gives all 99 events `OrderEvents`. It gave `OptionEvents` to the 35 option and 25 multi-leg codes. Its rule on `submission_file_type` allows `OrderEvents` and `CAIS`. Options and multi-leg events are still told apart by `is_options` and `is_multileg`.
+- **Field mapping.** 40 rows of `06_cat_field_mapping.csv` changed from `Allocations` to `OrderEvents`: 26 of `fact_equity_allocation_events` and 14 of `fact_option_allocations`. Only that column changed.
+- **Submission generator.** `07_submission_generator.py`:
+  - An Industry Member file is named as Table 143 gives it: `<Submitter>_<IMID>_<date>_[<Group>_]OrderEvents_<File Number>.json.bz2`. The name had no File Kind, a four-digit File Number where the table says "6-digits long, left-padded with zeros", and a Group that was always written though it is optional.
+  - `--source` replaces `--file-type`. It names the Gold table the records come from (`equity_order_events`, `equity_allocation_events`, `multileg_order_events`, `cais_submission`); the File Kind follows from it. Three sources share one kind, so the kind can no longer pick the table.
+  - Field-mapping rows are chosen by table. They were chosen by file kind, which now would apply one table's rows to another's events.
+- **Column comments** on `submission_file_type` in `01_dim_tables.sql` and `03_operational_tables.sql` list `OrderEvents | CAIS`.
+
+### Guard
+
+- Check 4 of `guardrails/validate_field_specifications.py`, which CI runs. It reads the File Kind from the pinned PDF and fails if the field mapping, the seed, the generator or a `submission_file_type` comment uses another for Industry Member data, or if a `CAIS` label is on a table that is not a CAIS table. On the files as they were it reports 47 errors.
+- New `guardrails/test_validate_field_specifications.py`, 13 tests: the kind read from the PDF; each check on the old form of what it guards; the generator's file names, including the specification's own example; mapping rows chosen by table; one allocation written to a file.
+
+### Left as it was
+
+- **CAIS.** The `CAIS` label, the two CAIS mapping rows and the name of a CAIS file are unchanged. The file name was not checked against the CAIS specification.
+
+### Open, not done
+
+- The generator has no source for the equity quote, trade and fulfillment facts, the three option facts or the multi-leg quote fact, and does not write side details or legs. Those events cannot be submitted with it. None was added.
+- Whether one `OrderEvents` file should carry several tables' events or one file per source, as now.
+- Other parts of the generator that were not looked at and probably disagree with Section 6: `--reporter-crd` for the CAT Reporter IMID, the File Generation Date set to the event date, timestamps written in ISO 8601 where the specification wants `YYYYMMDD HHMMSS.CCCNNNNNN` in Eastern Time, and no sending.
+- `dim_event_type.submission_file_type` is now one value for all 99 rows, so `v_cat_daily_submission_status` no longer splits Industry Member errors by it.
+- A deployed `dim_event_type` keeps the old values until it is reseeded.
+
+### Verification
+
+- The generator has never been run against Databricks, and nothing has been submitted to CAT with it. Its tests run on rows built in the test.
+
 ## [Unreleased] - Equity facts: the three data checks the generic facts had
 
 On the owner's ask (2026-12-24). The tests removed with the generic facts checked three things that nothing checked for the equity facts as loaded.

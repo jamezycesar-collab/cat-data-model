@@ -14,10 +14,14 @@ columns not present in the CSV.
 
 Usage:
   python3 07_submission_generator.py \\
-      --reporter-imid <IMID> \\
-      --file-type <OrderEvents|OptionEvents|Allocations|CAIS> \\
+      --submitter-id <ID> \\
+      --reporter-crd <IMID> \\
+      --source <equity_order_events|equity_allocation_events|multileg_order_events|cais_submission> \\
       --event-date YYYY-MM-DD \\
       --output-dir /path/to/out
+
+--source names the Gold table the records come from. It is not the File Kind:
+every Industry Member file is of File Kind 'OrderEvents', whatever its events.
 
 This module exposes top-level functions intended to run in a Databricks
 Job context where `spark` is provided. For local CLI use, see the
@@ -43,9 +47,28 @@ from typing import Any, Iterable, Iterator
 
 CAT_SPEC_VERSION = "4.1.0r15"
 
-# Section 6.1.1 file naming format:
-#   <Submitter ID>_<Reporter CRD>_<Generation Date>_<Group>_<File Number>.json.bz2
-FILE_NAME_TEMPLATE = "{submitter_id}_{reporter_crd}_{gen_date}_{group}_{file_no:04d}.json"
+# File Kind. Section 6.1.1, Table 143 (PDF p.359): "File Kind Alphanumeric (20)
+# Set to 'OrderEvents'. Case sensitive." Section 6.1 on the Schema Version (PDF
+# p.364): "The events within this Technical Specifications are assigned to File
+# Kind 'OrderEvents'." So every Industry Member file is an OrderEvents file:
+# orders, quotes, trades, fulfillments and allocations, equity, option and
+# multi-leg alike. There is no OptionEvents, QuoteEvents or Allocations kind.
+# CAIS files are named by the CAIS specification, which this constant does not
+# cover.
+CAT_IM_FILE_KIND = "OrderEvents"
+CAIS_FILE_KIND = "CAIS"
+
+# Section 6.1.1 file naming format (Table 143):
+#   <CAT Submitter ID>_<CAT Reporter IMID>_<File Generation Date>_[<Group>_]<File Kind>_<File Number>
+#   .<Format Extension>.<Compression Extension>
+# for example SUBID_MYID_20170101_FileGroup1_OrderEvents_000123.csv.bz2. The
+# Group is optional, and the File Number is "6-digits long, left-padded with
+# zeros".
+FILE_NAME_TEMPLATE = "{submitter_id}_{reporter_crd}_{gen_date}_{group}{file_kind}_{file_no:06d}.json"
+# A CAIS file keeps the name this module gave it before the File Kind was put
+# in Industry Member names. It has not been checked against the CAIS
+# specification.
+CAIS_FILE_NAME_TEMPLATE = "{submitter_id}_{reporter_crd}_{gen_date}_{group}_{file_no:04d}.json"
 
 # Section 6.4.1 (PDF pp.369-370): "All Reportable Events for a Trading Day are
 # required to be reported to CAT by 8:00 AM ET on the next Trading Day." An
@@ -58,13 +81,38 @@ FILE_NAME_TEMPLATE = "{submitter_id}_{reporter_crd}_{gen_date}_{group}_{file_no:
 # such information was received by the Industry Member". That day is counted
 # from receipt of the information, not from a trade date.
 SUBMISSION_DEADLINES_BY_FILE_TYPE = {
-    "OrderEvents":  "08:00",
-    "OptionEvents": "08:00",
-    "Allocations": "08:00",
-    "CAIS": "08:00",
+    CAT_IM_FILE_KIND: "08:00",
+    CAIS_FILE_KIND: "08:00",
 }
 
 VALID_FILE_TYPES = set(SUBMISSION_DEADLINES_BY_FILE_TYPE.keys())
+
+# Where the records of a file come from: the Gold table, and the File Kind of
+# the file they go in. Three Industry Member sources share one File Kind, so
+# the source, not the File Kind, says which table is read and which rows of
+# the field mapping apply.
+# The equity quote, trade and fulfillment facts, the option facts and the
+# multi-leg quote fact have no entry: this module has never read them.
+SOURCES = {
+    "equity_order_events":      ("fact_equity_order_events", CAT_IM_FILE_KIND),
+    "equity_allocation_events": ("fact_equity_allocation_events", CAT_IM_FILE_KIND),
+    "multileg_order_events":    ("fact_multileg_order_events", CAT_IM_FILE_KIND),
+    "cais_submission":          ("fact_cais_submission", CAIS_FILE_KIND),
+}
+GOLD_SCHEMA = "gold"
+
+
+def source_table(source: str) -> str:
+    """Gold table of a source, without its schema, as the field mapping names it."""
+    if source not in SOURCES:
+        raise SubmissionError(f"Unknown source {source!r}; expected one of {sorted(SOURCES)}")
+    return SOURCES[source][0]
+
+
+def source_file_kind(source: str) -> str:
+    """File Kind of the file a source's records go in."""
+    source_table(source)
+    return SOURCES[source][1]
 
 logger = logging.getLogger(__name__)
 
@@ -130,12 +178,17 @@ def load_field_mappings(csv_path: Path) -> list[FieldMapping]:
     return out
 
 
-def mappings_for(file_type: str, event_code: str,
+def mappings_for(gold_table: str, event_code: str,
                  mappings: list[FieldMapping]) -> list[FieldMapping]:
-    """Filter the mappings to those that apply to a specific event."""
+    """Filter the mappings to those of one Gold table that apply to a specific event.
+
+    The table is what selects the rows. The File Kind cannot: every Industry
+    Member table has the same one, and a row that applies to all events of its
+    own table must not be applied to the events of another.
+    """
     return [
         m for m in mappings
-        if m.cat_submission_file_type == file_type
+        if m.gold_table == gold_table
         and (not m.cat_event_codes or event_code in m.cat_event_codes)
     ]
 
@@ -185,7 +238,7 @@ def shape_row(gold_row: dict, mappings: list[FieldMapping]) -> dict:
 
 
 def rows_to_json_lines(rows: Iterable[dict],
-                       file_type: str,
+                       gold_table: str,
                        mappings: list[FieldMapping]) -> Iterator[str]:
     """Yield one JSON object per line (newline-delimited JSON, NDJSON).
 
@@ -196,7 +249,7 @@ def rows_to_json_lines(rows: Iterable[dict],
         event_code = row.get("cat_event_code") or row.get("event_code")
         if not event_code:
             raise SubmissionError("Row missing cat_event_code")
-        ms = mappings_for(file_type, event_code, mappings)
+        ms = mappings_for(gold_table, event_code, mappings)
         shaped = shape_row(row, ms)
         yield json.dumps(shaped, default=_json_default, separators=(",", ":"))
 
@@ -228,29 +281,37 @@ class SubmissionMetadata:
     submitter_id: str
     reporter_crd: str
     generation_date: date
-    file_type: str
+    source: str
     group: str = ""
     file_number: int = 1
     spec_version: str = CAT_SPEC_VERSION
     record_count: int = 0
     uncompressed_size: int = 0
     sha256: str = ""
+    file_type: str = field(init=False)      # the File Kind, from the source
+    gold_table: str = field(init=False)
     deadline_et: str = field(init=False)
 
     def __post_init__(self):
-        if self.file_type not in VALID_FILE_TYPES:
-            raise SubmissionError(
-                f"Unknown file_type {self.file_type!r}; "
-                f"expected one of {sorted(VALID_FILE_TYPES)}"
-            )
+        self.gold_table = source_table(self.source)
+        self.file_type = source_file_kind(self.source)
         self.deadline_et = SUBMISSION_DEADLINES_BY_FILE_TYPE[self.file_type]
 
     def filename(self) -> str:
+        if self.file_type == CAIS_FILE_KIND:
+            return CAIS_FILE_NAME_TEMPLATE.format(
+                submitter_id=self.submitter_id,
+                reporter_crd=self.reporter_crd,
+                gen_date=self.generation_date.strftime("%Y%m%d"),
+                group=self.group or "0",
+                file_no=self.file_number,
+            ) + ".bz2"
         return FILE_NAME_TEMPLATE.format(
             submitter_id=self.submitter_id,
             reporter_crd=self.reporter_crd,
             gen_date=self.generation_date.strftime("%Y%m%d"),
-            group=self.group or "0",
+            group=f"{self.group}_" if self.group else "",
+            file_kind=self.file_type,
             file_no=self.file_number,
         ) + ".bz2"
 
@@ -278,7 +339,7 @@ def generate_submission(rows: Iterable[dict],
     if meta.record_count == 0:
         raise SubmissionError("Cannot produce empty submission")
 
-    lines = rows_to_json_lines(counted_rows, meta.file_type, mappings)
+    lines = rows_to_json_lines(counted_rows, meta.gold_table, mappings)
     uncompressed, sha = write_compressed(lines, out_path)
     meta.uncompressed_size = uncompressed
     meta.sha256 = sha
@@ -293,22 +354,15 @@ def generate_submission(rows: Iterable[dict],
 # ---- Spark integration -----------------------------------------------------
 
 
-def collect_rows_from_gold(spark: Any, file_type: str, event_date: date) -> list[dict]:
-    """Pull rows from the relevant Gold fact for one event-date partition.
+def collect_rows_from_gold(spark: Any, source: str, event_date: date) -> list[dict]:
+    """Pull rows from the Gold fact of a source for one event-date partition.
 
     This is a thin wrapper around spark.sql; in production you'd push
     the column projection and filter into the SQL rather than collecting
     everything client-side. The structure is included to make the unit
     of work visible.
     """
-    table = {
-        "OrderEvents":  "gold.fact_equity_order_events",
-        "OptionEvents": "gold.fact_multileg_order_events",
-        "Allocations":  "gold.fact_equity_allocation_events",
-        "CAIS":         "gold.fact_cais_submission",
-    }.get(file_type)
-    if table is None:
-        raise SubmissionError(f"No Gold table registered for {file_type}")
+    table = f"{GOLD_SCHEMA}.{source_table(source)}"
     df = spark.table(table).filter(
         f"event_date = '{event_date.strftime('%Y-%m-%d')}'"
     )
@@ -322,10 +376,12 @@ def _build_argparser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--submitter-id", required=True)
     p.add_argument("--reporter-crd", required=True)
-    p.add_argument("--file-type", required=True, choices=sorted(VALID_FILE_TYPES))
+    p.add_argument("--source", required=True, choices=sorted(SOURCES),
+                   help="the Gold table the records come from; the File Kind follows from it")
     p.add_argument("--event-date", required=True,
                    help="YYYY-MM-DD; the Gold partition to submit")
-    p.add_argument("--group", default="0")
+    p.add_argument("--group", default="",
+                   help="optional Group of the file name; left out of the name when empty")
     p.add_argument("--file-number", type=int, default=1)
     p.add_argument("--output-dir", required=True, type=Path)
     p.add_argument("--field-mapping",
@@ -351,8 +407,8 @@ def main(argv: list[str] | None = None) -> int:
     logger.info("Loaded %d field mappings from %s", len(mappings), args.field_mapping)
 
     if args.dry_run:
-        logger.info("Dry-run OK. file_type=%s event_date=%s mappings=%d",
-                    args.file_type, evt_date, len(mappings))
+        logger.info("Dry-run OK. source=%s file_kind=%s event_date=%s mappings=%d",
+                    args.source, source_file_kind(args.source), evt_date, len(mappings))
         return 0
 
     # In production this would obtain a Spark session; for unit tests the
@@ -360,7 +416,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         from pyspark.sql import SparkSession  # type: ignore
         spark = SparkSession.builder.appName(
-            f"cat-submission-{args.file_type}-{evt_date}"
+            f"cat-submission-{args.source}-{evt_date}"
         ).getOrCreate()
     except ImportError:
         logger.error(
@@ -369,12 +425,12 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 3
 
-    rows = collect_rows_from_gold(spark, args.file_type, evt_date)
+    rows = collect_rows_from_gold(spark, args.source, evt_date)
     meta = SubmissionMetadata(
         submitter_id=args.submitter_id,
         reporter_crd=args.reporter_crd,
         generation_date=evt_date,
-        file_type=args.file_type,
+        source=args.source,
         group=args.group,
         file_number=args.file_number,
     )
@@ -382,6 +438,7 @@ def main(argv: list[str] | None = None) -> int:
 
     print(json.dumps({
         "filename": meta.filename(),
+        "file_kind": meta.file_type,
         "record_count": meta.record_count,
         "uncompressed_size": meta.uncompressed_size,
         "sha256": meta.sha256,

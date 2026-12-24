@@ -522,7 +522,7 @@ DIM_EVENT_TYPE_NOTEBOOK = REPO / "dlt-pipelines" / "dim_pipelines" / "dlt_dim_ev
 def _seeded_file_kinds() -> dict:
  """{event code: submission file type} as the dim_event_type notebook seeds them from the pinned event list."""
  source = DIM_EVENT_TYPE_NOTEBOOK.read_text(encoding="utf-8")
- wanted = {"CAT_SPEC_VERSION", "SOURCE_CSV", "_category_to_flags", "_csv_to_rows"}
+ wanted = {"CAT_SPEC_VERSION", "SOURCE_CSV", "CAT_IM_FILE_KIND", "_category_to_flags", "_csv_to_rows"}
  namespace = {"Path": pathlib.Path, "csv": __import__("csv"), "__file__": str(DIM_EVENT_TYPE_NOTEBOOK)}
  for node in ast.parse(source).body:
   name = node.name if isinstance(node, ast.FunctionDef) else getattr(getattr(node, "targets", [None])[0], "id", None)
@@ -573,13 +573,18 @@ def test_every_equity_event_code_is_seeded_with_the_order_events_file_kind():
 
 def test_the_file_kind_check_finds_an_event_of_another_kind_and_one_that_is_unknown(spark):
  fact = spark.createDataFrame([("MENO",), ("MENO",), ("MEPA",), ("MONO",), ("XXXX",)], "cat_event_code STRING")
- kinds = _seeded_file_kinds()
- event_types = spark.createDataFrame([(code, kind) for code, kind in kinds.items()], "cat_event_code STRING, submission_file_type STRING")
+ # An event-type table as it was seeded until 2026-12-24, when option events were given a file kind the
+ # specification does not have. XXXX is not an event at all.
+ event_types = spark.createDataFrame(
+  [("MENO", CAT_IM_FILE_KIND), ("MEPA", CAT_IM_FILE_KIND), ("MONO", "OptionEvents")], "cat_event_code STRING, submission_file_type STRING")
  found = sorted((r["cat_event_code"], r["file_kind"]) for r in events_of_another_file_kind(fact, event_types).collect())
- # The equity order and the equity allocation are OrderEvents. The option order is seeded as something
- # else, and XXXX is not an event at all.
- assert found == [("MONO", kinds["MONO"]), ("XXXX", None)]
- assert kinds["MONO"] != CAT_IM_FILE_KIND
+ assert found == [("MONO", "OptionEvents"), ("XXXX", None)]
+
+
+def test_every_event_code_is_seeded_with_the_one_file_kind_the_specification_has():
+ kinds = _seeded_file_kinds()
+ # Equity, option and multi-leg alike (CAT IM Tech Specs v4.1.0r15, Section 6.1.1, Table 143).
+ assert len(kinds) == 99 and set(kinds.values()) == {CAT_IM_FILE_KIND}
 
 
 @pytest.mark.parametrize("table", GOLD_TABLES)
