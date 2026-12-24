@@ -2,6 +2,47 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Consumption views rebuilt on the equity facts
+
+Step 2 of retiring the three generic event facts (option A, chosen by the owner on 2026-12-24).
+
+### Changed
+
+- `v_cat_order_reconstruction` and `v_cat_best_execution_audit` in `ddl/gold/04_consumption_views.sql` read the equity facts. They read `fact_cat_order_events` before. `v_cat_daily_submission_status` is unchanged.
+- `v_cat_order_reconstruction` is the timeline of an equity order: its order events, the executions that name it and the fulfillments that name it. An order is its Order Key (orderKeyDate, CATReporterIMID, symbol, orderID); the old view grouped by orderID alone, which does not identify an order.
+- `v_cat_best_execution_audit` has one row for each side of each trade (MEOT), counting the sides its Trade Supplements (MEOTS) add, and one row for a trade with no side details. It gives the trade's own National Best Bid and Offer fields, which the old view did not have.
+
+### How executions reach orders
+
+- A trade names the order on each side in its Trade Side Details (CAT IM Tech Specs v4.1.0r15, Tables 49 and 51), by orderKeyDate and orderID.
+- The order is under the trade's CAT Reporter IMID unless the side gives an originatingIMID, which "must be provided to support linkage to an event that was reported with a different CATReporterIMID".
+- A side that gives a firmDesignatedID names no order ("When firmDesignatedID is populated, orderID must be blank") and is in no order's timeline. It is on the audit view.
+- A Trade Supplement carries no price. Its sides take the price of the trade with the same Trade Key.
+- The quantity is the side's own on a supplement ("the execution quantity associated with this orderID") and the trade's on the trade, whose side details carry none.
+
+### Scope: what the views no longer return
+
+- The views are equity only. `fact_cat_order_events` admitted any event code, so by design it could hold option (`MO*`, 35 codes) and multi-leg (`ML*`, 25 codes) events. No view covers those now.
+- In practice no row is lost. The generic order pipeline reads Silver tables that no DDL in the repository defines. And the old audit view filtered `event_phase = 'Execution'` while `dim_event_type` is seeded from the pinned event list with `EXECUTION`, so it matched nothing.
+- Allocations (MEPA, MEAA) carry no order key. The old view's header listed them in an order's lifecycle; they are not in the timeline.
+
+### Left out because nothing settles them
+
+- The order's limit price and a price improvement on the audit view. An order's price can be set by its new-order or order-accepted event and restated by a modification; which holds the price in force at the execution is not decided.
+- A cumulative filled quantity. It is not a CAT field, and how a cancelled trade counts is not decided.
+- `iso_flag`, `short_sale_exempt_flag`, `currency_code`, `event_nanos`, `original_event_ref` and `correction_reason`: not CAT equity fields in that form. `action_type` and `error_roe_id` are given in place of the last two.
+- `routed_to_venue_mic` and `routed_to_firm_imid`: the route's `destination` and `destinationType` are given as reported. CAT's exchange identifiers are not MICs.
+
+### Not done
+
+- The three generic facts and their pipelines are unchanged. Nothing but their own pipelines and tests reads them now.
+
+### Verification
+
+- New `dlt-pipelines/tests/test_consumption_views.py`, 8 tests: both views are created over tables built from the DDL and read over a scenario. Three orders that share an orderID keep separate timelines; a timeline holds order events, an execution and a fulfillment in order; a supplement's side takes the trade's price, its own quantity and the order of its originatingIMID; a side with a firmDesignatedID is in no timeline; no event is lost or doubled; the audit has a row per side and one for a trade with none.
+- With the order grouped by orderID alone one test fails, with the originatingIMID ignored two, and with sides joined only to their own event three.
+- Spark SQL parser: the file's three statements parse. Not run on Databricks or Fabric.
+
 ## [Unreleased] - Equity facts: instrument, venue, account, desk and trader keys
 
 Step 1 of retiring the three generic event facts (option A, chosen by the owner on 2026-12-24): give the equity facts the dimension keys the two consumption views need, then rebuild the views, then retire.

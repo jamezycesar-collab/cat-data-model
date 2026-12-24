@@ -21,25 +21,102 @@
 
 -- ----------------------------------------------------------------------------
 -- 1. v_cat_order_reconstruction
--- Full lifecycle timeline of a single order (MEIR -> MENO -> MECO/MLCO -> -- MEOT (Trade) and MEOTS (Trade Supplement) -> MEPA/MEAA/MOFA), including any MEOJ (Order Adjusted) events.
--- Regulatory use: SEC Rule 613 "complete lifecycle reconstruction".
+-- The timeline of an equity order: its order events, the executions that name
+-- it and the fulfillments that name it. Equity only (CAT IM Tech Specs
+-- v4.1.0r15, Section 4): option and multi-leg orders are not in this view.
+--
+-- An order is its Order Key: orderKeyDate, CATReporterIMID, symbol, orderID.
+-- An orderID alone does not identify an order.
+--
+-- Executions. A trade names the order on each side in its Trade Side Details
+-- (Tables 49 and 51), by orderKeyDate and orderID. The order is under the
+-- trade's CAT Reporter IMID unless the side gives an originatingIMID, which
+-- "must be provided to support linkage to an event that was reported with a
+-- different CATReporterIMID". A side that gives a firmDesignatedID names no
+-- order and is not here. The price is that of the trade (MEOT) with the same
+-- Trade Key, since a Trade Supplement (MEOTS) carries none. The quantity is
+-- the side's own on a supplement, "the execution quantity associated with this
+-- orderID", and the trade's on the trade, whose side details carry none.
+--
+-- Fulfillments are found the same way through their side details.
+-- Allocations (MEPA, MEAA) carry no order key and are not in an order's
+-- timeline.
+--
+-- lifecycle_sequence orders by eventTimestamp, then firmROEID so that the
+-- order is the same on every read. It is not a CAT sequence.
+-- Regulatory use: SEC Rule 613 lifecycle reconstruction.
 -- ----------------------------------------------------------------------------
 CREATE OR REPLACE VIEW v_cat_order_reconstruction AS
+WITH trades AS (
+ SELECT trade_key_date, cat_reporter_imid, symbol, trade_id, price, quantity, cancel_flag
+ FROM fact_equity_trade_events
+ WHERE cat_event_code = 'MEOT'
+),
+timeline AS (
+ SELECT
+ o.order_key_date, o.cat_reporter_imid AS order_reporter_imid, o.symbol, o.cat_order_id,
+ 'ORDER' AS lifecycle_source,
+ o.firm_roe_id, o.event_date, o.event_timestamp, o.cat_event_code, o.action_type, o.error_roe_id,
+ o.cat_reporter_imid, o.event_type_sk, o.party_sk, o.instrument_sk, o.venue_sk, o.account_sk,
+ o.side, o.order_type, o.time_in_force, o.quantity, o.leaves_quantity, o.price,
+ CAST(NULL AS DECIMAL(38,18)) AS execution_price, CAST(NULL AS DECIMAL(38,18)) AS execution_quantity,
+ CAST(NULL AS BOOLEAN) AS cancel_flag,
+ o.parent_order_key_date, o.parent_order_id, o.destination, o.destination_type,
+ o.dv2_source_hk
+ FROM fact_equity_order_events o
+ UNION ALL
+ SELECT
+ s.order_key_date, COALESCE(s.originating_imid, e.cat_reporter_imid), e.symbol, s.order_id,
+ 'TRADE',
+ e.firm_roe_id, e.event_date, e.event_timestamp, e.cat_event_code, e.action_type, e.error_roe_id,
+ e.cat_reporter_imid, e.event_type_sk, e.party_sk, e.instrument_sk, e.venue_sk, e.account_sk,
+ s.side, CAST(NULL AS STRING), CAST(NULL AS STRING), CAST(NULL AS DECIMAL(38,18)), CAST(NULL AS DECIMAL(38,18)), CAST(NULL AS DECIMAL(38,18)),
+ t.price, COALESCE(s.quantity, t.quantity),
+ t.cancel_flag,
+ CAST(NULL AS TIMESTAMP), CAST(NULL AS STRING), CAST(NULL AS STRING), CAST(NULL AS STRING),
+ e.dv2_source_hk
+ FROM fact_equity_trade_sides s
+ JOIN fact_equity_trade_events e
+ ON s.equity_trade_event_sk = e.equity_trade_event_sk
+ LEFT JOIN trades t
+ ON t.trade_key_date = e.trade_key_date AND t.cat_reporter_imid = e.cat_reporter_imid
+ AND t.symbol = e.symbol AND t.trade_id = e.trade_id
+ WHERE s.order_id IS NOT NULL
+ UNION ALL
+ SELECT
+ s.order_key_date, COALESCE(s.originating_imid, e.cat_reporter_imid), e.symbol, s.order_id,
+ 'FULFILLMENT',
+ e.firm_roe_id, e.event_date, e.event_timestamp, e.cat_event_code, e.action_type, e.error_roe_id,
+ e.cat_reporter_imid, e.event_type_sk, e.party_sk, e.instrument_sk, e.venue_sk, e.account_sk,
+ s.side, CAST(NULL AS STRING), CAST(NULL AS STRING), COALESCE(s.quantity, e.quantity), CAST(NULL AS DECIMAL(38,18)), e.price,
+ CAST(NULL AS DECIMAL(38,18)), CAST(NULL AS DECIMAL(38,18)),
+ e.cancel_flag,
+ CAST(NULL AS TIMESTAMP), CAST(NULL AS STRING), CAST(NULL AS STRING), CAST(NULL AS STRING),
+ e.dv2_source_hk
+ FROM fact_equity_fulfillment_sides s
+ JOIN fact_equity_fulfillment_events e
+ ON s.equity_fulfillment_event_sk = e.equity_fulfillment_event_sk
+ WHERE s.order_id IS NOT NULL
+)
 SELECT
+ f.order_key_date,
+ f.order_reporter_imid,
+ f.symbol,
  f.cat_order_id,
+ f.lifecycle_source,
  f.firm_roe_id,
  f.event_date,
  f.event_timestamp,
- f.event_nanos,
  f.cat_event_code,
  et.event_name,
  et.event_phase,
  et.submission_file_type,
+ f.action_type,
+ f.error_roe_id,
  p.party_id_bk AS reporting_firm_id,
  f.cat_reporter_imid AS reporting_firm_imid,
  i.isin,
  i.cusip,
- i.symbol,
  i.asset_class,
  v.mic AS venue_mic,
  v.venue_name,
@@ -50,40 +127,38 @@ SELECT
  f.time_in_force,
  f.quantity,
  f.leaves_quantity,
- f.cumulative_filled_quantity,
  f.price,
  f.execution_price,
  f.execution_quantity,
+ f.cancel_flag,
+ f.parent_order_key_date,
  f.parent_order_id,
- f.routed_to_venue_mic,
- f.routed_to_firm_imid,
- f.original_event_ref,
- f.correction_reason,
+ f.destination,
+ f.destination_type,
  f.dv2_source_hk,
- -- Sequence the events inside the order
  ROW_NUMBER() OVER (
- PARTITION BY f.cat_order_id
- ORDER BY f.event_timestamp, COALESCE(f.event_nanos, 0)
+ PARTITION BY f.order_key_date, f.order_reporter_imid, f.symbol, f.cat_order_id
+ ORDER BY f.event_timestamp, f.firm_roe_id
 ) AS lifecycle_sequence,
  LAG(f.cat_event_code) OVER (
- PARTITION BY f.cat_order_id
- ORDER BY f.event_timestamp, COALESCE(f.event_nanos, 0)
+ PARTITION BY f.order_key_date, f.order_reporter_imid, f.symbol, f.cat_order_id
+ ORDER BY f.event_timestamp, f.firm_roe_id
 ) AS prior_event_code,
  LEAD(f.cat_event_code) OVER (
- PARTITION BY f.cat_order_id
- ORDER BY f.event_timestamp, COALESCE(f.event_nanos, 0)
+ PARTITION BY f.order_key_date, f.order_reporter_imid, f.symbol, f.cat_order_id
+ ORDER BY f.event_timestamp, f.firm_roe_id
 ) AS next_event_code
-FROM fact_cat_order_events f
+FROM timeline f
 JOIN dim_event_type et
- ON f.cat_event_code = et.cat_event_code
+ ON f.event_type_sk = et.dim_event_type_sk
 JOIN dim_party p
- ON f.dim_party_sk = p.dim_party_sk
-JOIN dim_instrument i
- ON f.dim_instrument_sk = i.dim_instrument_sk
+ ON f.party_sk = p.dim_party_sk
+LEFT JOIN dim_instrument i
+ ON f.instrument_sk = i.dim_instrument_sk
 LEFT JOIN dim_venue v
- ON f.dim_venue_sk = v.dim_venue_sk
+ ON f.venue_sk = v.dim_venue_sk
 LEFT JOIN dim_account a
- ON f.dim_account_sk = a.dim_account_sk;
+ ON f.account_sk = a.dim_account_sk;
 
 -- ----------------------------------------------------------------------------
 -- 2. v_cat_daily_submission_status
@@ -172,60 +247,84 @@ LEFT JOIN errors_by_file e
 
 -- ----------------------------------------------------------------------------
 -- 3. v_cat_best_execution_audit
--- Best-execution audit - executions on fact_cat_order_events with
--- NBBO-equivalent context. Drives MSRB/FINRA Rule 5310 audit.
+-- Equity executions with the quote context the firm reported on them. One row
+-- for each side of each trade (MEOT), counting the sides its Trade Supplements
+-- (MEOTS) add, and one row for a trade with no side details. Equity only:
+-- option trades (MOOT) are not in this view.
+--
+-- The National Best Bid and Offer columns are the trade's own CAT fields
+-- (nbbPrice, nbbQty, nboPrice, nboQty, nbboSource, nbboTimestamp).
+-- The order on a side is named as in v_cat_order_reconstruction. The view does
+-- not give the order's limit price or a price improvement: which of an
+-- order's events holds the price in force at the execution is not settled.
+-- Regulatory use: FINRA Rule 5310 best-execution review.
 -- ----------------------------------------------------------------------------
 CREATE OR REPLACE VIEW v_cat_best_execution_audit AS
+WITH sides AS (
+ SELECT
+ e.trade_key_date, e.cat_reporter_imid, e.symbol, e.trade_id,
+ e.cat_event_code AS side_event_code, e.firm_roe_id AS side_firm_roe_id,
+ s.detail_field, s.side, s.quantity, s.order_key_date, s.order_id, s.originating_imid,
+ s.firm_designated_id, s.account_holder_type
+ FROM fact_equity_trade_sides s
+ JOIN fact_equity_trade_events e
+ ON s.equity_trade_event_sk = e.equity_trade_event_sk
+)
 SELECT
- f.cat_order_id,
+ f.trade_key_date,
+ f.cat_reporter_imid AS executing_firm_imid,
+ f.symbol,
+ f.trade_id,
  f.firm_roe_id,
  f.event_date,
  f.event_timestamp,
- f.event_nanos,
  f.cat_event_code,
  et.event_name,
- i.symbol,
  i.isin,
  i.cusip,
  i.asset_class,
  v.mic AS execution_venue_mic,
  v.venue_name AS execution_venue_name,
  v.venue_category AS venue_category,
- f.side,
- f.execution_quantity,
- f.execution_price,
- f.price AS limit_price,
- f.currency_code,
- -- Spread to limit
- CASE f.side
- WHEN 'BUY' THEN (f.execution_price - f.price)
- WHEN 'SELL' THEN (f.price - f.execution_price)
- WHEN 'SELL_SHORT' THEN (f.price - f.execution_price)
- END AS price_improvement,
- -- ISO flag per Rule 611
- f.iso_flag,
- f.short_sale_exempt_flag,
- -- Order-routing provenance
- f.parent_order_id,
- f.routed_to_venue_mic,
- f.routed_to_firm_imid,
- -- Dimension context
- f.cat_reporter_imid AS executing_firm_imid,
+ f.market_center_id,
+ f.reporting_exception_code,
+ f.tape_trade_id,
+ f.capacity,
+ f.cancel_flag,
+ f.cancel_timestamp,
+ f.price AS execution_price,
+ f.quantity AS trade_quantity,
+ s.side_event_code,
+ s.side_firm_roe_id,
+ s.detail_field,
+ s.side,
+ COALESCE(s.quantity, f.quantity) AS execution_quantity,
+ s.order_key_date,
+ CASE WHEN s.order_id IS NOT NULL THEN COALESCE(s.originating_imid, f.cat_reporter_imid) END AS order_reporter_imid,
+ s.order_id AS cat_order_id,
+ s.firm_designated_id,
+ s.account_holder_type,
+ f.nbb_price,
+ f.nbb_qty,
+ f.nbo_price,
+ f.nbo_qty,
+ f.nbbo_source,
+ f.nbbo_timestamp,
  t.cat_trader_id,
  d.desk_name,
- f.dv2_source_hk,
- f.load_date
-FROM fact_cat_order_events f
+ f.dv2_source_hk
+FROM fact_equity_trade_events f
 JOIN dim_event_type et
- ON f.cat_event_code = et.cat_event_code
- AND et.event_phase = 'Execution'
-JOIN dim_party p
- ON f.dim_party_sk = p.dim_party_sk
-JOIN dim_instrument i
- ON f.dim_instrument_sk = i.dim_instrument_sk
+ ON f.event_type_sk = et.dim_event_type_sk
+LEFT JOIN sides s
+ ON s.trade_key_date = f.trade_key_date AND s.cat_reporter_imid = f.cat_reporter_imid
+ AND s.symbol = f.symbol AND s.trade_id = f.trade_id
+LEFT JOIN dim_instrument i
+ ON f.instrument_sk = i.dim_instrument_sk
 LEFT JOIN dim_venue v
- ON f.dim_venue_sk = v.dim_venue_sk
+ ON f.venue_sk = v.dim_venue_sk
 LEFT JOIN dim_trader t
- ON f.dim_trader_sk = t.dim_trader_sk
+ ON f.trader_sk = t.dim_trader_sk
 LEFT JOIN dim_desk d
- ON f.dim_desk_sk = d.dim_desk_sk;
+ ON f.desk_sk = d.dim_desk_sk
+WHERE f.cat_event_code = 'MEOT';
