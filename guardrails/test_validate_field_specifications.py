@@ -165,7 +165,10 @@ def test_field_mappings_are_chosen_by_table_now_that_the_kind_is_shared(generato
 def test_an_allocation_is_written_with_the_allocation_tables_columns(generator, tmp_path):
     mappings = generator.load_field_mappings(v.FIELD_MAPPING)
     chosen = generator.mappings_for("fact_equity_allocation_events", "MEPA", mappings)
-    row = {m.gold_column: "x" for m in chosen}
+    import decimal
+    values = {"DECIMAL": decimal.Decimal("100.500000000000000000"), "BIGINT": 7, "INT": 7, "DATE": datetime.date(2017, 1, 3),
+              "BOOLEAN": True}
+    row = {m.gold_column: values.get(m.data_type, "x") for m in chosen}
     row.update(cat_event_code="MEPA", firm_roe_id="20170101_1")
     meta = generator.SubmissionMetadata("SUBID", "MYID", datetime.date(2017, 1, 1), "equity_allocation_events")
     generator.generate_submission([row], meta, mappings, tmp_path)
@@ -173,3 +176,44 @@ def test_an_allocation_is_written_with_the_allocation_tables_columns(generator, 
     written = json.loads(bz2.open(tmp_path / meta.filename(), "rt", encoding="utf-8").read())
     assert meta.filename().endswith("_OrderEvents_000001.json.bz2")
     assert written["type"] == "MEPA" and written["firmROEID"] == "20170101_1" and "allocationID" in written
+    # Numbers and dates are JSON NUMBERs, not text.
+    assert (written["price"], written["quantity"], written["tradeDate"]) == (100.5, 100.5, 20170103)
+
+
+# ---------------------------------------------------------------- number and date fields (check 5)
+
+def test_the_generator_types_every_number_and_date_field_as_the_specification_does(cat_pdf_text):
+    source = v.SUBMISSION_GENERATOR.read_text(encoding="utf-8")
+    assert v.check_number_fields(cat_pdf_text, v.load_field_mapping(), source) == []
+
+
+def test_the_specification_gives_each_typed_field_one_type_and_one_field_two(cat_pdf_text, generator):
+    for field, cat_type in generator.CAT_NUMBER_FIELDS.items():
+        assert v.number_types_in_spec(cat_pdf_text, field) == {cat_type}, field
+    for field in generator.CAT_DATE_FIELDS:
+        assert v.number_types_in_spec(cat_pdf_text, field) == {"Date"}, field
+    # Table 134 (MLQR) differs from the Data Dictionary and the other tables.
+    assert v.number_types_in_spec(cat_pdf_text, "validUntilDuration") == {"Numeric (4,6)", "Real Quantity"}
+    assert v.number_types_in_spec(cat_pdf_text, "notAField") == set()
+
+
+def test_a_wrong_type_a_missing_field_and_a_needless_hold_are_each_reported(cat_pdf_text):
+    mapping = [
+        {"gold_table": "fact_equity_order_events", "cat_json_field": "price", "data_type": "DECIMAL"},
+        {"gold_table": "fact_equity_order_events", "cat_json_field": "minQty", "data_type": "DECIMAL"},
+        {"gold_table": "fact_equity_allocation_events", "cat_json_field": "tradeDate", "data_type": "DATE"},
+        {"gold_table": "fact_equity_order_events", "cat_json_field": "side", "data_type": "STRING"},
+        {"gold_table": "fact_cais_fdid", "cat_json_field": "birthYear", "data_type": "INT"},        # CAIS is not checked here
+    ]
+    good = 'CAT_NUMBER_FIELDS = {"price": "Price", "minQty": "Whole Quantity"}\nCAT_DATE_FIELDS = frozenset({"tradeDate"})\nCAT_UNSETTLED_NUMBER_FIELDS = {}\n'
+    assert v.check_number_fields(cat_pdf_text, mapping, good) == []
+    wrong_type = good.replace('"minQty": "Whole Quantity"', '"minQty": "Real Quantity"')
+    assert any("minQty" in e and "['Whole Quantity']" in e for e in v.check_number_fields(cat_pdf_text, mapping, wrong_type))
+    missing = good.replace('"price": "Price", ', "")
+    assert any(e.startswith("price is a DECIMAL") for e in v.check_number_fields(cat_pdf_text, mapping, missing))
+    date_as_number = good.replace('frozenset({"tradeDate"})', "frozenset()").replace('"price": "Price"', '"price": "Price", "tradeDate": "Price"')
+    assert any("tradeDate is a DATE" in e for e in v.check_number_fields(cat_pdf_text, mapping, date_as_number))
+    needless = good.replace("CAT_UNSETTLED_NUMBER_FIELDS = {}", 'CAT_UNSETTLED_NUMBER_FIELDS = {"leavesQty": ("Price", "Real Quantity")}')
+    assert any("holds leavesQty back" in e for e in v.check_number_fields(cat_pdf_text, mapping, needless))
+    assert "does not define" in v.check_number_fields(cat_pdf_text, mapping, "X = 1")[0]
+

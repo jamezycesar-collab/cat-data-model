@@ -2,7 +2,7 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased] - Submission generator: timestamps in the specification's form
+## [Unreleased] - Submission generator: timestamps, numbers and dates in the specification's form
 
 On the owner's ask (2026-12-24).
 
@@ -32,15 +32,31 @@ CAT IM Tech Specs v4.1.0r15, data type Timestamp (PDF p.54): "Timestamps formatt
 - Whether a fraction of six digits would be accepted. The specification's examples show nine, three and none; nine are written.
 - That a Gold instant is the right moment depends on how a Silver loader reads the reported value. Nothing loads Silver.
 
-### Not changed, though not as the specification has them
+### Numbers and dates (added to the same change on the owner's ask)
 
-- A Date is written as an ISO string, `2026-03-06`. The specification has "Date NUMBER An 8-digit integer representing the date in YYYYMMDD". The mapped Date fields are `settlementDate` and `tradeDate`.
-- Price and Real Quantity are written as strings. The specification has both as NUMBER.
+CAT IM Tech Specs v4.1.0r15, Section 2.5.1, Table 3 (PDF pp.52-54). Each of these is a JSON NUMBER: Numeric ("Values must represent the exact value"; "must always include a digit in the portion before the decimal"; one with no digits after the point "should not include a decimal"), Price (Numeric (10,8)), Real Quantity (Numeric (12,6), "should not have trailing zeros", "must not be a negative value"), Whole Quantity (Numeric (12,0), not negative), Unsigned, and Date ("An 8-digit integer representing the date in YYYYMMDD"). "Records and values that fail validation will be rejected."
+
+- **Before.** A price was written as `"101.250000000000000000"` and a date as `"2026-03-06"`: text, with the eighteen decimal places Gold holds.
+- **Now.** `101.25` and `20260306`: numbers. A record is written by `encode_record`, which puts each number in as its exact digits.
+- **Exact.** No value goes through a float, and none is rounded. `9999999999.99999999`, the largest Price, is not a floating-point number; it is written digit for digit.
+- **Zeros.** The zeros Gold pads a `DECIMAL(38, 18)` with are left off, which changes no value. Real Quantity asks for that, and a Whole Quantity must have no decimal point at all, so `100.000000000000000000` is written `100`.
+- **Refused, not fitted.** A value with more digits than its type allows before or after the point, a negative quantity, a fraction in a Whole Quantity, a float, or text where a number belongs stops the file with an error that names the field.
+- **By field.** The generator knows each field's CAT type from `CAT_NUMBER_FIELDS` (22 fields: 9 Price, 7 Whole Quantity, 4 Real Quantity, 2 Unsigned) and `CAT_DATE_FIELDS` (`settlementDate`, `tradeDate`). A Decimal, float or date in a field it has no type for is refused, not written as text.
+- **Guard.** Check 5 of `guardrails/validate_field_specifications.py` reads each field's type from the pinned PDF and fails if the generator's tables disagree, or miss a field the mapping gives a numeric or date type.
+
+### One field the specification does not settle
+
+- `validUntilDuration` is Real Quantity in the Data Dictionary and in eleven event tables, and Numeric (4,6) in Table 134, the Multi-Leg Quote Received event (MLQR, PDF p.346). The two differ: at most four digits before the point, or twelve. The guard found this on its first run. The field is held in `CAT_UNSETTLED_NUMBER_FIELDS` and a value for it is refused; it is not written under a type chosen here. The generator has no source for a quote fact, so nothing is blocked today.
+
+### CAIS
+
+- The CAIS specification (v2.2.0r4, Table 3, PDF pp.35-36) has Date as a NUMBER and an Unsigned with a smaller range, to 9,223,372,036,854,775,807. It has no Price or quantity type. The generator maps two CAIS fields, both text, and its CAIS source has no mapping rows, so it writes no CAIS number or date. Nothing was applied to CAIS.
 
 ### Verification
 
 - New `dlt-pipelines/tests/test_submission_generator.py`, 15 tests. The reference is the one moment the specification gives in both forms: `20170107T213000.123456789` and `1483842600123456789`. Also: summer time; both sides of the clocks going forward; the repeated hour; the same string in four session time zones; a missing timestamp left missing; the session's time zone put back, also when the read fails; Spark and Python agreeing; a written file read back.
 - With the session's time zone left as it was, five tests fail; with datetimes written in UTC, five tests fail.
+- Numbers and dates: 35 more tests in the same file (50 in all) and 3 more in `guardrails/test_validate_field_specifications.py` (16 in all). The limits of each type, taken from the specification's own range for Price; values a Gold `DECIMAL(38, 18)` holds; values a float cannot hold; each kind of value that is refused; a file written from Spark and read back as text. With the padding zeros kept, 8 tests fail; with a long fraction cut instead of refused, 4; with the number written through a float, 14.
 - Local PySpark 4.3.0. The generator has never been run against Databricks, and nothing has been submitted to CAT with it.
 
 ## [Unreleased] - One File Kind for Industry Member files: OrderEvents

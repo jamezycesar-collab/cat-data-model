@@ -115,11 +115,117 @@ def test_a_datetime_with_no_time_zone_is_refused_not_guessed(generator):
         json.dumps({"eventTimestamp": datetime.datetime(2026, 3, 6, 10, 0, 0)}, default=generator._json_default)
 
 
-def test_dates_and_decimals_are_written_as_before(generator):
-    # Not changed here. The specification has Date as an 8-digit NUMBER and Price as a NUMBER; this module
-    # writes both as strings. Recorded so that the difference is visible, not because it is right.
-    written = json.loads(json.dumps({"d": datetime.date(2026, 3, 6), "p": decimal.Decimal("101.25")}, default=generator._json_default))
-    assert written == {"d": "2026-03-06", "p": "101.25"}
+# ---------------------------------------------------------------- numbers and dates
+#
+# CAT IM Tech Specs v4.1.0r15, Table 3 (PDF pp.52-54). Price is Numeric (10,8); Real Quantity is Numeric
+# (12,6), with no trailing zeros and never negative; Whole Quantity is Numeric (12,0), never negative;
+# Unsigned is 0 to 18,446,744,073,709,551,615; Date is "An 8-digit integer representing the date in
+# YYYYMMDD". Each is a JSON NUMBER, and "Values must represent the exact value".
+
+D = decimal.Decimal
+
+
+@pytest.mark.parametrize("value, cat_type, written", [
+    # As a Gold DECIMAL(38, 18) holds them: the zeros it pads with are not part of the value.
+    (D("101.250000000000000000"), "Price", "101.25"),
+    (D("100.000000000000000000"), "Real Quantity", "100"),
+    (D("0.250000000000000000"), "Real Quantity", "0.25"),
+    (D("100.000000000000000000"), "Whole Quantity", "100"),
+    # The limits themselves, taken from the specification's own range for Price.
+    (D("9999999999.99999999"), "Price", "9999999999.99999999"),
+    (D("-9999999999.99999999"), "Price", "-9999999999.99999999"),
+    (D("999999999999.999999"), "Real Quantity", "999999999999.999999"),
+    (D("999999999999"), "Whole Quantity", "999999999999"),
+    (18_446_744_073_709_551_615, "Unsigned", "18446744073709551615"),
+    # "Numeric values must always include a digit in the portion before the decimal".
+    (D(".25"), "Price", "0.25"),
+    (D("-.5"), "Price", "-0.5"),
+    # Never an exponent, and no sign on a zero.
+    (D("1E+2"), "Whole Quantity", "100"),
+    (D("1E-8"), "Price", "0.00000001"),
+    (D("-0.000"), "Price", "0"),
+    (D("0"), "Real Quantity", "0"),
+    (7, "Unsigned", "7"),
+])
+def test_a_number_is_written_exactly_in_the_form_of_its_type(generator, value, cat_type, written):
+    number = generator.cat_number(value, cat_type)
+    assert number == written
+    # It is the same value, digit for digit, and it reads as JSON.
+    assert D(str(number)) == D(value)
+    assert json.loads(generator.encode_record({"f": number}), parse_float=D, parse_int=D) == {"f": D(value)}
+
+
+@pytest.mark.parametrize("value, cat_type, reason", [
+    (D("1.123456789"), "Price", "9 digits after the decimal point"),          # one digit too many: not rounded
+    (D("12345678901"), "Price", "11 digits before the decimal point"),
+    (D("0.0000001"), "Real Quantity", "7 digits after the decimal point"),
+    (D("1234567890123"), "Real Quantity", "13 digits before the decimal point"),
+    (D("100.5"), "Whole Quantity", "1 digits after the decimal point"),      # no decimal fraction component
+    (D("-1"), "Real Quantity", "is negative"),
+    (D("-1"), "Whole Quantity", "is negative"),
+    (-1, "Unsigned", "is negative"),
+    (18_446_744_073_709_551_616, "Unsigned", "above the largest Unsigned"),
+    (D("NaN"), "Price", "not a finite number"),
+    (D("Infinity"), "Price", "not a finite number"),
+    (0.1, "Price", "a float cannot be written as an exact Price"),            # 0.1 is not one tenth
+    ("101.25", "Price", "a str cannot be written"),
+    (True, "Unsigned", "a bool cannot be written"),
+])
+def test_a_value_that_does_not_fit_its_type_is_refused_not_rounded(generator, value, cat_type, reason):
+    with pytest.raises(generator.SubmissionError, match=re.escape(reason)):
+        generator.cat_number(value, cat_type, "field")
+
+
+def test_no_digit_is_lost_where_a_float_would_lose_one(generator):
+    # 0.1 + 0.2 in floating point is 0.30000000000000004, and 9999999999.99999999 is not a float at all.
+    assert generator.cat_number(D("0.1") + D("0.2"), "Price") == "0.3"
+    exact = D("9999999999.99999999")
+    assert float(exact) != exact
+    assert generator.cat_number(exact, "Price") == "9999999999.99999999"
+    assert generator.encode_record({"price": generator.cat_number(exact, "Price")}) == '{"price":9999999999.99999999}'
+
+
+def test_a_date_is_the_eight_digit_integer(generator):
+    assert generator.cat_date(datetime.date(2026, 3, 6)) == "20260306"
+    assert json.loads(generator.encode_record({"tradeDate": generator.cat_date(datetime.date(2026, 12, 31))})) == {"tradeDate": 20261231}
+    # A moment is not a calendar date, and a year that would need a leading zero has no 8-digit integer.
+    for wrong in (datetime.datetime(2026, 3, 6, tzinfo=UTC), "2026-03-06", 20260306, datetime.date(999, 1, 1)):
+        with pytest.raises(generator.SubmissionError):
+            generator.cat_date(wrong, "tradeDate")
+
+
+def test_each_field_is_written_as_its_own_type(generator):
+    record = {
+        "price": generator.cat_value("price", D("101.250000000000000000")),
+        "quantity": generator.cat_value("quantity", D("100.000000000000000000")),
+        "minQty": generator.cat_value("minQty", D("100.000000000000000000")),
+        "clearingFirm": generator.cat_value("clearingFirm", 1234),
+        "tradeDate": generator.cat_value("tradeDate", datetime.date(2026, 3, 6)),
+        "cancelFlag": generator.cat_value("cancelFlag", False),
+        "side": generator.cat_value("side", "B"),
+    }
+    assert generator.encode_record(record) == (
+        '{"price":101.25,"quantity":100,"minQty":100,"clearingFirm":1234,"tradeDate":20260306,"cancelFlag":false,"side":"B"}')
+    # A whole quantity with a fraction is refused by the field's own type.
+    with pytest.raises(generator.SubmissionError, match="minQty"):
+        generator.cat_value("minQty", D("100.5"))
+
+
+def test_a_number_or_date_in_a_field_of_unknown_type_is_refused_not_written_as_text(generator):
+    for value in (D("1.5"), 1.5, datetime.date(2026, 3, 6)):
+        with pytest.raises(generator.SubmissionError, match="does not know the CAT data type"):
+            generator.cat_value("someNewField", value)
+    with pytest.raises(generator.SubmissionError, match="outside a field"):
+        json.dumps({"x": [D("1.5")]}, default=generator._json_default)
+
+
+def test_the_field_the_specification_types_two_ways_is_held_back(generator):
+    # validUntilDuration is Real Quantity in the Data Dictionary and eleven tables, and Numeric (4,6) in
+    # Table 134 (MLQR). Until that is settled it is not written under either.
+    assert generator.CAT_UNSETTLED_NUMBER_FIELDS == {"validUntilDuration": ("Numeric (4,6)", "Real Quantity")}
+    assert "validUntilDuration" not in generator.CAT_NUMBER_FIELDS
+    with pytest.raises(generator.SubmissionError, match="more than one data type"):
+        generator.cat_value("validUntilDuration", D("30"))
 
 
 # ---------------------------------------------------------------- a moment, as Gold holds it
@@ -201,3 +307,22 @@ def test_a_file_holds_the_timestamp_in_the_specifications_form(spark, generator,
     # 04:30 UTC on 7 March is 23:30 on 6 March in Eastern Time: the Event Date of the record.
     assert written["eventTimestamp"] == "20260306T233000.000000000"
     assert written["firmROEID"].startswith(written["eventTimestamp"][:8])
+
+
+def test_a_file_holds_numbers_and_dates_as_json_numbers(spark, generator, tmp_path):
+    import bz2
+    # An allocation as Gold holds it: DECIMAL(38, 18) and DATE columns, read through Spark.
+    gold = spark.sql(
+        "SELECT 'MEPA' AS cat_event_code, '20260306_9' AS firm_roe_id, timestamp_micros(1772794800000000) AS event_timestamp, "
+        "CAST(101.25 AS DECIMAL(38,18)) AS price, CAST(300 AS DECIMAL(38,18)) AS quantity, "
+        "DATE'2026-03-06' AS trade_date, DATE'2026-03-09' AS settlement_date, false AS cancel_flag")
+    row = generator.collect_cat_rows(spark, gold)[0]
+    assert (row["price"], row["trade_date"]) == (D("101.250000000000000000"), datetime.date(2026, 3, 6))
+    mappings = generator.load_field_mappings(REPO / "ddl" / "gold" / "06_cat_field_mapping.csv")
+    meta = generator.SubmissionMetadata("SUBID", "MYID", datetime.date(2026, 3, 7), "equity_allocation_events")
+    generator.generate_submission([row], meta, mappings, tmp_path)
+    line = bz2.open(tmp_path / meta.filename(), "rt", encoding="utf-8").read().strip()
+    # The text of the file, not a parsed value: a number has no quotes and no padding.
+    for part in ('"price":101.25', '"quantity":300', '"tradeDate":20260306', '"settlementDate":20260309', '"cancelFlag":false'):
+        assert part in line, (part, line)
+    assert json.loads(line)["eventTimestamp"] == "20260306T060000.000000000"
