@@ -2,6 +2,33 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Equity facts: the three data checks the generic facts had
+
+On the owner's ask (2026-12-24). The tests removed with the generic facts checked three things that nothing checked for the equity facts as loaded.
+
+### Added
+
+- `dlt-pipelines/tests/test_fact_quality_gates.py`, 17 tests on the equity facts in the Gold database:
+  - **Event date.** `event_date` is the date of `event_timestamp`, for the five event facts. "Event Date must represent the date portion of the eventTimestamp reported in the record" (CAT IM Tech Specs v4.1.0r15, Section 2.3.3), and timestamps in string form "must be in Eastern Time". Gold holds the timestamp as an instant, so the date is taken in Eastern Time, the same in any session time zone.
+  - **File kind.** Every event of the five event facts is one `dim_event_type` gives the file kind `OrderEvents`. "The events within this Technical Specifications are assigned to File Kind 'OrderEvents'" (Section 6.1).
+  - **Column order.** Each of the seven tables has the DDL's columns in the DDL's order.
+- `dlt-pipelines/tests/test_equity_pipeline.py`, 16 tests that run the same checks where they are known to bite: over the loaded scenario; over an event at 23:30 Eastern, whose UTC date is the next day, in three session time zones; over an option event and a code that is not an event; and against the event types as `dlt_dim_event_type.py` seeds them.
+
+### Found, not fixed
+
+- **File kinds that the specification does not have.** It assigns every Industry Member event to `OrderEvents`. The repository also uses `OptionEvents` (the seed of the 35 option and 25 multi-leg codes; a file type of the submission generator), `Allocations` (40 rows of the field mapping, for the equity and option allocation facts; a file type of the generator) and `QuoteEvents` (a column comment). The 39 equity codes are seeded `OrderEvents`, so the new check passes. I did not look for another CAT document that allows other file kinds.
+- **Event Date of a UTC timestamp.** A timestamp may be submitted as nanoseconds since 1970 in UTC. The specification does not say which date is the "date portion" of that form. The check uses Eastern Time for both.
+- **Nothing in the pipeline enforces the event date.** The notebook takes `event_date` and `event_timestamp` from the Silver link as given. The check is a test of loaded data, not a rule that stops a load.
+
+### Corrected
+
+- The entry on the retirement said the equity tests checked the notebook's column list against the DDL and not a loaded table. `test_run_produces_the_ddl_columns` already checked the tables the pipeline produces. What is new here is the check of a table in the Gold database.
+
+### Verification
+
+- With the date taken in the session time zone, one test fails; with an unknown event code accepted, one test fails.
+- Local PySpark 4.3.0 with a stand-in for `dlt`. The Gold-database tests run on empty tables locally, so they show the checks run and the tables match the DDL; they test data only on a workspace. Not run on Databricks or Fabric.
+
 ## [Unreleased] - The three generic event facts retired
 
 Step 3 of option A (chosen by the owner on 2026-12-24), on the owner's ask. The equity facts under `ddl/equity` replaced them: the keys came in step 1, the consumption views moved in step 2, and nothing else read them.

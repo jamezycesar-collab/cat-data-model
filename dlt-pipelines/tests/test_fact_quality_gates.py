@@ -124,3 +124,105 @@ def test_cais_file_type_alignment(spark):
  f"fact_cat_customer_records contains non-CAIS file types: "
  f"{[r.file_type for r in offenders.collect()]}"
 )
+
+# ===========================================================================
+# The equity event facts (ddl/equity), as loaded in the Gold database
+#
+# These three checks were made of the three generic event facts until those
+# were retired on 2026-12-24. They read whatever the Gold database holds, so
+# on a workspace they test the loaded data. The same checks are run over a
+# loaded scenario, where they are known to bite, in test_equity_pipeline.py.
+# ===========================================================================
+EQUITY_DDL = pathlib.Path(__file__).resolve().parents[2] / "ddl" / "equity" / "02_equity_gold_delta.sql"
+EQUITY_EVENT_FACTS = [f"fact_equity_{family}_events" for family in ("order", "quote", "trade", "fulfillment", "allocation")]
+EQUITY_FACTS = EQUITY_EVENT_FACTS + ["fact_equity_trade_sides", "fact_equity_fulfillment_sides"]
+
+# ---------------------------------------------------------------------------
+# 10. The event date is the date of the event timestamp
+#
+# "Event Date must represent the date portion of the eventTimestamp reported
+# in the record" (CAT IM Tech Specs v4.1.0r15, Section 2.3.3), and "All
+# timestamps submitted in STRING format must be in Eastern Time (ET)" (Section
+# 2.5, data types). Gold holds the timestamp as an instant, so its date is
+# taken in Eastern Time, whatever the session's time zone is.
+#
+# A timestamp may also be submitted as nanoseconds since 1970 in UTC, and the
+# specification does not say which date is the "date portion" of that form.
+# Eastern Time is used for both.
+# ---------------------------------------------------------------------------
+CAT_TIME_ZONE = "America/New_York"
+
+def eastern_date(timestamp_column: str = "event_timestamp"):
+ """The Eastern Time calendar date of an instant, independent of the session time zone."""
+ return F.expr(
+  f"to_date(from_utc_timestamp(to_utc_timestamp({timestamp_column}, current_timezone()), '{CAT_TIME_ZONE}'))")
+
+def event_date_mismatches(df):
+ """Rows whose event_date is not the Eastern Time date of their event_timestamp."""
+ return df.filter(F.col("event_date").isNull() | F.col("event_timestamp").isNull() | (F.col("event_date") != eastern_date()))
+
+@pytest.mark.parametrize("fact_name", EQUITY_EVENT_FACTS)
+def test_equity_event_date_is_the_date_of_the_event_timestamp(spark, fact_name):
+ bad = event_date_mismatches(spark.table(f"{GOLD_DB}.{fact_name}")).count()
+ assert bad == 0, (
+  f"{fact_name}: {bad} rows have an event_date that is not the {CAT_TIME_ZONE} date of event_timestamp - "
+  f"the partition, the row key and the firmROEID rule all rest on it"
+ )
+
+# ---------------------------------------------------------------------------
+# 11. Every equity event is of the file kind the specification gives it
+#
+# "The events within this Technical Specifications are assigned to File Kind
+# 'OrderEvents'" (CAT IM Tech Specs v4.1.0r15, Section 6.1, Schema Version).
+# That is every Industry Member event: orders, quotes, trades, fulfillments
+# and allocations alike.
+# ---------------------------------------------------------------------------
+CAT_IM_FILE_KIND = "OrderEvents"
+
+def events_of_another_file_kind(fact, event_types):
+ """Distinct (cat_event_code, file kind) of a fact's rows whose event type is unknown or of another file kind."""
+ kinds = event_types.select(F.col("cat_event_code").alias("_code"), F.col("submission_file_type").alias("file_kind"))
+ return (
+  fact.select("cat_event_code").distinct().join(kinds, F.col("cat_event_code") == F.col("_code"), "left")
+  .filter(F.col("file_kind").isNull() | (F.col("file_kind") != F.lit(CAT_IM_FILE_KIND)))
+  .select("cat_event_code", "file_kind")
+ )
+
+@pytest.mark.parametrize("fact_name", EQUITY_EVENT_FACTS)
+def test_equity_events_are_of_the_order_events_file_kind(spark, fact_name):
+ offenders = events_of_another_file_kind(spark.table(f"{GOLD_DB}.{fact_name}"), spark.table(f"{GOLD_DB}.dim_event_type")).collect()
+ assert not offenders, (
+  f"{fact_name} holds events that dim_event_type does not give the file kind {CAT_IM_FILE_KIND}: "
+  f"{sorted((r['cat_event_code'], r['file_kind']) for r in offenders)}"
+ )
+
+# ---------------------------------------------------------------------------
+# 12. Columns are in the order the DDL declares them
+#
+# Nothing breaks when the order differs, because Delta resolves columns by
+# name. The order is kept so that SELECT *, positional inserts and a reader
+# comparing the table with ddl/equity/02_equity_gold_delta.sql see the same.
+# ---------------------------------------------------------------------------
+_COLUMN_LINE = re.compile(r"^\s*([a-z_][a-z0-9_]*)\s+(?:STRING|BIGINT|INT|DATE|TIMESTAMP|BOOLEAN|DOUBLE|DECIMAL)\b", re.I)
+
+def equity_ddl_columns(fact_name):
+ """Column names of one fact in ddl/equity/02_equity_gold_delta.sql, in declaration order."""
+ text = EQUITY_DDL.read_text(encoding="utf-8")
+ opening = f"CREATE TABLE IF NOT EXISTS gold.{fact_name} ("
+ start = text.index(opening) + len(opening)
+ body = text[start:text.index("\nUSING DELTA", start)]
+ return [found.group(1) for found in map(_COLUMN_LINE.match, body.split("\n")) if found]
+
+@pytest.mark.parametrize("fact_name", EQUITY_FACTS)
+def test_equity_columns_are_in_ddl_order(spark, fact_name):
+ expected = equity_ddl_columns(fact_name)
+ actual = spark.table(f"{GOLD_DB}.{fact_name}").columns
+ assert sorted(actual) == sorted(expected), (
+  f"{fact_name}: columns differ from the DDL - missing {sorted(set(expected) - set(actual))}, "
+  f"extra {sorted(set(actual) - set(expected))}"
+ )
+ first_difference = next((i for i, (a, e) in enumerate(zip(actual, expected)) if a != e), None)
+ assert actual == expected, (
+  f"{fact_name}: column order differs from the DDL from position {first_difference}: "
+  f"table has {actual[first_difference]}, DDL has {expected[first_difference]}"
+ )
