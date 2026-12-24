@@ -2,6 +2,13 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Submission deadlines in the generator corrected to the specification
+
+### Fixed
+
+- `ddl/gold/07_submission_generator.py`: the deadline for `OrderEvents` and `OptionEvents` was `06:00` ET, in the module docstring, a comment and `SUBMISSION_DEADLINES_BY_FILE_TYPE`. CAT IM Technical Specifications v4.1.0r15, Section 6.4.1 (PDF pp.369-370): "All Reportable Events for a Trading Day are required to be reported to CAT by 8:00 AM ET on the next Trading Day." It is now `08:00`, which is what `dim_date.cat_submission_deadline_timestamp` and `cat_submission_batch.submission_deadline` already say. The value is written to each file's metadata as `deadline_et`; nothing else reads it.
+- The 06:00 ET start of `cat_submission_generator` in `ddl/gold/05_etl_silver_to_gold.md` is a schedule and is unchanged.
+
 ## [Unreleased] - Equity pipeline: repairs and delete instructions
 
 ### Added
