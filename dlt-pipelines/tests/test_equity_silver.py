@@ -203,8 +203,11 @@ def test_tables_referenced_outside_the_file_exist():
  multileg = {name.split(".")[-1] for name, *_ in find_create_tables(MULTILEG_SILVER.read_text(encoding="utf-8"))}
  own = {name.split(".")[-1] for name, *_ in find_create_tables(SILVER.read_text(encoding="utf-8"))}
  referenced = set(re.findall(r"REFERENCES silver\.(\w+)", SILVER.read_text(encoding="utf-8")))
- assert referenced - own == {"hub_cat_reporter", "hub_rfq"}
+ reference_hubs = {"hub_instrument", "hub_venue", "hub_account", "hub_desk", "hub_trader"}
+ assert referenced - own == {"hub_cat_reporter", "hub_rfq"} | reference_hubs
  assert "hub_cat_reporter" in core and "hub_rfq" in multileg
+ # What an event refers to in the firm's reference data: each is a hub of the core Silver model.
+ assert reference_hubs <= core
 
 
 # ---------------------------------------------------------------------------

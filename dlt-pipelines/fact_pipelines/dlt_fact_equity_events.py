@@ -58,22 +58,23 @@ FAMILIES = {'order': {'events': ['MENO', 'MENOS', 'MEOR', 'MEMR', 'MECR', 'MEORS
                                  'prior_order_key_date', 'prior_order_id', 'initiator', 'leaves_quantity',
                                  'request_timestamp', 'prior_desk_order_id', 'aggregated_orders_json'],
            'columns': ['equity_order_event_sk', 'event_date', 'event_timestamp', 'date_sk', 'cat_reporter_sk',
-                       'party_sk', 'instrument_sk', 'event_type_sk', 'rfq_sk', 'firm_roe_id', 'action_type',
-                       'error_roe_id', 'cat_event_code', 'cat_reporter_imid', 'order_key_date', 'cat_order_id',
-                       'symbol', 'manual_flag', 'electronic_dup_flag', 'electronic_timestamp',
-                       'manual_order_key_date', 'manual_order_id', 'dept_type', 'solicitation_flag', 'rfq_id', 'side',
-                       'price', 'quantity', 'min_qty', 'order_type', 'time_in_force', 'trading_session',
-                       'handling_instructions', 'cust_dsp_intr_flag', 'firm_designated_id', 'account_holder_type',
-                       'affiliate_flag', 'info_barrier_id', 'negotiated_trade_flag', 'representative_ind', 'seq_num',
-                       'ats_display_ind', 'display_price', 'working_price', 'display_qty', 'ats_order_type',
-                       'nbb_price', 'nbb_qty', 'nbo_price', 'nbo_qty', 'nbbo_source', 'nbbo_timestamp', 'net_price',
-                       'bfmm_flag', 'originating_imid', 'sender_imid', 'destination', 'destination_type',
-                       'routed_order_id', 'session', 'iso_ind', 'route_rejected_flag', 'dup_roid_cond',
-                       'multi_leg_ind', 'paired_order_id', 'quote_key_date', 'quote_id', 'prior_routed_order_id',
-                       'cancel_qty', 'receiver_imid', 'sender_type', 'parent_order_key_date', 'parent_order_id',
-                       'receiving_desk_type', 'desk_order_id', 'prior_order_key_date', 'prior_order_id', 'initiator',
-                       'leaves_quantity', 'request_timestamp', 'prior_desk_order_id', 'aggregated_orders_json',
-                       'source_file', 'source_batch_id', 'dv2_source_hk', 'quality_outcome'],
+                       'party_sk', 'instrument_sk', 'venue_sk', 'account_sk', 'desk_sk', 'trader_sk', 'event_type_sk',
+                       'rfq_sk', 'firm_roe_id', 'action_type', 'error_roe_id', 'cat_event_code', 'cat_reporter_imid',
+                       'order_key_date', 'cat_order_id', 'symbol', 'manual_flag', 'electronic_dup_flag',
+                       'electronic_timestamp', 'manual_order_key_date', 'manual_order_id', 'dept_type',
+                       'solicitation_flag', 'rfq_id', 'side', 'price', 'quantity', 'min_qty', 'order_type',
+                       'time_in_force', 'trading_session', 'handling_instructions', 'cust_dsp_intr_flag',
+                       'firm_designated_id', 'account_holder_type', 'affiliate_flag', 'info_barrier_id',
+                       'negotiated_trade_flag', 'representative_ind', 'seq_num', 'ats_display_ind', 'display_price',
+                       'working_price', 'display_qty', 'ats_order_type', 'nbb_price', 'nbb_qty', 'nbo_price',
+                       'nbo_qty', 'nbbo_source', 'nbbo_timestamp', 'net_price', 'bfmm_flag', 'originating_imid',
+                       'sender_imid', 'destination', 'destination_type', 'routed_order_id', 'session', 'iso_ind',
+                       'route_rejected_flag', 'dup_roid_cond', 'multi_leg_ind', 'paired_order_id', 'quote_key_date',
+                       'quote_id', 'prior_routed_order_id', 'cancel_qty', 'receiver_imid', 'sender_type',
+                       'parent_order_key_date', 'parent_order_id', 'receiving_desk_type', 'desk_order_id',
+                       'prior_order_key_date', 'prior_order_id', 'initiator', 'leaves_quantity', 'request_timestamp',
+                       'prior_desk_order_id', 'aggregated_orders_json', 'source_file', 'source_batch_id',
+                       'dv2_source_hk', 'quality_outcome'],
            'not_null': ['equity_order_event_sk', 'event_date', 'event_timestamp', 'date_sk', 'cat_reporter_sk',
                         'party_sk', 'event_type_sk', 'firm_roe_id', 'action_type', 'cat_event_code',
                         'cat_reporter_imid', 'order_key_date', 'cat_order_id', 'symbol', 'source_file',
@@ -152,17 +153,17 @@ FAMILIES = {'order': {'events': ['MENO', 'MENOS', 'MEOR', 'MEMR', 'MECR', 'MEORS
                                  'originating_imid', 'initiator', 'prior_quote_key_date', 'prior_quote_id',
                                  'mp_status_code', 'ask_aggregated_orders_json', 'bid_aggregated_orders_json'],
            'columns': ['equity_quote_event_sk', 'event_date', 'event_timestamp', 'date_sk', 'cat_reporter_sk',
-                       'party_sk', 'instrument_sk', 'event_type_sk', 'rfq_sk', 'firm_roe_id', 'action_type',
-                       'error_roe_id', 'cat_event_code', 'cat_reporter_imid', 'quote_key_date', 'quote_id', 'symbol',
-                       'seq_num', 'only_one_quote_flag', 'bid_price', 'bid_qty', 'ask_price', 'ask_qty',
-                       'firm_designated_id', 'account_holder_type', 'unsolicited_ind', 'unpriced_ind', 'manual_flag',
-                       'electronic_timestamp', 'representative_quote_ind', 'rfq_id', 'rfq_flag', 'bid_relative_price',
-                       'ask_relative_price', 'valid_until_duration', 'sender_imid', 'destination', 'routed_quote_id',
-                       'quote_rejected_flag', 'dup_roid_cond', 'destination_type', 'session', 'received_quote_id',
-                       'receiver_imid', 'quote_wanted_ind', 'sender_type', 'originating_imid', 'initiator',
-                       'prior_quote_key_date', 'prior_quote_id', 'mp_status_code', 'ask_aggregated_orders_json',
-                       'bid_aggregated_orders_json', 'source_file', 'source_batch_id', 'dv2_source_hk',
-                       'quality_outcome'],
+                       'party_sk', 'instrument_sk', 'venue_sk', 'account_sk', 'desk_sk', 'trader_sk', 'event_type_sk',
+                       'rfq_sk', 'firm_roe_id', 'action_type', 'error_roe_id', 'cat_event_code', 'cat_reporter_imid',
+                       'quote_key_date', 'quote_id', 'symbol', 'seq_num', 'only_one_quote_flag', 'bid_price',
+                       'bid_qty', 'ask_price', 'ask_qty', 'firm_designated_id', 'account_holder_type',
+                       'unsolicited_ind', 'unpriced_ind', 'manual_flag', 'electronic_timestamp',
+                       'representative_quote_ind', 'rfq_id', 'rfq_flag', 'bid_relative_price', 'ask_relative_price',
+                       'valid_until_duration', 'sender_imid', 'destination', 'routed_quote_id', 'quote_rejected_flag',
+                       'dup_roid_cond', 'destination_type', 'session', 'received_quote_id', 'receiver_imid',
+                       'quote_wanted_ind', 'sender_type', 'originating_imid', 'initiator', 'prior_quote_key_date',
+                       'prior_quote_id', 'mp_status_code', 'ask_aggregated_orders_json', 'bid_aggregated_orders_json',
+                       'source_file', 'source_batch_id', 'dv2_source_hk', 'quality_outcome'],
            'not_null': ['equity_quote_event_sk', 'event_date', 'event_timestamp', 'date_sk', 'cat_reporter_sk',
                         'party_sk', 'event_type_sk', 'firm_roe_id', 'action_type', 'cat_event_code',
                         'cat_reporter_imid', 'quote_key_date', 'quote_id', 'symbol', 'source_file', 'source_batch_id',
@@ -201,13 +202,13 @@ FAMILIES = {'order': {'events': ['MENO', 'MENOS', 'MEOR', 'MEMR', 'MECR', 'MEORS
                                  'nbb_price', 'nbb_qty', 'nbo_price', 'nbo_qty', 'nbbo_source', 'nbbo_timestamp',
                                  'clearing_firm', 'counterparty', 'multi_leg_ind', 'info_barrier_id'],
            'columns': ['equity_trade_event_sk', 'event_date', 'event_timestamp', 'date_sk', 'cat_reporter_sk',
-                       'party_sk', 'instrument_sk', 'event_type_sk', 'firm_roe_id', 'action_type', 'error_roe_id',
-                       'cat_event_code', 'cat_reporter_imid', 'trade_key_date', 'trade_id', 'symbol', 'manual_flag',
-                       'electronic_timestamp', 'cancel_flag', 'cancel_timestamp', 'quantity', 'price', 'capacity',
-                       'tape_trade_id', 'market_center_id', 'side_details_ind', 'reporting_exception_code', 'seq_num',
-                       'nbb_price', 'nbb_qty', 'nbo_price', 'nbo_qty', 'nbbo_source', 'nbbo_timestamp',
-                       'clearing_firm', 'counterparty', 'multi_leg_ind', 'info_barrier_id', 'source_file',
-                       'source_batch_id', 'dv2_source_hk', 'quality_outcome'],
+                       'party_sk', 'instrument_sk', 'venue_sk', 'account_sk', 'desk_sk', 'trader_sk', 'event_type_sk',
+                       'firm_roe_id', 'action_type', 'error_roe_id', 'cat_event_code', 'cat_reporter_imid',
+                       'trade_key_date', 'trade_id', 'symbol', 'manual_flag', 'electronic_timestamp', 'cancel_flag',
+                       'cancel_timestamp', 'quantity', 'price', 'capacity', 'tape_trade_id', 'market_center_id',
+                       'side_details_ind', 'reporting_exception_code', 'seq_num', 'nbb_price', 'nbb_qty', 'nbo_price',
+                       'nbo_qty', 'nbbo_source', 'nbbo_timestamp', 'clearing_firm', 'counterparty', 'multi_leg_ind',
+                       'info_barrier_id', 'source_file', 'source_batch_id', 'dv2_source_hk', 'quality_outcome'],
            'not_null': ['equity_trade_event_sk', 'event_date', 'event_timestamp', 'date_sk', 'cat_reporter_sk',
                         'party_sk', 'event_type_sk', 'firm_roe_id', 'action_type', 'cat_event_code',
                         'cat_reporter_imid', 'trade_key_date', 'trade_id', 'symbol', 'multi_leg_ind', 'source_file',
@@ -229,13 +230,13 @@ FAMILIES = {'order': {'events': ['MENO', 'MENOS', 'MEOR', 'MEMR', 'MECR', 'MEORS
                                        'price', 'capacity', 'info_barrier_id', 'prior_fill_key_date',
                                        'prior_fulfillment_id', 'originating_imid'],
                  'columns': ['equity_fulfillment_event_sk', 'event_date', 'event_timestamp', 'date_sk',
-                             'cat_reporter_sk', 'party_sk', 'instrument_sk', 'event_type_sk', 'firm_roe_id',
-                             'action_type', 'error_roe_id', 'cat_event_code', 'cat_reporter_imid', 'fill_key_date',
-                             'fulfillment_id', 'symbol', 'manual_flag', 'electronic_timestamp',
-                             'fulfillment_link_type', 'cancel_flag', 'cancel_timestamp', 'quantity', 'price',
-                             'capacity', 'info_barrier_id', 'prior_fill_key_date', 'prior_fulfillment_id',
-                             'originating_imid', 'source_file', 'source_batch_id', 'dv2_source_hk',
-                             'quality_outcome'],
+                             'cat_reporter_sk', 'party_sk', 'instrument_sk', 'venue_sk', 'account_sk', 'desk_sk',
+                             'trader_sk', 'event_type_sk', 'firm_roe_id', 'action_type', 'error_roe_id',
+                             'cat_event_code', 'cat_reporter_imid', 'fill_key_date', 'fulfillment_id', 'symbol',
+                             'manual_flag', 'electronic_timestamp', 'fulfillment_link_type', 'cancel_flag',
+                             'cancel_timestamp', 'quantity', 'price', 'capacity', 'info_barrier_id',
+                             'prior_fill_key_date', 'prior_fulfillment_id', 'originating_imid', 'source_file',
+                             'source_batch_id', 'dv2_source_hk', 'quality_outcome'],
                  'not_null': ['equity_fulfillment_event_sk', 'event_date', 'event_timestamp', 'date_sk',
                               'cat_reporter_sk', 'party_sk', 'event_type_sk', 'firm_roe_id', 'action_type',
                               'cat_event_code', 'cat_reporter_imid', 'fill_key_date', 'fulfillment_id', 'symbol',
@@ -259,14 +260,14 @@ FAMILIES = {'order': {'events': ['MENO', 'MENOS', 'MEOR', 'MEMR', 'MECR', 'MEORS
                                       'new_order_fdid', 'allocation_instruction_time', 'account_holder_type',
                                       'prior_allocation_key_date', 'prior_allocation_id'],
                 'columns': ['equity_allocation_event_sk', 'event_date', 'event_timestamp', 'date_sk',
-                            'cat_reporter_sk', 'party_sk', 'instrument_sk', 'event_type_sk', 'firm_roe_id',
-                            'action_type', 'error_roe_id', 'cat_event_code', 'cat_reporter_imid',
-                            'allocation_key_date', 'allocation_id', 'symbol', 'cancel_flag', 'cancel_timestamp',
-                            'quantity', 'price', 'side', 'firm_designated_id', 'institution_flag', 'trade_date',
-                            'settlement_date', 'allocation_type', 'dvp_custodian_id', 'correspondent_crd',
-                            'new_order_fdid', 'allocation_instruction_time', 'account_holder_type',
-                            'prior_allocation_key_date', 'prior_allocation_id', 'source_file', 'source_batch_id',
-                            'dv2_source_hk', 'quality_outcome'],
+                            'cat_reporter_sk', 'party_sk', 'instrument_sk', 'venue_sk', 'account_sk', 'desk_sk',
+                            'trader_sk', 'event_type_sk', 'firm_roe_id', 'action_type', 'error_roe_id',
+                            'cat_event_code', 'cat_reporter_imid', 'allocation_key_date', 'allocation_id', 'symbol',
+                            'cancel_flag', 'cancel_timestamp', 'quantity', 'price', 'side', 'firm_designated_id',
+                            'institution_flag', 'trade_date', 'settlement_date', 'allocation_type',
+                            'dvp_custodian_id', 'correspondent_crd', 'new_order_fdid', 'allocation_instruction_time',
+                            'account_holder_type', 'prior_allocation_key_date', 'prior_allocation_id', 'source_file',
+                            'source_batch_id', 'dv2_source_hk', 'quality_outcome'],
                 'not_null': ['equity_allocation_event_sk', 'event_date', 'event_timestamp', 'date_sk',
                              'cat_reporter_sk', 'party_sk', 'event_type_sk', 'firm_roe_id', 'action_type',
                              'cat_event_code', 'cat_reporter_imid', 'allocation_key_date', 'allocation_id', 'symbol',
@@ -342,6 +343,36 @@ def _current(table):
  return spark.table(f"{SILVER_DB}.{table}").filter("load_end_dts IS NULL")
 
 
+# What an event refers to in the firm's reference data: the fact's key, the
+# Silver satellite's reference to the hub, and the dimension. Silver resolves
+# each reference for each version of an event, so a correction that restates
+# the destination or the firmDesignatedID carries its own. The dimension row is
+# the one whose hub key matches, in the version effective on the event date.
+# A reference Silver has not resolved, or one with no dimension row on that
+# date, leaves the key empty: the event is still loaded.
+# The desk and the trader are the firm's own attribution. The equity events of
+# the specification carry neither.
+REFERENCES = {
+ "instrument_sk": ("instrument_hk", "dim_instrument"),
+ "venue_sk": ("venue_hk", "dim_venue"),
+ "account_sk": ("account_hk", "dim_account"),
+ "desk_sk": ("desk_hk", "dim_desk"),
+ "trader_sk": ("trader_hk", "dim_trader"),
+}
+
+
+def _with_references(events):
+ """Resolve each reference of each event to its dimension row on the event date."""
+ for key, (reference, dimension) in REFERENCES.items():
+  rows = spark.table(f"{GOLD_DB}.{dimension}").select(
+   F.col(f"{dimension}_sk").alias(key), F.col("dv2_source_hk").alias(f"_{key}_hk"),
+   F.col("effective_start_date").alias(f"_{key}_from"), F.col("effective_end_date").alias(f"_{key}_to"))
+  events = events.join(
+   rows, (F.col(reference) == F.col(f"_{key}_hk"))
+   & F.col("event_date").between(F.col(f"_{key}_from"), F.col(f"_{key}_to")), "left")
+ return events
+
+
 def _with_dimensions(events):
  """Resolve the reporter, the reporting firm and the event type of each event.
 
@@ -368,8 +399,6 @@ def _with_dimensions(events):
         & F.col("event_date").between(F.col("_party_from"), F.col("_party_to")), "left")
   .join(event_type, F.col("cat_event_code") == F.col("_type_code"), "left")
   .withColumn("date_sk", F.date_format(F.col("event_date"), "yyyyMMdd").cast("int"))
-  # Nothing says yet how a CAT symbol reaches dim_instrument. The symbol itself is on the fact.
-  .withColumn("instrument_sk", F.lit(None).cast("bigint"))
  )
 
 
@@ -505,7 +534,8 @@ def _events(family):
    F.col(config["hub_identifier"]).alias(config["identifier"]),
    F.col(f"equity_{family}_bk_symbol").alias("symbol"))
   state = _current(f"sat_equity_{family}_event_state").select(
-   event_hk, F.col("load_dts").alias("_version_loaded"), *config["satellite_columns"])
+   event_hk, F.col("load_dts").alias("_version_loaded"), *config["satellite_columns"],
+   *[reference for reference, _dimension in REFERENCES.values()])
   deleted = dlt.read("v_equity_delete_instructions").select(
    F.col("cat_reporter_imid").alias("_deleted_imid"), F.col("firm_roe_id").alias("_deleted_roe_id"), "deleted_at")
   current = (
@@ -520,7 +550,7 @@ def _events(family):
    .join(dlt.read("v_equity_replaced_records"), REPLACED_KEY, "left_anti")
   )
   out = (
-   _with_dimensions(current)
+   _with_references(_with_dimensions(current))
    .withColumn(f"equity_{family}_event_sk", event_key())
    .withColumn("dv2_source_hk", F.col(event_hk))
    .withColumn("quality_outcome", F.lit("PASS"))

@@ -171,7 +171,8 @@ def run(spark):
  spark.sql(f"CREATE DATABASE {gold_db}")
  silver, dims = _tables(SILVER_DDL), _tables(DIM_DDL)
  _create(spark, silver_db, silver)
- _create(spark, gold_db, dims, only={"dim_party", "dim_cat_reporter", "dim_event_type"})
+ _create(spark, gold_db, dims, only={"dim_party", "dim_cat_reporter", "dim_event_type",
+                                    "dim_instrument", "dim_venue", "dim_account", "dim_desk", "dim_trader"})
  _create(spark, gold_db, _tables(OPERATIONAL_DDL), only={"cat_feedback_error"})
  _create(spark, silver_db, _tables(CORE_LINKS_DDL), only={"link_cat_delete_instruction"})
  types_of = {t: {c: ty for c, ty, _nn in table["columns"]} for t, table in silver.items()}
@@ -216,18 +217,31 @@ def run(spark):
   _insert(spark, silver_db, f"sat_equity_{family}_side", **{f"equity_{family}_event_hk": _q(hk), "detail_field": _q(detail_field),
                                                            "load_dts": T, "hash_diff": "'h'", "record_source": "'t'", "side": "'B'", **extra})
 
+ # Reference data, keyed as the dimension notebooks key it: by the hub's hash key. The venue has two
+ # versions, and the events of 6 March fall in the second. One venue stopped being valid in January.
+ for dimension, sk, hk in (("instrument", 501, "I-IBM"), ("account", 701, "A-1"), ("desk", 801, "D-1"), ("trader", 901, "T-1")):
+  _insert(spark, gold_db, f"dim_{dimension}", **{f"dim_{dimension}_sk": sk, "dv2_source_hk": _q(hk)}, **forever)
+ _insert(spark, gold_db, "dim_venue", dim_venue_sk=601, dv2_source_hk="'V-NYSE'",
+         effective_start_date="DATE'2020-01-01'", effective_end_date="DATE'2026-03-01'")
+ _insert(spark, gold_db, "dim_venue", dim_venue_sk=602, dv2_source_hk="'V-NYSE'",
+         effective_start_date="DATE'2026-03-02'", effective_end_date="DATE'9999-12-31'")
+ _insert(spark, gold_db, "dim_venue", dim_venue_sk=603, dv2_source_hk="'V-OLD'",
+         effective_start_date="DATE'2020-01-01'", effective_end_date="DATE'2026-01-31'")
+
  hub("order", "OHK1", "ORD1"); hub("order", "OHK2", "ORD2"); hub("order", "OHK3", "ORD3", imid="WXYZ")
- event("order", "E1", "OHK1", "20260306_1", "MENO", rfq_id="'RFQ-1'")           # a new order answering an RFQ
+ event("order", "E1", "OHK1", "20260306_1", "MENO", rfq_id="'RFQ-1'",           # a new order answering an RFQ
+       instrument_hk="'I-IBM'", account_hk="'A-1'", desk_hk="'D-1'", trader_hk="'T-1'")
  event("order", "E2", "OHK1", "20260306_2", "MEOC")                              # its cancel
  event("order", "E3", "OHK2", "20260306_3", "MENO", action="DEL")                # a deleted record
  event("order", "E4", "OHK2", "20260306_4", "MENO", leave_out=("dept_type",))    # a new order missing a required field
  event("order", "E5", "OHK1", "20260306_5", "MEOR", with_state=False)            # a route, then corrected
- state("order", "E5", "MEOR", action="NEW", loaded=T, ended=EARLIER, price=1)
- state("order", "E5", "MEOR", action="COR", loaded=EARLIER, price=2)
- event("order", "E6", "OHK3", "20260306_6", "MENO", imid="WXYZ")                 # reported under the firm's other IMID
+ state("order", "E5", "MEOR", action="NEW", loaded=T, ended=EARLIER, price=1, venue_hk="'V-OLD'")
+ state("order", "E5", "MEOR", action="COR", loaded=EARLIER, price=2, venue_hk="'V-NYSE'")   # the correction names another venue
+ event("order", "E6", "OHK3", "20260306_6", "MENO", imid="WXYZ",                 # reported under the firm's other IMID
+       instrument_hk="'I-UNKNOWN'", venue_hk="'V-OLD'")                          # a reference with no row, and one no longer valid
  hub("quote", "QHK1", "Q1"); event("quote", "E7", "QHK1", "20260306_7", "MENQ", rfq_id="'RFQ-1'")
  hub("trade", "THK1", "T1")
- event("trade", "E8", "THK1", "20260306_8", "MEOT"); side("trade", "E8", "buyDetails"); side("trade", "E8", "sellDetails")
+ event("trade", "E8", "THK1", "20260306_8", "MEOT", instrument_hk="'I-IBM'", venue_hk="'V-NYSE'"); side("trade", "E8", "buyDetails"); side("trade", "E8", "sellDetails")
  event("trade", "E9", "THK1", "20260306_9", "MEOTS"); side("trade", "E9", "sellDetails")   # a supplement side without its quantity
  hub("fulfillment", "FHK1", "F1")
  event("fulfillment", "E10", "FHK1", "20260306_10", "MEOF"); side("fulfillment", "E10", "clientDetails")
@@ -422,7 +436,46 @@ def test_the_firm_is_found_through_the_imid_the_event_was_reported_under(run):
  assert (other["cat_reporter_imid"], other["cat_reporter_sk"], other["party_sk"]) == ("WXYZ", 72, 7)
  assert (first["event_type_sk"], first["date_sk"], first["symbol"], first["cat_order_id"]) == (1, 20260306, "IBM", "ORD1")
  assert (first["source_file"], first["source_batch_id"], first["dv2_source_hk"]) == ("src-file", "batch-1", "E1")
- assert first["instrument_sk"] is None  # nothing says how a symbol reaches dim_instrument
+
+
+REFERENCE_KEYS = ["instrument_sk", "venue_sk", "account_sk", "desk_sk", "trader_sk"]
+
+
+def test_references_resolve_to_the_dimension_row_of_the_event_date(run):
+ result, _ = run
+ orders = {r["firm_roe_id"]: r for r in result["fact_equity_order_events"].collect()}
+ # Every reference Silver resolved, and none it did not: this order names no venue.
+ assert [orders["20260306_1"][k] for k in REFERENCE_KEYS] == [501, None, 701, 801, 901]
+ # The route was corrected to another venue. The version held is the correction, so its venue is the
+ # one on the fact, and of that venue's two versions the one effective on the event date.
+ assert orders["20260306_5"]["venue_sk"] == 602
+ # A reference with no dimension row, and one whose row stopped being valid before the event date:
+ # the keys are empty and the event is loaded all the same.
+ assert [orders["20260306_6"][k] for k in REFERENCE_KEYS] == [None, None, None, None, None]
+ # An event with no reference at all.
+ assert [orders["20260306_2"][k] for k in REFERENCE_KEYS] == [None] * 5
+ trade = result["fact_equity_trade_events"].filter("firm_roe_id = '20260306_8'").first()
+ assert (trade["instrument_sk"], trade["venue_sk"]) == (501, 602)
+
+
+def test_a_reference_never_multiplies_or_drops_an_event(run):
+ result, _ = run
+ # dim_venue holds two versions of one venue. An event joins one of them at most.
+ for table in GOLD_TABLES:
+  keys = [r[0] for r in result[table].select(_tables(GOLD_DDL)[table]["columns"][0][0]).collect()]
+  assert len(keys) == len(set(keys)), table
+
+
+def test_every_event_fact_carries_the_five_references_and_silver_supplies_them():
+ gold, silver = _tables(GOLD_DDL), _tables(SILVER_DDL)
+ for family in ("order", "quote", "trade", "fulfillment", "allocation"):
+  fact = {name: not_null for name, _t, not_null in gold[f"fact_equity_{family}_events"]["columns"]}
+  satellite = {name: not_null for name, _t, not_null in silver[f"sat_equity_{family}_event_state"]["columns"]}
+  for key in REFERENCE_KEYS:
+   # Optional on both sides: not every event names a venue or an account, and the desk and the
+   # trader are the firm's attribution, which the specification does not carry.
+   assert fact[key] is False, (family, key)
+   assert satellite[key.replace("_sk", "_hk")] is False, (family, key)
 
 
 def test_the_rfq_links_the_quote_and_the_order(spark, run):

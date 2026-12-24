@@ -2,6 +2,36 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Equity facts: instrument, venue, account, desk and trader keys
+
+Step 1 of retiring the three generic event facts (option A, chosen by the owner on 2026-12-24): give the equity facts the dimension keys the two consumption views need, then rebuild the views, then retire.
+
+### Added
+
+- Gold: `venue_sk`, `account_sk`, `desk_sk` and `trader_sk` on the five equity event facts, beside `instrument_sk`, in the four dialect files. All five are nullable, with foreign keys to their dimensions.
+- Silver: `instrument_hk`, `venue_hk`, `account_hk`, `desk_hk` and `trader_hk` on the five `sat_equity_<family>_event_state` satellites, in the four dialect files, nullable, with foreign keys to `hub_instrument`, `hub_venue`, `hub_account`, `hub_desk` and `hub_trader`.
+- Pipeline: `dlt_fact_equity_events.py` resolves each reference to its dimension row by the hub's hash key (`dv2_source_hk`), in the version effective on the event date. `instrument_sk` was always NULL before.
+
+### How it decides
+
+- The references are on the satellite, one set per version of an event. A correction can restate the field a reference comes from, such as the destination of a route, and the version Gold holds must carry its own. Multi-leg Silver keeps `venue_hk` on the event link; this differs on purpose.
+- A reference Silver has not resolved, one with no dimension row, and one whose row is not effective on the event date all leave the key empty. The event is loaded all the same.
+- A dimension with several versions of one hub key never multiplies an event: the event date selects one.
+
+### Not decided, not done
+
+- No rule says how a Silver loader fills the references, and nothing loads Silver. The specification gives a `symbol` on all 39 equity events, a `firmDesignatedID` on 8, a `destination` and `destinationType` on the 8 route events and a `marketCenterID` on MEOT. `dim_venue` is keyed by MIC and CAT's exchange identifiers are not MICs.
+- The equity events carry no desk or trader identifier: `deptType` and `receivingDeskType` are categories and `deskOrderID` identifies an order. `desk_hk` and `trader_hk` are the firm's own attribution and are documented as not CAT fields.
+- The two consumption views still read `fact_cat_order_events`. The three generic facts and their pipelines are unchanged.
+- The field mapping is unchanged (212 generated rows): the new columns are keys, not CAT fields.
+
+### Verification
+
+- `test_equity_pipeline.py`, 54 tests, three new: every reference resolved and none that was not; a route corrected to another venue, where the fact holds the correction's venue in the version of the event date; a reference with no dimension row and one no longer valid, which leave empty keys on a loaded event; a trade; no event multiplied or dropped; the columns optional in Gold and Silver for all five families. With the event-date condition removed four tests fail, and with the join made inner twelve.
+- `test_equity_silver.py` now expects the five core hubs among the tables the equity Silver refers to, and checks they are in the core Silver DDL.
+- Spark SQL parser: the six Delta, Hive and Fabric Lakehouse files of `ddl/equity` parse with no statement rejected (19 Silver and 7 Gold each). The two Fabric Warehouse files were not parsed.
+- Local PySpark 4.3.0 with a stand-in for `dlt`. Not run on Databricks.
+
 ## [Unreleased] - Submission deadlines in the generator corrected to the specification
 
 ### Fixed

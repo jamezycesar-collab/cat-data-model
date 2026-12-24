@@ -291,6 +291,11 @@ CREATE TABLE IF NOT EXISTS silver.sat_equity_order_event_state (
  request_timestamp TIMESTAMP COMMENT 'CAT requestTimestamp',
  prior_desk_order_id STRING COMMENT 'CAT priorDeskOrderID',
  aggregated_orders_json STRING COMMENT 'CAT aggregatedOrders, as reported',
+ instrument_hk STRING COMMENT 'The instrument in hub_instrument that the symbol names. Resolved by the Silver loader',
+ venue_hk STRING COMMENT 'The venue in hub_venue, where this version of the event names one. Resolved by the Silver loader',
+ account_hk STRING COMMENT 'The account in hub_account, where this version of the event names one by its firmDesignatedID. Resolved by the Silver loader',
+ desk_hk STRING COMMENT 'The desk in hub_desk the firm attributes the event to. Not a CAT field - the equity events carry no desk identifier',
+ trader_hk STRING COMMENT 'The trader in hub_trader the firm attributes the event to. Not a CAT field - the equity events carry no trader identifier',
  raw_payload_json STRING,
  record_source STRING
 )
@@ -342,6 +347,11 @@ CREATE TABLE IF NOT EXISTS silver.sat_equity_quote_event_state (
  mp_status_code STRING COMMENT 'CAT mpStatusCode',
  ask_aggregated_orders_json STRING COMMENT 'CAT askAggregatedOrders, as reported',
  bid_aggregated_orders_json STRING COMMENT 'CAT bidAggregatedOrders, as reported',
+ instrument_hk STRING COMMENT 'The instrument in hub_instrument that the symbol names. Resolved by the Silver loader',
+ venue_hk STRING COMMENT 'The venue in hub_venue, where this version of the event names one. Resolved by the Silver loader',
+ account_hk STRING COMMENT 'The account in hub_account, where this version of the event names one by its firmDesignatedID. Resolved by the Silver loader',
+ desk_hk STRING COMMENT 'The desk in hub_desk the firm attributes the event to. Not a CAT field - the equity events carry no desk identifier',
+ trader_hk STRING COMMENT 'The trader in hub_trader the firm attributes the event to. Not a CAT field - the equity events carry no trader identifier',
  raw_payload_json STRING,
  record_source STRING
 )
@@ -379,6 +389,11 @@ CREATE TABLE IF NOT EXISTS silver.sat_equity_trade_event_state (
  counterparty STRING COMMENT 'CAT counterparty',
  multi_leg_ind BOOLEAN COMMENT 'CAT multiLegInd',
  info_barrier_id STRING COMMENT 'CAT infoBarrierID',
+ instrument_hk STRING COMMENT 'The instrument in hub_instrument that the symbol names. Resolved by the Silver loader',
+ venue_hk STRING COMMENT 'The venue in hub_venue, where this version of the event names one. Resolved by the Silver loader',
+ account_hk STRING COMMENT 'The account in hub_account, where this version of the event names one by its firmDesignatedID. Resolved by the Silver loader',
+ desk_hk STRING COMMENT 'The desk in hub_desk the firm attributes the event to. Not a CAT field - the equity events carry no desk identifier',
+ trader_hk STRING COMMENT 'The trader in hub_trader the firm attributes the event to. Not a CAT field - the equity events carry no trader identifier',
  raw_payload_json STRING,
  record_source STRING
 )
@@ -406,6 +421,11 @@ CREATE TABLE IF NOT EXISTS silver.sat_equity_fulfillment_event_state (
  prior_fill_key_date TIMESTAMP COMMENT 'CAT priorFillKeyDate',
  prior_fulfillment_id STRING COMMENT 'CAT priorFulfillmentID',
  originating_imid STRING COMMENT 'CAT originatingIMID',
+ instrument_hk STRING COMMENT 'The instrument in hub_instrument that the symbol names. Resolved by the Silver loader',
+ venue_hk STRING COMMENT 'The venue in hub_venue, where this version of the event names one. Resolved by the Silver loader',
+ account_hk STRING COMMENT 'The account in hub_account, where this version of the event names one by its firmDesignatedID. Resolved by the Silver loader',
+ desk_hk STRING COMMENT 'The desk in hub_desk the firm attributes the event to. Not a CAT field - the equity events carry no desk identifier',
+ trader_hk STRING COMMENT 'The trader in hub_trader the firm attributes the event to. Not a CAT field - the equity events carry no trader identifier',
  raw_payload_json STRING,
  record_source STRING
 )
@@ -438,6 +458,11 @@ CREATE TABLE IF NOT EXISTS silver.sat_equity_allocation_event_state (
  account_holder_type STRING COMMENT 'CAT accountHolderType',
  prior_allocation_key_date TIMESTAMP COMMENT 'CAT priorAllocationKeyDate',
  prior_allocation_id STRING COMMENT 'CAT priorAllocationID',
+ instrument_hk STRING COMMENT 'The instrument in hub_instrument that the symbol names. Resolved by the Silver loader',
+ venue_hk STRING COMMENT 'The venue in hub_venue, where this version of the event names one. Resolved by the Silver loader',
+ account_hk STRING COMMENT 'The account in hub_account, where this version of the event names one by its firmDesignatedID. Resolved by the Silver loader',
+ desk_hk STRING COMMENT 'The desk in hub_desk the firm attributes the event to. Not a CAT field - the equity events carry no desk identifier',
+ trader_hk STRING COMMENT 'The trader in hub_trader the firm attributes the event to. Not a CAT field - the equity events carry no trader identifier',
  raw_payload_json STRING,
  record_source STRING
 )

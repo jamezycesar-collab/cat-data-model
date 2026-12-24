@@ -313,6 +313,11 @@ CREATE TABLE IF NOT EXISTS silver.sat_equity_order_event_state (
     request_timestamp            TIMESTAMP,
     prior_desk_order_id          STRING,
     aggregated_orders_json       STRING,
+    instrument_hk                STRING,
+    venue_hk                     STRING,
+    account_hk                   STRING,
+    desk_hk                      STRING,
+    trader_hk                    STRING,
     raw_payload_json             STRING,
     record_source                STRING NOT NULL
 )
@@ -364,6 +369,11 @@ CREATE TABLE IF NOT EXISTS silver.sat_equity_quote_event_state (
     mp_status_code               STRING,
     ask_aggregated_orders_json   STRING,
     bid_aggregated_orders_json   STRING,
+    instrument_hk                STRING,
+    venue_hk                     STRING,
+    account_hk                   STRING,
+    desk_hk                      STRING,
+    trader_hk                    STRING,
     raw_payload_json             STRING,
     record_source                STRING NOT NULL
 )
@@ -401,6 +411,11 @@ CREATE TABLE IF NOT EXISTS silver.sat_equity_trade_event_state (
     counterparty                 STRING,
     multi_leg_ind                BOOLEAN,
     info_barrier_id              STRING,
+    instrument_hk                STRING,
+    venue_hk                     STRING,
+    account_hk                   STRING,
+    desk_hk                      STRING,
+    trader_hk                    STRING,
     raw_payload_json             STRING,
     record_source                STRING NOT NULL
 )
@@ -428,6 +443,11 @@ CREATE TABLE IF NOT EXISTS silver.sat_equity_fulfillment_event_state (
     prior_fill_key_date           TIMESTAMP,
     prior_fulfillment_id          STRING,
     originating_imid              STRING,
+    instrument_hk                 STRING,
+    venue_hk                      STRING,
+    account_hk                    STRING,
+    desk_hk                       STRING,
+    trader_hk                     STRING,
     raw_payload_json              STRING,
     record_source                 STRING NOT NULL
 )
@@ -460,6 +480,11 @@ CREATE TABLE IF NOT EXISTS silver.sat_equity_allocation_event_state (
     account_holder_type           STRING,
     prior_allocation_key_date     TIMESTAMP,
     prior_allocation_id           STRING,
+    instrument_hk                 STRING,
+    venue_hk                      STRING,
+    account_hk                    STRING,
+    desk_hk                       STRING,
+    trader_hk                     STRING,
     raw_payload_json              STRING,
     record_source                 STRING NOT NULL
 )

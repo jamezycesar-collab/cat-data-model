@@ -351,11 +351,26 @@ CREATE TABLE IF NOT EXISTS silver.sat_equity_order_event_state (
  request_timestamp TIMESTAMP, -- CAT requestTimestamp
  prior_desk_order_id STRING, -- CAT priorDeskOrderID
  aggregated_orders_json STRING, -- CAT aggregatedOrders, as reported
+ instrument_hk STRING, -- The instrument in hub_instrument that the symbol names. Resolved by the Silver loader
+ venue_hk STRING, -- The venue in hub_venue, where this version of the event names one. Resolved by the Silver loader
+ account_hk STRING, -- The account in hub_account, where this version of the event names one by its firmDesignatedID. Resolved by the Silver loader
+ desk_hk STRING, -- The desk in hub_desk the firm attributes the event to. Not a CAT field - the equity events carry no desk identifier
+ trader_hk STRING, -- The trader in hub_trader the firm attributes the event to. Not a CAT field - the equity events carry no trader identifier
  raw_payload_json STRING,
  record_source STRING NOT NULL,
  CONSTRAINT pk_sat_equity_order_event PRIMARY KEY (equity_order_event_hk, load_dts),
  CONSTRAINT fk_sat_eqoe_event FOREIGN KEY (equity_order_event_hk)
- REFERENCES silver.link_equity_order_event (equity_order_event_hk)
+ REFERENCES silver.link_equity_order_event (equity_order_event_hk),
+ CONSTRAINT fk_sat_eqoe_instr FOREIGN KEY (instrument_hk)
+ REFERENCES silver.hub_instrument (instrument_hk),
+ CONSTRAINT fk_sat_eqoe_venue FOREIGN KEY (venue_hk)
+ REFERENCES silver.hub_venue (venue_hk),
+ CONSTRAINT fk_sat_eqoe_account FOREIGN KEY (account_hk)
+ REFERENCES silver.hub_account (account_hk),
+ CONSTRAINT fk_sat_eqoe_desk FOREIGN KEY (desk_hk)
+ REFERENCES silver.hub_desk (desk_hk),
+ CONSTRAINT fk_sat_eqoe_trader FOREIGN KEY (trader_hk)
+ REFERENCES silver.hub_trader (trader_hk)
 )
 USING DELTA
 COMMENT 'DV2 Satellite: The CAT fields of each equity order event, as reported. A correction or repair is a new row.';
@@ -405,11 +420,26 @@ CREATE TABLE IF NOT EXISTS silver.sat_equity_quote_event_state (
  mp_status_code STRING, -- CAT mpStatusCode
  ask_aggregated_orders_json STRING, -- CAT askAggregatedOrders, as reported
  bid_aggregated_orders_json STRING, -- CAT bidAggregatedOrders, as reported
+ instrument_hk STRING, -- The instrument in hub_instrument that the symbol names. Resolved by the Silver loader
+ venue_hk STRING, -- The venue in hub_venue, where this version of the event names one. Resolved by the Silver loader
+ account_hk STRING, -- The account in hub_account, where this version of the event names one by its firmDesignatedID. Resolved by the Silver loader
+ desk_hk STRING, -- The desk in hub_desk the firm attributes the event to. Not a CAT field - the equity events carry no desk identifier
+ trader_hk STRING, -- The trader in hub_trader the firm attributes the event to. Not a CAT field - the equity events carry no trader identifier
  raw_payload_json STRING,
  record_source STRING NOT NULL,
  CONSTRAINT pk_sat_equity_quote_event PRIMARY KEY (equity_quote_event_hk, load_dts),
  CONSTRAINT fk_sat_eqqe_event FOREIGN KEY (equity_quote_event_hk)
- REFERENCES silver.link_equity_quote_event (equity_quote_event_hk)
+ REFERENCES silver.link_equity_quote_event (equity_quote_event_hk),
+ CONSTRAINT fk_sat_eqqe_instr FOREIGN KEY (instrument_hk)
+ REFERENCES silver.hub_instrument (instrument_hk),
+ CONSTRAINT fk_sat_eqqe_venue FOREIGN KEY (venue_hk)
+ REFERENCES silver.hub_venue (venue_hk),
+ CONSTRAINT fk_sat_eqqe_account FOREIGN KEY (account_hk)
+ REFERENCES silver.hub_account (account_hk),
+ CONSTRAINT fk_sat_eqqe_desk FOREIGN KEY (desk_hk)
+ REFERENCES silver.hub_desk (desk_hk),
+ CONSTRAINT fk_sat_eqqe_trader FOREIGN KEY (trader_hk)
+ REFERENCES silver.hub_trader (trader_hk)
 )
 USING DELTA
 COMMENT 'DV2 Satellite: The CAT fields of each equity quote event, as reported. A correction or repair is a new row.';
@@ -445,11 +475,26 @@ CREATE TABLE IF NOT EXISTS silver.sat_equity_trade_event_state (
  counterparty STRING, -- CAT counterparty
  multi_leg_ind BOOLEAN, -- CAT multiLegInd
  info_barrier_id STRING, -- CAT infoBarrierID
+ instrument_hk STRING, -- The instrument in hub_instrument that the symbol names. Resolved by the Silver loader
+ venue_hk STRING, -- The venue in hub_venue, where this version of the event names one. Resolved by the Silver loader
+ account_hk STRING, -- The account in hub_account, where this version of the event names one by its firmDesignatedID. Resolved by the Silver loader
+ desk_hk STRING, -- The desk in hub_desk the firm attributes the event to. Not a CAT field - the equity events carry no desk identifier
+ trader_hk STRING, -- The trader in hub_trader the firm attributes the event to. Not a CAT field - the equity events carry no trader identifier
  raw_payload_json STRING,
  record_source STRING NOT NULL,
  CONSTRAINT pk_sat_equity_trade_event PRIMARY KEY (equity_trade_event_hk, load_dts),
  CONSTRAINT fk_sat_eqte_event FOREIGN KEY (equity_trade_event_hk)
- REFERENCES silver.link_equity_trade_event (equity_trade_event_hk)
+ REFERENCES silver.link_equity_trade_event (equity_trade_event_hk),
+ CONSTRAINT fk_sat_eqte_instr FOREIGN KEY (instrument_hk)
+ REFERENCES silver.hub_instrument (instrument_hk),
+ CONSTRAINT fk_sat_eqte_venue FOREIGN KEY (venue_hk)
+ REFERENCES silver.hub_venue (venue_hk),
+ CONSTRAINT fk_sat_eqte_account FOREIGN KEY (account_hk)
+ REFERENCES silver.hub_account (account_hk),
+ CONSTRAINT fk_sat_eqte_desk FOREIGN KEY (desk_hk)
+ REFERENCES silver.hub_desk (desk_hk),
+ CONSTRAINT fk_sat_eqte_trader FOREIGN KEY (trader_hk)
+ REFERENCES silver.hub_trader (trader_hk)
 )
 USING DELTA
 COMMENT 'DV2 Satellite: The CAT fields of each equity trade event, as reported. A correction or repair is a new row.';
@@ -475,11 +520,26 @@ CREATE TABLE IF NOT EXISTS silver.sat_equity_fulfillment_event_state (
  prior_fill_key_date TIMESTAMP, -- CAT priorFillKeyDate
  prior_fulfillment_id STRING, -- CAT priorFulfillmentID
  originating_imid STRING, -- CAT originatingIMID
+ instrument_hk STRING, -- The instrument in hub_instrument that the symbol names. Resolved by the Silver loader
+ venue_hk STRING, -- The venue in hub_venue, where this version of the event names one. Resolved by the Silver loader
+ account_hk STRING, -- The account in hub_account, where this version of the event names one by its firmDesignatedID. Resolved by the Silver loader
+ desk_hk STRING, -- The desk in hub_desk the firm attributes the event to. Not a CAT field - the equity events carry no desk identifier
+ trader_hk STRING, -- The trader in hub_trader the firm attributes the event to. Not a CAT field - the equity events carry no trader identifier
  raw_payload_json STRING,
  record_source STRING NOT NULL,
  CONSTRAINT pk_sat_equity_fulfillment_event PRIMARY KEY (equity_fulfillment_event_hk, load_dts),
  CONSTRAINT fk_sat_eqfe_event FOREIGN KEY (equity_fulfillment_event_hk)
- REFERENCES silver.link_equity_fulfillment_event (equity_fulfillment_event_hk)
+ REFERENCES silver.link_equity_fulfillment_event (equity_fulfillment_event_hk),
+ CONSTRAINT fk_sat_eqfe_instr FOREIGN KEY (instrument_hk)
+ REFERENCES silver.hub_instrument (instrument_hk),
+ CONSTRAINT fk_sat_eqfe_venue FOREIGN KEY (venue_hk)
+ REFERENCES silver.hub_venue (venue_hk),
+ CONSTRAINT fk_sat_eqfe_account FOREIGN KEY (account_hk)
+ REFERENCES silver.hub_account (account_hk),
+ CONSTRAINT fk_sat_eqfe_desk FOREIGN KEY (desk_hk)
+ REFERENCES silver.hub_desk (desk_hk),
+ CONSTRAINT fk_sat_eqfe_trader FOREIGN KEY (trader_hk)
+ REFERENCES silver.hub_trader (trader_hk)
 )
 USING DELTA
 COMMENT 'DV2 Satellite: The CAT fields of each equity fulfillment event, as reported. A correction or repair is a new row.';
@@ -510,11 +570,26 @@ CREATE TABLE IF NOT EXISTS silver.sat_equity_allocation_event_state (
  account_holder_type STRING, -- CAT accountHolderType
  prior_allocation_key_date TIMESTAMP, -- CAT priorAllocationKeyDate
  prior_allocation_id STRING, -- CAT priorAllocationID
+ instrument_hk STRING, -- The instrument in hub_instrument that the symbol names. Resolved by the Silver loader
+ venue_hk STRING, -- The venue in hub_venue, where this version of the event names one. Resolved by the Silver loader
+ account_hk STRING, -- The account in hub_account, where this version of the event names one by its firmDesignatedID. Resolved by the Silver loader
+ desk_hk STRING, -- The desk in hub_desk the firm attributes the event to. Not a CAT field - the equity events carry no desk identifier
+ trader_hk STRING, -- The trader in hub_trader the firm attributes the event to. Not a CAT field - the equity events carry no trader identifier
  raw_payload_json STRING,
  record_source STRING NOT NULL,
  CONSTRAINT pk_sat_equity_allocation_event PRIMARY KEY (equity_allocation_event_hk, load_dts),
  CONSTRAINT fk_sat_eqae_event FOREIGN KEY (equity_allocation_event_hk)
- REFERENCES silver.link_equity_allocation_event (equity_allocation_event_hk)
+ REFERENCES silver.link_equity_allocation_event (equity_allocation_event_hk),
+ CONSTRAINT fk_sat_eqae_instr FOREIGN KEY (instrument_hk)
+ REFERENCES silver.hub_instrument (instrument_hk),
+ CONSTRAINT fk_sat_eqae_venue FOREIGN KEY (venue_hk)
+ REFERENCES silver.hub_venue (venue_hk),
+ CONSTRAINT fk_sat_eqae_account FOREIGN KEY (account_hk)
+ REFERENCES silver.hub_account (account_hk),
+ CONSTRAINT fk_sat_eqae_desk FOREIGN KEY (desk_hk)
+ REFERENCES silver.hub_desk (desk_hk),
+ CONSTRAINT fk_sat_eqae_trader FOREIGN KEY (trader_hk)
+ REFERENCES silver.hub_trader (trader_hk)
 )
 USING DELTA
 COMMENT 'DV2 Satellite: The CAT fields of each equity allocation event, as reported. A correction or repair is a new row.';
