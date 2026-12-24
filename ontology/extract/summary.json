@@ -134,15 +134,15 @@
     }
   },
   "tables": {
-    "create_table_statements": 1361,
-    "distinct_tables": 342,
+    "create_table_statements": 1364,
+    "distinct_tables": 343,
     "distinct_by_layer_and_type": {
       "gold/dimension": 13,
       "gold/fact": 23,
       "gold/operational": 2,
       "silver_dv2/bridge": 12,
       "silver_dv2/hub": 39,
-      "silver_dv2/link": 53,
+      "silver_dv2/link": 54,
       "silver_dv2/point_in_time": 19,
       "silver_dv2/reference": 16,
       "silver_dv2/satellite": 82,
@@ -154,7 +154,7 @@
     "core_files_by_type": {
       "bridge": 12,
       "hub": 25,
-      "link": 35,
+      "link": 36,
       "point_in_time": 19,
       "reference": 16,
       "satellite": 64

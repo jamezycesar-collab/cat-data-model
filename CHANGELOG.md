@@ -2,6 +2,45 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Equity pipeline: repairs and delete instructions
+
+### Added
+
+- `dlt_fact_equity_events.py` leaves out a record that a repair replaced under another key. A repair must quote the errorROEID from CAT's error feedback, must be used when the error was in the firmROEID or the eventTimestamp, and when processed in time eliminates the previously submitted record (CAT IM Tech Specs v4.1.0r15, Section 7.6.1, rules 2, 4 and 7). So a repaired record can have a different firmROEID or Event Date from the one it replaces, and the two are then different rows in Silver. Until now both stayed in the fact.
+- `v_equity_replaced_records`: for every repair in any of the five families, the key of the record in error, from `cat_feedback_error`, where it differs from the repair's own key. Each family's loader leaves those keys out.
+
+### How it decides
+
+- The keys are looked for in every family, whatever family the repair is in: a firmROEID is unique for the Event Date and CAT Reporter IMID across all events (Section 2.3.3).
+- Every version of a repair counts, not only its current one. A record stays out when its repair is later deleted.
+- A repair that kept its firmROEID and Event Date is the same record: one row, as repaired.
+- A repair whose errorROEID is not in `cat_feedback_error` replaces nothing, and the record in error stays.
+- Assumed, not from the specification: the record in error was reported under the repair's CAT Reporter IMID. The generic pipelines assume the same.
+
+### Added: delete instructions
+
+Decided by the owner on 2026-12-24: Silver keeps delete instructions in a table of their own.
+
+- `link_cat_delete_instruction`, in `ddl/dv2/dv2_links.sql`, `dv2_ddl_fabric_lakehouse.sql` and `dv2_ddl_fabric_warehouse.sql`: one row per delete instruction as received, with the CAT Reporter IMID of its file, its `error_roe_id`, its `firm_roe_id` and when it was loaded. A delete instruction has three fields (Section 7.6.3, Table 165): `actionType`, `errorROEID` and `firmROEID`. It has no `type`, so it belongs to no event family, and for a record whose error was in the firmROEID or eventTimestamp it must give the errorROEID and no firmROEID. The equity event links require a firmROEID and an event code, so such an instruction had nowhere to go. The files now hold 34 links.
+- `dlt_fact_equity_events.py` reads the instructions (`v_equity_delete_instructions`) and leaves out the record each one names, by CAT Reporter IMID and firmROEID. The record of an instruction that gives only an errorROEID is the one `cat_feedback_error` pairs with it.
+- An instruction removes only what was loaded before it: "A firmROEID used in a CAT record for which ... a Delete instruction was reported may be re-used after the Delete instruction is processed" (Section 7.6.3). A record whose current version was loaded after the instruction stands.
+- An instruction that names no record, because its errorROEID is not in the feedback or it gives neither identifier, stops the pipeline.
+
+### Not done
+
+- Nothing loads `link_cat_delete_instruction`.
+- The multi-leg pipeline does not read it and does not match repairs.
+- The equity pipeline still also leaves out a record whose current satellite row is a `DEL`. A delete can therefore reach it two ways, and which a Silver loader should use is not decided.
+- Every instruction is read, whatever product it concerns: nothing in one says what it deletes. An instruction about a record of another product removes nothing here, but one whose errorROEID is not yet in the feedback stops the equity pipeline all the same.
+- The three generic facts and their pipelines are unchanged.
+
+### Verification
+
+- `test_equity_pipeline.py`, 51 tests, five new and the scenario extended: a record in error repaired under a new firmROEID; the same firmROEID under the firm's other IMID, which must stay; a repair that kept its firmROEID; a repair whose feedback is not loaded; a trade whose repair was later deleted. With the comparison limited to current versions two tests fail, and with the exclusion removed three.
+- Delete cases in the same scenario: a record deleted by its firmROEID; one deleted by its errorROEID alone; a firmROEID used again after its delete, which must stand; an instruction from another reporter for the same firmROEID, which must remove nothing; two instructions for one record; an instruction whose errorROEID the feedback does not have, which must break the rule that stops the pipeline. With the load-time comparison removed two tests fail, and with the feedback lookup removed three.
+- Spark SQL parser: `dv2_links.sql` parses with no statement rejected (34). The Fabric Warehouse file was not parsed.
+- Local PySpark 4.3.0 with a stand-in for `dlt`. Not run on Databricks.
+
 ## [Unreleased] - Equity pipeline, and a correction to equity Gold
 
 Fourth step of making the equity facts the model of record, first part: the loader. The repair and delete matching of the generic pipelines is not ported, and the generic facts are not retired.

@@ -1451,8 +1451,26 @@ WITH (
 );
 -- TBLPROPERTIES (T-SQL noop): ('delta.enableChangeDataFeed' = 'true', 'compression.codec' = 'zstd', 'subject_area' = 'data_vault_silver');
 
+-- ----------------------------------------------------------------------------
+-- link_cat_delete_instruction (added 2026-12-24: the delete instructions the Gold facts apply)
+-- ----------------------------------------------------------------------------
+-- link_cat_delete_instruction: Delete instructions as received (CAT IM 7.6.3, Table 165). A delete instruction has no event type - it names a record by its firmROEID or by the errorROEID CAT gave it. Non-historized - one row per instruction
+CREATE TABLE IF NOT EXISTS link_cat_delete_instruction (
+ delete_instruction_hk NVARCHAR(MAX) NOT NULL /* SHA-256(cat_reporter_imid || errorROEID || firmROEID || load_date) */,
+ cat_reporter_hk NVARCHAR(MAX) NOT NULL /* the reporter in hub_cat_reporter */,
+ cat_reporter_imid NVARCHAR(MAX) NOT NULL /* CAT Reporter IMID of the file the instruction came in */,
+ error_roe_id NVARCHAR(MAX) /* CAT errorROEID, given when the record deleted drew a CAT error. Required when that error was in the firmROEID or the eventTimestamp */,
+ firm_roe_id NVARCHAR(MAX) /* CAT firmROEID of the record deleted. Required when no CAT error was generated for it */,
+ load_date DATETIME2(7) NOT NULL /* When the instruction was loaded. A record loaded later under the same firmROEID is not deleted by it */,
+ record_source NVARCHAR(MAX) NOT NULL
+)
+WITH (
+ DISTRIBUTION = ROUND_ROBIN
+);
+-- TBLPROPERTIES (T-SQL noop): ('delta.enableChangeDataFeed' = 'true', 'compression.codec' = 'zstd', 'subject_area' = 'data_vault_silver');
+
 -- ============================================================================
--- END OF FILE - 33 CREATE TABLE statements
+-- END OF FILE - 34 CREATE TABLE statements
 -- ============================================================================
 
 -- @@@ End: dv2_links.sql @@@
