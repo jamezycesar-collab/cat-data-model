@@ -1314,8 +1314,24 @@ USING DELTA
 COMMENT 'Party reports to CAT under this IMID. Most Industry Members have several (CAT IM 2.4.1)'
 TBLPROPERTIES ('delta.enableChangeDataFeed' = 'true', 'compression.codec' = 'zstd', 'subject_area' = 'data_vault_silver');
 
+-- ----------------------------------------------------------------------------
+-- link_cat_delete_instruction (added 2026-12-24: the delete instructions the Gold facts apply)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS link_cat_delete_instruction (
+ delete_instruction_hk STRING NOT NULL COMMENT 'SHA-256(cat_reporter_imid || errorROEID || firmROEID || load_date)',
+ cat_reporter_hk STRING NOT NULL COMMENT 'the reporter in hub_cat_reporter',
+ cat_reporter_imid STRING NOT NULL COMMENT 'CAT Reporter IMID of the file the instruction came in',
+ error_roe_id STRING COMMENT 'CAT errorROEID, given when the record deleted drew a CAT error. Required when that error was in the firmROEID or the eventTimestamp',
+ firm_roe_id STRING COMMENT 'CAT firmROEID of the record deleted. Required when no CAT error was generated for it',
+ load_date TIMESTAMP NOT NULL COMMENT 'When the instruction was loaded. A record loaded later under the same firmROEID is not deleted by it',
+ record_source STRING NOT NULL
+)
+USING DELTA
+COMMENT 'Delete instructions as received (CAT IM 7.6.3, Table 165). A delete instruction has no event type - it names a record by its firmROEID or by the errorROEID CAT gave it. Non-historized - one row per instruction'
+TBLPROPERTIES ('delta.enableChangeDataFeed' = 'true', 'compression.codec' = 'zstd', 'subject_area' = 'data_vault_silver');
+
 -- ============================================================================
--- END OF FILE - 33 CREATE TABLE statements
+-- END OF FILE - 34 CREATE TABLE statements
 -- ============================================================================
 
 -- @@@ End: dv2_links.sql @@@

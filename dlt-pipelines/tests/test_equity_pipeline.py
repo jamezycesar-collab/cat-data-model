@@ -20,6 +20,7 @@ GOLD_DDL = REPO / "ddl" / "equity" / "02_equity_gold_delta.sql"
 SILVER_DDL = REPO / "ddl" / "equity" / "01_equity_silver_delta.sql"
 DIM_DDL = REPO / "ddl" / "gold" / "01_dim_tables.sql"
 OPERATIONAL_DDL = REPO / "ddl" / "gold" / "03_operational_tables.sql"
+CORE_LINKS_DDL = REPO / "ddl" / "dv2" / "dv2_links.sql"
 CONFIG = REPO / "dlt-pipelines" / "config" / "pipeline_config.json"
 
 sys.path.insert(0, str(REPO / "guardrails"))
@@ -172,6 +173,7 @@ def run(spark):
  _create(spark, silver_db, silver)
  _create(spark, gold_db, dims, only={"dim_party", "dim_cat_reporter", "dim_event_type"})
  _create(spark, gold_db, _tables(OPERATIONAL_DDL), only={"cat_feedback_error"})
+ _create(spark, silver_db, _tables(CORE_LINKS_DDL), only={"link_cat_delete_instruction"})
  types_of = {t: {c: ty for c, ty, _nn in table["columns"]} for t, table in silver.items()}
  constants = _constants()
  forever = dict(effective_start_date="DATE'2020-01-01'", effective_end_date="DATE'9999-12-31'")
@@ -250,6 +252,22 @@ def run(spark):
  feedback("9004", "20260306_18")
  event("order", "E20", "OHK3", "20260306_13", "MENO", imid="WXYZ")                # the same firmROEID under the other IMID
 
+ # Delete instructions, as received: an IMID, and a firmROEID or an errorROEID.
+ def delete(imid="ABCD", roe=None, error_roe_id=None, loaded=LATER):
+  _insert(spark, silver_db, "link_cat_delete_instruction", delete_instruction_hk=_q(uuid.uuid4().hex), cat_reporter_hk="'r'",
+          cat_reporter_imid=_q(imid), error_roe_id=_q(error_roe_id) if error_roe_id else "NULL",
+          firm_roe_id=_q(roe) if roe else "NULL", load_date=loaded, record_source="'t'")
+
+ event("order", "E21", "OHK2", "20260306_21", "MENO"); delete(roe="20260306_21")              # deleted by its firmROEID
+ event("order", "E22", "OHK2", "20260306_22", "MENO", with_state=False)                        # deleted, then the firmROEID used again
+ state("order", "E22", "MENO", loaded=T, ended=LATER); state("order", "E22", "MENO", loaded=LATER)
+ delete(roe="20260306_22", loaded=EARLIER)
+ event("order", "E23", "OHK2", "20260306_23", "MENO"); feedback("9005", "20260306_23")
+ delete(error_roe_id="9005")                                                                    # deleted by its errorROEID alone
+ delete(imid="WXYZ", roe="20260306_1")                                                          # another reporter's record of that firmROEID: none
+ delete(roe="20260306_21", loaded=EARLIER)                                                      # a second instruction for one record
+ delete(error_roe_id="9999")                                                                    # an errorROEID the feedback does not have
+
  # The notebook, with a stand-in for dlt that records each dataset and its rules.
  datasets, rules, cache = {}, {}, {}
  dlt = types.ModuleType("dlt")
@@ -280,7 +298,7 @@ def run(spark):
  sys.modules["dlt"] = dlt
  try:
   exec(compile(NOTEBOOK.read_text(encoding="utf-8"), str(NOTEBOOK), "exec"), {"spark": spark, "__name__": "equity_notebook"})
-  result = {name: read(name) for name in GOLD_TABLES}
+  result = {name: read(name) for name in GOLD_TABLES + ["v_equity_delete_instructions"]}
   for frame in result.values():
    frame.count()
  finally:
@@ -316,7 +334,8 @@ def test_every_family_loads_its_events_and_a_deleted_record_is_not_in_gold(run):
  loaded = {table: {r["firm_roe_id"]: r["cat_event_code"] for r in result[table].collect()} for table in GOLD_TABLES if table.endswith("_events")}
  assert loaded == {
   "fact_equity_order_events": {"20260306_1": "MENO", "20260306_2": "MEOC", "20260306_4": "MENO", "20260306_5": "MEOR", "20260306_6": "MENO",
-                               "20260306_13": "MENO", "20260306_14": "MENO", "20260306_15": "MENO", "20260306_16": "MENO", "20260306_17": "MENO"},
+                               "20260306_13": "MENO", "20260306_14": "MENO", "20260306_15": "MENO", "20260306_16": "MENO", "20260306_17": "MENO",
+                               "20260306_22": "MENO"},
   "fact_equity_quote_events": {"20260306_7": "MENQ"},
   "fact_equity_trade_events": {"20260306_8": "MEOT", "20260306_9": "MEOTS"},   # 18 and 19: see the repair tests
   "fact_equity_fulfillment_events": {"20260306_10": "MEOF", "20260306_11": "MEFA"},
@@ -348,6 +367,36 @@ def test_a_record_replaced_by_a_repair_stays_out_when_the_repair_is_later_delete
  trades = {r["firm_roe_id"] for r in result["fact_equity_trade_events"].collect()}
  # 20260306_18 was replaced by the repair 20260306_19, which was then deleted: neither is held.
  assert trades == {"20260306_8", "20260306_9"}
+
+
+def test_a_delete_instruction_removes_the_record_it_names(run):
+ result, rules = run
+ orders = {(r["cat_reporter_imid"], r["firm_roe_id"]) for r in result["fact_equity_order_events"].collect()}
+ # Named by its firmROEID, and named by the errorROEID CAT gave it: both are gone.
+ assert ("ABCD", "20260306_21") not in orders and ("ABCD", "20260306_23") not in orders
+ # A firmROEID used again after its delete: the later record stands.
+ assert ("ABCD", "20260306_22") in orders
+ # An instruction from another reporter does not touch this reporter's record of the same firmROEID.
+ assert ("ABCD", "20260306_1") in orders
+ instructions = {(r["cat_reporter_imid"], r["firm_roe_id"]): r["instructions"] for r in result["v_equity_delete_instructions"].collect()}
+ assert instructions[("ABCD", "20260306_21")] == 2 and instructions[("ABCD", "20260306_23")] == 1
+ assert rules["v_equity_delete_instructions"] == {"delete_names_a_record": "firm_roe_id IS NOT NULL"}
+
+
+def test_a_delete_instruction_that_names_no_record_stops_the_pipeline(run):
+ result, rules = run
+ # One instruction gives an errorROEID the feedback does not have. It names no record, and the rule
+ # the notebook puts on the instructions, which stops the pipeline, is broken by that row alone.
+ assert _failures(result["v_equity_delete_instructions"], rules["v_equity_delete_instructions"]) == {"delete_names_a_record": 1}
+ unnamed = result["v_equity_delete_instructions"].filter("firm_roe_id IS NULL").collect()
+ assert [(r["cat_reporter_imid"], r["instructions"]) for r in unnamed] == [("ABCD", 1)]
+
+
+def test_the_instruction_table_is_in_the_core_silver_ddl():
+ columns = {name: not_null for name, _t, not_null in _tables(CORE_LINKS_DDL)["link_cat_delete_instruction"]["columns"]}
+ # Table 165: errorROEID and firmROEID are each conditional. The reporter and the load time are always there.
+ assert columns == {"delete_instruction_hk": True, "cat_reporter_hk": True, "cat_reporter_imid": True, "error_roe_id": False,
+                    "firm_roe_id": False, "load_date": True, "record_source": True}
 
 
 def test_every_row_has_a_key_and_no_two_share_one(run):

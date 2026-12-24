@@ -18,9 +18,11 @@ The Silver satellite keeps every version of a record:
   RPR  a repair quotes the errorROEID CAT gave the record in error. Where it
        has another firmROEID or Event Date than that record, the record it
        replaces is left out (see "Repairs" below)
-  DEL  a record whose current row is a delete is left out
-A delete instruction that gives only an errorROEID is not handled: it has no
-firmROEID, and equity Silver has no table that could hold it.
+  DEL  a delete instruction names a record by its firmROEID or by the
+       errorROEID CAT gave it, and has no event type. Silver keeps the
+       instructions in link_cat_delete_instruction, and the record each one
+       names is left out (see "Delete instructions" below). A record whose
+       current satellite row is a delete is left out as well
 """
 import dlt
 from pyspark.sql import functions as F
@@ -432,6 +434,57 @@ dlt.view(
 
 
 # ---------------------------------------------------------------------------
+# Delete instructions. A delete instruction has three fields: actionType,
+# errorROEID and firmROEID (CAT IM Tech Specs v4.1.0r15, Section 7.6.3, Table
+# 165). It has no type, so it belongs to no event family, and Silver keeps it
+# as received in link_cat_delete_instruction, with the CAT Reporter IMID of the
+# file it came in. One for a record that drew no CAT error gives the
+# firmROEID. One for a record whose error was in the firmROEID or the
+# eventTimestamp must give the errorROEID alone, and the record it names is
+# then the one CAT's error feedback pairs with that errorROEID, which
+# cat_feedback_error holds.
+#
+# A record is named by its CAT Reporter IMID and firmROEID: the firmROEID
+# begins with the Event Date. A firmROEID may be used again after its delete
+# instruction is processed, so an instruction removes only what was loaded
+# before it: a record whose current version is later stands.
+#
+# An instruction that names no record - its errorROEID is not in
+# cat_feedback_error, or it gives neither identifier - stops the pipeline. A
+# delete that cannot be applied is not dropped. A firm learns an errorROEID
+# from the feedback, so this happens only while the feedback is not loaded.
+# The instructions are not equity instructions: nothing in one says what it
+# deletes, so every instruction is read, and one that names a record of
+# another product finds no equity record and removes nothing.
+# ---------------------------------------------------------------------------
+def _delete_instructions():
+ """For each record a delete instruction names: its CAT Reporter IMID and firmROEID, and when the last instruction was loaded."""
+ in_error = (
+  spark.table(f"{GOLD_DB}.cat_feedback_error").filter(F.col("error_roe_id").isNotNull()).select(
+   F.col("error_roe_id").alias("_error_roe_id"),
+   F.col("firm_roe_id").alias("_error_firm_roe_id"),
+  ).distinct()
+ )
+ instructions = spark.table(f"{SILVER_DB}.link_cat_delete_instruction").select(
+  "cat_reporter_imid", "error_roe_id", "firm_roe_id", "load_date")
+ by_error_only = F.col("firm_roe_id").isNull() & (F.col("error_roe_id") == F.col("_error_roe_id"))
+ return (
+  instructions.join(in_error, by_error_only, "left")
+  .withColumn("firm_roe_id", F.coalesce(F.col("firm_roe_id"), F.col("_error_firm_roe_id")))
+  .groupBy("cat_reporter_imid", "firm_roe_id")
+  .agg(F.max("load_date").alias("deleted_at"), F.count(F.lit(1)).alias("instructions"))
+ )
+
+
+dlt.expect_all_or_fail({"delete_names_a_record": "firm_roe_id IS NOT NULL"})(
+ dlt.view(
+  name="v_equity_delete_instructions",
+  comment="The records delete instructions name, by CAT Reporter IMID and firmROEID, and when each was last deleted.",
+ )(_delete_instructions)
+)
+
+
+# ---------------------------------------------------------------------------
 # One family: the current version of each of its events, then its fact
 # ---------------------------------------------------------------------------
 def _events(family):
@@ -451,12 +504,18 @@ def _events(family):
    F.col(f"equity_{family}_bk_keyDate").alias(config["key_date"]),
    F.col(config["hub_identifier"]).alias(config["identifier"]),
    F.col(f"equity_{family}_bk_symbol").alias("symbol"))
-  state = _current(f"sat_equity_{family}_event_state").select(event_hk, *config["satellite_columns"])
+  state = _current(f"sat_equity_{family}_event_state").select(
+   event_hk, F.col("load_dts").alias("_version_loaded"), *config["satellite_columns"])
+  deleted = dlt.read("v_equity_delete_instructions").select(
+   F.col("cat_reporter_imid").alias("_deleted_imid"), F.col("firm_roe_id").alias("_deleted_roe_id"), "deleted_at")
   current = (
    link.join(hub, hub_hk)
    .join(state, event_hk, "left")
    # A delete instruction removes the record. Gold holds what stands.
    .filter(F.col("action_type").isNull() | (F.col("action_type") != "DEL"))
+   .join(deleted, (F.col("cat_reporter_imid") == F.col("_deleted_imid")) & (F.col("firm_roe_id") == F.col("_deleted_roe_id")), "left")
+   # A version loaded after the instruction is a firmROEID used again, and stands.
+   .filter(F.col("deleted_at").isNull() | (F.col("_version_loaded") > F.col("deleted_at")))
    # So does a repair that replaced the record under another key.
    .join(dlt.read("v_equity_replaced_records"), REPLACED_KEY, "left_anti")
   )

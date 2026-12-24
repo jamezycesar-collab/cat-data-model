@@ -190,7 +190,7 @@ loaded by `ref-data-pipelines/` and are not part of the DDL:
 
 ## 6. Silver and Gold structures
 
-1361 `CREATE TABLE` statements define 342 distinct tables across all dialects.
+1364 `CREATE TABLE` statements define 343 distinct tables across all dialects.
 
 | Layer / structure | Distinct tables |
 |---|---:|
@@ -199,7 +199,7 @@ loaded by `ref-data-pipelines/` and are not part of the DDL:
 | gold/operational | 2 |
 | silver_dv2/bridge | 12 |
 | silver_dv2/hub | 39 |
-| silver_dv2/link | 53 |
+| silver_dv2/link | 54 |
 | silver_dv2/point_in_time | 19 |
 | silver_dv2/reference | 16 |
 | silver_dv2/satellite | 82 |
