@@ -36,7 +36,7 @@ SELECT
  et.event_phase,
  et.submission_file_type,
  p.party_id_bk AS reporting_firm_id,
- p.cat_imid AS reporting_firm_imid,
+ f.cat_reporter_imid AS reporting_firm_imid,
  i.isin,
  i.cusip,
  i.symbol,
@@ -210,7 +210,7 @@ SELECT
  f.routed_to_venue_mic,
  f.routed_to_firm_imid,
  -- Dimension context
- p.cat_imid AS executing_firm_imid,
+ f.cat_reporter_imid AS executing_firm_imid,
  t.cat_trader_id,
  d.desk_name,
  f.dv2_source_hk,

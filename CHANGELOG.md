@@ -2,6 +2,32 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Reporter IMID on the three core event facts
+
+`fact_cat_order_events`, `fact_cat_allocations` and `fact_cat_quotes` now carry the CAT Reporter IMID and are keyed on it. Owner decision 2026-12-23: columns and keys. Emulated on local Spark with a stand-in for `dlt`; not run on Databricks.
+
+### Added
+
+- `cat_reporter_imid` (`NOT NULL`) and `cat_reporter_sk` (`NOT NULL`, the key of `dim_cat_reporter`) on the three facts, in `ddl/gold/02_fact_tables.sql` and `ddl/gold/08_fabric_warehouse_variant.sql`, as the multi-leg facts have them.
+- The three fact notebooks read `cat_reporter_imid` from the Silver detail satellite, stop on a row without one (`cat_reporter_imid_required`), and resolve `cat_reporter_sk` in the version of `dim_cat_reporter` in force on the event date (`sk_reporter_resolved`).
+- `test_event_names_a_known_reporter` and `test_reporting_firm_is_the_firm_of_the_reporter_imid` in `dlt-pipelines/tests/test_referential_integrity.py`.
+
+### Changed
+
+- The load key of the three facts is `(event_date, cat_reporter_imid, firm_roe_id)`, in place of `(event_date, dim_party_sk, firm_roe_id)`. It is the scope in which CAT IM Section 2.3.3 makes a firmROEID unique. Two IMIDs of one firm can now use the same firmROEID on a day and stay two records.
+- The row keys (`order_event_fact_sk`, `allocation_fact_sk`, `quote_fact_sk`) are the 64-bit xxHash of `event_date`, `cat_reporter_imid` and `firm_roe_id`. The middle part was the reporting party's `party_id_bk`. **Keys written under the old rule differ; a table loaded before this change needs a full refresh.**
+- The delete a repair adds for an original it replaced under another key is keyed with the repair's IMID. It no longer looks the party up, so `with_superseded_originals` takes two arguments.
+- `sk_party_resolved` no longer applies to a delete: the party is not part of the key any more.
+- `test_firm_roe_id_unique_per_event_date_and_reporter_imid` groups on the facts' own `cat_reporter_imid`. `test_reporting_firm_has_cat_imid`, which read `dim_party.cat_imid`, is replaced by the two tests above.
+- `v_cat_order_reconstruction` and `v_cat_best_execution_audit` in `ddl/gold/04_consumption_views.sql`, which showed `dim_party.cat_imid` show the fact's `cat_reporter_imid`. The column they read has been empty since 2026-12-22.
+- `ddl/gold/05_etl_silver_to_gold.md` Section 3.1, `diagrams/mermaid/gold_star_schema_er.mmd`, `CLAUDE.md`, and `ontology/extract/tables.csv` (regenerated).
+
+### Not changed, and open
+
+- `dim_party_sk` is still read from the party Silver names on the event, not through the reporter as on the multi-leg facts. The new test reports a disagreement between the two.
+- Silver. The notebooks read `cat_reporter_imid` from `sat_order_event_details`, `sat_allocation_details` and `sat_quote_details`, which `ddl/dv2/` does not define. `CATReporterIMID` is optional on an event (Section 2.4.1.1), so Silver has to take it from the file name where the record has none; nothing in the repository does that.
+- `dim_party.cat_imid` stays in the DDL, empty. Nothing reads it now.
+- The three facts are still to be retired in favour of the equity facts (decided 2026-12-22).
 ## [Unreleased] - Equity Gold rebuilt from the specification
 
 Third step of making the equity facts the model of record for equity events. Two decisions by the owner on 2026-12-23: rebuild the facts from the extract, and name them `fact_equity_*`. No pipeline changes; nothing loads these tables yet.
