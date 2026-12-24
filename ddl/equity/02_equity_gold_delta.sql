@@ -441,7 +441,7 @@ CREATE TABLE IF NOT EXISTS gold.fact_equity_fulfillment_sides (
  CONSTRAINT pk_fact_eqfs PRIMARY KEY (equity_fulfillment_side_sk),
  CONSTRAINT fk_fact_eqfs_event FOREIGN KEY (equity_fulfillment_event_sk)
  REFERENCES gold.fact_equity_fulfillment_events (equity_fulfillment_event_sk),
- CONSTRAINT chk_fact_eqfs_code CHECK (cat_event_code IN ('MEOF','MEOFS')),
+ CONSTRAINT chk_fact_eqfs_code CHECK (cat_event_code IN ('MEOF','MEOFS','MEFA')),
  CONSTRAINT chk_fact_eqfs_req_order_key_date CHECK (cat_event_code NOT IN ('MEOFS') OR order_key_date IS NOT NULL),
  CONSTRAINT chk_fact_eqfs_req_order_id CHECK (cat_event_code NOT IN ('MEOFS') OR order_id IS NOT NULL),
  CONSTRAINT chk_fact_eqfs_req_quantity CHECK (cat_event_code NOT IN ('MEOFS') OR quantity IS NOT NULL)

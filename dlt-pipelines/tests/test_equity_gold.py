@@ -46,6 +46,9 @@ FAMILIES = {
 SIDES = {"trade": ("buyDetails", "sellDetails"), "fulfillment": ("clientDetails", "firmDetails")}
 KEYLESS = {"retiredFieldPosition", "reservedForFutureUse"}
 SIDE_PARENTS = {"buyDetails", "sellDetails", "clientDetails", "firmDetails"}
+import validate_field_requirements  # noqa: E402
+
+SIDE_DETAILS_BY_REFERENCE = validate_field_requirements.EQUITY_SIDE_DETAILS_BY_REFERENCE
 TABLES = [f"fact_equity_{f}_events" for f in FAMILIES] + [f"fact_equity_{f}_sides" for f in SIDES]
 
 
@@ -101,6 +104,11 @@ def spec():
    carried[family].setdefault(row["field_name"], {})[row["event_code"]] = row["include_key"]
   elif row["seq"].startswith("<seq>"):
    in_sides[family].setdefault(row["field_name"], {})[row["event_code"]] = row["include_key"]
+ # An event whose side-detail fields refer to another event's sub-table takes that sub-table's rows.
+ for event, source in SIDE_DETAILS_BY_REFERENCE.items():
+  for fields in in_sides[family_of[event]].values():
+   if source in fields:
+    fields[event] = fields[source]
  return events, carried, in_sides
 
 
@@ -186,6 +194,9 @@ def test_side_table_required_fields_follow_the_specification(gold, spec, family)
  rules = _per_event(table)
  have = _event_codes(table)
  assert set(have) == {e for events in in_sides[family].values() for e in events}
+ # Every event of the family that has a side-detail field is admitted.
+ events, carried, _ = spec
+ assert have == [e for e in events[family] if any(e in carried[family].get(parent, {}) for parent in SIDES[family])]
  for field, (column, _type, not_null) in _cat(table).items():
   required = [e for e in have if in_sides[family][field].get(e) == "R"]
   if len(required) == len(have):

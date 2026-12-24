@@ -356,7 +356,7 @@ CREATE TABLE gold.fact_equity_fulfillment_sides (
  source_file VARCHAR(256) NOT NULL,
  source_batch_id VARCHAR(64) NOT NULL,
  CONSTRAINT pk_fact_eqfs PRIMARY KEY NONCLUSTERED (equity_fulfillment_side_sk) NOT ENFORCED,
- CONSTRAINT chk_fact_eqfs_code CHECK (cat_event_code IN ('MEOF','MEOFS')),
+ CONSTRAINT chk_fact_eqfs_code CHECK (cat_event_code IN ('MEOF','MEOFS','MEFA')),
  CONSTRAINT chk_fact_eqfs_req_order_key_date CHECK (cat_event_code NOT IN ('MEOFS') OR order_key_date IS NOT NULL),
  CONSTRAINT chk_fact_eqfs_req_order_id CHECK (cat_event_code NOT IN ('MEOFS') OR order_id IS NOT NULL),
  CONSTRAINT chk_fact_eqfs_req_quantity CHECK (cat_event_code NOT IN ('MEOFS') OR quantity IS NOT NULL)

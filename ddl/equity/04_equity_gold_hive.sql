@@ -271,7 +271,7 @@ TBLPROPERTIES ('comment' = 'Gold fact: one row per equity fulfillment event, as 
 CREATE TABLE IF NOT EXISTS gold.fact_equity_fulfillment_sides (
     equity_fulfillment_side_sk    BIGINT COMMENT 'Row key: 64-bit hash of event_date, cat_reporter_imid and firm_roe_id of the event, and detail_field, set by the pipeline',
     equity_fulfillment_event_sk   BIGINT COMMENT 'FK to fact_equity_fulfillment_events',
-    cat_event_code                STRING COMMENT 'CHECK in MEOF,MEOFS',
+    cat_event_code                STRING COMMENT 'CHECK in MEOF,MEOFS,MEFA',
     detail_field                  STRING COMMENT 'the CAT field the details were given in: clientDetails or firmDetails',
     order_key_date                TIMESTAMP COMMENT 'CAT orderKeyDate',
     order_id                      STRING COMMENT 'CAT orderID',

@@ -65,7 +65,7 @@ The audit closure arc across Tier 13 through Tier 17.5 cleared 212 such rows. Se
 
 `test__ddl_parser.py` has 10 regression tests for the parser. Run with `python3 guardrails/test__ddl_parser.py`.
 
-`test_validate_field_requirements.py` has 31 tests for the reader of the specification's event tables. Run with `python3 guardrails/test_validate_field_requirements.py`.
+`test_validate_field_requirements.py` has 33 tests for the reader of the specification's event tables. Run with `python3 guardrails/test_validate_field_requirements.py`.
 
 `spec_pins.json` holds the pinned version, SHA-256 hash, and effective date for the CAT IM and CAIS spec PDFs. Used by `validate_event_taxonomy.py` to detect drift.
 

@@ -1,0 +1,366 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 cat-data-model contributors
+"""The equity pipeline against the Gold and Silver DDL: same columns and rules, and a run on a small Silver scenario."""
+from __future__ import annotations
+
+import ast
+import json
+import pathlib
+import re
+import sys
+import types
+import uuid
+
+import pytest
+from pyspark.sql import SparkSession, functions as F
+
+REPO = pathlib.Path(__file__).resolve().parents[2]
+NOTEBOOK = REPO / "dlt-pipelines" / "fact_pipelines" / "dlt_fact_equity_events.py"
+GOLD_DDL = REPO / "ddl" / "equity" / "02_equity_gold_delta.sql"
+SILVER_DDL = REPO / "ddl" / "equity" / "01_equity_silver_delta.sql"
+DIM_DDL = REPO / "ddl" / "gold" / "01_dim_tables.sql"
+CONFIG = REPO / "dlt-pipelines" / "config" / "pipeline_config.json"
+
+sys.path.insert(0, str(REPO / "guardrails"))
+from _ddl_parser import find_create_tables  # noqa: E402
+
+FAMILY_NAMES = ["order", "quote", "trade", "fulfillment", "allocation"]
+SIDE_NAMES = ["trade", "fulfillment"]
+GOLD_TABLES = [f"fact_equity_{f}_events" for f in FAMILY_NAMES] + [f"fact_equity_{f}_sides" for f in SIDE_NAMES]
+
+
+# ---------------------------------------------------------------- reading the DDL and the notebook
+
+def _tables(path: pathlib.Path) -> dict[str, dict]:
+ """{table: {"columns": [(name, type, not_null)], "body": str}} for one Delta-syntax file, columns in declared order."""
+ out = {}
+ for name, body, *_ in find_create_tables(path.read_text(encoding="utf-8")):
+  columns = []
+  for line in body.splitlines():
+   m = re.match(r"\s*(\w+)\s+([A-Z]+(?:\s*\([^)]*\))?)(\s+NOT NULL)?", line)
+   if m and m.group(1).upper() not in ("CONSTRAINT", "PRIMARY", "FOREIGN", "CHECK", "REFERENCES"):
+    columns.append((m.group(1), m.group(2), bool(m.group(3))))
+  out[name.split(".")[-1]] = {"columns": columns, "body": body}
+ return out
+
+
+def _constants() -> dict:
+ """The module-level literals of the notebook, read without running it."""
+ found = {}
+ for node in ast.parse(NOTEBOOK.read_text(encoding="utf-8")).body:
+  if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name):
+   try:
+    found[node.targets[0].id] = ast.literal_eval(node.value)
+   except ValueError:
+    pass
+ return found
+
+
+def _config(table: str) -> dict:
+ constants = _constants()
+ family = table.split("_")[2]
+ return constants["SIDES" if table.endswith("_sides") else "FAMILIES"][family]
+
+
+# ---------------------------------------------------------------- the notebook and the DDL agree
+
+@pytest.mark.parametrize("table", GOLD_TABLES)
+def test_notebook_writes_the_ddl_columns_in_the_ddl_order(table):
+ assert _config(table)["columns"] == [name for name, _t, _nn in _tables(GOLD_DDL)[table]["columns"]]
+
+
+@pytest.mark.parametrize("table", GOLD_TABLES)
+def test_notebook_requires_what_the_ddl_declares_not_null(table):
+ assert _config(table)["not_null"] == [name for name, _t, not_null in _tables(GOLD_DDL)[table]["columns"] if not_null]
+
+
+@pytest.mark.parametrize("table", GOLD_TABLES)
+def test_notebook_rules_are_the_ddl_check_constraints(table):
+ body = _tables(GOLD_DDL)[table]["body"]
+ checks = dict(re.findall(r"CONSTRAINT\s+chk_fact_\w+?_req_(\w+)\s+CHECK\s*\((.*?)\)(?=,?\s*\n)", body))
+ assert {name[: -len("_required")]: rule for name, rule in _config(table)["required"].items()} == checks
+ codes = re.findall(r"'(ME[A-Z]+)'", re.search(r"CONSTRAINT\s+chk_fact_\w+?_code\s+CHECK\s*\((.*?)\)\)", body, re.S).group(1))
+ assert _config(table)["events"] == codes
+
+
+def test_the_rules_are_not_empty():
+ constants = _constants()
+ assert sum(len(c["required"]) for c in constants["FAMILIES"].values()) == 56
+ assert sum(len(c["required"]) for c in constants["SIDES"].values()) == 4
+
+
+@pytest.mark.parametrize("family", FAMILY_NAMES)
+def test_satellite_columns_the_notebook_reads_exist_in_silver(family):
+ silver = _tables(SILVER_DDL)
+ config = _constants()["FAMILIES"][family]
+ satellite = {name for name, *_ in silver[f"sat_equity_{family}_event_state"]["columns"]}
+ assert set(config["satellite_columns"]) <= satellite, set(config["satellite_columns"]) - satellite
+ hub = {name for name, *_ in silver[f"hub_equity_{family}"]["columns"]}
+ assert {config["hub_identifier"], f"equity_{family}_bk_keyDate", f"equity_{family}_bk_symbol"} <= hub
+ link = {name for name, *_ in silver[f"link_equity_{family}_event"]["columns"]}
+ assert {"firm_roe_id", "event_code", "event_timestamp", "event_date", "cat_reporter_imid", "record_source", "dv2_source_hk"} <= link
+
+
+@pytest.mark.parametrize("family", SIDE_NAMES)
+def test_side_columns_the_notebook_reads_exist_in_silver(family):
+ satellite = {name for name, *_ in _tables(SILVER_DDL)[f"sat_equity_{family}_side"]["columns"]}
+ assert set(_constants()["SIDES"][family]["satellite_columns"]) | {"detail_field"} <= satellite
+
+
+def test_reporting_firm_is_found_through_the_reporter_dimension():
+ source = NOTEBOOK.read_text(encoding="utf-8")
+ assert 'spark.table(f"{GOLD_DB}.dim_cat_reporter")' in source
+ assert re.search(r"\bcat_imid\b", source) is None, "the pipeline reads dim_party.cat_imid"
+
+
+def test_notebook_is_registered_in_the_pipeline_config():
+ config = json.loads(CONFIG.read_text(encoding="utf-8"))
+ assert "/dlt-pipelines/fact_pipelines/dlt_fact_equity_events" in json.dumps(config)
+
+
+# ---------------------------------------------------------------- a run on a small scenario
+
+@pytest.fixture(scope="module")
+def spark() -> SparkSession:
+ return (
+ SparkSession.builder.appName("ws8-equity-pipeline").getOrCreate()
+)
+
+
+T = "TIMESTAMP'2026-03-06 10:00:00'"
+EARLIER, LATER = "TIMESTAMP'2026-03-06 11:00:00'", "TIMESTAMP'2026-03-06 12:00:00'"
+DAY = "DATE'2026-03-06'"
+
+
+def _literal(spark_type: str):
+ t = spark_type.upper()
+ if t.startswith("STRING"):
+  return "'x'"
+ if t.startswith("BOOLEAN"):
+  return "true"
+ if t.startswith("TIMESTAMP"):
+  return T
+ if t.startswith("DATE"):
+  return DAY
+ return "1"
+
+
+def _create(spark, database, tables, only=None):
+ for name, table in tables.items():
+  if only is None or name in only:
+   spark.sql(f"CREATE TABLE {database}.{name} (" + ", ".join(f"{c} {t}" for c, t, _nn in table["columns"]) + ") USING parquet")
+
+
+def _insert(spark, database, table, **values):
+ """Insert one row. A value is SQL text as given; a bare word is quoted; True takes a value of the column's type."""
+ spark.sql(f"INSERT INTO {database}.{table} ({', '.join(values)}) VALUES ({', '.join(str(v) for v in values.values())})")
+
+
+def _q(text: str) -> str:
+ return f"'{text}'"
+
+
+@pytest.fixture(scope="module")
+def run(spark):
+ """Loads the notebook over a small Silver scenario and returns its tables and rules."""
+ suffix = uuid.uuid4().hex[:8]
+ silver_db, gold_db = f"eq_silver_{suffix}", f"eq_gold_{suffix}"
+ spark.sql(f"CREATE DATABASE {silver_db}")
+ spark.sql(f"CREATE DATABASE {gold_db}")
+ silver, dims = _tables(SILVER_DDL), _tables(DIM_DDL)
+ _create(spark, silver_db, silver)
+ _create(spark, gold_db, dims, only={"dim_party", "dim_cat_reporter", "dim_event_type"})
+ types_of = {t: {c: ty for c, ty, _nn in table["columns"]} for t, table in silver.items()}
+ constants = _constants()
+ forever = dict(effective_start_date="DATE'2020-01-01'", effective_end_date="DATE'9999-12-31'")
+
+ # Gold dimensions: one firm, P7, that reports under two IMIDs, and the event types used below.
+ _insert(spark, gold_db, "dim_party", dim_party_sk=7, party_id_bk="'P7'", **forever)
+ for sk, imid in ((71, "ABCD"), (72, "WXYZ")):
+  _insert(spark, gold_db, "dim_cat_reporter", dim_cat_reporter_sk=sk, cat_reporter_imid=_q(imid), party_id_bk="'P7'", **forever)
+ for sk, code in enumerate(["MENO", "MEOC", "MEOR", "MENQ", "MEOT", "MEOTS", "MEOF", "MEFA", "MEPA"], start=1):
+  _insert(spark, gold_db, "dim_event_type", dim_event_type_sk=sk, cat_event_code=_q(code))
+
+ def hub(family, hk, identifier, imid="ABCD"):
+  config = constants["FAMILIES"][family]
+  _insert(spark, silver_db, f"hub_equity_{family}", **{
+   f"equity_{family}_hk": _q(hk), config["hub_identifier"]: _q(identifier), f"equity_{family}_bk_keyDate": T,
+   f"equity_{family}_bk_symbol": "'IBM'", f"equity_{family}_bk_imid": _q(imid), "load_dts": T, "record_source": "'t'", "dv2_source_hk": "'s'"})
+
+ def required_for(family, code):
+  """Satellite columns an event of this code must carry: NOT NULL on the fact, or named for the code by a rule."""
+  config = constants["FAMILIES"][family]
+  named = [name[: -len("_required")] for name, rule in config["required"].items() if f"'{code}'" in rule.split(" OR ")[0]]
+  return [c for c in config["satellite_columns"] if (c in config["not_null"] or c in named) and c not in ("action_type", "error_roe_id")]
+
+ def state(family, hk, code, action="NEW", leave_out=(), loaded=T, ended="NULL", **extra):
+  satellite = f"sat_equity_{family}_event_state"
+  values = {c: _literal(types_of[satellite][c]) for c in required_for(family, code) if c not in leave_out}
+  values.update(extra)
+  _insert(spark, silver_db, satellite, **{f"equity_{family}_event_hk": _q(hk), "load_dts": loaded, "load_end_dts": ended,
+                                         "hash_diff": "'h'", "record_source": "'t'", "action_type": _q(action), **values})
+
+ def event(family, hk, hub_hk, roe, code, imid="ABCD", with_state=True, **state_arguments):
+  _insert(spark, silver_db, f"link_equity_{family}_event", **{
+   f"equity_{family}_event_hk": _q(hk), f"equity_{family}_hk": _q(hub_hk), "firm_roe_id": _q(roe), "event_code": _q(code),
+   "event_timestamp": T, "event_date": DAY, "cat_reporter_hk": "'r'", "cat_reporter_imid": _q(imid),
+   "load_dts": T, "record_source": "'src-file'", "dv2_source_hk": "'batch-1'"})
+  if with_state:
+   state(family, hk, code, **state_arguments)
+
+ def side(family, hk, detail_field, **extra):
+  _insert(spark, silver_db, f"sat_equity_{family}_side", **{f"equity_{family}_event_hk": _q(hk), "detail_field": _q(detail_field),
+                                                           "load_dts": T, "hash_diff": "'h'", "record_source": "'t'", "side": "'B'", **extra})
+
+ hub("order", "OHK1", "ORD1"); hub("order", "OHK2", "ORD2"); hub("order", "OHK3", "ORD3", imid="WXYZ")
+ event("order", "E1", "OHK1", "20260306_1", "MENO", rfq_id="'RFQ-1'")           # a new order answering an RFQ
+ event("order", "E2", "OHK1", "20260306_2", "MEOC")                              # its cancel
+ event("order", "E3", "OHK2", "20260306_3", "MENO", action="DEL")                # a deleted record
+ event("order", "E4", "OHK2", "20260306_4", "MENO", leave_out=("dept_type",))    # a new order missing a required field
+ event("order", "E5", "OHK1", "20260306_5", "MEOR", with_state=False)            # a route, then corrected
+ state("order", "E5", "MEOR", action="NEW", loaded=T, ended=EARLIER, price=1)
+ state("order", "E5", "MEOR", action="COR", loaded=EARLIER, price=2)
+ event("order", "E6", "OHK3", "20260306_6", "MENO", imid="WXYZ")                 # reported under the firm's other IMID
+ hub("quote", "QHK1", "Q1"); event("quote", "E7", "QHK1", "20260306_7", "MENQ", rfq_id="'RFQ-1'")
+ hub("trade", "THK1", "T1")
+ event("trade", "E8", "THK1", "20260306_8", "MEOT"); side("trade", "E8", "buyDetails"); side("trade", "E8", "sellDetails")
+ event("trade", "E9", "THK1", "20260306_9", "MEOTS"); side("trade", "E9", "sellDetails")   # a supplement side without its quantity
+ hub("fulfillment", "FHK1", "F1")
+ event("fulfillment", "E10", "FHK1", "20260306_10", "MEOF"); side("fulfillment", "E10", "clientDetails")
+ event("fulfillment", "E11", "FHK1", "20260306_11", "MEFA"); side("fulfillment", "E11", "clientDetails")
+ hub("allocation", "AHK1", "A1"); event("allocation", "E12", "AHK1", "20260306_12", "MEPA")
+
+ # The notebook, with a stand-in for dlt that records each dataset and its rules.
+ datasets, rules, cache = {}, {}, {}
+ dlt = types.ModuleType("dlt")
+
+ def dataset(**options):
+  def wrap(function):
+   datasets[options["name"]] = function
+   rules.setdefault(options["name"], {})
+   return function
+  return wrap
+
+ def expectations(expected):
+  def wrap(function):
+   rules[next(n for n, f in datasets.items() if f is function)] = dict(expected)
+   return function
+  return wrap
+
+ def read(name):
+  if name not in cache:
+   cache[name] = datasets[name]().cache()
+  return cache[name]
+
+ dlt.table, dlt.view, dlt.expect_all_or_fail, dlt.read = dataset, dataset, expectations, read
+ before = (spark.conf.get("silver_database", None), spark.conf.get("gold_database", None))
+ spark.conf.set("silver_database", silver_db)
+ spark.conf.set("gold_database", gold_db)
+ real_dlt = sys.modules.get("dlt")
+ sys.modules["dlt"] = dlt
+ try:
+  exec(compile(NOTEBOOK.read_text(encoding="utf-8"), str(NOTEBOOK), "exec"), {"spark": spark, "__name__": "equity_notebook"})
+  result = {name: read(name) for name in GOLD_TABLES}
+  for frame in result.values():
+   frame.count()
+ finally:
+  if real_dlt is None:
+   sys.modules.pop("dlt", None)
+  else:
+   sys.modules["dlt"] = real_dlt
+  for key, value in zip(("silver_database", "gold_database"), before):
+   spark.conf.set(key, value) if value is not None else spark.conf.unset(key)
+ yield result, rules
+ spark.sql(f"DROP DATABASE {silver_db} CASCADE")
+ spark.sql(f"DROP DATABASE {gold_db} CASCADE")
+
+
+def _failures(frame, table_rules):
+ """{rule: number of rows that break it}, for the rules at least one row breaks."""
+ broken = {}
+ for name, rule in table_rules.items():
+  count = frame.filter(~F.coalesce(F.expr(rule), F.lit(False))).count()
+  if count:
+   broken[name] = count
+ return broken
+
+
+@pytest.mark.parametrize("table", GOLD_TABLES)
+def test_run_produces_the_ddl_columns(run, table):
+ result, _ = run
+ assert result[table].columns == [name for name, _t, _nn in _tables(GOLD_DDL)[table]["columns"]]
+
+
+def test_every_family_loads_its_events_and_a_deleted_record_is_not_in_gold(run):
+ result, _ = run
+ loaded = {table: {r["firm_roe_id"]: r["cat_event_code"] for r in result[table].collect()} for table in GOLD_TABLES if table.endswith("_events")}
+ assert loaded == {
+  "fact_equity_order_events": {"20260306_1": "MENO", "20260306_2": "MEOC", "20260306_4": "MENO", "20260306_5": "MEOR", "20260306_6": "MENO"},
+  "fact_equity_quote_events": {"20260306_7": "MENQ"},
+  "fact_equity_trade_events": {"20260306_8": "MEOT", "20260306_9": "MEOTS"},
+  "fact_equity_fulfillment_events": {"20260306_10": "MEOF", "20260306_11": "MEFA"},
+  "fact_equity_allocation_events": {"20260306_12": "MEPA"},
+ }
+
+
+def test_a_corrected_record_is_held_once_as_corrected(run):
+ result, _ = run
+ rows = result["fact_equity_order_events"].filter("firm_roe_id = '20260306_5'").collect()
+ assert [(r["action_type"], int(r["price"])) for r in rows] == [("COR", 2)]
+
+
+def test_every_row_has_a_key_and_no_two_share_one(run):
+ result, _ = run
+ for table in GOLD_TABLES:
+  key = _tables(GOLD_DDL)[table]["columns"][0][0]
+  keys = [r[key] for r in result[table].select(key).collect()]
+  assert keys and None not in keys and len(set(keys)) == len(keys), table
+
+
+def test_the_key_of_an_event_is_the_hash_of_its_date_reporter_and_roe_id(spark, run):
+ result, _ = run
+ expected = spark.range(1).select(F.xxhash64(F.concat_ws("\u001f", F.lit("2026-03-06"), F.lit("ABCD"), F.lit("20260306_1")))).first()[0]
+ assert result["fact_equity_order_events"].filter("firm_roe_id = '20260306_1'").first()["equity_order_event_sk"] == expected
+
+
+def test_the_firm_is_found_through_the_imid_the_event_was_reported_under(run):
+ result, _ = run
+ rows = {r["firm_roe_id"]: r for r in result["fact_equity_order_events"].collect()}
+ first, other = rows["20260306_1"], rows["20260306_6"]
+ assert (first["cat_reporter_imid"], first["cat_reporter_sk"], first["party_sk"]) == ("ABCD", 71, 7)
+ # The same firm under its other IMID: another reporter, the same party.
+ assert (other["cat_reporter_imid"], other["cat_reporter_sk"], other["party_sk"]) == ("WXYZ", 72, 7)
+ assert (first["event_type_sk"], first["date_sk"], first["symbol"], first["cat_order_id"]) == (1, 20260306, "IBM", "ORD1")
+ assert (first["source_file"], first["source_batch_id"], first["dv2_source_hk"]) == ("src-file", "batch-1", "E1")
+ assert first["instrument_sk"] is None  # nothing says how a symbol reaches dim_instrument
+
+
+def test_the_rfq_links_the_quote_and_the_order(spark, run):
+ result, _ = run
+ expected = spark.range(1).select(F.xxhash64(F.lit("RFQ-1"))).first()[0]
+ orders = {r["firm_roe_id"]: r["rfq_sk"] for r in result["fact_equity_order_events"].collect()}
+ assert result["fact_equity_quote_events"].first()["rfq_sk"] == orders["20260306_1"] == expected
+ assert orders["20260306_2"] is None
+
+
+def test_sides_belong_to_an_event_that_exists(run):
+ result, _ = run
+ for family, expected in (("trade", {("MEOT", "buyDetails"), ("MEOT", "sellDetails"), ("MEOTS", "sellDetails")}),
+                          ("fulfillment", {("MEOF", "clientDetails"), ("MEFA", "clientDetails")})):
+  events = {r[f"equity_{family}_event_sk"] for r in result[f"fact_equity_{family}_events"].collect()}
+  sides = result[f"fact_equity_{family}_sides"].collect()
+  assert {(s["cat_event_code"], s["detail_field"]) for s in sides} == expected
+  assert {s[f"equity_{family}_event_sk"] for s in sides} <= events
+
+
+def test_rules_pass_complete_rows_and_stop_the_incomplete_ones(run):
+ result, rules = run
+ orders = result["fact_equity_order_events"]
+ assert _failures(orders.filter("firm_roe_id <> '20260306_4'"), rules["fact_equity_order_events"]) == {}
+ # The new order that came without a department type breaks that rule and no other.
+ assert _failures(orders.filter("firm_roe_id = '20260306_4'"), rules["fact_equity_order_events"]) == {"dept_type_required": 1}
+ for table in ("fact_equity_quote_events", "fact_equity_trade_events", "fact_equity_fulfillment_events", "fact_equity_allocation_events",
+               "fact_equity_fulfillment_sides"):
+  assert rules[table] and _failures(result[table], rules[table]) == {}, table
+ # The side of the trade supplement that came without its quantity breaks that rule; the sides of the trade do not need one.
+ assert _failures(result["fact_equity_trade_sides"], rules["fact_equity_trade_sides"]) == {"quantity_required": 1}

@@ -16,7 +16,7 @@ fact_equity_allocation_events,action_type,cat_action_type,https://w3id.org/cat-t
 fact_equity_allocation_events,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_allocation_events.cat_event_code,2
 fact_equity_fulfillment_events,action_type,cat_action_type,https://w3id.org/cat-tlc/code/cat_action_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_fulfillment_events.action_type,3
 fact_equity_fulfillment_events,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_fulfillment_events.cat_event_code,3
-fact_equity_fulfillment_sides,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_fulfillment_sides.cat_event_code,2
+fact_equity_fulfillment_sides,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_fulfillment_sides.cat_event_code,3
 fact_equity_order_events,action_type,cat_action_type,https://w3id.org/cat-tlc/code/cat_action_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_order_events.action_type,3
 fact_equity_order_events,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_order_events.cat_event_code,24
 fact_equity_quote_events,action_type,cat_action_type,https://w3id.org/cat-tlc/code/cat_action_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_quote_events.action_type,3

@@ -45,6 +45,7 @@ dlt-pipelines/
 │ ├── dlt_fact_option_executions.py
 │ ├── dlt_fact_option_allocations.py
 │ ├── dlt_fact_multileg_events.py Multi-leg: dim_rfq, order and quote facts, their legs
+│ ├── dlt_fact_equity_events.py Equity: the five event facts and the trade and fulfillment side details
 │ ├── dlt_fact_cais_fdid.py
 │ ├── dlt_fact_cais_customer.py
 │ ├── dlt_fact_cais_submission.py
@@ -61,6 +62,7 @@ dlt-pipelines/
  ├── dim_notebook_harness.py
  ├── test_equity_silver.py      (the equity Silver DDL against the specification extract)
  ├── test_equity_gold.py        (the equity Gold DDL against the extract and against Silver)
+ ├── test_equity_pipeline.py    (the equity pipeline against the DDL, and a run on a small scenario)
  └── test_multileg_pipeline.py
 ```
 

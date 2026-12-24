@@ -80,6 +80,7 @@
  { "notebook": { "path": "/dlt-pipelines/fact_pipelines/dlt_fact_cat_order_events" } },
  { "notebook": { "path": "/dlt-pipelines/fact_pipelines/dlt_fact_cat_allocations" } },
  { "notebook": { "path": "/dlt-pipelines/fact_pipelines/dlt_fact_cat_quotes" } },
+ { "notebook": { "path": "/dlt-pipelines/fact_pipelines/dlt_fact_equity_events" } },
  { "notebook": { "path": "/dlt-pipelines/fact_pipelines/dlt_fact_option_order_events" } },
  { "notebook": { "path": "/dlt-pipelines/fact_pipelines/dlt_fact_option_executions" } },
  { "notebook": { "path": "/dlt-pipelines/fact_pipelines/dlt_fact_option_allocations" } },
