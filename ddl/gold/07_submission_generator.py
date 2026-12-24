@@ -50,12 +50,18 @@ FILE_NAME_TEMPLATE = "{submitter_id}_{reporter_crd}_{gen_date}_{group}_{file_no:
 # Section 6.4.1 (PDF pp.369-370): "All Reportable Events for a Trading Day are
 # required to be reported to CAT by 8:00 AM ET on the next Trading Day." An
 # earlier time at which the job starts is a schedule, not this deadline.
-# Allocations have a different deadline (T+1 17:30 ET); CAIS is daily.
+# Allocations fall under the same rule; the specification names no other time
+# for them, and gives 8AM on the next CAT Trading Day for an Amended Allocation
+# (PDF p.191).
+# CAIS Tech Specs v2.2.0r4, Section 5.4.1 (PDF p.99): customer and account data
+# is due "by 8:00 a.m. Eastern Time on the CAT Trading Day following the day
+# such information was received by the Industry Member". That day is counted
+# from receipt of the information, not from a trade date.
 SUBMISSION_DEADLINES_BY_FILE_TYPE = {
     "OrderEvents":  "08:00",
     "OptionEvents": "08:00",
-    "Allocations": "17:30",
-    "CAIS": "23:59",
+    "Allocations": "08:00",
+    "CAIS": "08:00",
 }
 
 VALID_FILE_TYPES = set(SUBMISSION_DEADLINES_BY_FILE_TYPE.keys())

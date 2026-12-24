@@ -7,6 +7,8 @@ All notable changes to the data model are documented here. The format is based o
 ### Fixed
 
 - `ddl/gold/07_submission_generator.py`: the deadline for `OrderEvents` and `OptionEvents` was `06:00` ET, in the module docstring, a comment and `SUBMISSION_DEADLINES_BY_FILE_TYPE`. CAT IM Technical Specifications v4.1.0r15, Section 6.4.1 (PDF pp.369-370): "All Reportable Events for a Trading Day are required to be reported to CAT by 8:00 AM ET on the next Trading Day." It is now `08:00`, which is what `dim_date.cat_submission_deadline_timestamp` and `cat_submission_batch.submission_deadline` already say. The value is written to each file's metadata as `deadline_et`; nothing else reads it.
+- Same file, `Allocations` from `17:30` to `08:00`. Section 6.4.1 covers all Reportable Events, the specification gives no 17:30 or other time for allocations anywhere, and it has an Amended Allocation "due at 8AM on the next CAT Trading Day after the change was booked" (PDF p.191). That allocations fall under 6.4.1 is a reading of "All Reportable Events"; the section's first sentence lists order, quote, fulfillment and trade events.
+- Same file, `CAIS` from `23:59` to `08:00`. CAIS Technical Specifications v2.2.0r4, Section 5.4.1 (PDF p.99): "by 8:00 a.m. Eastern Time on the CAT Trading Day following the day such information was received by the Industry Member". The day is counted from receipt of the information, not from a trade date; the table holds only the time.
 - The 06:00 ET start of `cat_submission_generator` in `ddl/gold/05_etl_silver_to_gold.md` is a schedule and is unchanged.
 
 ## [Unreleased] - Equity pipeline: repairs and delete instructions
