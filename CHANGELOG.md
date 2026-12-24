@@ -2,6 +2,31 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Equity pipeline: a repair replaces the record in error
+
+### Added
+
+- `dlt_fact_equity_events.py` leaves out a record that a repair replaced under another key. A repair must quote the errorROEID from CAT's error feedback, must be used when the error was in the firmROEID or the eventTimestamp, and when processed in time eliminates the previously submitted record (CAT IM Tech Specs v4.1.0r15, Section 7.6.1, rules 2, 4 and 7). So a repaired record can have a different firmROEID or Event Date from the one it replaces, and the two are then different rows in Silver. Until now both stayed in the fact.
+- `v_equity_replaced_records`: for every repair in any of the five families, the key of the record in error, from `cat_feedback_error`, where it differs from the repair's own key. Each family's loader leaves those keys out.
+
+### How it decides
+
+- The keys are looked for in every family, whatever family the repair is in: a firmROEID is unique for the Event Date and CAT Reporter IMID across all events (Section 2.3.3).
+- Every version of a repair counts, not only its current one. A record stays out when its repair is later deleted.
+- A repair that kept its firmROEID and Event Date is the same record: one row, as repaired.
+- A repair whose errorROEID is not in `cat_feedback_error` replaces nothing, and the record in error stays.
+- Assumed, not from the specification: the record in error was reported under the repair's CAT Reporter IMID. The generic pipelines assume the same.
+
+### Found, not done
+
+- A delete instruction that gives only an errorROEID cannot be held by equity Silver, so the pipeline cannot act on one. A delete instruction has three fields (Section 7.6.3, Table 165): `actionType`, `errorROEID` and `firmROEID`. It has no `type`, so it belongs to no event family, and for a record whose error was in the firmROEID or eventTimestamp it must give the errorROEID and no firmROEID. The equity event links require a firmROEID and an event code. Multi-leg Silver has the same gap. Where such instructions live in Silver is a model decision; it is recorded in `CLAUDE.md`.
+- The three generic facts and their pipelines are unchanged.
+
+### Verification
+
+- `test_equity_pipeline.py`, 48 tests, two new and the scenario extended: a record in error repaired under a new firmROEID; the same firmROEID under the firm's other IMID, which must stay; a repair that kept its firmROEID; a repair whose feedback is not loaded; a trade whose repair was later deleted. With the comparison limited to current versions two tests fail, and with the exclusion removed three.
+- Local PySpark 4.3.0 with a stand-in for `dlt`. Not run on Databricks.
+
 ## [Unreleased] - Equity pipeline, and a correction to equity Gold
 
 Fourth step of making the equity facts the model of record, first part: the loader. The repair and delete matching of the generic pipelines is not ported, and the generic facts are not retired.

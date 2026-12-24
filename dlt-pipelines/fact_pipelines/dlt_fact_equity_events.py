@@ -11,12 +11,16 @@ FAMILIES and SIDES are generated from the Gold DDL, which is generated from
 primary-sources/cat_im_equity_field_requirements.csv.
 dlt-pipelines/tests/test_equity_pipeline.py fails if they differ from the DDL.
 
-What Gold holds is each record as it stands. The Silver satellite keeps every
-version of a record: a correction (COR) is a new row for the same firmROEID,
-and the current row is the one loaded here. A delete instruction (DEL) removes
-the record. Two things the loaders of the generic facts do are not done here
-yet: a repair (RPR) carries a firmROEID of its own, and the record it replaces
-is not removed, and a delete that gives only an errorROEID is not resolved.
+What Gold holds is each record as it stands (CAT IM Tech Specs, Section 7.6).
+The Silver satellite keeps every version of a record:
+  COR  a firm initiated correction reuses the firmROEID of the original, so it
+       is a new row for the same record, and the current row is loaded
+  RPR  a repair quotes the errorROEID CAT gave the record in error. Where it
+       has another firmROEID or Event Date than that record, the record it
+       replaces is left out (see "Repairs" below)
+  DEL  a record whose current row is a delete is left out
+A delete instruction that gives only an errorROEID is not handled: it has no
+firmROEID, and equity Silver has no table that could hold it.
 """
 import dlt
 from pyspark.sql import functions as F
@@ -368,6 +372,66 @@ def _with_dimensions(events):
 
 
 # ---------------------------------------------------------------------------
+# Repairs. A repair must quote the errorROEID that CAT provided in its error
+# feedback, and a repair processed in time eliminates the previously
+# submitted record (CAT IM Tech Specs v4.1.0r15, Section 7.6.1, rules 2 and
+# 7). A repair must be used when the error was in the firmROEID or the
+# eventTimestamp (rule 4), so the repaired record can have a different key
+# from the one it replaces, and then the two are different rows in Silver.
+# CAT's error feedback pairs each errorROEID with the record in error, and
+# cat_feedback_error holds that pairing. This gives the key of every record a
+# repair replaced under another key. Each family leaves those records out.
+#
+# A firmROEID is unique for the Event Date and CAT Reporter IMID across all
+# events, so the keys are looked for in every family, whatever family the
+# repair is in. The record in error is taken to have been reported under the
+# CAT Reporter IMID of the repair. Every version of a repair counts, not only
+# its current one: once a repair is processed the record it replaced is gone,
+# whatever happens to the repair later. A repair whose errorROEID is not in
+# cat_feedback_error replaces nothing, and the record in error stays.
+# ---------------------------------------------------------------------------
+REPLACED_KEY = ["event_date", "cat_reporter_imid", "firm_roe_id"]
+
+
+def _replaced_by_repairs():
+ """Key of each record that a repair replaced under a different firmROEID or Event Date."""
+ in_error = (
+  spark.table(f"{GOLD_DB}.cat_feedback_error").filter(F.col("error_roe_id").isNotNull()).select(
+   F.col("error_roe_id").alias("_error_roe_id"),
+   F.col("event_date").alias("_error_event_date"),
+   F.col("firm_roe_id").alias("_error_firm_roe_id"),
+  ).distinct()
+ )
+ repairs = None
+ for family in FAMILIES:
+  event_hk = f"equity_{family}_event_hk"
+  link = spark.table(f"{SILVER_DB}.link_equity_{family}_event").select(event_hk, *REPLACED_KEY)
+  versions = (
+   spark.table(f"{SILVER_DB}.sat_equity_{family}_event_state")
+   .filter((F.col("action_type") == "RPR") & F.col("error_roe_id").isNotNull())
+   .select(event_hk, "error_roe_id")
+  )
+  of_family = link.join(versions, event_hk).select(*REPLACED_KEY, "error_roe_id")
+  repairs = of_family if repairs is None else repairs.unionByName(of_family)
+ return (
+  repairs.join(in_error, F.col("error_roe_id") == F.col("_error_roe_id"))
+  .filter((F.col("_error_event_date") != F.col("event_date")) | (F.col("_error_firm_roe_id") != F.col("firm_roe_id")))
+  .select(
+   F.col("_error_event_date").alias("event_date"),
+   F.col("cat_reporter_imid"),
+   F.col("_error_firm_roe_id").alias("firm_roe_id"),
+  )
+  .distinct()
+ )
+
+
+dlt.view(
+ name="v_equity_replaced_records",
+ comment="Keys of the equity records a repair replaced under another firmROEID or Event Date.",
+)(_replaced_by_repairs)
+
+
+# ---------------------------------------------------------------------------
 # One family: the current version of each of its events, then its fact
 # ---------------------------------------------------------------------------
 def _events(family):
@@ -393,6 +457,8 @@ def _events(family):
    .join(state, event_hk, "left")
    # A delete instruction removes the record. Gold holds what stands.
    .filter(F.col("action_type").isNull() | (F.col("action_type") != "DEL"))
+   # So does a repair that replaced the record under another key.
+   .join(dlt.read("v_equity_replaced_records"), REPLACED_KEY, "left_anti")
   )
   out = (
    _with_dimensions(current)
