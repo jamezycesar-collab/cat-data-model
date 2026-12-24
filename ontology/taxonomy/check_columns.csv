@@ -9,9 +9,6 @@ fact_cais_outstanding_rejection,affected_record_type,affected_record_type,https:
 fact_cais_outstanding_rejection,severity,severity,https://w3id.org/cat-tlc/code/severity,https://w3id.org/cat-tlc/collection/allowed_values/fact_cais_outstanding_rejection.severity,4
 fact_cais_submission,file_type,cais_fileType,https://w3id.org/cat-tlc/code/cais_fileType,https://w3id.org/cat-tlc/collection/allowed_values/fact_cais_submission.file_type,2
 fact_cais_submission,submission_action,cais_submissionAction,https://w3id.org/cat-tlc/code/cais_submissionAction,https://w3id.org/cat-tlc/collection/allowed_values/fact_cais_submission.submission_action,7
-fact_cat_allocations,action_type,cat_action_type,https://w3id.org/cat-tlc/code/cat_action_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_cat_allocations.action_type,3
-fact_cat_order_events,action_type,cat_action_type,https://w3id.org/cat-tlc/code/cat_action_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_cat_order_events.action_type,3
-fact_cat_quotes,action_type,cat_action_type,https://w3id.org/cat-tlc/code/cat_action_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_cat_quotes.action_type,3
 fact_equity_allocation_events,action_type,cat_action_type,https://w3id.org/cat-tlc/code/cat_action_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_allocation_events.action_type,3
 fact_equity_allocation_events,cat_event_code,cat_event_type,https://w3id.org/cat-tlc/code/cat_event_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_allocation_events.cat_event_code,2
 fact_equity_fulfillment_events,action_type,cat_action_type,https://w3id.org/cat-tlc/code/cat_action_type,https://w3id.org/cat-tlc/collection/allowed_values/fact_equity_fulfillment_events.action_type,3

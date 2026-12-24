@@ -46,7 +46,7 @@ Split-by-subject-area DDL (easier to review) lives under:
 ### ddl/gold/ - star schema
 
 - `01_dim_tables.sql` - 8 SCD2 dimensions
-- `02_fact_tables.sql` - 4 CAT-aligned facts
+- `02_fact_tables.sql` - the CAIS customer records fact (the three generic event facts were retired on 2026-12-24; the equity facts are in `ddl/equity`)
 - `03_operational_tables.sql` - submission tracking + feedback
 - `04_consumption_views.sql` - BI and regulator views
 - `05_etl_silver_to_gold.md` - DV2 -> Gold transformation logic
@@ -59,7 +59,7 @@ Split-by-subject-area DDL (easier to review) lives under:
 - `README.md`
 - `config/pipeline_config.json`
 - `dim_pipelines/` - 8 dimension pipelines
-- `fact_pipelines/` - 11 fact pipelines (CAT equity, option, multi-leg, CAIS) plus one deprecated marker file
+- `fact_pipelines/` - 8 fact pipelines (CAT equity, option, multi-leg, CAIS) plus one deprecated marker file
 - `tests/` - SCD2 invariants, fact quality gates, referential-integrity checks, surrogate-key checks, repair-matching checks
 
 ## ref-data-pipelines/ - reference-data ingestion

@@ -1,5 +1,5 @@
 %% gold_star_schema_er.mmd - Gold layer star schema for FINRA CAT submissions + BI
-%% Post-v4.1.0r15: 12 fact tables across 5 event families
+%% Post-v4.1.0r15: 19 fact tables (equity 7, option 3, multi-leg 4, CAIS 5)
 %% Sources: CAT IM Tech Specs v4.1.0r15 + CAIS Tech Specs v2.2.0r4
 
 classDiagram
@@ -157,75 +157,6 @@ classDiagram
  is_current : BOOLEAN
  }
 
- class fact_cat_order_events {
- <<fact event-grain>>
- +order_event_fact_sk : PK
- event_date : PK partition
- firm_roe_id : BK unique_per_day_imid
- cat_reporter_imid : BK
- action_type : ENUM
- error_roe_id : STRING
- cat_order_id : STRING
- cat_event_code : FK dim_event_type
- dim_party_sk : FK
- cat_reporter_sk : FK
- dim_instrument_sk : FK
- dim_venue_sk : FK
- dim_account_sk : FK
- dim_desk_sk : FK
- dim_trader_sk : FK
- event_timestamp : DATETIME2 nanos
- quantity : DECIMAL
- price : DECIMAL
- side : STRING
- order_type : STRING
- time_in_force : STRING
- dv2_source_hk : STRING
- }
-
- class fact_cat_allocations {
- <<fact event-grain>>
- +allocation_fact_sk : PK
- event_date : PK
- firm_roe_id : STRING
- cat_reporter_imid : STRING
- action_type : ENUM
- error_roe_id : STRING
- cat_order_id : STRING
- cat_event_code : FK dim_event_type
- dim_party_sk : FK
- cat_reporter_sk : FK
- dim_instrument_sk : FK
- dim_account_sk : FK
- allocated_quantity : DECIMAL
- allocated_price : DECIMAL
- allocation_pct : DECIMAL
- allocation_timestamp : DATETIME2 nanos
- dv2_source_hk : STRING
- }
-
- class fact_cat_quotes {
- <<fact event-grain>>
- +quote_fact_sk : PK
- event_date : PK
- firm_roe_id : STRING
- cat_reporter_imid : STRING
- action_type : ENUM
- error_roe_id : STRING
- cat_event_code : FK dim_event_type
- dim_party_sk : FK
- cat_reporter_sk : FK
- dim_instrument_sk : FK
- dim_venue_sk : FK
- quote_side : STRING
- bid_price : DECIMAL
- ask_price : DECIMAL
- bid_size : DECIMAL
- ask_size : DECIMAL
- quote_timestamp : DATETIME2 nanos
- dv2_source_hk : STRING
- }
-
  class fact_cat_customer_records {
  <<fact snapshot>>
  +cais_fact_sk : PK
@@ -264,32 +195,9 @@ classDiagram
  resolution_status : ENUM
  }
 
- fact_cat_order_events "*" --> "1" dim_date : event_date
- fact_cat_order_events "*" --> "1" dim_party : dim_party_sk
- fact_cat_order_events "*" --> "1" dim_cat_reporter : cat_reporter_sk
- fact_cat_order_events "*" --> "1" dim_instrument : dim_instrument_sk
- fact_cat_order_events "*" --> "1" dim_venue : dim_venue_sk
- fact_cat_order_events "*" --> "1" dim_account : dim_account_sk
- fact_cat_order_events "*" --> "1" dim_event_type : cat_event_code
- fact_cat_order_events "*" --> "1" dim_desk : dim_desk_sk
- fact_cat_order_events "*" --> "1" dim_trader : dim_trader_sk
-
- fact_cat_allocations "*" --> "1" dim_date : event_date
- fact_cat_allocations "*" --> "1" dim_party : dim_party_sk
- fact_cat_allocations "*" --> "1" dim_cat_reporter : cat_reporter_sk
- fact_cat_allocations "*" --> "1" dim_instrument : dim_instrument_sk
- fact_cat_allocations "*" --> "1" dim_account : dim_account_sk
- fact_cat_allocations "*" --> "1" dim_event_type : cat_event_code
-
- fact_cat_quotes "*" --> "1" dim_date : event_date
- fact_cat_quotes "*" --> "1" dim_party : dim_party_sk
- fact_cat_quotes "*" --> "1" dim_cat_reporter : cat_reporter_sk
- fact_cat_quotes "*" --> "1" dim_instrument : dim_instrument_sk
- fact_cat_quotes "*" --> "1" dim_venue : dim_venue_sk
- fact_cat_quotes "*" --> "1" dim_event_type : cat_event_code
-
  fact_cat_customer_records "*" --> "1" dim_party : dim_party_sk
  fact_cat_customer_records "*" --> "1" dim_account : dim_account_sk
 
  cat_submission_batch "1" --> "*" cat_feedback_error : receives
- fact_cat_order_events..> cat_submission_batch : serialized_into
+ fact_equity_order_events..> cat_submission_batch : serialized_into
+ fact_equity_allocation_events..> cat_submission_batch : serialized_into

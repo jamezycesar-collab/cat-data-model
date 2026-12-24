@@ -113,5 +113,5 @@ classDiagram
  bridge_trade_lifecycle --> bridge_order_routing_chain : extends
  bridge_trade_lifecycle --> bridge_party_instrument_activity : summarises
 
- note for bridge_trade_lifecycle "Central multi-hop bridge - 12 hub FKs.\nFeeds Gold fact_cat_order_events directly."
+ note for bridge_trade_lifecycle "Central multi-hop bridge - 12 hub FKs."
  note for pit_order "PIT indexes sat_order_details / _status /\n_modification for as-of queries;\nRetention: 30 days operational."

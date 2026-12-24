@@ -18,7 +18,7 @@
 -- Purpose: Gold layer - 8 conformed dimensions (SCD Type 2)
 -- Pattern: Every SCD2 dim has: effective_start_date, effective_end_date,
 -- is_current, row_hash (SHA-256 of non-key attrs) for change detection.
--- Consumers: fact_cat_order_events, fact_cat_allocations, fact_cat_quotes,
+-- Consumers: the equity, option and multi-leg event facts,
 -- fact_cat_customer_records + Power BI Direct Lake semantic model.
 -- ============================================================================
 

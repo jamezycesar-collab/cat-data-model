@@ -552,7 +552,10 @@ def test_the_report_says_why_cat_fields_are_not_mapped():
         assert all(f"{{SILVER_DB}}.{table}" in (REPO / f).read_text(encoding="utf-8") for f in files), table
     assert facts["cat_field_rows"] == len(_rows(bm.CAT_FIELD_MAP))
     report = (REPO / bm.REPORT).read_text(encoding="utf-8")
-    assert "CAT fields are not tied to the ontology yet" in report and "`sat_order_event_details`" in report
+    # Every table the report gives as its reason is one the model says is missing. (Until 2026-12-24 the example
+    # checked here was sat_order_event_details, read by a notebook that was retired with the generic event facts.)
+    assert "CAT fields are not tied to the ontology yet" in report
+    assert all(f"`{table}`" in report for table in facts["silver_missing"])
 
 
 # ---------------------------------------------------------------- the evaluator

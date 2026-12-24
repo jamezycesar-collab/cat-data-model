@@ -2,6 +2,50 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - The three generic event facts retired
+
+Step 3 of option A (chosen by the owner on 2026-12-24), on the owner's ask. The equity facts under `ddl/equity` replaced them: the keys came in step 1, the consumption views moved in step 2, and nothing else read them.
+
+### Removed
+
+- Tables `fact_cat_order_events` (49 columns), `fact_cat_allocations` (33) and `fact_cat_quotes` (32) from `ddl/gold/02_fact_tables.sql`, and their T-SQL forms from `ddl/gold/08_fabric_warehouse_variant.sql`. `fact_cat_customer_records` stays in both.
+- Notebooks `dlt-pipelines/fact_pipelines/dlt_fact_cat_order_events.py` (385 lines), `dlt_fact_cat_allocations.py` (323) and `dlt_fact_cat_quotes.py` (326), and their three entries in `dlt-pipelines/config/pipeline_config.json`.
+- `dlt-pipelines/tests/test_repair_matching.py` (14 tests). It tested `with_superseded_originals` and `with_resolved_deletes`, which were in those notebooks only. The equity pipeline's repair and delete handling is tested in `test_equity_pipeline.py`.
+- From `test_fact_quality_gates.py`: the tests of the three facts (event date and timestamp populated; event date equals the date of the timestamp; file type per fact; `action_type` values; `error_roe_id` against `action_type`; column order against the DDL). The tests of `fact_cat_customer_records` stay.
+- From `test_referential_integrity.py`: the counterparty-key test and the allocation-to-order test, which have nothing to read on the equity facts.
+- From `diagrams/mermaid/gold_star_schema_er.mmd`: the three classes and their 21 relationships. From `dv2_pit_bridge_er.mmd`: the note that a bridge feeds `fact_cat_order_events`.
+
+### Changed
+
+- `test_referential_integrity.py` reads the five equity event facts: every key resolves to a dimension row effective on the event date; `firm_roe_id` is well formed, and unique per Event Date and CAT Reporter IMID across all five; every event names a known reporter; the reporting firm is the firm of the reporter.
+- `test_surrogate_keys.py`: the row-key tests read the equity notebook's own key (`row_key`, `event_key`) in place of the retired notebooks' `with_fact_key`: deterministic, independent of the session time zone, different for each part, no collision in a million records, and no key when a part is missing. The Gold check reads the five equity event facts.
+- `ddl/gold/05_etl_silver_to_gold.md` Section 3 describes how the equity facts are loaded. The three 15-minute jobs in its schedule are gone; no cadence is set for the equity notebook.
+- `dlt-pipelines/README.md`, `MANIFEST.md` (8 fact pipelines), the header of `ddl/gold/01_dim_tables.sql`, one example in `scripts/test_extract_model.py`, `CLAUDE.md`, and the regenerated ontology outputs.
+
+### Behaviour the removed tests covered that nothing covers for the equity facts
+
+- The event date equals the date of the event timestamp.
+- A fact holds only events of its own submission file type.
+- A loaded table's columns are in the DDL's order. The equity tests check the notebook's column list against the DDL, not a loaded table.
+- A counterparty resolves to `dim_party`: no fact carries a counterparty key now. The equity trade fact holds the CAT `counterparty` field as reported.
+- An allocation traces to an order: equity allocations carry no order key (MEPA, MEAA).
+- The retired pipelines were incremental (`dlt.apply_changes` on a stream). The equity notebook rebuilds its tables on each run.
+
+### Left in, for the owner to decide
+
+- `sat_quote_details` and `sat_allocation_details` in `ddl/dv2` (three dialect files). Only the retired notebooks read them. Removing them was not part of what was agreed.
+- `docs/ROOT_CAUSE_AUDIT.md` cites a line of a retired notebook. It is a dated audit record and is left as written.
+- The mapping report's reason for not tying CAT fields to the ontology. It listed seven Silver tables that the Gold pipelines read and no DDL defines. Four were read by the retired notebooks and are gone from the list. The three left, `hub_equity_`, `link_equity_` and `sat_equity_`, are not tables: `scripts/build_mappings.py` reads the equity notebook's f-strings and keeps the text before the brace. Every table they stand for is defined in `ddl/equity`. The script is unchanged; `scripts/test_build_mappings.py` no longer names a retired table as its example.
+- A deployed workspace keeps the three tables until someone drops them. Nothing in this change drops a table.
+
+### Verification
+
+- All nine validators pass. The field mapping and the submission generator did not reference the three facts and are unchanged.
+- `dlt-pipelines/tests` on local PySpark 4.3.0, with empty Gold tables that now include the equity facts: 466 of 467 (493 before; the difference is the tests removed, less the ones added by repointing). The one failure, `test_dim_event_type_seed_99_rows`, is the existing check on an empty `dim_event_type`. The three edited test files: 132 of 132.
+- Ontology: three generated outputs were regenerated. The taxonomy loses the three per-column collections of the retired facts' `action_type` (69 to 66 collections); its 30 schemes and 3,905 concepts are unchanged.
+- Spark SQL parser: `02_fact_tables.sql` parses (one statement). The Fabric Warehouse file was not parsed.
+- Not run on Databricks or Fabric.
+
 ## [Unreleased] - Consumption views rebuilt on the equity facts
 
 Step 2 of retiring the three generic event facts (option A, chosen by the owner on 2026-12-24).

@@ -160,7 +160,7 @@ Commented-out `CONSTRAINT` lines whose column is not in the table above them:
 
 ## 5. Enumerations
 
-`CHECK (column IN (...))` constraints enforce 311 values on 49 columns
+`CHECK (column IN (...))` constraints enforce 302 values on 46 columns
 across all DDL files; 0 of those columns are on transactional entities.
 Most enumerations of the transactional model are held in its reference entities, whose rows are
 loaded by `ref-data-pipelines/` and are not part of the DDL:
@@ -190,12 +190,12 @@ loaded by `ref-data-pipelines/` and are not part of the DDL:
 
 ## 6. Silver and Gold structures
 
-1364 `CREATE TABLE` statements define 343 distinct tables across all dialects.
+1358 `CREATE TABLE` statements define 340 distinct tables across all dialects.
 
 | Layer / structure | Distinct tables |
 |---|---:|
 | gold/dimension | 13 |
-| gold/fact | 23 |
+| gold/fact | 20 |
 | gold/operational | 2 |
 | silver_dv2/bridge | 12 |
 | silver_dv2/hub | 39 |
