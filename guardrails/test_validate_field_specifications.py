@@ -189,12 +189,60 @@ def test_the_generator_types_every_number_and_date_field_as_the_specification_do
 
 def test_the_specification_gives_each_typed_field_one_type_and_one_field_two(cat_pdf_text, generator):
     for field, cat_type in generator.CAT_NUMBER_FIELDS.items():
-        assert v.number_types_in_spec(cat_pdf_text, field) == {cat_type}, field
+        if field not in generator.CAT_SUPERSEDED_NUMBER_TYPES:
+            assert v.number_types_in_spec(cat_pdf_text, field) == {cat_type}, field
     for field in generator.CAT_DATE_FIELDS:
         assert v.number_types_in_spec(cat_pdf_text, field) == {"Date"}, field
-    # Table 134 (MLQR) differs from the Data Dictionary and the other tables.
+    # Table 134 (MLQR) still shows the type the field had before the specification changed it.
     assert v.number_types_in_spec(cat_pdf_text, "validUntilDuration") == {"Numeric (4,6)", "Real Quantity"}
     assert v.number_types_in_spec(cat_pdf_text, "notAField") == set()
+    assert list(generator.CAT_SUPERSEDED_NUMBER_TYPES) == ["validUntilDuration"]
+
+
+def test_the_specification_says_it_changed_valid_until_duration(cat_pdf_text, generator):
+    old_type, change = generator.CAT_SUPERSEDED_NUMBER_TYPES["validUntilDuration"]
+    flat = " ".join(cat_pdf_text.split())
+    assert change in flat and old_type == "Numeric (4,6)"
+    # The sentence goes on to name the Data Dictionary, which shows Real Quantity.
+    assert change + " and clarified the description on applicable events and in Appendix G: Data Dictionary" in flat
+
+
+def test_a_superseded_type_is_allowed_only_on_the_specifications_own_word(cat_pdf_text):
+    mapping = [{"gold_table": "fact_equity_quote_events", "cat_json_field": "validUntilDuration", "data_type": "DECIMAL"}]
+    base = ('CAT_NUMBER_FIELDS = {"validUntilDuration": "Real Quantity"}\nCAT_DATE_FIELDS = frozenset()\n'
+            'CAT_UNSETTLED_NUMBER_FIELDS = {}\n')
+    quote = "Changed the validUntilDuration field from Numeric (4, 6) to Real Quantity data type"
+    good = base + f'CAT_SUPERSEDED_NUMBER_TYPES = {{"validUntilDuration": ("Numeric (4,6)", "{quote}")}}\n'
+    assert v.check_number_fields(cat_pdf_text, mapping, good) == []
+    # Without the entry, the two types the PDF shows are an error again.
+    assert any("['Numeric (4,6)', 'Real Quantity']" in e for e in v.check_number_fields(cat_pdf_text, mapping, base))
+    # Words the specification does not contain do not excuse anything.
+    invented = good.replace(quote, "The validUntilDuration field is now a Real Quantity")
+    assert any("does not contain them" in e for e in v.check_number_fields(cat_pdf_text, mapping, invented))
+    # Nor does an old type that no table shows.
+    gone = good.replace('("Numeric (4,6)"', '("Numeric (9,9)"')
+    errors = v.check_number_fields(cat_pdf_text, mapping, gone)
+    assert any("no table of the pinned specification shows it any more" in e for e in errors)
+    # And the superseded type must not be the one the field is given.
+    backwards = good.replace('"validUntilDuration": "Real Quantity"', '"validUntilDuration": "Numeric (4,6)"')
+    assert v.check_number_fields(cat_pdf_text, mapping, backwards) != []
+
+
+def test_the_clearing_firm_and_the_correspondent_crd_are_numbers_in_the_mapping_and_the_ddl():
+    rows = [r for r in v.load_field_mapping() if r["cat_json_field"] in ("clearingFirm", "correspondentCRD")]
+    assert sorted((r["gold_table"], r["cat_json_field"], r["data_type"], r["max_length"]) for r in rows) == [
+        ("fact_equity_allocation_events", "correspondentCRD", "BIGINT", ""),
+        ("fact_equity_trade_events", "clearingFirm", "BIGINT", ""),
+        ("fact_option_allocations", "correspondentCRD", "BIGINT", ""),
+        ("fact_option_executions", "clearingFirm", "BIGINT", ""),
+    ]
+    import re
+    for folder in ("option", "equity"):
+        for path in sorted((REPO / "ddl" / folder).glob("*.sql")):
+            for line in path.read_text(encoding="utf-8").splitlines():
+                found = re.match(r"\s*(clearing_firm|correspondent_crd)\s+([A-Z]+)", line)
+                if found:
+                    assert found.group(2) == "BIGINT", (path.name, line.strip())
 
 
 def test_a_wrong_type_a_missing_field_and_a_needless_hold_are_each_reported(cat_pdf_text):

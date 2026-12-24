@@ -44,9 +44,22 @@ CAT IM Tech Specs v4.1.0r15, Section 2.5.1, Table 3 (PDF pp.52-54). Each of thes
 - **By field.** The generator knows each field's CAT type from `CAT_NUMBER_FIELDS` (22 fields: 9 Price, 7 Whole Quantity, 4 Real Quantity, 2 Unsigned) and `CAT_DATE_FIELDS` (`settlementDate`, `tradeDate`). A Decimal, float or date in a field it has no type for is refused, not written as text.
 - **Guard.** Check 5 of `guardrails/validate_field_specifications.py` reads each field's type from the pinned PDF and fails if the generator's tables disagree, or miss a field the mapping gives a numeric or date type.
 
-### One field the specification does not settle
+### validUntilDuration: Real Quantity (decided by the owner)
 
-- `validUntilDuration` is Real Quantity in the Data Dictionary and in eleven event tables, and Numeric (4,6) in Table 134, the Multi-Leg Quote Received event (MLQR, PDF p.346). The two differ: at most four digits before the point, or twelve. The guard found this on its first run. The field is held in `CAT_UNSETTLED_NUMBER_FIELDS` and a value for it is refused; it is not written under a type chosen here. The generator has no source for a quote fact, so nothing is blocked today.
+- The field is written as a Real Quantity in every event.
+- The specification shows it as Real Quantity in the Data Dictionary and in eleven event tables, and as Numeric (4,6) in Table 134, the Multi-Leg Quote Received event (MLQR, PDF p.346). Its revision history for 4.1.0 r2 (PDF p.30) says: "Changed the validUntilDuration field from Numeric (4, 6) to Real Quantity data type and clarified the description on applicable events and in Appendix G: Data Dictionary".
+- That Table 134 was missed in that change is an inference, not something the specification states. The owner decided on 2026-12-24.
+- The guard does not simply ignore the table. `CAT_SUPERSEDED_NUMBER_TYPES` names the old type and quotes the revision history, and check 5 allows the old type only while the pinned PDF contains those words and still shows the old type somewhere. Invented words, or an old type no table shows, fail the check.
+- The first version of this change held the field back and refused a value for it. The way of holding a field back is kept, with no field in it.
+
+### Option clearing firm and correspondent CRD: numbers (on the owner's ask)
+
+- `clearingFirm` and `correspondentCRD` are Unsigned on the option events as on the equity ones (Section 5.1.11, PDF p.269; Section 5.1.13, PDF pp.278 and 280).
+- **DDL.** `clearing_firm` is `BIGINT` in `sat_option_event_state` and `fact_option_executions`, in all six option DDL files: eight columns, six that were `STRING` and two that were `VARCHAR(16)`. Equity already had `BIGINT`.
+- **Field mapping.** The rows of `fact_option_executions.clearing_firm` and `fact_option_allocations.correspondent_crd` said `STRING`, length 16. Both say `BIGINT`. The `correspondent_crd` column was already `BIGINT`, so that row was simply wrong.
+- **Not done.** A deployed table keeps its text column until someone migrates it: the DDL only creates tables that do not exist. Nothing here casts or changes a stored value.
+- **Leading zeros.** A text value such as `0123` read as a number is 123. That is the value the specification's Unsigned can hold, since a JSON number cannot begin with a zero. Nothing loads option Silver, so no such value is known to exist; if a firm's clearing numbers are kept with leading zeros anywhere, they are lost on the way in, and the loader should say so.
+- The generator has no source for either option fact, so no file changes.
 
 ### CAIS
 
@@ -56,7 +69,7 @@ CAT IM Tech Specs v4.1.0r15, Section 2.5.1, Table 3 (PDF pp.52-54). Each of thes
 
 - New `dlt-pipelines/tests/test_submission_generator.py`, 15 tests. The reference is the one moment the specification gives in both forms: `20170107T213000.123456789` and `1483842600123456789`. Also: summer time; both sides of the clocks going forward; the repeated hour; the same string in four session time zones; a missing timestamp left missing; the session's time zone put back, also when the read fails; Spark and Python agreeing; a written file read back.
 - With the session's time zone left as it was, five tests fail; with datetimes written in UTC, five tests fail.
-- Numbers and dates: 35 more tests in the same file (50 in all) and 3 more in `guardrails/test_validate_field_specifications.py` (16 in all). The limits of each type, taken from the specification's own range for Price; values a Gold `DECIMAL(38, 18)` holds; values a float cannot hold; each kind of value that is refused; a file written from Spark and read back as text. With the padding zeros kept, 8 tests fail; with a long fraction cut instead of refused, 4; with the number written through a float, 14.
+- Numbers and dates: 37 more tests in the same file (52 in all) and 6 more in `guardrails/test_validate_field_specifications.py` (19 in all), counting those of the two decisions above. The limits of each type, taken from the specification's own range for Price; values a Gold `DECIMAL(38, 18)` holds; values a float cannot hold; each kind of value that is refused; a file written from Spark and read back as text. With the padding zeros kept, 8 tests fail; with a long fraction cut instead of refused, 4; with the number written through a float, 14.
 - Local PySpark 4.3.0. The generator has never been run against Databricks, and nothing has been submitted to CAT with it.
 
 ## [Unreleased] - One File Kind for Industry Member files: OrderEvents

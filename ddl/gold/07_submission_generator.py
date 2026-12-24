@@ -189,19 +189,31 @@ CAT_NUMBER_FIELDS = {
     "price": "Price",
     "quantity": "Real Quantity",
     "triggerPrice": "Price",
+    "validUntilDuration": "Real Quantity",
     "workingPrice": "Price",
 }
 CAT_DATE_FIELDS = frozenset({"settlementDate", "tradeDate"})
-# Fields whose CAT data type the specification does not settle. A value for
-# one of them is refused, not written under a type that was chosen here.
-#   validUntilDuration  Real Quantity in the Data Dictionary and in eleven
-#                       event tables; Numeric (4,6) in Table 134, the
-#                       Multi-Leg Quote Received event (MLQR), PDF p.346. The
-#                       two differ: Numeric (4,6) has at most four digits
-#                       before the point, and Real Quantity twelve.
-CAT_UNSETTLED_NUMBER_FIELDS = {
-    "validUntilDuration": ("Numeric (4,6)", "Real Quantity"),
+# A type that one table of the specification still shows for a field after the
+# specification changed it. Each entry is (the old type, the specification's
+# own words for the change).
+#   validUntilDuration  Table 134, the Multi-Leg Quote Received event (MLQR,
+#                       PDF p.346), shows Numeric (4,6). The Data Dictionary
+#                       and the eleven other tables that carry the field show
+#                       Real Quantity, and the revision history for 4.1.0 r2
+#                       (PDF p.30) says the field was changed to it. That
+#                       Table 134 was missed in that change is an inference;
+#                       the owner decided on 2026-12-24 to write Real Quantity
+#                       everywhere.
+CAT_SUPERSEDED_NUMBER_TYPES = {
+    "validUntilDuration": (
+        "Numeric (4,6)",
+        "Changed the validUntilDuration field from Numeric (4, 6) to Real Quantity data type",
+    ),
 }
+# Fields whose CAT data type the specification does not settle. A value for
+# one of them is refused, not written under a type that was chosen here. None
+# at present.
+CAT_UNSETTLED_NUMBER_FIELDS = {}
 
 logger = logging.getLogger(__name__)
 

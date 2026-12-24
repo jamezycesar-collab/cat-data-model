@@ -305,11 +305,26 @@ def check_number_fields(cat_pdf_text: str, mappings: list[dict[str, str]], gener
     numbers = _literal(generator_source, "CAT_NUMBER_FIELDS")
     dates = _literal(generator_source, "CAT_DATE_FIELDS")
     unsettled = _literal(generator_source, "CAT_UNSETTLED_NUMBER_FIELDS")
+    superseded = _literal(generator_source, "CAT_SUPERSEDED_NUMBER_TYPES") or {}
     if not isinstance(numbers, dict) or dates is None or not isinstance(unsettled, dict):
         return ["07_submission_generator.py does not define CAT_NUMBER_FIELDS, CAT_DATE_FIELDS and "
                 "CAT_UNSETTLED_NUMBER_FIELDS as literals"]
     declared = {**numbers, **{field: "Date" for field in dates}}
     errors = []
+    flat_spec = " ".join(cat_pdf_text.split())
+    # A superseded type is allowed beside a field's own only while the specification both still shows it
+    # somewhere and says, in the words quoted, that the field was changed away from it.
+    for field, (old_type, change) in sorted(superseded.items()):
+        if field not in declared:
+            errors.append(f"07_submission_generator.py names a superseded type for {field}, which it does not type")
+        if " ".join(change.split()) not in flat_spec:
+            errors.append(
+                f"07_submission_generator.py says the specification changed {field} with the words {change!r}; "
+                f"the pinned specification does not contain them")
+        if old_type not in number_types_in_spec(cat_pdf_text, field):
+            errors.append(
+                f"07_submission_generator.py names {old_type!r} as a superseded type of {field}; no table of the "
+                f"pinned specification shows it any more, so the entry should be removed")
     # A field may be held back as unsettled only while the specification really gives it more than one
     # type, and exactly the types listed. Once the specification agrees with itself, it must be typed.
     for field, types in sorted(unsettled.items()):
@@ -339,6 +354,8 @@ def check_number_fields(cat_pdf_text: str, mappings: list[dict[str, str]], gener
                 f"{field} is a {gold_type} in 06_cat_field_mapping.csv and a {declared[field]} in 07_submission_generator.py")
     for field, cat_type in sorted(declared.items()):
         in_spec = number_types_in_spec(cat_pdf_text, field)
+        if field in superseded:
+            in_spec = in_spec - {superseded[field][0]}
         if in_spec != {cat_type}:
             errors.append(
                 f"07_submission_generator.py gives {field} the CAT data type {cat_type!r}; the pinned specification "

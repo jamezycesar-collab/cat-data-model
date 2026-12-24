@@ -267,7 +267,7 @@ fact_option_executions,capacity,capacity,OrderEvents,MOOT,STRING,Y,12,Section 5.
 fact_option_executions,tape_trade_id,tapeTradeID,OrderEvents,MOOT,STRING,N,40,Section 5.1.11 row 17: Unique tape identifier,VERIFIED
 fact_option_executions,side_details_ind,sideDetailsInd,OrderEvents,MOOT,STRING,Y,4,Section 5.1.11 row 18: Identifies which side the IM is on,VERIFIED
 fact_option_executions,market_center_id,marketCenterID,OrderEvents,MOOT,STRING,Y,4,Section 5.1.11 row 21: National securities exchange where the trade occurred,VERIFIED
-fact_option_executions,clearing_firm,clearingFirm,OrderEvents,MOOT,STRING,Y,16,Section 5.1.11 row 23: Clearing number of the IM's clearing firm,VERIFIED
+fact_option_executions,clearing_firm,clearingFirm,OrderEvents,MOOT,BIGINT,Y,,Section 5.1.11 row 23: Clearing number of the IM's clearing firm,VERIFIED
 fact_option_executions,fill_key_date,fillKeyDate,OrderEvents,"MOOF,MOOFS,MOFA",DATETIME,Y,30,Section 5.1.12.1 row 6: Date and time the fulfillmentID was assigned,VERIFIED
 fact_option_executions,fulfillment_id,fulfillmentID,OrderEvents,"MOOF,MOOFS,MOFA",STRING,Y,64,Section 5.1.13.1 row 7: Unique fulfillment ID,VERIFIED
 fact_option_executions,fulfillment_link_type,fulfillmentLinkType,OrderEvents,"MOOF,MOFA",STRING,N,4,Section 5.1.13.1 row 14 / 5.1.14 row 15: Combined order linkage type (Appendix C),VERIFIED
@@ -282,7 +282,7 @@ fact_option_allocations,occ_clearing_member_id,occClearingMemberID,OrderEvents,"
 fact_option_allocations,trade_date,tradeDate,OrderEvents,"MOPA,MOAA",DATE,N,10,Section 5.1.13.1 row 18: Trade date of the allocated contracts,VERIFIED
 fact_option_allocations,settlement_date,settlementDate,OrderEvents,"MOPA,MOAA",DATE,N,10,Section 5.1.13.1 row 19: Settlement date,VERIFIED
 fact_option_allocations,allocation_type,allocationType,OrderEvents,"MOPA,MOAA",STRING,N,8,Section 5.1.13.1 row 20: Type of allocation,VERIFIED
-fact_option_allocations,correspondent_crd,correspondentCRD,OrderEvents,"MOPA,MOAA",STRING,N,16,Section 5.1.13.1 row 22: CRD of related Introducing Broker,VERIFIED
+fact_option_allocations,correspondent_crd,correspondentCRD,OrderEvents,"MOPA,MOAA",BIGINT,N,,Section 5.1.13.1 row 22: CRD of related Introducing Broker,VERIFIED
 fact_option_allocations,new_order_fdid,newOrderFDID,OrderEvents,"MOPA,MOAA",STRING,N,40,Section 5.1.13.1 row 23: FDID of related Option New Order event,VERIFIED
 fact_option_allocations,allocation_instruction_time,allocationInstructionTime,OrderEvents,"MOPA,MOAA",DATETIME,N,30,Section 5.1.13.1 row 24: Date/time the allocation instruction was received,VERIFIED
 fact_option_allocations,institution_flag,institutionFlag,OrderEvents,"MOPA,MOAA",BOOLEAN,N,1,Section 5.1.13.1 row 17: True if the account meets the institutional definition,VERIFIED

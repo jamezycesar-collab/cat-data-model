@@ -88,7 +88,7 @@ CREATE TABLE IF NOT EXISTS silver.sat_option_event_state (
     capacity                    STRING,
     market_center_id            STRING,
     side_details_ind            STRING,
-    clearing_firm               STRING,
+    clearing_firm               BIGINT,
     fulfillment_id              STRING,
     fulfillment_link_type       STRING,
     occ_clearing_member_id      STRING,

@@ -219,13 +219,34 @@ def test_a_number_or_date_in_a_field_of_unknown_type_is_refused_not_written_as_t
         json.dumps({"x": [D("1.5")]}, default=generator._json_default)
 
 
-def test_the_field_the_specification_types_two_ways_is_held_back(generator):
-    # validUntilDuration is Real Quantity in the Data Dictionary and eleven tables, and Numeric (4,6) in
-    # Table 134 (MLQR). Until that is settled it is not written under either.
-    assert generator.CAT_UNSETTLED_NUMBER_FIELDS == {"validUntilDuration": ("Numeric (4,6)", "Real Quantity")}
-    assert "validUntilDuration" not in generator.CAT_NUMBER_FIELDS
+def test_valid_until_duration_is_a_real_quantity(generator):
+    # The specification's revision history says the field was changed from Numeric (4, 6) to Real Quantity.
+    # One table, Table 134 (MLQR), still shows the old type; the owner decided on 2026-12-24 to write Real
+    # Quantity everywhere.
+    assert generator.CAT_NUMBER_FIELDS["validUntilDuration"] == "Real Quantity"
+    assert generator.CAT_SUPERSEDED_NUMBER_TYPES["validUntilDuration"][0] == "Numeric (4,6)"
+    assert generator.cat_value("validUntilDuration", D("30.500000000000000000")) == "30.5"
+    # Five digits before the point: more than Numeric (4,6) had, and fine for a Real Quantity.
+    assert generator.cat_value("validUntilDuration", D("86400")) == "86400"
+    with pytest.raises(generator.SubmissionError, match="is negative"):
+        generator.cat_value("validUntilDuration", D("-1"))
+
+
+def test_a_field_the_specification_does_not_settle_would_be_refused(generator, monkeypatch):
+    # No field is held back at present. The way of holding one back still works.
+    assert generator.CAT_UNSETTLED_NUMBER_FIELDS == {}
+    monkeypatch.setitem(generator.CAT_UNSETTLED_NUMBER_FIELDS, "someField", ("Price", "Real Quantity"))
     with pytest.raises(generator.SubmissionError, match="more than one data type"):
-        generator.cat_value("validUntilDuration", D("30"))
+        generator.cat_value("someField", D("30"))
+
+
+def test_the_clearing_firm_and_the_correspondent_crd_are_unsigned_numbers(generator):
+    record = {"clearingFirm": generator.cat_value("clearingFirm", 123), "correspondentCRD": generator.cat_value("correspondentCRD", 7654321)}
+    assert generator.encode_record(record) == '{"clearingFirm":123,"correspondentCRD":7654321}'
+    # Text is not a number, whatever digits it holds. "0123" has no Unsigned form of its own: a JSON number
+    # cannot begin with a zero.
+    with pytest.raises(generator.SubmissionError, match="a str cannot be written"):
+        generator.cat_value("clearingFirm", "0123")
 
 
 # ---------------------------------------------------------------- a moment, as Gold holds it
