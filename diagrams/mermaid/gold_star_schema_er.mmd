@@ -162,11 +162,13 @@ classDiagram
  +order_event_fact_sk : PK
  event_date : PK partition
  firm_roe_id : BK unique_per_day_imid
+ cat_reporter_imid : BK
  action_type : ENUM
  error_roe_id : STRING
  cat_order_id : STRING
  cat_event_code : FK dim_event_type
  dim_party_sk : FK
+ cat_reporter_sk : FK
  dim_instrument_sk : FK
  dim_venue_sk : FK
  dim_account_sk : FK
@@ -186,11 +188,13 @@ classDiagram
  +allocation_fact_sk : PK
  event_date : PK
  firm_roe_id : STRING
+ cat_reporter_imid : STRING
  action_type : ENUM
  error_roe_id : STRING
  cat_order_id : STRING
  cat_event_code : FK dim_event_type
  dim_party_sk : FK
+ cat_reporter_sk : FK
  dim_instrument_sk : FK
  dim_account_sk : FK
  allocated_quantity : DECIMAL
@@ -205,10 +209,12 @@ classDiagram
  +quote_fact_sk : PK
  event_date : PK
  firm_roe_id : STRING
+ cat_reporter_imid : STRING
  action_type : ENUM
  error_roe_id : STRING
  cat_event_code : FK dim_event_type
  dim_party_sk : FK
+ cat_reporter_sk : FK
  dim_instrument_sk : FK
  dim_venue_sk : FK
  quote_side : STRING
@@ -260,6 +266,7 @@ classDiagram
 
  fact_cat_order_events "*" --> "1" dim_date : event_date
  fact_cat_order_events "*" --> "1" dim_party : dim_party_sk
+ fact_cat_order_events "*" --> "1" dim_cat_reporter : cat_reporter_sk
  fact_cat_order_events "*" --> "1" dim_instrument : dim_instrument_sk
  fact_cat_order_events "*" --> "1" dim_venue : dim_venue_sk
  fact_cat_order_events "*" --> "1" dim_account : dim_account_sk
@@ -269,12 +276,14 @@ classDiagram
 
  fact_cat_allocations "*" --> "1" dim_date : event_date
  fact_cat_allocations "*" --> "1" dim_party : dim_party_sk
+ fact_cat_allocations "*" --> "1" dim_cat_reporter : cat_reporter_sk
  fact_cat_allocations "*" --> "1" dim_instrument : dim_instrument_sk
  fact_cat_allocations "*" --> "1" dim_account : dim_account_sk
  fact_cat_allocations "*" --> "1" dim_event_type : cat_event_code
 
  fact_cat_quotes "*" --> "1" dim_date : event_date
  fact_cat_quotes "*" --> "1" dim_party : dim_party_sk
+ fact_cat_quotes "*" --> "1" dim_cat_reporter : cat_reporter_sk
  fact_cat_quotes "*" --> "1" dim_instrument : dim_instrument_sk
  fact_cat_quotes "*" --> "1" dim_venue : dim_venue_sk
  fact_cat_quotes "*" --> "1" dim_event_type : cat_event_code

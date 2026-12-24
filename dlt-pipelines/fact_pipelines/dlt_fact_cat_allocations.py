@@ -31,12 +31,20 @@ GOLD_DB = spark.conf.get("gold_database", "gold")
 #   DEL  delete instruction; carries only the firmROEID (or errorROEID)
 # The stream is therefore driven by the satellite, so a later version reaches
 # Gold, and the target is maintained with apply_changes on the key
-# (event_date, dim_party_sk, firm_roe_id): NEW inserts, COR and RPR replace
+# (event_date, cat_reporter_imid, firm_roe_id): NEW inserts, COR and RPR replace
 # the row, DEL removes it. Versions are ordered by the satellite's load_date.
 # Replaced and removed rows remain in Silver and in the table's change feed.
 #
-# Silver must supply action_type, error_roe_id and load_date on the detail
-# satellite, and a DEL row must carry the firmROEID of the record it deletes.
+# Silver must supply action_type, error_roe_id, load_date and cat_reporter_imid
+# on the detail satellite, and a DEL row must carry the firmROEID of the record
+# it deletes.
+#
+# The reporter. cat_reporter_imid is the CAT Reporter IMID the record was
+# reported under. The specification has CATReporterIMID "populated in file
+# names and optionally on CAT Events" (CAT IM 2.4.1.1), so Silver must give the
+# IMID from the record where it is there and from the file it arrived in
+# otherwise, on every row, deletes included. A firm reports under several
+# IMIDs, so the IMID is not read from the party.
 # ---------------------------------------------------------------------------
 @dlt.view(name="v_allocations_curated")
 def v_allocations_curated():
@@ -47,6 +55,7 @@ def v_allocations_curated():
  return (
  sat.alias("s").join(lnk.alias("l"), F.col("l.allocation_link_hk") == F.col("s.allocation_link_hk")).select(
  F.col("s.firm_roe_id").alias("firm_roe_id"),
+ F.col("s.cat_reporter_imid").alias("cat_reporter_imid"),
  F.col("s.action_type").alias("action_type"),
  F.col("s.error_roe_id").alias("error_roe_id"),
  F.col("s.cat_order_id").alias("cat_order_id"),
@@ -123,6 +132,7 @@ def with_resolved_deletes(curated, feedback):
 @dlt.expect_all_or_fail(
  {
  "firm_roe_id_required": "firm_roe_id IS NOT NULL",
+ "cat_reporter_imid_required": "cat_reporter_imid IS NOT NULL",
  "delete_names_a_record": "action_type <> 'DEL' OR firm_roe_id IS NOT NULL OR error_roe_id IS NOT NULL",
  "dv2_source_hk_required": "dv2_source_hk IS NOT NULL",
  "action_type_enum": "action_type IN ('NEW','COR','RPR','DEL')",
@@ -148,12 +158,18 @@ def v_allocations_validated():
 def v_allocations_enriched():
  a = dlt.read_stream("v_allocations_validated")
  dim_party = spark.table(f"{GOLD_DB}.dim_party")
+ dim_cat_reporter = spark.table(f"{GOLD_DB}.dim_cat_reporter")
  dim_instrument = spark.table(f"{GOLD_DB}.dim_instrument")
  dim_account = spark.table(f"{GOLD_DB}.dim_account")
  dim_desk = spark.table(f"{GOLD_DB}.dim_desk")
 
  return (
  a.alias("a").join(
+ dim_cat_reporter.alias("r"),
+ (F.col("a.cat_reporter_imid") == F.col("r.cat_reporter_imid"))
+ & (F.col("a.event_date").between(F.col("r.effective_start_date"), F.col("r.effective_end_date"))),
+ "left",
+).join(
  dim_party.alias("p"),
  (F.col("a.party_id_bk") == F.col("p.party_id_bk"))
  & (F.col("a.event_date").between(F.col("p.effective_start_date"), F.col("p.effective_end_date"))),
@@ -175,8 +191,9 @@ def v_allocations_enriched():
  "left",
 ).select(
  # Columns are selected in the order of the fact's DDL (ddl/gold/02_fact_tables.sql).
- "a.event_date", "a.firm_roe_id", "a.action_type", "a.error_roe_id", "a.cat_order_id", "a.cat_allocation_id", "a.cat_event_code",
+ "a.event_date", "a.firm_roe_id", "a.cat_reporter_imid", "a.action_type", "a.error_roe_id", "a.cat_order_id", "a.cat_allocation_id", "a.cat_event_code",
  F.col("p.dim_party_sk").alias("dim_party_sk"),
+ F.col("r.dim_cat_reporter_sk").alias("cat_reporter_sk"),
  F.col("i.dim_instrument_sk").alias("dim_instrument_sk"),
  F.col("ac.dim_account_sk").alias("dim_account_sk"),
  F.col("d.dim_desk_sk").alias("dim_desk_sk"),
@@ -186,23 +203,25 @@ def v_allocations_enriched():
  "a.settlement_date", "a.settlement_currency",
  "a.affirmation_timestamp", "a.allocation_timestamp", "a.allocation_nanos",
  "a.dv2_source_hk", "a.source_system", "a.load_date", "a.record_source",
- "a.silver_load_date", "a.party_id_bk",
+ "a.silver_load_date",
 )
 )
 
 # ---------------------------------------------------------------------------
 # The fact's own row key. It is deterministic, as the dimension keys are: the
-# 64-bit xxHash of the record's business key - the Event Date, the reporting
-# party's business key and the firmROEID - joined by the unit separator. The
-# same record gets the same key on every run and after a full refresh, and a
-# correction or repair, which replaces the row, keeps it. It is not an identity
-# or a sequence. The reporting party's business key is used, not dim_party_sk,
-# so the key does not change when the party's dimension history is restated.
+# 64-bit xxHash of the record's business key - the Event Date, the CAT Reporter
+# IMID and the firmROEID - joined by the unit separator. Those three are the
+# scope in which the specification makes a firmROEID unique (CAT IM Tech Specs
+# v4.1.0r15, Section 2.3.3). The same record gets the same key on every run and
+# after a full refresh, and a correction or repair, which replaces the row,
+# keeps it. It is not an identity or a sequence. The IMID as reported is used,
+# not cat_reporter_sk, so the key does not change when the reporter's
+# dimension history is restated.
 # This block is kept identical in the three CAT event fact notebooks;
 # dlt-pipelines/tests/test_surrogate_keys.py checks that.
 # ---------------------------------------------------------------------------
 FACT_KEY_SEPARATOR = "\u001f"
-FACT_KEY_PARTS = ["event_date", "party_id_bk", "firm_roe_id"]
+FACT_KEY_PARTS = ["event_date", "cat_reporter_imid", "firm_roe_id"]
 
 def with_fact_key(df, sk_col):
  """Add sk_col as the first column: the 64-bit xxHash of FACT_KEY_PARTS. NULL if any part is NULL."""
@@ -221,13 +240,13 @@ def with_fact_key(df, sk_col):
 # (Table 156), and cat_feedback_error holds that pairing. For each such repair
 # this adds a delete for the original's key, so the repair replaces it.
 #
-# The original is taken to belong to the reporting party of the repair. A
-# repair whose errorROEID is not in cat_feedback_error when it is processed is
-# inserted as it is, and the original stays.
+# The original is taken to have been reported under the CAT Reporter IMID of
+# the repair. A repair whose errorROEID is not in cat_feedback_error when it is
+# processed is inserted as it is, and the original stays.
 # This block is kept identical in the three CAT event fact notebooks;
 # dlt-pipelines/tests/test_repair_matching.py checks that.
 # ---------------------------------------------------------------------------
-def with_superseded_originals(changes, feedback, dim_party):
+def with_superseded_originals(changes, feedback):
  """changes, plus one DEL row for each original that a repair replaces under a different key."""
  originals = (
  feedback.filter(F.col("error_roe_id").isNotNull()).select(
@@ -236,30 +255,18 @@ def with_superseded_originals(changes, feedback, dim_party):
  F.col("firm_roe_id").alias("fb_firm_roe_id"),
 ).distinct()
 )
- party = dim_party.select(
- F.col("party_id_bk").alias("dp_party_id_bk"),
- F.col("dim_party_sk").alias("dp_dim_party_sk"),
- F.col("effective_start_date").alias("dp_start_date"),
- F.col("effective_end_date").alias("dp_end_date"),
-)
  moved = (
  changes.filter((F.col("action_type") == F.lit("RPR")) & F.col("error_roe_id").isNotNull()).join(
  originals, F.col("error_roe_id") == F.col("fb_error_roe_id")
 ).filter(
  (F.col("fb_event_date") != F.col("event_date")) | (F.col("fb_firm_roe_id") != F.col("firm_roe_id"))
-).join(
- party,
- (F.col("party_id_bk") == F.col("dp_party_id_bk"))
- & F.col("fb_event_date").between(F.col("dp_start_date"), F.col("dp_end_date")),
- "left",
 )
 )
  carried = {
  "event_date": F.col("fb_event_date"),
  "firm_roe_id": F.col("fb_firm_roe_id"),
+ "cat_reporter_imid": F.col("cat_reporter_imid"),
  "action_type": F.lit("DEL"),
- "dim_party_sk": F.col("dp_dim_party_sk"),
- "party_id_bk": F.col("party_id_bk"),
  "silver_load_date": F.col("silver_load_date"),
  }
  deletes = moved.select(*[
@@ -268,14 +275,15 @@ def with_superseded_originals(changes, feedback, dim_party):
  return changes.unionByName(deletes)
 
 # ---------------------------------------------------------------------------
-# Key gates. The row key is required on every row. dim_party_sk is part of the
-# apply_changes key, so it is required too, deletes included. The other
-# dimension keys are not known for a delete.
+# Key gates. The row key is required on every row, deletes included. The
+# dimension keys are not known for a delete, which carries only the record's
+# key, so they are required on every other row.
 # ---------------------------------------------------------------------------
 @dlt.expect_all_or_fail(
  {
  "allocation_fact_sk_not_null": "allocation_fact_sk IS NOT NULL",
- "sk_party_resolved": "dim_party_sk IS NOT NULL",
+ "sk_reporter_resolved": "action_type = 'DEL' OR cat_reporter_sk IS NOT NULL",
+ "sk_party_resolved": "action_type = 'DEL' OR dim_party_sk IS NOT NULL",
  "sk_account_resolved": "action_type = 'DEL' OR dim_account_sk IS NOT NULL",
  "sk_instrument_resolved": "action_type = 'DEL' OR dim_instrument_sk IS NOT NULL",
  }
@@ -285,7 +293,6 @@ def v_allocations_changes():
  changes = with_superseded_originals(
  dlt.read_stream("v_allocations_enriched"),
  spark.table(f"{GOLD_DB}.cat_feedback_error"),
- spark.table(f"{GOLD_DB}.dim_party"),
 )
  return with_fact_key(changes, "allocation_fact_sk")
 
@@ -308,9 +315,9 @@ dlt.create_streaming_table(
 dlt.apply_changes(
  target="fact_cat_allocations",
  source="v_allocations_changes",
- keys=["event_date", "dim_party_sk", "firm_roe_id"],
+ keys=["event_date", "cat_reporter_imid", "firm_roe_id"],
  sequence_by=F.col("silver_load_date"),
  apply_as_deletes=F.expr("action_type = 'DEL'"),
- except_column_list=["silver_load_date", "party_id_bk"],
+ except_column_list=["silver_load_date"],
  stored_as_scd_type=1,
 )

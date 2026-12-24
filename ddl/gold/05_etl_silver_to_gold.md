@@ -131,14 +131,16 @@ Facts are loaded intraday from the Silver detail satellites and their links, one
 
 | Gold column | Source | Notes |
 |-------------|--------|-------|
-| `order_event_fact_sk` | `xxhash64` of `event_date`, the reporting party's `party_id_bk` and `firm_roe_id` | deterministic row key; see 3.1 |
+| `order_event_fact_sk` | `xxhash64` of `event_date`, `cat_reporter_imid` and `firm_roe_id` | deterministic row key; see 3.1 |
 | `event_date` | `lnk_order_event.event_date` | partition key |
 | `firm_roe_id` | `lnk_order_event.firm_roe_id` | CAT firmROEID: unique for the Event Date and CAT Reporter IMID |
+| `cat_reporter_imid` | `sat_order_event_details.cat_reporter_imid` | CAT Reporter IMID the record was reported under: from the record, else from the file; see 3.1 |
 | `action_type` | `sat_order_event_details.action_type` | CAT actionType of the version held: NEW, COR or RPR |
 | `error_roe_id` | `sat_order_event_details.error_roe_id` | CAT errorROEID; required for RPR, blank for NEW |
 | `cat_order_id` | `hub_order.order_id_bk` | via hub |
 | `cat_event_code` | `sat_order_event_details.cat_event_code` | FK to dim_event_type |
 | `dim_party_sk` | `dim_party` lookup on `hub_party.party_id_bk` | SCD2 current |
+| `cat_reporter_sk` | `dim_cat_reporter` lookup on `cat_reporter_imid` | the version in force on `event_date` |
 | `dim_instrument_sk` | `dim_instrument` lookup | SCD2 current |
 | `dim_venue_sk` | `dim_venue` lookup on venue MIC | nullable |
 | `dim_account_sk` | `dim_account` lookup | nullable |
@@ -155,7 +157,7 @@ Facts are loaded intraday from the Silver detail satellites and their links, one
 MERGE INTO gold.fact_cat_order_events AS tgt
 USING staging_order_events AS src
 ON tgt.event_date = src.event_date
-AND tgt.dim_party_sk = src.dim_party_sk -- the reporting firm; see below
+AND tgt.cat_reporter_imid = src.cat_reporter_imid
 AND tgt.firm_roe_id = src.firm_roe_id
 WHEN MATCHED AND src.action_type = 'DEL' THEN DELETE
 WHEN MATCHED THEN UPDATE SET... -- COR or RPR replaces the row
@@ -163,7 +165,9 @@ WHEN NOT MATCHED AND src.action_type <> 'DEL' THEN INSERT (...)
 ;
 ```
 
-**The key.** CAT IM Technical Specifications v4.1.0r15, Section 2.3.3: "The firmROEID must be unique for the Event Date and CAT Reporter IMID". The key is therefore `(event_date, reporter IMID, firm_roe_id)`. The event code is not part of it: one reporter cannot use the same firmROEID for two records on a date, whatever their event types. The facts carry no IMID column, so the `MERGE` uses `dim_party_sk`, the reporting firm, whose IMID is `dim_party.cat_imid`. The dimension lookup is point-in-time and the dimension's validity windows are dates, so every row for one event date resolves to the same `dim_party` version. `test_firm_roe_id_unique_per_event_date_and_reporter_imid` checks the rule on `cat_imid`, across the three event facts together. This holds one IMID per party. A firm that reports under several IMIDs is treated as one reporter, so the key is stricter than the specification for such a firm; whether the facts need their own reporter IMID column is an open decision recorded in `CLAUDE.md`.
+**The key.** CAT IM Technical Specifications v4.1.0r15, Section 2.3.3: "The firmROEID must be unique for the Event Date and CAT Reporter IMID". The key is therefore `(event_date, reporter IMID, firm_roe_id)`. The event code is not part of it: one reporter cannot use the same firmROEID for two records on a date, whatever their event types. Each fact carries the IMID in `cat_reporter_imid`, and the key is `(event_date, cat_reporter_imid, firm_roe_id)`, as the specification scopes it. `test_firm_roe_id_unique_per_event_date_and_reporter_imid` checks the rule on those columns, across the three event facts together. Until 2026-12-23 the key used `dim_party_sk` in place of the IMID, which treated a firm reporting under several IMIDs as one reporter.
+
+**The reporter.** Section 2.4.1.1 has `CATReporterIMID` "populated in file names and optionally on CAT Events", so the IMID of a record is the one on the record where it is populated and the one in the name of the file it arrived in otherwise. Silver must resolve that and give it on every row, deletes included; the fact pipelines stop on a row without one. `cat_reporter_sk` is the version of `dim_cat_reporter` in force on the event date, and is required on every row that is stored. `dim_party_sk` is still read from the party Silver names on the event, not through the reporter, so the two can disagree; `test_reporting_firm_is_the_firm_of_the_reporter_imid` reports it if they do.
 
 **Corrections.** MEOJ is not a correction. It is the Order Adjusted event (Section 4.8), "used to report simple order modifications including changes to the price or quantity of the order", and it is a new record with its own firmROEID. Corrections are reported with the `actionType` field (Section 7.6):
 
@@ -189,7 +193,7 @@ The DLT pipelines under `dlt-pipelines/fact_pipelines/` implement this for `fact
 
 The allowed values are in `primary-sources/cat_im_action_types.csv`, and `guardrails/validate_check_constraints.py` checks every `CHECK` on an `action_type` column against it.
 
-**The row key** (`order_event_fact_sk`, `allocation_fact_sk`, `quote_fact_sk`). It follows the rule the dimensions use (Section 2.2): it is deterministic, the 64-bit xxHash of the record's business key, joined by the unit separator (character 31). The business key is `event_date`, the reporting party's `party_id_bk` and `firm_roe_id`. The same record gets the same key on every run and after a full rebuild, and a correction or repair, which replaces the row, keeps it. It is not an identity or a sequence, and it is not monotonically increasing. The party's business key is used, not `dim_party_sk`, so the key does not change when the party's dimension history is restated. In SQL: `xxhash64(concat_ws(chr(31), cast(event_date AS STRING), party_id_bk, firm_roe_id))`.
+**The row key** (`order_event_fact_sk`, `allocation_fact_sk`, `quote_fact_sk`). It follows the rule the dimensions use (Section 2.2): it is deterministic, the 64-bit xxHash of the record's business key, joined by the unit separator (character 31). The business key is `event_date`, `cat_reporter_imid` and `firm_roe_id`, the load key. The same record gets the same key on every run and after a full rebuild, and a correction or repair, which replaces the row, keeps it. It is not an identity or a sequence, and it is not monotonically increasing. The IMID as reported is used, not `cat_reporter_sk`, so the key does not change when the reporter's dimension history is restated. In SQL: `xxhash64(concat_ws(chr(31), cast(event_date AS STRING), cat_reporter_imid, firm_roe_id))`. Until 2026-12-23 the middle part was the reporting party's `party_id_bk`, so keys written before then differ and a table loaded under the old rule needs a full refresh.
 
 Two things follow from that choice:
 
@@ -198,7 +202,7 @@ Two things follow from that choice:
 
 **Repairs that change the key** (`errorROEID` matching). Section 7.6.1 requires a repair for an error "associated with the eventTimestamp, or firmROEID". Such a repair has a different key from the record it repairs, so the key alone would insert it beside the original. CAT's ingestion error feedback pairs the two: each feedback record carries the `errorROEID`, "Identifier for the record that has errors. Populated with a CAT-assigned identifier", and the original record (Table 156). `cat_feedback_error` holds that pairing in `error_roe_id`, `event_date` and `firm_roe_id`.
 
-For each `RPR` record the fact pipelines look its `error_roe_id` up in `cat_feedback_error`. If the original's `event_date` or `firm_roe_id` differs from the repair's, they add a delete for the original's key, sequenced with the repair, so the repair replaces the original. A repair with the same key needs nothing: it replaces the row through the key. The original is taken to belong to the reporting party of the repair, and its `dim_party_sk` is the party version in force on the original's date. Several feedback rows for one `errorROEID`, one per error code, give one delete.
+For each `RPR` record the fact pipelines look its `error_roe_id` up in `cat_feedback_error`. If the original's `event_date` or `firm_roe_id` differs from the repair's, they add a delete for the original's key, sequenced with the repair, so the repair replaces the original. A repair with the same key needs nothing: it replaces the row through the key. The original is taken to have been reported under the repair's `cat_reporter_imid`. Several feedback rows for one `errorROEID`, one per error code, give one delete.
 
 This depends on `cat_feedback_error.error_roe_id` being populated by the feedback ingestion job, which is not in this repository. Named Errors carry no `errorROEID` (Section 7.5), and are not matched.
 
@@ -206,13 +210,13 @@ This depends on `cat_feedback_error.error_roe_id` being populated by the feedbac
 
 If the `errorROEID` is not in `cat_feedback_error`, the delete stays without a key and the `firm_roe_id` and `event_date` gates stop the update. It is not dropped: a delete that is skipped would leave in Gold a record the firm has told CAT to remove, and nothing would retry it. A firm learns an `errorROEID` from the feedback itself, so this arises only when the feedback has not been loaded yet, and the update succeeds once it has. A delete that gives neither identifier is stopped by its own gate.
 
-**What Silver must supply.** The detail satellites (`sat_order_event_details`, `sat_allocation_details`, `sat_quote_details`) must hold one row per submitted version, with `action_type`, `error_roe_id` and `load_date`. A `DEL` row must carry the firmROEID of the record it deletes or, for a record that drew a CAT error, the `errorROEID`. Either way it needs a link row that names the reporting party, like any other version. A delete instruction carries no event type, so if Silver cannot tell which fact the record belongs to it can deliver the delete to each detail satellite: a delete for a key a fact does not hold changes nothing. The fact pipelines read Silver tables that `ddl/dv2/` does not define, so these columns are a stated requirement, not a checked one.
+**What Silver must supply.** The detail satellites (`sat_order_event_details`, `sat_allocation_details`, `sat_quote_details`) must hold one row per submitted version, with `action_type`, `error_roe_id`, `load_date` and `cat_reporter_imid`. A `DEL` row must carry the firmROEID of the record it deletes or, for a record that drew a CAT error, the `errorROEID`. Either way it needs the reporter's IMID, which with the firmROEID and its date is the whole key, and a link row like any other version. A delete instruction carries no event type, so if Silver cannot tell which fact the record belongs to it can deliver the delete to each detail satellite: a delete for a key a fact does not hold changes nothing. The fact pipelines read Silver tables that `ddl/dv2/` does not define, so these columns are a stated requirement, not a checked one.
 
 **Limits.**
 
 - Matching a repair to its original by `errorROEID` (see below) needs the error feedback to be in `cat_feedback_error` when the repair is processed. A repair that arrives first is inserted beside the original, and nothing corrects that afterwards; `test_gold_holds_no_original_that_a_repair_replaced` reports it once the feedback is loaded, and the original then needs a `DEL`.
 - A delete that gives only an `errorROEID` not yet in `cat_feedback_error` stops the update of its fact until the feedback is loaded (see below). That is deliberate, but it means a late feedback load delays that fact.
-- The key uses `dim_party_sk`. If the reporting firm's `dim_party` history is restated after a record is loaded, a later correction can resolve to a different surrogate key and miss the row.
+- The key uses the IMID as Silver gives it. A correction or delete that Silver resolves to a different IMID from the original's (one from the record, the other from the file name, say) misses the row.
 - The timing rules of Section 7.6 (a correction after T+4 is "appended to the audit trail" and does not replace the record for CAT's processing) are not modelled. Gold always shows the firm's latest version.
 - File deletion (Section 7.6.4) is not modelled as such. It has to arrive as one `DEL` per record.
 

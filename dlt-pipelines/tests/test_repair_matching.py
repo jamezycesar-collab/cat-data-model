@@ -46,10 +46,9 @@ BLOCK_NAME = "with_superseded_originals"
 
 CHANGES_SCHEMA = (
  "event_date DATE, firm_roe_id STRING, action_type STRING, error_roe_id STRING, "
- "dim_party_sk BIGINT, price STRING, silver_load_date TIMESTAMP, party_id_bk STRING"
+ "cat_reporter_imid STRING, dim_party_sk BIGINT, price STRING, silver_load_date TIMESTAMP"
 )
 FEEDBACK_SCHEMA = "error_roe_id STRING, event_date DATE, firm_roe_id STRING, error_code STRING"
-PARTY_SCHEMA = "party_id_bk STRING, dim_party_sk BIGINT, effective_start_date DATE, effective_end_date DATE"
 
 D9, D10 = datetime.date(2026, 3, 9), datetime.date(2026, 3, 10)
 LOADED = datetime.datetime(2026, 3, 11, 9, 0, 0)
@@ -73,21 +72,9 @@ def with_superseded_originals():
  exec(_block("order_events"), namespace)
  return namespace[BLOCK_NAME]
 
-@pytest.fixture(scope="module")
-def parties(spark):
- # P1 has two versions, so a delete dated in the first resolves to key 1 and
- # one dated in the second to key 2
- return spark.createDataFrame(
- [
- ("P1", 1, datetime.date(2020, 1, 1), D9),
- ("P1", 2, D10, datetime.date(9999, 12, 31)),
- ],
- PARTY_SCHEMA,
-)
-
-def _deletes(spark, with_superseded_originals, parties, changes, feedback):
+def _deletes(spark, with_superseded_originals, changes, feedback):
  out = with_superseded_originals(
- spark.createDataFrame(changes, CHANGES_SCHEMA), spark.createDataFrame(feedback, FEEDBACK_SCHEMA), parties
+ spark.createDataFrame(changes, CHANGES_SCHEMA), spark.createDataFrame(feedback, FEEDBACK_SCHEMA)
 )
  assert out.columns == spark.createDataFrame([], CHANGES_SCHEMA).columns
  assert out.filter("action_type <> 'DEL'").count() == len(changes), "a submitted row was dropped or duplicated"
@@ -95,7 +82,7 @@ def _deletes(spark, with_superseded_originals, parties, changes, feedback):
 
 # ---------------------------------------------------------------------------
 # 1. One definition: the three notebooks carry the same matching code and
-# apply it, with the feedback table and the party dimension, before keying
+# apply it, with the feedback table, before keying
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize("fact", sorted(EVENT_FACTS))
 def test_matching_is_the_same_in_every_notebook(fact):
@@ -108,66 +95,64 @@ def test_notebook_applies_the_matching(fact):
  source = (FACT_PIPELINES / f"dlt_fact_cat_{fact}.py").read_text(encoding="utf-8")
  assert "changes = with_superseded_originals(" in source
  assert 'spark.table(f"{GOLD_DB}.cat_feedback_error")' in source
- assert 'spark.table(f"{GOLD_DB}.dim_party")' in source
 
 # ---------------------------------------------------------------------------
 # 2. A repair with the key of its original needs no delete: it replaces the
 # row through the key
 # ---------------------------------------------------------------------------
-def test_repair_with_the_same_key_adds_nothing(spark, with_superseded_originals, parties):
- changes = [(D10, "20260310_1", "RPR", "501", 2, "11", LOADED, "P1")]
+def test_repair_with_the_same_key_adds_nothing(spark, with_superseded_originals):
+ changes = [(D10, "20260310_1", "RPR", "501", "ABCD", 2, "11", LOADED)]
  feedback = [("501", D10, "20260310_1", "2001")]
- assert _deletes(spark, with_superseded_originals, parties, changes, feedback) == []
+ assert _deletes(spark, with_superseded_originals, changes, feedback) == []
 
 # ---------------------------------------------------------------------------
 # 3. A repair that changes the firmROEID, or the event date, deletes the
 # original under the original's key
 # ---------------------------------------------------------------------------
-def test_repair_that_changes_the_firm_roe_id_deletes_the_original(spark, with_superseded_originals, parties):
- changes = [(D10, "20260310_fixed", "RPR", "502", 2, "11", LOADED, "P1")]
+def test_repair_that_changes_the_firm_roe_id_deletes_the_original(spark, with_superseded_originals):
+ changes = [(D10, "20260310_fixed", "RPR", "502", "ABCD", 2, "11", LOADED)]
  feedback = [("502", D10, "20260310_wrong", "2001")]
- deletes = _deletes(spark, with_superseded_originals, parties, changes, feedback)
+ deletes = _deletes(spark, with_superseded_originals, changes, feedback)
  assert len(deletes) == 1
  d = deletes[0]
- assert (d["event_date"], d["firm_roe_id"], d["dim_party_sk"], d["party_id_bk"]) == (D10, "20260310_wrong", 2, "P1")
+ assert (d["event_date"], d["cat_reporter_imid"], d["firm_roe_id"]) == (D10, "ABCD", "20260310_wrong")
  assert d["silver_load_date"] == LOADED, "the delete must be sequenced with the repair, after the original"
- assert d["error_roe_id"] is None and d["price"] is None
+ assert d["error_roe_id"] is None and d["price"] is None and d["dim_party_sk"] is None
 
-def test_repair_that_changes_the_event_date_deletes_the_original(spark, with_superseded_originals, parties):
- changes = [(D10, "20260310_7", "RPR", "503", 2, "11", LOADED, "P1")]
+def test_repair_that_changes_the_event_date_deletes_the_original(spark, with_superseded_originals):
+ changes = [(D10, "20260310_7", "RPR", "503", "ABCD", 2, "11", LOADED)]
  feedback = [("503", D9, "20260309_7", "2001")]
- deletes = _deletes(spark, with_superseded_originals, parties, changes, feedback)
+ deletes = _deletes(spark, with_superseded_originals, changes, feedback)
  assert len(deletes) == 1
  d = deletes[0]
- assert (d["event_date"], d["firm_roe_id"]) == (D9, "20260309_7")
- assert d["dim_party_sk"] == 1, "the party key must be the version in force on the original's date"
+ assert (d["event_date"], d["cat_reporter_imid"], d["firm_roe_id"]) == (D9, "ABCD", "20260309_7")
 
 # ---------------------------------------------------------------------------
 # 4. Several feedback rows for one errorROEID (one per error code) give one
 # delete, and only repairs are matched
 # ---------------------------------------------------------------------------
-def test_one_delete_per_original_whatever_the_number_of_error_codes(spark, with_superseded_originals, parties):
- changes = [(D10, "20260310_fixed", "RPR", "504", 2, "11", LOADED, "P1")]
+def test_one_delete_per_original_whatever_the_number_of_error_codes(spark, with_superseded_originals):
+ changes = [(D10, "20260310_fixed", "RPR", "504", "ABCD", 2, "11", LOADED)]
  feedback = [("504", D10, "20260310_wrong", "2001"), ("504", D10, "20260310_wrong", "2002")]
- assert len(_deletes(spark, with_superseded_originals, parties, changes, feedback)) == 1
+ assert len(_deletes(spark, with_superseded_originals, changes, feedback)) == 1
 
-def test_only_repairs_are_matched(spark, with_superseded_originals, parties):
+def test_only_repairs_are_matched(spark, with_superseded_originals):
  changes = [
- (D10, "20260310_a", "NEW", None, 2, "10", LOADED, "P1"),
- (D10, "20260310_b", "COR", None, 2, "10", LOADED, "P1"),
- (D10, "20260310_c", "COR", "505", 2, "10", LOADED, "P1"),
+ (D10, "20260310_a", "NEW", None, "ABCD", 2, "10", LOADED),
+ (D10, "20260310_b", "COR", None, "ABCD", 2, "10", LOADED),
+ (D10, "20260310_c", "COR", "505", "ABCD", 2, "10", LOADED),
  ]
  feedback = [("505", D10, "20260310_other", "2001")]
- assert _deletes(spark, with_superseded_originals, parties, changes, feedback) == []
+ assert _deletes(spark, with_superseded_originals, changes, feedback) == []
 
 # ---------------------------------------------------------------------------
 # 5. No feedback for the errorROEID: nothing is deleted, and the repair is
 # still written
 # ---------------------------------------------------------------------------
-def test_repair_without_feedback_adds_nothing(spark, with_superseded_originals, parties):
- changes = [(D10, "20260310_fixed", "RPR", "506", 2, "11", LOADED, "P1")]
+def test_repair_without_feedback_adds_nothing(spark, with_superseded_originals):
+ changes = [(D10, "20260310_fixed", "RPR", "506", "ABCD", 2, "11", LOADED)]
  feedback = [(None, D10, "20260310_named_error", "5004"), ("999", D10, "20260310_unrelated", "2001")]
- assert _deletes(spark, with_superseded_originals, parties, changes, feedback) == []
+ assert _deletes(spark, with_superseded_originals, changes, feedback) == []
 
 # ---------------------------------------------------------------------------
 # 6. In Gold: a record that a repair replaced under another key is gone
@@ -182,20 +167,18 @@ def test_gold_holds_no_original_that_a_repair_replaced(spark, fact):
  F.col("firm_roe_id").alias("fb_firm_roe_id"),
 ).distinct()
 )
- moved = (
- table.filter(F.col("action_type") == F.lit("RPR")).select("error_roe_id", "event_date", "firm_roe_id", "dim_party_sk").join(
+ repaired_by = (
+ table.filter(F.col("action_type") == F.lit("RPR")).select("error_roe_id", "event_date", "firm_roe_id", "cat_reporter_imid").join(
  feedback, F.col("error_roe_id") == F.col("fb_error_roe_id")
 ).filter((F.col("fb_event_date") != F.col("event_date")) | (F.col("fb_firm_roe_id") != F.col("firm_roe_id")))
 )
- reporters = spark.table(f"{GOLD_DB}.dim_party").select("dim_party_sk", "party_id_bk")
- repaired_by = moved.join(reporters, "dim_party_sk").select("party_id_bk", "fb_event_date", "fb_firm_roe_id")
- held = table.join(reporters, "dim_party_sk").select(
- F.col("party_id_bk").alias("held_party_id_bk"), F.col("event_date").alias("held_event_date"),
+ held = table.select(
+ F.col("cat_reporter_imid").alias("held_cat_reporter_imid"), F.col("event_date").alias("held_event_date"),
  F.col("firm_roe_id").alias("held_firm_roe_id"),
 )
  left_behind = repaired_by.join(
  held,
- (F.col("party_id_bk") == F.col("held_party_id_bk"))
+ (F.col("cat_reporter_imid") == F.col("held_cat_reporter_imid"))
  & (F.col("fb_event_date") == F.col("held_event_date"))
  & (F.col("fb_firm_roe_id") == F.col("held_firm_roe_id")),
 )
