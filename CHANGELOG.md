@@ -2,6 +2,47 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Submission generator: timestamps in the specification's form
+
+On the owner's ask (2026-12-24).
+
+### The rule
+
+CAT IM Tech Specs v4.1.0r15, data type Timestamp (PDF p.54): "Timestamps formatted as a STRING have a maximum length of 25 and are formatted as 'YYYYMMDD HHMMSS.CCCNNNNNN' with the Date and Time portions, separated by a space ... or the letter T ... All timestamps submitted in STRING format must be in Eastern Time (ET)." CAIS Tech Specs v2.2.0r4 (PDF p.36) has the same STRING form, also in Eastern Time. The CAT IM specification also allows an unsigned NUMBER of nanoseconds since 1970 in UTC; it is not used.
+
+### Fixed
+
+- `07_submission_generator.py` writes a timestamp as `YYYYMMDDTHHMMSS.CCCNNNNNN` in Eastern Time: the letter T, nine fractional digits, 25 characters. It wrote ISO 8601 with a UTC offset, such as `2026-03-06T15:00:00.000000+00:00`.
+- **Where the conversion happens.** A Gold TIMESTAMP is an instant. Collected to Python it becomes a datetime with no time zone, in the time zone of the driver's operating system, and the generator took such a value as UTC. That was right only on a machine set to UTC. `collect_cat_rows` now has Spark write each TIMESTAMP column as the string, with the session's time zone set to `America/New_York` for the read and put back after it.
+- **A datetime given to the module directly** must carry its time zone. One that does not is refused with an error: it could be Eastern Time, UTC or a machine's own zone, and any of those would be a guess.
+
+### Daylight saving
+
+- The conversion is from the instant, so it follows the change of clocks: 06:59:59.999999 UTC on 8 March 2026 is `20260308T015959.999999000` and the next microsecond is `20260308T030000.000000000`.
+- In the hour that repeats when the clocks go back, two moments an hour apart are written as the same string: 05:30 and 06:30 UTC on 1 November 2026 are both `20261101T013000.000000000`. The STRING form has no way to tell them apart. A test records this.
+
+### Digits finer than a microsecond
+
+- The last three fractional digits are always `000`. A Gold TIMESTAMP holds microseconds, so anything finer is lost in Silver and Gold, before the generator. The specification's own example `20170107T213000.123456789` comes out as `20170107T213000.123456000`.
+
+### Open, for the owner
+
+- Keeping nanoseconds needs another column type or a nanosecond column in Silver and Gold.
+- Whether to use the NUMBER form for Industry Member files, which would not be ambiguous in the repeated hour. CAIS has the STRING form only.
+- Whether a fraction of six digits would be accepted. The specification's examples show nine, three and none; nine are written.
+- That a Gold instant is the right moment depends on how a Silver loader reads the reported value. Nothing loads Silver.
+
+### Not changed, though not as the specification has them
+
+- A Date is written as an ISO string, `2026-03-06`. The specification has "Date NUMBER An 8-digit integer representing the date in YYYYMMDD". The mapped Date fields are `settlementDate` and `tradeDate`.
+- Price and Real Quantity are written as strings. The specification has both as NUMBER.
+
+### Verification
+
+- New `dlt-pipelines/tests/test_submission_generator.py`, 15 tests. The reference is the one moment the specification gives in both forms: `20170107T213000.123456789` and `1483842600123456789`. Also: summer time; both sides of the clocks going forward; the repeated hour; the same string in four session time zones; a missing timestamp left missing; the session's time zone put back, also when the read fails; Spark and Python agreeing; a written file read back.
+- With the session's time zone left as it was, five tests fail; with datetimes written in UTC, five tests fail.
+- Local PySpark 4.3.0. The generator has never been run against Databricks, and nothing has been submitted to CAT with it.
+
 ## [Unreleased] - One File Kind for Industry Member files: OrderEvents
 
 On the owner's ask (2026-12-24), after the equity data checks found the disagreement.

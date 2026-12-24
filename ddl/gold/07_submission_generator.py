@@ -37,10 +37,11 @@ import json
 import logging
 import sys
 from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Iterable, Iterator
+from zoneinfo import ZoneInfo
 
 
 # ---- Constants per CAT IM Tech Specs v4.1.0r15 -----------------------------
@@ -113,6 +114,28 @@ def source_file_kind(source: str) -> str:
     """File Kind of the file a source's records go in."""
     source_table(source)
     return SOURCES[source][1]
+
+# Timestamps. CAT IM Tech Specs v4.1.0r15, Section 2.5, data type Timestamp
+# (PDF p.54): "Timestamps formatted as a STRING have a maximum length of 25 and
+# are formatted as 'YYYYMMDD HHMMSS.CCCNNNNNN' with the Date and Time portions,
+# separated by a space ... or the letter T ... All timestamps submitted in
+# STRING format must be in Eastern Time (ET)." CAIS Tech Specs v2.2.0r4 has the
+# same STRING form, also in Eastern Time (PDF p.36).
+#
+# This module writes the STRING form in full: the letter T, and all nine
+# fractional digits, 25 characters. The specification's examples also show
+# three digits and none; whether six would be accepted is not stated, so nine
+# are always written.
+#
+# The last three digits are always 000. A Gold TIMESTAMP holds microseconds,
+# so anything finer was lost before it reached this module.
+#
+# The CAT IM specification also allows an unsigned NUMBER of nanoseconds since
+# 1970 in UTC. It is not used here.
+CAT_TIME_ZONE = "America/New_York"
+# Spark's date_format pattern for the first 22 characters; "000" is appended.
+SPARK_TIMESTAMP_PATTERN = "yyyyMMdd'T'HHmmss.SSSSSS"
+NANOSECOND_PADDING = "000"
 
 logger = logging.getLogger(__name__)
 
@@ -196,12 +219,28 @@ def mappings_for(gold_table: str, event_code: str,
 # ---- JSON serialization ---------------------------------------------------
 
 
+def cat_timestamp(value: datetime) -> str:
+    """A moment as a CAT Timestamp STRING: Eastern Time, 'YYYYMMDDTHHMMSS.CCCNNNNNN'.
+
+    The value must say which moment it is. A datetime with no time zone does
+    not: it could be Eastern Time, UTC or the time zone of the machine that
+    read it from Spark, and writing it as any of those would be a guess. It is
+    refused. Rows read with collect_rows_from_gold never get here as datetimes,
+    because Spark has already written their timestamps as strings.
+    """
+    if value.tzinfo is None or value.utcoffset() is None:
+        raise SubmissionError(
+            f"Timestamp {value!r} has no time zone, so it cannot be placed in Eastern Time. "
+            f"Read the rows with collect_rows_from_gold, or give the datetime its time zone."
+        )
+    eastern = value.astimezone(ZoneInfo(CAT_TIME_ZONE))
+    return f"{eastern:%Y%m%dT%H%M%S}.{eastern.microsecond:06d}{NANOSECOND_PADDING}"
+
+
 def _json_default(obj: object) -> Any:
-    """Render dates / datetimes / decimals in CAT-compliant ISO 8601 form."""
+    """Render what JSON cannot: timestamps in the CAT form; dates and decimals as before."""
     if isinstance(obj, datetime):
-        if obj.tzinfo is None:
-            obj = obj.replace(tzinfo=timezone.utc)
-        return obj.isoformat(timespec="microseconds")
+        return cat_timestamp(obj)
     if isinstance(obj, date):
         return obj.isoformat()
     if isinstance(obj, Decimal):
@@ -354,6 +393,36 @@ def generate_submission(rows: Iterable[dict],
 # ---- Spark integration -----------------------------------------------------
 
 
+def with_cat_timestamps(df: Any) -> Any:
+    """df with every TIMESTAMP column written as a CAT Timestamp STRING.
+
+    A Gold TIMESTAMP is an instant. date_format writes it in the session's
+    time zone, so this must be called, and its result collected, while the
+    session's time zone is Eastern Time: collect_cat_rows does that. Doing the
+    conversion in Spark matters. Collected to Python, a TIMESTAMP becomes a
+    datetime with no time zone, in the time zone of the driver's operating
+    system, and the moment can no longer be told.
+    A TIMESTAMP_NTZ column is left alone: it is not an instant.
+    """
+    from pyspark.sql import functions as F  # type: ignore
+    return df.select(*[
+        F.concat(F.date_format(F.col(f.name), SPARK_TIMESTAMP_PATTERN), F.lit(NANOSECOND_PADDING)).alias(f.name)
+        if f.dataType.typeName() == "timestamp" else F.col(f.name)
+        for f in df.schema.fields
+    ])
+
+
+def collect_cat_rows(spark: Any, df: Any) -> list[dict]:
+    """Rows of df as dicts, with their timestamps as CAT Timestamp STRINGs in Eastern Time."""
+    setting = "spark.sql.session.timeZone"
+    before = spark.conf.get(setting)
+    spark.conf.set(setting, CAT_TIME_ZONE)
+    try:
+        return [r.asDict(recursive=True) for r in with_cat_timestamps(df).collect()]
+    finally:
+        spark.conf.set(setting, before)
+
+
 def collect_rows_from_gold(spark: Any, source: str, event_date: date) -> list[dict]:
     """Pull rows from the Gold fact of a source for one event-date partition.
 
@@ -366,7 +435,7 @@ def collect_rows_from_gold(spark: Any, source: str, event_date: date) -> list[di
     df = spark.table(table).filter(
         f"event_date = '{event_date.strftime('%Y-%m-%d')}'"
     )
-    return [r.asDict(recursive=True) for r in df.collect()]
+    return collect_cat_rows(spark, df)
 
 
 # ---- CLI -------------------------------------------------------------------
