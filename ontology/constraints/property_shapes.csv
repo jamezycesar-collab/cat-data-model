@@ -1593,7 +1593,7 @@ LinkOptionEvent.initiator,LinkOptionEvent,datatype,xsd:string,,,,,,,,,,satellite
 LinkOptionEvent.capacity,LinkOptionEvent,datatype,xsd:string,,,,,,,,,,satellite,STRING,yes,ddl/option/01_option_silver_delta.sql: sat_option_event_state.capacity (line 136)
 LinkOptionEvent.marketCenterId,LinkOptionEvent,datatype,xsd:string,,,,,,,,,,satellite,STRING,yes,ddl/option/01_option_silver_delta.sql: sat_option_event_state.market_center_id (line 137)
 LinkOptionEvent.sideDetailsInd,LinkOptionEvent,datatype,xsd:string,,,,,,,,,,satellite,STRING,yes,ddl/option/01_option_silver_delta.sql: sat_option_event_state.side_details_ind (line 138)
-LinkOptionEvent.clearingFirm,LinkOptionEvent,datatype,xsd:string,,,,,,,,,,satellite,STRING,yes,ddl/option/01_option_silver_delta.sql: sat_option_event_state.clearing_firm (line 139)
+LinkOptionEvent.clearingFirm,LinkOptionEvent,datatype,xsd:integer,,,-9223372036854775808,9223372036854775807,inclusive,,,,,satellite,BIGINT,yes,ddl/option/01_option_silver_delta.sql: sat_option_event_state.clearing_firm (line 139)
 LinkOptionEvent.fulfillmentId,LinkOptionEvent,datatype,xsd:string,,,,,,,,,,satellite,STRING,yes,ddl/option/01_option_silver_delta.sql: sat_option_event_state.fulfillment_id (line 140)
 LinkOptionEvent.fulfillmentLinkType,LinkOptionEvent,datatype,xsd:string,,,,,,,,,,satellite,STRING,yes,ddl/option/01_option_silver_delta.sql: sat_option_event_state.fulfillment_link_type (line 141)
 LinkOptionEvent.occClearingMemberId,LinkOptionEvent,datatype,xsd:string,,,,,,,,,,satellite,STRING,yes,ddl/option/01_option_silver_delta.sql: sat_option_event_state.occ_clearing_member_id (line 142)

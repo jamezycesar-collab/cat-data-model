@@ -16472,8 +16472,10 @@ cat-sh:LinkOptionEvent.sideDetailsInd
 cat-sh:LinkOptionEvent.clearingFirm
     a sh:PropertyShape ;
     sh:path cat:LinkOptionEvent.clearingFirm ;
-    sh:datatype xsd:string ;
-    sh:description "sat_option_event_state.clearing_firm: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 139). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:datatype xsd:integer ;
+    sh:minInclusive -9223372036854775808 ;
+    sh:maxInclusive 9223372036854775807 ;
+    sh:description "sat_option_event_state.clearing_firm: BIGINT, nullable (ddl/option/01_option_silver_delta.sql, line 139). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:LinkOptionEvent.fulfillmentId
     a sh:PropertyShape ;

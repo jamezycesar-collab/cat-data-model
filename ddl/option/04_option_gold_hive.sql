@@ -90,7 +90,7 @@ CREATE TABLE IF NOT EXISTS gold.fact_option_executions (
     tape_trade_id               STRING,
     market_center_id            STRING,
     side_details_ind            STRING,
-    clearing_firm               STRING,
+    clearing_firm               BIGINT,
     fulfillment_link_type       STRING,
     cancel_flag                 BOOLEAN,
     cancel_timestamp            TIMESTAMP,

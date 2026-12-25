@@ -37,10 +37,11 @@ import json
 import logging
 import sys
 from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Iterable, Iterator
+from zoneinfo import ZoneInfo
 
 
 # ---- Constants per CAT IM Tech Specs v4.1.0r15 -----------------------------
@@ -113,6 +114,106 @@ def source_file_kind(source: str) -> str:
     """File Kind of the file a source's records go in."""
     source_table(source)
     return SOURCES[source][1]
+
+# Timestamps. CAT IM Tech Specs v4.1.0r15, Section 2.5, data type Timestamp
+# (PDF p.54): "Timestamps formatted as a STRING have a maximum length of 25 and
+# are formatted as 'YYYYMMDD HHMMSS.CCCNNNNNN' with the Date and Time portions,
+# separated by a space ... or the letter T ... All timestamps submitted in
+# STRING format must be in Eastern Time (ET)." CAIS Tech Specs v2.2.0r4 has the
+# same STRING form, also in Eastern Time (PDF p.36).
+#
+# This module writes the STRING form in full: the letter T, and all nine
+# fractional digits, 25 characters. The specification's examples also show
+# three digits and none; whether six would be accepted is not stated, so nine
+# are always written.
+#
+# The last three digits are always 000. A Gold TIMESTAMP holds microseconds,
+# so anything finer was lost before it reached this module.
+#
+# The CAT IM specification also allows an unsigned NUMBER of nanoseconds since
+# 1970 in UTC. It is not used here.
+CAT_TIME_ZONE = "America/New_York"
+# Spark's date_format pattern for the first 22 characters; "000" is appended.
+SPARK_TIMESTAMP_PATTERN = "yyyyMMdd'T'HHmmss.SSSSSS"
+NANOSECOND_PADDING = "000"
+
+# Numbers and Dates. CAT IM Tech Specs v4.1.0r15, Section 2.5.1, Table 3 (PDF
+# pp.52-54). Each of these is a JSON NUMBER, not a string:
+#   Numeric         "Composed of digits with an optional decimal point. Values
+#                   must represent the exact value". Numeric (p,s) has at most
+#                   p digits before the point and s after. "Numeric values
+#                   must always include a digit in the portion before the
+#                   decimal", and one with no digits after the point "should
+#                   not include a decimal".
+#   Price           Numeric (10,8)
+#   Real Quantity   Numeric (12,6), "should not have trailing zeros in the
+#                   decimal quantities", "must not be a negative value"
+#   Whole Quantity  Numeric (12,0), "must not be a negative value"
+#   Unsigned        0 to 18,446,744,073,709,551,615, no fraction
+#   Date            "An 8-digit integer representing the date in YYYYMMDD"
+# "Records and values that fail validation will be rejected", so a value that
+# does not fit its type is refused here, not rounded or cut to fit.
+#
+# (digits before the point, digits after the point, may be negative)
+CAT_NUMBER_TYPES = {
+    "Price": (10, 8, True),
+    "Real Quantity": (12, 6, False),
+    "Whole Quantity": (12, 0, False),
+    "Unsigned": (20, 0, False),
+}
+UNSIGNED_MAX = 18_446_744_073_709_551_615
+
+# The CAT data type of each field of the field mapping that holds a number.
+# The same field has the same type in every event that carries it. Check 5 of
+# guardrails/validate_field_specifications.py reads each from the pinned PDF,
+# and fails if the mapping gains a numeric field that is not here.
+CAT_NUMBER_FIELDS = {
+    "askPrice": "Price",
+    "askQty": "Whole Quantity",
+    "bidPrice": "Price",
+    "bidQty": "Whole Quantity",
+    "cancelQty": "Real Quantity",
+    "clearingFirm": "Unsigned",
+    "correspondentCRD": "Unsigned",
+    "displayPrice": "Price",
+    "displayQty": "Whole Quantity",
+    "leavesQty": "Real Quantity",
+    "legRatioQuantity": "Real Quantity",
+    "minQty": "Whole Quantity",
+    "nbbPrice": "Price",
+    "nbbQty": "Whole Quantity",
+    "nboPrice": "Price",
+    "nboQty": "Whole Quantity",
+    "netPrice": "Price",
+    "numberOfLegs": "Whole Quantity",
+    "price": "Price",
+    "quantity": "Real Quantity",
+    "triggerPrice": "Price",
+    "validUntilDuration": "Real Quantity",
+    "workingPrice": "Price",
+}
+CAT_DATE_FIELDS = frozenset({"settlementDate", "tradeDate"})
+# A type that one table of the specification still shows for a field after the
+# specification changed it. Each entry is (the old type, the specification's
+# own words for the change).
+#   validUntilDuration  Table 134, the Multi-Leg Quote Received event (MLQR,
+#                       PDF p.346), shows Numeric (4,6). The Data Dictionary
+#                       and the eleven other tables that carry the field show
+#                       Real Quantity, and the revision history for 4.1.0 r2
+#                       (PDF p.30) says the field was changed to it. That
+#                       Table 134 was missed in that change is an inference;
+#                       the owner decided on 2026-12-24 to write Real Quantity
+#                       everywhere.
+CAT_SUPERSEDED_NUMBER_TYPES = {
+    "validUntilDuration": (
+        "Numeric (4,6)",
+        "Changed the validUntilDuration field from Numeric (4, 6) to Real Quantity data type",
+    ),
+}
+# Fields whose CAT data type the specification does not settle. A value for
+# one of them is refused, not written under a type that was chosen here. None
+# at present.
+CAT_UNSETTLED_NUMBER_FIELDS = {}
 
 logger = logging.getLogger(__name__)
 
@@ -196,16 +297,116 @@ def mappings_for(gold_table: str, event_code: str,
 # ---- JSON serialization ---------------------------------------------------
 
 
+def cat_timestamp(value: datetime) -> str:
+    """A moment as a CAT Timestamp STRING: Eastern Time, 'YYYYMMDDTHHMMSS.CCCNNNNNN'.
+
+    The value must say which moment it is. A datetime with no time zone does
+    not: it could be Eastern Time, UTC or the time zone of the machine that
+    read it from Spark, and writing it as any of those would be a guess. It is
+    refused. Rows read with collect_rows_from_gold never get here as datetimes,
+    because Spark has already written their timestamps as strings.
+    """
+    if value.tzinfo is None or value.utcoffset() is None:
+        raise SubmissionError(
+            f"Timestamp {value!r} has no time zone, so it cannot be placed in Eastern Time. "
+            f"Read the rows with collect_rows_from_gold, or give the datetime its time zone."
+        )
+    eastern = value.astimezone(ZoneInfo(CAT_TIME_ZONE))
+    return f"{eastern:%Y%m%dT%H%M%S}.{eastern.microsecond:06d}{NANOSECOND_PADDING}"
+
+
+class CatNumber(str):
+    """The exact text of a JSON NUMBER, written into a record as it is, without quotes."""
+
+
+def cat_number(value: Any, cat_type: str, field_name: str = "value") -> CatNumber:
+    """A value as the JSON NUMBER of its CAT data type, exactly.
+
+    Nothing is rounded and nothing goes through a float. Zeros at the end of
+    the fraction are left off, which changes no value: every type allows that,
+    Real Quantity asks for it, and a type with no digits after the point must
+    not have a decimal point at all. A value that does not fit its type is
+    refused.
+    """
+    if cat_type not in CAT_NUMBER_TYPES:
+        raise SubmissionError(f"{field_name}: {cat_type!r} is not a CAT number type this module knows")
+    before, after, may_be_negative = CAT_NUMBER_TYPES[cat_type]
+    if isinstance(value, bool) or not isinstance(value, (int, Decimal)):
+        # A float has already lost the exact value: 0.1 is not one tenth. Text is not a number.
+        raise SubmissionError(
+            f"{field_name}: a {type(value).__name__} cannot be written as an exact {cat_type}; give a Decimal or an int")
+    number = Decimal(value)
+    if not number.is_finite():
+        raise SubmissionError(f"{field_name}: {value!r} is not a finite number")
+    text = format(number, "f")                      # plain digits, never an exponent
+    negative = text.startswith("-")
+    whole, _, fraction = text.lstrip("-").partition(".")
+    whole, fraction = whole.lstrip("0") or "0", fraction.rstrip("0")
+    if negative and (whole != "0" or fraction):
+        if not may_be_negative:
+            raise SubmissionError(f"{field_name}: {text} is negative, and a {cat_type} must not be")
+    else:
+        negative = False                            # minus zero is zero
+    if len(whole) > before:
+        raise SubmissionError(
+            f"{field_name}: {text} has {len(whole)} digits before the decimal point; a {cat_type} has at most {before}")
+    if len(fraction) > after:
+        raise SubmissionError(
+            f"{field_name}: {text} has {len(fraction)} digits after the decimal point; a {cat_type} has at most {after}")
+    if cat_type == "Unsigned" and int(whole) > UNSIGNED_MAX:
+        raise SubmissionError(f"{field_name}: {text} is above the largest Unsigned value, {UNSIGNED_MAX}")
+    return CatNumber(("-" if negative else "") + whole + ("." + fraction if fraction else ""))
+
+
+def cat_date(value: Any, field_name: str = "value") -> CatNumber:
+    """A calendar date as the CAT Date: the 8-digit integer YYYYMMDD."""
+    if isinstance(value, datetime) or not isinstance(value, date):
+        raise SubmissionError(f"{field_name}: {value!r} is not a calendar date, so it cannot be written as a CAT Date")
+    if value.year < 1000:
+        # JSON does not allow a number to begin with a zero, so such a date has no 8-digit form.
+        raise SubmissionError(f"{field_name}: {value.isoformat()} cannot be written as an 8-digit integer")
+    return CatNumber(f"{value.year:04d}{value.month:02d}{value.day:02d}")
+
+
+def cat_value(field_name: str, value: Any) -> Any:
+    """A Gold value as the field's CAT data type gives it.
+
+    A Decimal or a date in a field whose CAT type this module does not know is
+    refused: written as text, as it used to be, it would be a guess, and CAT
+    would reject it.
+    """
+    if field_name in CAT_NUMBER_FIELDS:
+        return cat_number(value, CAT_NUMBER_FIELDS[field_name], field_name)
+    if field_name in CAT_DATE_FIELDS:
+        return cat_date(value, field_name)
+    if field_name in CAT_UNSETTLED_NUMBER_FIELDS:
+        raise SubmissionError(
+            f"{field_name}: the specification gives this field more than one data type "
+            f"({' and '.join(CAT_UNSETTLED_NUMBER_FIELDS[field_name])}), so it is not written until that is settled")
+    if isinstance(value, (Decimal, float)) or (isinstance(value, date) and not isinstance(value, datetime)):
+        raise SubmissionError(
+            f"{field_name}: a {type(value).__name__} was given, and this module does not know the CAT data type of the "
+            f"field. Add it to CAT_NUMBER_FIELDS or CAT_DATE_FIELDS from the specification.")
+    return value
+
+
+def encode_record(record: dict) -> str:
+    """One record as a line of JSON, with each CatNumber written as the number it spells."""
+    parts = []
+    for key, value in record.items():
+        text = str(value) if isinstance(value, CatNumber) else json.dumps(value, default=_json_default, separators=(",", ":"))
+        parts.append(f"{json.dumps(key)}:{text}")
+    return "{" + ",".join(parts) + "}"
+
+
 def _json_default(obj: object) -> Any:
-    """Render dates / datetimes / decimals in CAT-compliant ISO 8601 form."""
+    """Render what JSON cannot: a timestamp, in the CAT form. Numbers and dates are written by cat_value."""
     if isinstance(obj, datetime):
-        if obj.tzinfo is None:
-            obj = obj.replace(tzinfo=timezone.utc)
-        return obj.isoformat(timespec="microseconds")
-    if isinstance(obj, date):
-        return obj.isoformat()
-    if isinstance(obj, Decimal):
-        return str(obj)
+        return cat_timestamp(obj)
+    if isinstance(obj, (date, Decimal)):
+        raise SubmissionError(
+            f"A {type(obj).__name__} reached the JSON writer outside a field: it has no CAT data type there, "
+            f"and writing it as text would be a guess")
     if isinstance(obj, bytes):
         return obj.decode("utf-8", errors="replace")
     raise TypeError(f"Cannot serialize {type(obj).__name__}: {obj!r}")
@@ -233,7 +434,7 @@ def shape_row(gold_row: dict, mappings: list[FieldMapping]) -> dict:
             raise SubmissionError(
                 f"Required CAT field {m.cat_json_field} is null in Gold row"
             )
-        out[m.cat_json_field] = v
+        out[m.cat_json_field] = v if v is None else cat_value(m.cat_json_field, v)
     return _drop_nulls(out)
 
 
@@ -251,7 +452,7 @@ def rows_to_json_lines(rows: Iterable[dict],
             raise SubmissionError("Row missing cat_event_code")
         ms = mappings_for(gold_table, event_code, mappings)
         shaped = shape_row(row, ms)
-        yield json.dumps(shaped, default=_json_default, separators=(",", ":"))
+        yield encode_record(shaped)
 
 
 # ---- Compression and checksum ---------------------------------------------
@@ -354,6 +555,36 @@ def generate_submission(rows: Iterable[dict],
 # ---- Spark integration -----------------------------------------------------
 
 
+def with_cat_timestamps(df: Any) -> Any:
+    """df with every TIMESTAMP column written as a CAT Timestamp STRING.
+
+    A Gold TIMESTAMP is an instant. date_format writes it in the session's
+    time zone, so this must be called, and its result collected, while the
+    session's time zone is Eastern Time: collect_cat_rows does that. Doing the
+    conversion in Spark matters. Collected to Python, a TIMESTAMP becomes a
+    datetime with no time zone, in the time zone of the driver's operating
+    system, and the moment can no longer be told.
+    A TIMESTAMP_NTZ column is left alone: it is not an instant.
+    """
+    from pyspark.sql import functions as F  # type: ignore
+    return df.select(*[
+        F.concat(F.date_format(F.col(f.name), SPARK_TIMESTAMP_PATTERN), F.lit(NANOSECOND_PADDING)).alias(f.name)
+        if f.dataType.typeName() == "timestamp" else F.col(f.name)
+        for f in df.schema.fields
+    ])
+
+
+def collect_cat_rows(spark: Any, df: Any) -> list[dict]:
+    """Rows of df as dicts, with their timestamps as CAT Timestamp STRINGs in Eastern Time."""
+    setting = "spark.sql.session.timeZone"
+    before = spark.conf.get(setting)
+    spark.conf.set(setting, CAT_TIME_ZONE)
+    try:
+        return [r.asDict(recursive=True) for r in with_cat_timestamps(df).collect()]
+    finally:
+        spark.conf.set(setting, before)
+
+
 def collect_rows_from_gold(spark: Any, source: str, event_date: date) -> list[dict]:
     """Pull rows from the Gold fact of a source for one event-date partition.
 
@@ -366,7 +597,7 @@ def collect_rows_from_gold(spark: Any, source: str, event_date: date) -> list[di
     df = spark.table(table).filter(
         f"event_date = '{event_date.strftime('%Y-%m-%d')}'"
     )
-    return [r.asDict(recursive=True) for r in df.collect()]
+    return collect_cat_rows(spark, df)
 
 
 # ---- CLI -------------------------------------------------------------------

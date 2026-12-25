@@ -2199,7 +2199,7 @@ map:LinkOptionEvent.sat_option_event_state
     rr:predicateObjectMap [ rr:predicate cat:LinkOptionEvent.capacity ; rr:objectMap [ rr:column "capacity" ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:LinkOptionEvent.marketCenterId ; rr:objectMap [ rr:column "market_center_id" ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:LinkOptionEvent.sideDetailsInd ; rr:objectMap [ rr:column "side_details_ind" ] ] ;
-    rr:predicateObjectMap [ rr:predicate cat:LinkOptionEvent.clearingFirm ; rr:objectMap [ rr:column "clearing_firm" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:LinkOptionEvent.clearingFirm ; rr:objectMap [ rr:column "clearing_firm" ; rr:datatype xsd:integer ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:LinkOptionEvent.fulfillmentId ; rr:objectMap [ rr:column "fulfillment_id" ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:LinkOptionEvent.fulfillmentLinkType ; rr:objectMap [ rr:column "fulfillment_link_type" ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:LinkOptionEvent.occClearingMemberId ; rr:objectMap [ rr:column "occ_clearing_member_id" ] ] ;

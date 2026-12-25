@@ -15276,9 +15276,9 @@ cat:lastUpdatedDate
 <https://w3id.org/cat-tlc/LinkOptionEvent.clearingFirm>
     a owl:DatatypeProperty ;
     rdfs:domain cat:LinkOptionEvent ;
-    rdfs:range xsd:string ;
+    rdfs:range xsd:integer ;
     rdfs:label "clearing firm"@en ;
-    cat:sqlType "STRING" ;
+    cat:sqlType "BIGINT" ;
     dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.clearing_firm (line 139)" .
 
 <https://w3id.org/cat-tlc/LinkOptionEvent.fulfillmentId>

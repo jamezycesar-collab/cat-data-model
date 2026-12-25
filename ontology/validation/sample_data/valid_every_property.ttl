@@ -1999,7 +1999,7 @@ ex:LinkOptionEvent-1
     cat:LinkOptionEvent.capacity "LinkOptionEvent-1 capacity" ;
     cat:LinkOptionEvent.marketCenterId "LinkOptionEvent-1 market_center_id" ;
     cat:LinkOptionEvent.sideDetailsInd "LinkOptionEvent-1 side_details_ind" ;
-    cat:LinkOptionEvent.clearingFirm "LinkOptionEvent-1 clearing_firm" ;
+    cat:LinkOptionEvent.clearingFirm 1 ;
     cat:LinkOptionEvent.fulfillmentId "LinkOptionEvent-1 fulfillment_id" ;
     cat:LinkOptionEvent.fulfillmentLinkType "LinkOptionEvent-1 fulfillment_link_type" ;
     cat:LinkOptionEvent.occClearingMemberId "LinkOptionEvent-1 occ_clearing_member_id" ;

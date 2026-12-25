@@ -263,6 +263,106 @@ def check_file_kinds(cat_pdf_text: str, mappings: list[dict[str, str]]) -> list[
     )
 
 
+# ---------------------------------------------------------------------------
+# Number and Date fields (check 5)
+#
+# CAT IM Tech Specs v4.1.0r15, Table 3: Price, Real Quantity, Whole Quantity,
+# Unsigned and Date are JSON NUMBERs, each with its own limits, and "values
+# that fail validation will be rejected". The submission generator writes a
+# field as a NUMBER only if it knows the field's CAT data type, from its
+# CAT_NUMBER_FIELDS and CAT_DATE_FIELDS. This check keeps those two tables
+# true: every field the mapping gives a numeric or date Gold type must be in
+# one of them, and the type given there must be the one the pinned PDF gives
+# the field, in every table that carries it.
+# ---------------------------------------------------------------------------
+NUMERIC_GOLD_TYPES = {"DECIMAL", "BIGINT", "INT", "DOUBLE", "FLOAT"}
+DATE_GOLD_TYPES = {"DATE"}
+_NUMBER_TYPE_IN_SPEC = r"(Price|Real Quantity|Whole Quantity|Unsigned|Integer|Date|Numeric ?\(\d+, ?\d+\))"
+
+
+def number_types_in_spec(cat_pdf_text: str, field: str) -> set[str]:
+    """Every number or date data type the specification's field tables give a field."""
+    flat = " ".join(cat_pdf_text.split())
+    return set(re.findall(rf"(?<![A-Za-z]){re.escape(field)} {_NUMBER_TYPE_IN_SPEC}(?![A-Za-z])", flat))
+
+
+def _literal(source: str, name: str):
+    """The value of a module-level literal of a Python source, or of frozenset({...})."""
+    import ast
+    for node in ast.parse(source).body:
+        if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", None) == name:
+            value = node.value
+            if isinstance(value, ast.Call) and getattr(value.func, "id", None) == "frozenset":
+                if not value.args:
+                    return set()
+                value = value.args[0]
+            return ast.literal_eval(value)
+    return None
+
+
+def check_number_fields(cat_pdf_text: str, mappings: list[dict[str, str]], generator_source: str) -> list[str]:
+    """The generator's tables of number and date fields against the mapping and the pinned specification."""
+    numbers = _literal(generator_source, "CAT_NUMBER_FIELDS")
+    dates = _literal(generator_source, "CAT_DATE_FIELDS")
+    unsettled = _literal(generator_source, "CAT_UNSETTLED_NUMBER_FIELDS")
+    superseded = _literal(generator_source, "CAT_SUPERSEDED_NUMBER_TYPES") or {}
+    if not isinstance(numbers, dict) or dates is None or not isinstance(unsettled, dict):
+        return ["07_submission_generator.py does not define CAT_NUMBER_FIELDS, CAT_DATE_FIELDS and "
+                "CAT_UNSETTLED_NUMBER_FIELDS as literals"]
+    declared = {**numbers, **{field: "Date" for field in dates}}
+    errors = []
+    flat_spec = " ".join(cat_pdf_text.split())
+    # A superseded type is allowed beside a field's own only while the specification both still shows it
+    # somewhere and says, in the words quoted, that the field was changed away from it.
+    for field, (old_type, change) in sorted(superseded.items()):
+        if field not in declared:
+            errors.append(f"07_submission_generator.py names a superseded type for {field}, which it does not type")
+        if " ".join(change.split()) not in flat_spec:
+            errors.append(
+                f"07_submission_generator.py says the specification changed {field} with the words {change!r}; "
+                f"the pinned specification does not contain them")
+        if old_type not in number_types_in_spec(cat_pdf_text, field):
+            errors.append(
+                f"07_submission_generator.py names {old_type!r} as a superseded type of {field}; no table of the "
+                f"pinned specification shows it any more, so the entry should be removed")
+    # A field may be held back as unsettled only while the specification really gives it more than one
+    # type, and exactly the types listed. Once the specification agrees with itself, it must be typed.
+    for field, types in sorted(unsettled.items()):
+        in_spec = number_types_in_spec(cat_pdf_text, field)
+        if field in declared:
+            errors.append(f"07_submission_generator.py lists {field} both as typed and as unsettled")
+        if in_spec != set(types) or len(in_spec) < 2:
+            errors.append(
+                f"07_submission_generator.py holds {field} back as having the data types {sorted(types)}; the pinned "
+                f"specification gives it {sorted(in_spec) or 'no number or date type'}")
+    mapped: dict[str, str] = {}
+    for row in mappings:
+        if (row.get("gold_table") or "").startswith("fact_cais_"):
+            continue
+        gold_type = (row.get("data_type") or "").strip().upper()
+        if gold_type in NUMERIC_GOLD_TYPES | DATE_GOLD_TYPES:
+            mapped[(row.get("cat_json_field") or "").strip()] = gold_type
+    for field, gold_type in sorted(mapped.items()):
+        if field in unsettled:
+            continue
+        if field not in declared:
+            errors.append(
+                f"{field} is a {gold_type} in 06_cat_field_mapping.csv, and 07_submission_generator.py does not give its "
+                f"CAT data type, so it cannot be written as a JSON NUMBER")
+        elif (gold_type in DATE_GOLD_TYPES) != (declared[field] == "Date"):
+            errors.append(
+                f"{field} is a {gold_type} in 06_cat_field_mapping.csv and a {declared[field]} in 07_submission_generator.py")
+    for field, cat_type in sorted(declared.items()):
+        in_spec = number_types_in_spec(cat_pdf_text, field)
+        if field in superseded:
+            in_spec = in_spec - {superseded[field][0]}
+        if in_spec != {cat_type}:
+            errors.append(
+                f"07_submission_generator.py gives {field} the CAT data type {cat_type!r}; the pinned specification "
+                f"gives it {sorted(in_spec) or 'no number or date type'}")
+    return errors
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--strict", action="store_true",
@@ -417,6 +517,10 @@ def main() -> int:
     # ----- Check 4: every file kind is the one the specification gives -----
     if cat_pdf_text:
         errors.extend(check_file_kinds(cat_pdf_text, mappings))
+
+    # ----- Check 5: the generator knows the CAT data type of every number and date field -----
+    if cat_pdf_text:
+        errors.extend(check_number_fields(cat_pdf_text, mappings, SUBMISSION_GENERATOR.read_text(encoding="utf-8")))
 
     # ----- Also count unverified candidates (informational only) -----
     candidates = load_unverified_candidates()

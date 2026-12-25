@@ -57,12 +57,12 @@ The second alignment pass compares each concept with FINOS CDM and ISO 20022. Ne
 | SQL type | Properties | OWL range |
 |---|---:|---|
 | ARRAY | 4 | none: no OWL 2 datatype |
-| BIGINT | 10 | xsd:integer |
+| BIGINT | 11 | xsd:integer |
 | BOOLEAN | 112 | xsd:boolean |
 | DATE | 214 | none: no OWL 2 datatype |
 | DECIMAL | 169 | xsd:decimal |
 | INT | 29 | xsd:integer |
-| STRING | 799 | xsd:string |
+| STRING | 798 | xsd:string |
 | TIMESTAMP | 70 | xsd:dateTime |
 
 218 datatype properties have no `rdfs:range`: 4 ARRAY, 214 DATE. `xsd:date` is not in the OWL 2 datatype map, so DATE columns carry `cat:sqlType` only and are typed in SHACL in P4.

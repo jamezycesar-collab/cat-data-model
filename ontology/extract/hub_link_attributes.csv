@@ -219,7 +219,7 @@ link_option_event,sat_option_event_state,satellite,11,initiator,STRING,yes,no,dd
 link_option_event,sat_option_event_state,satellite,12,capacity,STRING,yes,no,ddl/option/01_option_silver_delta.sql,136,
 link_option_event,sat_option_event_state,satellite,13,market_center_id,STRING,yes,no,ddl/option/01_option_silver_delta.sql,137,
 link_option_event,sat_option_event_state,satellite,14,side_details_ind,STRING,yes,no,ddl/option/01_option_silver_delta.sql,138,
-link_option_event,sat_option_event_state,satellite,15,clearing_firm,STRING,yes,no,ddl/option/01_option_silver_delta.sql,139,
+link_option_event,sat_option_event_state,satellite,15,clearing_firm,BIGINT,yes,no,ddl/option/01_option_silver_delta.sql,139,
 link_option_event,sat_option_event_state,satellite,16,fulfillment_id,STRING,yes,no,ddl/option/01_option_silver_delta.sql,140,
 link_option_event,sat_option_event_state,satellite,17,fulfillment_link_type,STRING,yes,no,ddl/option/01_option_silver_delta.sql,141,
 link_option_event,sat_option_event_state,satellite,18,occ_clearing_member_id,STRING,yes,no,ddl/option/01_option_silver_delta.sql,142,
