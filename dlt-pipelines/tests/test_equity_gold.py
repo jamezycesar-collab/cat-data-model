@@ -30,6 +30,8 @@ SILVER = REPO / "ddl" / "equity" / "01_equity_silver_delta.sql"
 DIALECTS = [REPO / "ddl" / "equity" / name for name in (
  "02_equity_gold_delta.sql", "04_equity_gold_hive.sql", "05_equity_gold_fabric_lakehouse.sql", "06_equity_gold_fabric_warehouse.sql")]
 REQUIREMENTS = REPO / "primary-sources" / "cat_im_equity_field_requirements.csv"
+SUPERSEDED = REPO / "primary-sources" / "cat_im_field_requirements_superseded.csv"
+RETIRED_FROM = "2026-12-14"   # CAT IM Tech Specs v4.2.0 r4, revision history (PDF p.37): Production - December 14, 2026
 DIM_DDL = REPO / "ddl" / "gold" / "01_dim_tables.sql"
 MULTILEG_GOLD = REPO / "ddl" / "multileg" / "02_multileg_gold_delta.sql"
 
@@ -78,6 +80,24 @@ def gold():
  return _tables(GOLD)
 
 
+def _superseded() -> list[dict]:
+ """What the pinned version retired or changed, read from the file itself (not through the generator's reader)."""
+ with SUPERSEDED.open(newline="", encoding="utf-8") as handle:
+  return list(csv.DictReader(handle))
+
+
+def _whatever_the_date(row) -> str:
+ """The Include Key that holds for a record of any Event Date.
+
+ A field the pinned version retired, or made Required, is Required only for
+ some dates, so it is not Required whatever the date: those rules carry a
+ date and are tested apart (section 7).
+ """
+ if row.get("retired_from") or row.get("changed_from"):
+  return "C"
+ return row["include_key"]
+
+
 @pytest.fixture(scope="module")
 def silver():
  return _tables(SILVER)
@@ -86,12 +106,12 @@ def silver():
 @pytest.fixture(scope="module")
 def spec():
  """({family: [events]}, {family: {field: {event: key}}} for event tables, the same for side-detail sub-tables)."""
- with REQUIREMENTS.open(newline="", encoding="utf-8") as handle:
-  rows = list(csv.DictReader(handle))
+ # The pinned version's rows and what it superseded: a field it retired keeps its name, for history.
+ rows = validate_field_requirements.model_rows(validate_field_requirements.read_csv(REQUIREMENTS), _superseded())
  top = {}
  for row in rows:
   if row["seq"].isdigit():
-   top.setdefault(row["event_code"], {})[row["field_name"]] = row["include_key"]
+   top.setdefault(row["event_code"], {})[row["field_name"]] = _whatever_the_date(row)
  family_of = {code: next(f for f, (identifier, _c, key_date, _k) in FAMILIES.items() if fields.get(identifier) == "R" and fields.get(key_date) == "R")
               for code, fields in top.items()}
  events = {f: [c for c in top if family_of[c] == f] for f in FAMILIES}
@@ -101,7 +121,7 @@ def spec():
    continue
   family = family_of[row["event_code"]]
   if row["seq"].isdigit():
-   carried[family].setdefault(row["field_name"], {})[row["event_code"]] = row["include_key"]
+   carried[family].setdefault(row["field_name"], {})[row["event_code"]] = _whatever_the_date(row)
   elif row["seq"].startswith("<seq>"):
    in_sides[family].setdefault(row["field_name"], {})[row["event_code"]] = row["include_key"]
  # An event whose side-detail fields refer to another event's sub-table takes that sub-table's rows.
@@ -283,3 +303,94 @@ def test_a_per_event_rule_rejects_the_event_it_names_and_no_other(spark, gold, s
  assert ok(named[0], "NULL") is False
  assert ok(other, "NULL") is True
  assert ok(named[0], "'1'" if data_type == "STRING" else "1") is True
+
+
+# ---------------------------------------------------------------------------
+# 7. What v4.2.0 changed takes effect on a date. A record of an earlier Event
+# Date follows v4.1.0 r15; the columns stay, for history.
+# ---------------------------------------------------------------------------
+QUOTE = "fact_equity_quote_events"
+
+
+def _dated(table, kind) -> dict[str, tuple[list[str], str]]:
+ """{column: (events, date)} from rules: cat_event_code NOT IN (...) OR event_date < DATE '...' OR <column> IS [NOT] NULL."""
+ out = {}
+ for name, expression in table["checks"].items():
+  m = re.fullmatch(r"cat_event_code NOT IN \(([^)]*)\) OR event_date < DATE '([0-9-]+)' OR (\w+) IS (NOT NULL|NULL)", expression)
+  if m and m.group(4) == kind:
+   out[m.group(3)] = (re.findall(r"'(\w+)'", m.group(1)), m.group(2))
+ return out
+
+
+def _column_of(gold, field) -> str:
+ return _cat(gold[QUOTE])[field][0]
+
+
+def test_every_field_v4_2_0_retired_must_be_blank_from_its_date_and_only_on_the_events_named(gold):
+ expected = {}
+ for row in _superseded():
+  if row["change"] == "field_retired":
+   assert row["event_code"].startswith("ME") and row["superseded_from"] == RETIRED_FROM
+   expected.setdefault(_column_of(gold, row["field_name"]), []).append(row["event_code"])
+ rules = _dated(gold[QUOTE], "NULL")
+ assert {column: (sorted(events), date) for column, (events, date) in rules.items()} == {
+  column: (sorted(events), RETIRED_FROM) for column, events in expected.items()}
+ assert sorted(rules) == ["ask_relative_price", "bid_relative_price", "rfq_flag", "rfq_id", "sender_type", "valid_until_duration"]
+ # The columns are kept, and none became NOT NULL.
+ not_null = {name for name, _t, nn, _c in gold[QUOTE]["columns"] if nn}
+ assert not (set(rules) & not_null)
+ # No other equity fact has a dated rule: v4.2.0 changed no field of trades, fulfillments, allocations or orders.
+ for name in TABLES:
+  if name != QUOTE:
+   assert not _dated(gold[name], "NULL") and not _dated(gold[name], "NOT NULL"), name
+
+
+def test_the_two_fields_v4_2_0_made_required_are_required_from_its_date(gold):
+ expected = {_column_of(gold, row["field_name"]): ([row["event_code"]], RETIRED_FROM)
+             for row in _superseded() if row["change"] == "include_key_changed"}
+ assert expected == {"destination": (["MERQ"], RETIRED_FROM), "sender_imid": (["MEQR"], RETIRED_FROM)}
+ assert _dated(gold[QUOTE], "NOT NULL") == expected
+
+
+def test_the_dated_rules_are_in_every_dialect_that_enforces_checks():
+ delta = _tables(GOLD)[QUOTE]["checks"]
+ dated = {name: rule for name, rule in delta.items() if RETIRED_FROM in rule}
+ assert len(dated) == 8
+ lakehouse = (REPO / "ddl" / "equity" / "05_equity_gold_fabric_lakehouse.sql").read_text(encoding="utf-8")
+ warehouse = (REPO / "ddl" / "equity" / "06_equity_gold_fabric_warehouse.sql").read_text(encoding="utf-8")
+ for name, rule in dated.items():
+  assert f"CONSTRAINT {name} CHECK ({rule})" in " ".join(lakehouse.split()), name
+  # T-SQL has no DATE literal.
+  tsql = rule.replace(f"DATE '{RETIRED_FROM}'", f"CAST('{RETIRED_FROM}' AS DATE)")
+  assert f"CONSTRAINT {name} CHECK ({tsql})" in " ".join(warehouse.split()), name
+ assert "DATE '" not in warehouse
+
+
+@pytest.mark.parametrize("column,event,other", [
+ ("rfq_id", "MEQC", "MEQS"), ("valid_until_duration", "MENQ", "MEQC"), ("sender_type", "MEQR", "MENQ"), ("rfq_flag", "MEQR", "MERQ")])
+def test_a_retired_field_is_refused_from_the_date_and_history_still_loads(spark, gold, column, event, other):
+ table = gold[QUOTE]
+ expression = next(x for x in table["checks"].values() if x.endswith(f"OR {column} IS NULL"))
+ data_type = next(t for n, t, _nn, _c in table["columns"] if n == column)
+ value = "'x'" if data_type == "STRING" else "1"
+ def ok(code, date, v):
+  return spark.sql(f"SELECT '{code}' AS cat_event_code, DATE '{date}' AS event_date, CAST({v} AS {data_type}) AS {column}"
+                   ).selectExpr(f"({expression}) AS ok").first()["ok"]
+ assert ok(event, "2026-12-14", value) is False        # reported on the first day it is retired: refused
+ assert ok(event, "2027-06-01", value) is False
+ assert ok(event, "2026-12-13", value) is True         # the day before: history, as v4.1.0 r15 had it
+ assert ok(event, "2026-12-14", "NULL") is True        # left blank, as the specification now says
+ assert ok(other, "2026-12-14", value) is True         # an event whose table did not retire the field
+
+
+@pytest.mark.parametrize("column,event,other", [("destination", "MERQ", "MENQ"), ("sender_imid", "MEQR", "MENQ")])
+def test_a_field_made_required_is_required_from_the_date_and_not_before(spark, gold, column, event, other):
+ table = gold[QUOTE]
+ expression = next(x for x in table["checks"].values() if RETIRED_FROM in x and x.endswith(f"OR {column} IS NOT NULL"))
+ def ok(code, date, v):
+  return spark.sql(f"SELECT '{code}' AS cat_event_code, DATE '{date}' AS event_date, CAST({v} AS STRING) AS {column}"
+                   ).selectExpr(f"({expression}) AS ok").first()["ok"]
+ assert ok(event, "2026-12-14", "NULL") is False
+ assert ok(event, "2026-12-13", "NULL") is True
+ assert ok(event, "2026-12-14", "'ABCD'") is True
+ assert ok(other, "2026-12-14", "NULL") is True

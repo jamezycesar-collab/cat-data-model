@@ -79,15 +79,22 @@ def test_notebook_requires_what_the_ddl_declares_not_null(table):
 @pytest.mark.parametrize("table", GOLD_TABLES)
 def test_notebook_rules_are_the_ddl_check_constraints(table):
  body = _tables(GOLD_DDL)[table]["body"]
- checks = dict(re.findall(r"CONSTRAINT\s+chk_fact_\w+?_req_(\w+)\s+CHECK\s*\((.*?)\)(?=,?\s*\n)", body))
- assert {name[: -len("_required")]: rule for name, rule in _config(table)["required"].items()} == checks
+ # Three kinds of rule: required whatever the date, required from a date, retired (blank) from a date.
+ suffix = {"req": "_required", "reqfrom": "_required_from", "ret": "_retired"}
+ checks = {column + suffix[kind]: rule for kind, column, rule in
+           re.findall(r"CONSTRAINT\s+chk_fact_[a-z]+_(req|reqfrom|ret)_(\w+)\s+CHECK\s*\((.*?)\)(?=,?\s*\n)", body)}
+ assert _config(table)["required"] == checks
+ dated = {name for name in checks if not name.endswith("_required")}
+ assert len(dated) == (8 if table == "fact_equity_quote_events" else 0)
+ assert all("event_date < DATE '2026-12-14'" in checks[name] for name in dated)
  codes = re.findall(r"'(ME[A-Z]+)'", re.search(r"CONSTRAINT\s+chk_fact_\w+?_code\s+CHECK\s*\((.*?)\)\)", body, re.S).group(1))
  assert _config(table)["events"] == codes
 
 
 def test_the_rules_are_not_empty():
  constants = _constants()
- assert sum(len(c["required"]) for c in constants["FAMILIES"].values()) == 56
+ # 56 rules that hold whatever the date, and the 8 of the quote fact that v4.2.0 dates from 2026-12-14.
+ assert sum(len(c["required"]) for c in constants["FAMILIES"].values()) == 56 + 8
  assert sum(len(c["required"]) for c in constants["SIDES"].values()) == 4
 
 
@@ -522,8 +529,9 @@ DIM_EVENT_TYPE_NOTEBOOK = REPO / "dlt-pipelines" / "dim_pipelines" / "dlt_dim_ev
 def _seeded_file_kinds() -> dict:
  """{event code: submission file type} as the dim_event_type notebook seeds them from the pinned event list."""
  source = DIM_EVENT_TYPE_NOTEBOOK.read_text(encoding="utf-8")
- wanted = {"CAT_SPEC_VERSION", "SOURCE_CSV", "CAT_IM_FILE_KIND", "_category_to_flags", "_csv_to_rows"}
- namespace = {"Path": pathlib.Path, "csv": __import__("csv"), "__file__": str(DIM_EVENT_TYPE_NOTEBOOK)}
+ wanted = {"CAT_SPEC_VERSION", "PREVIOUS_SPEC_VERSION", "ACTIVE_EVENT_COUNT", "RETIRED_EVENT_COUNT", "SOURCE_CSV",
+           "CAT_IM_FILE_KIND", "_category_to_flags", "_csv_to_rows"}
+ namespace = {"Path": pathlib.Path, "csv": __import__("csv"), "date": datetime.date, "__file__": str(DIM_EVENT_TYPE_NOTEBOOK)}
  for node in ast.parse(source).body:
   name = node.name if isinstance(node, ast.FunctionDef) else getattr(getattr(node, "targets", [None])[0], "id", None)
   if name in wanted:

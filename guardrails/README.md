@@ -65,9 +65,13 @@ The audit closure arc across Tier 13 through Tier 17.5 cleared 212 such rows. Se
 
 `test__ddl_parser.py` has 10 regression tests for the parser. Run with `python3 guardrails/test__ddl_parser.py`.
 
-`test_validate_field_requirements.py` has 40 tests for the reader of the specification's event tables and for the second read that checks it reached the end of each. Run with `python3 guardrails/test_validate_field_requirements.py`.
+`test_validate_field_requirements.py` has 46 tests for the reader of the specification's event tables and for the second read that checks it reached the end of each. Run with `python3 guardrails/test_validate_field_requirements.py`.
 
-`spec_pins.json` holds the pinned version, SHA-256 hash, and effective date for the CAT IM and CAIS spec PDFs. Used by `validate_event_taxonomy.py` to detect drift.
+`spec_pins.json` holds the pinned version, SHA-256 hash, and effective date for the CAT IM and CAIS spec PDFs. Used by `validate_event_taxonomy.py` to detect drift. `cat_im_spec` is the pinned CAT IM version; it is not committed (`committed: false`) and has a `download_url`. `cat_im_spec_previous` is the version before it, read for what the pinned version superseded. `superseded_from` is the date the pinned version's retirements and changes take effect, with the PDF page and words that state it; `validate_event_taxonomy.py` fails if those words are not on that page.
+
+`fetch_pinned_specs.py` downloads a pinned PDF that is not in `primary-sources/` and checks every pinned PDF against its SHA-256; `--check` only checks. A download whose hash differs is removed. CI runs it before the validators. `test_fetch_pinned_specs.py` has 7 tests for it; none uses the network.
+
+`primary-sources/cat_im_field_requirements_superseded.csv` is written by `validate_field_requirements.py --write`: the rows of the previous version that the pinned one retired or changed. The validator rebuilds it from the two PDFs on every run and fails if the committed file differs, if a field was renamed or added (which needs a decision, not a guess), or if the events without a table are not the ones `cat_im_event_types.csv` marks retired from that date.
 
 `pre-commit` is the git pre-commit hook. Install via `ln -s ../../guardrails/pre-commit .git/hooks/pre-commit`.
 

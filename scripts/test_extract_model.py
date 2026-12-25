@@ -238,7 +238,8 @@ def test_standing_rules_hold_in_the_extract():
     # CAT event codes are case-sensitive and come from the pinned primary source.
     events = summary["primary_sources"]["cat_event_types"]
     assert events["codes_not_upper_case"] == [], events["codes_not_upper_case"]
-    assert events["rows"] == events["distinct_codes"] == events["pinned_expected_count"], events
+    assert events["rows"] == events["distinct_codes"] == events["active"] + events["retired"], events
+    assert events["active"] == events["pinned_expected_count"], events
     # Position is Gold-layer only: never a Silver (Data Vault) structure.
     silver_position = [t for t in summary["data_vault"]["tables_named_position_in_silver_or_gold"]
                        if t.startswith(("hub_", "link_", "sat_", "pit_", "bridge_"))]

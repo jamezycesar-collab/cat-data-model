@@ -1,6 +1,6 @@
 """DLT pipeline that loads ref_cat_event_type from primary-sources/cat_im_event_types.csv.
 
-The CSV is the verified extract of CAT Industry Member Tech Specs v4.1.0r15
+The CSV is the verified extract of CAT Industry Member Tech Specs v4.2.0r4
 Tables 15, 60, and 61. Loading via CSV (rather than an inline Python list)
 prevents drift between the seed data and the spec.
 
@@ -68,10 +68,13 @@ from pyspark.sql import functions as F
 from pyspark.sql.types import StructType, StructField, StringType, DateType
 
 
-CAT_SPEC_VERSION = "v4.1.0r15"
+CAT_SPEC_VERSION = "v4.2.0r4"
 SOURCE_CSV = "primary-sources/cat_im_event_types.csv"
 SPEC_PINS = "guardrails/spec_pins.json"
 VALIDATION_RULES = "ref-data-pipelines/configs/validation_rules.json"
+# The event list holds the 88 events the pinned version defines and the 11 it retired, which stay
+# for the records reported before they were retired. This table has no column for the date an event
+# is retired from; dim_event_type does (retired_from).
 EXPECTED_ROW_COUNT = 99
 
 TABLE_NAME = "ref_cat_event_type"
@@ -166,7 +169,7 @@ def _load_rows(effective_date: date):
             ))
     if len(rows) != EXPECTED_ROW_COUNT:
         raise ValueError(
-            f"Expected {EXPECTED_ROW_COUNT} CAT event types in {CAT_SPEC_VERSION} spec, got {len(rows)}. "
+            f"Expected {EXPECTED_ROW_COUNT} CAT event types in the event list for {CAT_SPEC_VERSION}, got {len(rows)}. "
             f"Update the row count expectation here when a new spec version changes the count."
         )
     codes = [row[0] for row in rows]

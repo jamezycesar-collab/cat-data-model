@@ -8,10 +8,10 @@ The transactional model has 83 entities across thirteen subject areas: Party, In
 
 | Spec | Version | Effective |
 |------|---------|-----------|
-| FINRA CAT IM Technical Specifications | 4.1.0r15 | 2026-03-06 |
+| FINRA CAT IM Technical Specifications | 4.2.0r4 | 2026-10-21 |
 | FINRA CAT CAIS Technical Specifications | 2.2.0r4 | 2025-08-14 |
 
-The model covers all 99 reportable event types defined in CAT IM v4.1.0r15 (39 equity + 35 simple option + 25 multi-leg) plus the FDID, Customer, Address, and Large Trader records defined in CAIS v2.2.0r4. Reference data is extracted from the spec PDFs and verified by `guardrails/validate_event_taxonomy.py` on every commit.
+The model covers the 88 reportable event types defined in CAT IM v4.2.0r4 (39 equity + 30 simple option + 19 multi-leg), and keeps the 11 quote events that version retired from 2026-12-14 (5 simple option, 6 multi-leg) for the records reported before that date, plus the FDID, Customer, Address, and Large Trader records defined in CAIS v2.2.0r4. Reference data is extracted from the spec PDFs and verified by `guardrails/validate_event_taxonomy.py` on every commit.
 
 ## Layout
 
@@ -53,7 +53,7 @@ The model supports:
 
 - SEC Rule 613 (17 CFR 242.613), Consolidated Audit Trail
 - FINRA Rule 6800 series, CAT reporting
-- FINRA CAT IM Technical Specifications v4.1.0r15
+- FINRA CAT IM Technical Specifications v4.2.0r4
 - FINRA CAT CAIS Technical Specifications v2.2.0r4
 - BCBS 239 risk-data aggregation
 - MiFID II / MiFIR and Dodd-Frank Title VII cross-border references

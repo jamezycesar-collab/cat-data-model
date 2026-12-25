@@ -88,6 +88,11 @@ CREATE TABLE IF NOT EXISTS gold.fact_option_order_events (
         'MONQ','MORQ','MOQR','MOQC','MOQM',
         'MOOE'
     )),
+    -- The five option quote events were retired by CAT IM Tech Specs v4.2.0 from 2026-12-14 (v4.2.0r4,
+    -- revision history, PDF p.37). Records of an earlier Event Date are history and still load.
+    CONSTRAINT chk_fact_option_event_retired CHECK (
+        cat_event_code NOT IN ('MONQ','MORQ','MOQR','MOQC','MOQM') OR event_date < DATE '2026-12-14'
+    ),
     CONSTRAINT fk_fact_oe_date     FOREIGN KEY (date_sk)
         REFERENCES gold.dim_date (date_sk),
     CONSTRAINT fk_fact_oe_instr    FOREIGN KEY (instrument_sk)

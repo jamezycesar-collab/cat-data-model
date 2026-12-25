@@ -44,8 +44,8 @@ cat:valuesHeldIn
     a owl:NamedIndividual , skos:ConceptScheme ;
     skos:prefLabel "CAT reportable event types"@en ;
     cat:valuesStatus "primary_source" ;
-    dcterms:source "primary-sources/cat_im_event_types.csv (SHA-256 030c93031acb40e4b496fb96b6e51850ea7763f2f331d7e9e5067690ea56a404), extracted from CAT Reporting Technical Specifications for Industry Members v4.1.0r15" ;
-    skos:editorialNote "[VERIFIED] 99 event types read from primary-sources/cat_im_event_types.csv, which is extracted from CAT Reporting Technical Specifications for Industry Members v4.1.0r15. The notation is the message type code, in the case the specification uses."@en .
+    dcterms:source "primary-sources/cat_im_event_types.csv (SHA-256 5c2863069b9fd7e5d9ca81a324f08e5f70bbeafbcbd356c9f249abe8af558c9e), extracted from CAT Reporting Technical Specifications for Industry Members v4.2.0r4" ;
+    skos:editorialNote "[VERIFIED] 99 event types read from primary-sources/cat_im_event_types.csv: 88 that CAT Reporting Technical Specifications for Industry Members v4.2.0r4 defines, and 11 that it retired, kept for the records reported before 2026-12-14. The notation is the message type code, in the case the specification uses."@en .
 
 <https://w3id.org/cat-tlc/code/cat_event_type/MENO>
     a owl:NamedIndividual , skos:Concept ;
@@ -655,7 +655,7 @@ cat:valuesHeldIn
     skos:inScheme <https://w3id.org/cat-tlc/code/cat_event_type> ;
     skos:topConceptOf <https://w3id.org/cat-tlc/code/cat_event_type> ;
     skos:notation "MOOT" ;
-    cat:specSection "5.1.11" ;
+    cat:specSection "5.1.10" ;
     skos:definition "Reported when a simple option order or the option leg of a multi-leg order is manually executed on an options trading floor."@en ;
     skos:prefLabel "Option Trade"@en .
 
@@ -664,7 +664,7 @@ cat:valuesHeldIn
     skos:inScheme <https://w3id.org/cat-tlc/code/cat_event_type> ;
     skos:topConceptOf <https://w3id.org/cat-tlc/code/cat_event_type> ;
     skos:notation "MOOF" ;
-    cat:specSection "5.1.13.1" ;
+    cat:specSection "5.1.11.1" ;
     skos:definition "Reports the fill of a customer/client order in a combined option order scenario."@en ;
     skos:prefLabel "Option Order Fulfillment"@en .
 
@@ -673,7 +673,7 @@ cat:valuesHeldIn
     skos:inScheme <https://w3id.org/cat-tlc/code/cat_event_type> ;
     skos:topConceptOf <https://w3id.org/cat-tlc/code/cat_event_type> ;
     skos:notation "MOOFS" ;
-    cat:specSection "5.1.13.2" ;
+    cat:specSection "5.1.11.2" ;
     skos:definition "Reported when there is more than one options combined order associated with the fill of a customer/client order."@en ;
     skos:prefLabel "Option Order Fulfillment Supplement"@en .
 
@@ -682,7 +682,7 @@ cat:valuesHeldIn
     skos:inScheme <https://w3id.org/cat-tlc/code/cat_event_type> ;
     skos:topConceptOf <https://w3id.org/cat-tlc/code/cat_event_type> ;
     skos:notation "MOFA" ;
-    cat:specSection "5.1.14" ;
+    cat:specSection "5.1.11.3" ;
     skos:definition "Reports how an order fulfillment was amended."@en ;
     skos:prefLabel "Option Order Fulfillment Amendment"@en .
 
@@ -691,7 +691,7 @@ cat:valuesHeldIn
     skos:inScheme <https://w3id.org/cat-tlc/code/cat_event_type> ;
     skos:topConceptOf <https://w3id.org/cat-tlc/code/cat_event_type> ;
     skos:notation "MOPA" ;
-    cat:specSection "5.1.14" ;
+    cat:specSection "5.1.12.1" ;
     skos:definition "Reports how option positions are allocated to end customer accounts."@en ;
     skos:prefLabel "Option Post-Trade Allocation"@en .
 
@@ -700,7 +700,7 @@ cat:valuesHeldIn
     skos:inScheme <https://w3id.org/cat-tlc/code/cat_event_type> ;
     skos:topConceptOf <https://w3id.org/cat-tlc/code/cat_event_type> ;
     skos:notation "MOAA" ;
-    cat:specSection "5.1.15" ;
+    cat:specSection "5.1.12.2" ;
     skos:definition "Reports an amendment to a previously reported allocation."@en ;
     skos:prefLabel "Option Amended Allocation"@en .
 
@@ -709,7 +709,7 @@ cat:valuesHeldIn
     skos:inScheme <https://w3id.org/cat-tlc/code/cat_event_type> ;
     skos:topConceptOf <https://w3id.org/cat-tlc/code/cat_event_type> ;
     skos:notation "MOOE" ;
-    cat:specSection "5.1.16" ;
+    cat:specSection "5.1.13" ;
     skos:definition "Reported when an order or an underlying condition of an order becomes effective."@en ;
     skos:prefLabel "Option Order Effective"@en .
 
@@ -925,7 +925,7 @@ cat:valuesHeldIn
     skos:inScheme <https://w3id.org/cat-tlc/code/cat_event_type> ;
     skos:topConceptOf <https://w3id.org/cat-tlc/code/cat_event_type> ;
     skos:notation "MLOS" ;
-    cat:specSection "5.2.9" ;
+    cat:specSection "5.2.8" ;
     skos:definition "Reported when a Multi-Leg order is being supplemented with additional information."@en ;
     skos:prefLabel "Multi-Leg Order Supplement"@en .
 
@@ -934,7 +934,7 @@ cat:valuesHeldIn
     skos:inScheme <https://w3id.org/cat-tlc/code/cat_event_type> ;
     skos:topConceptOf <https://w3id.org/cat-tlc/code/cat_event_type> ;
     skos:notation "MLOE" ;
-    cat:specSection "5.2.10" ;
+    cat:specSection "5.2.9" ;
     skos:definition "Reported when a Multi-Leg order or an underlying condition becomes effective."@en ;
     skos:prefLabel "Multi-Leg Order Effective"@en .
 
@@ -1443,8 +1443,8 @@ cat:valuesHeldIn
     a owl:NamedIndividual , skos:ConceptScheme ;
     skos:prefLabel "CAT actionType values"@en ;
     cat:valuesStatus "primary_source" ;
-    dcterms:source "primary-sources/cat_im_action_types.csv (SHA-256 23fb6749db20b4cf415e36a6026503ec7525c25e531d3d38c44ba00ae35faa3d), extracted from CAT Reporting Technical Specifications for Industry Members v4.1.0r15" ;
-    skos:editorialNote "[VERIFIED] 4 values of the CAT field actionType, read from primary-sources/cat_im_action_types.csv, which is extracted from CAT Reporting Technical Specifications for Industry Members v4.1.0r15. guardrails/validate_event_taxonomy.py checks them against the values the specification's record examples use."@en .
+    dcterms:source "primary-sources/cat_im_action_types.csv (SHA-256 23fb6749db20b4cf415e36a6026503ec7525c25e531d3d38c44ba00ae35faa3d), extracted from CAT Reporting Technical Specifications for Industry Members v4.2.0r4" ;
+    skos:editorialNote "[VERIFIED] 4 values of the CAT field actionType, read from primary-sources/cat_im_action_types.csv, which is extracted from CAT Reporting Technical Specifications for Industry Members v4.2.0r4. guardrails/validate_event_taxonomy.py checks them against the values the specification's record examples use."@en .
 
 <https://w3id.org/cat-tlc/code/cat_action_type/NEW>
     a owl:NamedIndividual , skos:Concept ;

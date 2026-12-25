@@ -87,10 +87,12 @@ def test_notebook_rules_are_the_ddl_check_constraints(table, constant):
 
 
 def test_event_codes_are_the_two_families_of_the_requirements_file():
- import csv
- with REQUIREMENTS.open(newline="", encoding="utf-8") as handle:
-  rows = list(csv.DictReader(handle))
+ # The 19 events of the pinned version, and the six quote events it retired, as they last were.
+ sys.path.insert(0, str(REPO / "guardrails"))
+ import validate_field_requirements as requirements
+ rows = requirements.model_rows(requirements.read_csv(REQUIREMENTS), requirements.read_superseded())
  events = list(dict.fromkeys(r["event_code"] for r in rows))
+ assert {r["event_code"] for r in rows if r.get("event_retired")} == set(_notebook_constants()["QUOTE_EVENT_CODES"])
  top = [r for r in rows if ".n." not in r["seq"]]
  quote = [e for e in events if any(r["event_code"] == e and r["field_name"] == "quoteID" for r in top)]
  with_legs = [e for e in events if e not in quote and any(r["event_code"] == e and r["field_name"] == "legDetails" for r in top)]
@@ -346,3 +348,44 @@ def test_reporting_firm_is_found_through_the_reporter_dimension():
  assert 'spark.table(f"{GOLD_DB}.dim_cat_reporter")' in source
  assert re.search(r"\bcat_imid\b", source) is None, "the pipeline still reads dim_party.cat_imid"
 
+
+
+# ---------------------------------------------------------------- the quote events are retired from 2026-12-14
+
+QUOTE_FACT = "fact_multileg_quote_events"
+RETIRED_FROM = "2026-12-14"   # CAT IM Tech Specs v4.2.0 r4, revision history (PDF p.37): Production - December 14, 2026
+
+
+def test_the_retirement_rule_is_the_ddl_check_in_every_dialect_that_enforces_checks():
+ constants = _notebook_constants()
+ assert constants["QUOTE_EVENTS_RETIRED_FROM"] == RETIRED_FROM
+ assert constants["QUOTE_RETIRED"] == {"quote_events_retired": f"event_date < DATE '{RETIRED_FROM}'"}
+ rule = constants["QUOTE_RETIRED"]["quote_events_retired"]
+ for name in ("02_multileg_gold_delta.sql", "05_multileg_gold_fabric_lakehouse.sql"):
+  text = (REPO / "ddl" / "multileg" / name).read_text(encoding="utf-8")
+  assert text.count(f"CONSTRAINT chk_fact_mlqe_retired CHECK ({rule})") == 1, name
+ warehouse = (REPO / "ddl" / "multileg" / "04_multileg_fabric_warehouse.sql").read_text(encoding="utf-8")
+ assert warehouse.count(f"CONSTRAINT chk_fact_mlqe_retired CHECK (event_date < CAST('{RETIRED_FROM}' AS DATE))") == 1
+ # The rule is on the quote fact and not on the order fact, whose 19 events v4.2.0 still defines.
+ body = _tables(GOLD_DDL)["fact_multileg_order_events"][1]
+ assert RETIRED_FROM not in body
+
+
+def test_the_quote_fact_is_loaded_under_the_retirement_rule(run):
+ _, rules = run
+ assert rules[QUOTE_FACT]["quote_events_retired"] == f"event_date < DATE '{RETIRED_FROM}'"
+ assert "quote_events_retired" not in rules["fact_multileg_order_events"]
+
+
+def test_a_quote_event_is_refused_from_the_date_and_history_still_loads(run):
+ result, rules = run
+ history = result[QUOTE_FACT]
+ # The quote of 2026-03-06 was reported while the event existed: it loads, and breaks no rule.
+ assert [r["cat_event_code"] for r in history.collect()] == ["MLNQ"]
+ assert _failures(history, rules[QUOTE_FACT]) == {}
+ def on(date):
+  return history.withColumn("event_date", F.expr(f"DATE '{date}'"))
+ assert _failures(on("2026-12-13"), rules[QUOTE_FACT]) == {}
+ # The same record with the first Event Date the event is retired on, or a later one, is refused.
+ assert _failures(on(RETIRED_FROM), rules[QUOTE_FACT]) == {"quote_events_retired": 1}
+ assert _failures(on("2027-01-04"), rules[QUOTE_FACT]) == {"quote_events_retired": 1}

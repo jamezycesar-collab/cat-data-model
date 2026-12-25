@@ -1,7 +1,7 @@
 -- Equity Silver-layer DDL (Microsoft Fabric Lakehouse).
 --
 -- Data Vault 2.0 hubs, links and satellites for Section 4 of the FINRA CAT IM
--- Technical Specifications v4.1.0r15 (equity events). Decided 2026-12-22: the
+-- Technical Specifications v4.2.0r4 (equity events). Decided 2026-12-22: the
 -- equity facts are the model of record for equity events, and this is their
 -- Silver source.
 --

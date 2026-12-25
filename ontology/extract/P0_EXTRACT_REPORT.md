@@ -20,7 +20,7 @@ the model, and the other files as statements about it.
 | Entities whose key differs between column comments and catalog | 0 |
 | Catalog keys naming an attribute the entity does not have | 0 |
 | Stated foreign keys that do not resolve | 1 |
-| CAT event codes: CSV rows minus pinned expected count | 0 |
+| CAT event codes: CSV rows minus pinned expected count | 11 |
 | Silver or Gold tables named for Position | 0 |
 
 ## Scope
@@ -184,7 +184,7 @@ loaded by `ref-data-pipelines/` and are not part of the DDL:
 ### Primary sources
 
 - `primary-sources/cat_im_event_types.csv`: 99 rows, 99 distinct event codes; `guardrails/spec_pins.json` expects
-  99 for CAT IM v4.1.0r15. Codes not in upper case: 0.
+  88 for CAT IM v4.2.0r4. Codes not in upper case: 0.
 - `primary-sources/cais_enumerations.csv`: 53 rows over 11 enumerated fields (CAIS v2.2.0r4).
 - `ddl/gold/06_cat_field_mapping.csv`: 390 rows.
 

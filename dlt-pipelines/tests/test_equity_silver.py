@@ -74,8 +74,10 @@ def silver():
 
 @pytest.fixture(scope="module")
 def extract():
- with REQUIREMENTS.open(newline="", encoding="utf-8") as handle:
-  return list(csv.DictReader(handle))
+ """The fields the model carries: the pinned version's, and those it retired, kept for history."""
+ sys.path.insert(0, str(REPO / "guardrails"))
+ import validate_field_requirements as requirements
+ return requirements.model_rows(requirements.read_csv(REQUIREMENTS), requirements.read_superseded())
 
 
 def _family_of(extract):

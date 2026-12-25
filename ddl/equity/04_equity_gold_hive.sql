@@ -101,7 +101,7 @@ CREATE TABLE IF NOT EXISTS gold.fact_equity_order_events (
 )
 PARTITIONED BY (event_date DATE)
 STORED AS PARQUET
-TBLPROPERTIES ('comment' = 'Gold fact: one row per equity order event, as held after corrections (24 event codes, CAT IM Tech Specs v4.1.0r15, Section 4). Keyed in CAT by the Order Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.');
+TBLPROPERTIES ('comment' = 'Gold fact: one row per equity order event, as held after corrections (24 event codes, CAT IM Tech Specs v4.2.0r4, Section 4). Keyed in CAT by the Order Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.');
 
 
 CREATE TABLE IF NOT EXISTS gold.fact_equity_quote_events (
@@ -168,7 +168,7 @@ CREATE TABLE IF NOT EXISTS gold.fact_equity_quote_events (
 )
 PARTITIONED BY (event_date DATE)
 STORED AS PARQUET
-TBLPROPERTIES ('comment' = 'Gold fact: one row per equity quote event, as held after corrections (8 event codes, CAT IM Tech Specs v4.1.0r15, Section 4). Keyed in CAT by the Quote Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.');
+TBLPROPERTIES ('comment' = 'Gold fact: one row per equity quote event, as held after corrections (8 event codes, CAT IM Tech Specs v4.2.0r4, Section 4). Keyed in CAT by the Quote Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.');
 
 
 CREATE TABLE IF NOT EXISTS gold.fact_equity_trade_events (
@@ -220,7 +220,7 @@ CREATE TABLE IF NOT EXISTS gold.fact_equity_trade_events (
 )
 PARTITIONED BY (event_date DATE)
 STORED AS PARQUET
-TBLPROPERTIES ('comment' = 'Gold fact: one row per equity trade event, as held after corrections (2 event codes, CAT IM Tech Specs v4.1.0r15, Section 4). Keyed in CAT by the Trade Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.');
+TBLPROPERTIES ('comment' = 'Gold fact: one row per equity trade event, as held after corrections (2 event codes, CAT IM Tech Specs v4.2.0r4, Section 4). Keyed in CAT by the Trade Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.');
 
 
 CREATE TABLE IF NOT EXISTS gold.fact_equity_trade_sides (
@@ -282,7 +282,7 @@ CREATE TABLE IF NOT EXISTS gold.fact_equity_fulfillment_events (
 )
 PARTITIONED BY (event_date DATE)
 STORED AS PARQUET
-TBLPROPERTIES ('comment' = 'Gold fact: one row per equity fulfillment event, as held after corrections (3 event codes, CAT IM Tech Specs v4.1.0r15, Section 4). Keyed in CAT by the Fulfillment Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.');
+TBLPROPERTIES ('comment' = 'Gold fact: one row per equity fulfillment event, as held after corrections (3 event codes, CAT IM Tech Specs v4.2.0r4, Section 4). Keyed in CAT by the Fulfillment Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.');
 
 
 CREATE TABLE IF NOT EXISTS gold.fact_equity_fulfillment_sides (
@@ -348,4 +348,4 @@ CREATE TABLE IF NOT EXISTS gold.fact_equity_allocation_events (
 )
 PARTITIONED BY (event_date DATE)
 STORED AS PARQUET
-TBLPROPERTIES ('comment' = 'Gold fact: one row per equity allocation event, as held after corrections (2 event codes, CAT IM Tech Specs v4.1.0r15, Section 4). Keyed in CAT by the Allocation Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.');
+TBLPROPERTIES ('comment' = 'Gold fact: one row per equity allocation event, as held after corrections (2 event codes, CAT IM Tech Specs v4.2.0r4, Section 4). Keyed in CAT by the Allocation Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.');

@@ -111,6 +111,109 @@ EQUITY = Scope(
     data_type_starts=frozenset(DATA_TYPE_STARTS | {"Trade", "Fulfillment"}),
 )
 SCOPES = [MULTILEG, EQUITY]
+
+# ---------------------------------------------------------------------------
+# What a new version of the specification takes away
+#
+# The extracts hold the pinned version, row for row. A version can retire an
+# event, retire a field (its row stays, as "retiredFieldPosition", and "must
+# remain blank"), or change a field's Include Key. Records reported before the
+# change still follow the earlier definition, so the model keeps it: the rows
+# the pinned version superseded are read from the version before it, which
+# spec_pins.json pins as cat_im_spec_previous, and are kept beside the extracts
+# with the date they were superseded from.
+#
+#   event_retired       the event has no table in the pinned version
+#   field_retired       the row is a retired position in the pinned version
+#   include_key_changed the field is still there, with another Include Key
+# ---------------------------------------------------------------------------
+SUPERSEDED_CSV = REPO / "primary-sources" / "cat_im_field_requirements_superseded.csv"
+SUPERSEDED_COLUMNS = COLUMNS + ["spec_version", "superseded_from", "change"]
+RETIRED_POSITION = "retiredFieldPosition"
+
+# A field whose name one table of the pinned version spells differently from every other table and from
+# the Data Dictionary. The extract keeps the PDF's spelling; the model uses the field's name.
+# [INFERRED] That these are slips of the pen, not new fields, is not stated by the specification: the
+# Route Modified table (MEMR) of v4.2.0 r4 capitalises three names (PDF p.100) that v4.1.0 r15 and every
+# other table of v4.2.0 r4 write in lower camel case, with the same descriptions and Include Keys.
+FIELD_NAME_ALIASES = {
+    ("MEMR", "AffiliateFlag"): "affiliateFlag",
+    ("MEMR", "IsoInd"): "isoInd",
+    ("MEMR", "DupROIDCond"): "dupROIDCond",
+}
+
+
+def superseded_rows(previous: list[dict[str, str]], current: list[dict[str, str]],
+                    version: str, superseded_from: str) -> list[dict[str, str]]:
+    """Rows of the previous version that the current one retired or changed, as the previous version had them."""
+    events = {row["event_code"] for row in current}
+    now = {(row["event_code"], row["seq"]): row for row in current}
+    found = []
+    for row in previous:
+        change = None
+        if row["event_code"] not in events:
+            change = "event_retired"
+        else:
+            after = now.get((row["event_code"], row["seq"]))
+            name = FIELD_NAME_ALIASES.get((row["event_code"], after["field_name"]), after["field_name"]) if after else None
+            if after is None:
+                raise ExtractionError(f"{row['event_code']} {row['seq']}: the row is gone from the pinned version, not retired")
+            if row["field_name"] not in KEYLESS_FIELDS and after["field_name"] == RETIRED_POSITION:
+                change = "field_retired"
+            elif name != row["field_name"]:
+                raise ExtractionError(
+                    f"{row['event_code']} {row['seq']}: {row['field_name']} in {version} is {after['field_name']} in the pinned "
+                    f"version; a renamed or moved field needs a decision, not a guess")
+            elif after["include_key"] != row["include_key"]:
+                change = "include_key_changed"
+        if change:
+            found.append({**{c: row[c] for c in COLUMNS}, "spec_version": version, "superseded_from": superseded_from, "change": change})
+    extra = sorted((r["event_code"], r["seq"]) for r in current if (r["event_code"], r["seq"]) not in {(q["event_code"], q["seq"]) for q in previous})
+    if extra:
+        raise ExtractionError(f"rows the pinned version adds, which nothing here carries through yet: {extra[:5]}")
+    return found
+
+
+def read_superseded(path: Path = SUPERSEDED_CSV) -> list[dict[str, str]]:
+    if not path.exists():
+        return []
+    with path.open(newline="", encoding="utf-8") as handle:
+        return list(csv.DictReader(handle))
+
+
+def write_superseded(rows: list[dict[str, str]], path: Path = SUPERSEDED_CSV) -> None:
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=SUPERSEDED_COLUMNS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def model_rows(current: list[dict[str, str]], superseded: list[dict[str, str]]) -> list[dict[str, str]]:
+    """The fields the model carries: the pinned version's, and what it superseded, for history.
+
+    Each row has the columns of the extract. A row the pinned version retired
+    has retired_from, the date from which it must be blank (a field) or is no
+    longer reported (an event). A row whose Include Key changed has the
+    pinned version's key, with previous_include_key and changed_from. Names
+    are the field's own, not a table's misspelling of it.
+    """
+    prefixes = {row["event_code"][:2] for row in current}
+    mine = [row for row in superseded if row["event_code"][:2] in prefixes]
+    at = {(row["event_code"], row["seq"]): row for row in mine if row["change"] != "event_retired"}
+    rows = []
+    for row in current:
+        key = (row["event_code"], row["seq"])
+        before = at.get(key)
+        out = dict(row, field_name=FIELD_NAME_ALIASES.get((row["event_code"], row["field_name"]), row["field_name"]))
+        if before and before["change"] == "field_retired":
+            out.update(field_name=before["field_name"], include_key=before["include_key"], retired_from=before["superseded_from"])
+        elif before and before["change"] == "include_key_changed":
+            out.update(previous_include_key=before["include_key"], changed_from=before["superseded_from"])
+        rows.append(out)
+    for row in mine:
+        if row["change"] == "event_retired":
+            rows.append({**{c: row[c] for c in COLUMNS}, "retired_from": row["superseded_from"], "event_retired": "yes"})
+    return rows
 SEQ_RE = re.compile(r"^(\d+)(?:\.n\.(\d+))?$")
 # A row of a sub-table that stands after its event table (Aggregated Orders, Trade Side
 # Details, Fulfillment Side Details in Section 4). The specification numbers these
@@ -478,11 +581,22 @@ def section_pages(pdf_path: Path, scope: Scope = MULTILEG) -> list[tuple[int, st
     return [(index + 1, texts[index]) for index in range(first, min(last + 2, len(texts)))]
 
 
+def load_retired_events() -> dict[str, str]:
+    """{event code: the date it is retired from} of the event list."""
+    with EVENT_TYPES_CSV.open(newline="", encoding="utf-8") as handle:
+        return {r["message_type"]: r["retired_from"] for r in csv.DictReader(handle) if (r.get("retired_from") or "").strip()}
+
+
 def load_event_sections(prefix: str = "ML") -> dict[str, str]:
-    """{message type: section} for one family, from the verified event taxonomy."""
+    """{message type: section} for the events of one family that the pinned version defines, from the event taxonomy.
+
+    A retired event is not among them: it has no table in the pinned version,
+    and the section the taxonomy keeps for it is that of the version it was last in.
+    """
     with EVENT_TYPES_CSV.open(newline="", encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
-    return {row["message_type"]: row["section"] for row in rows if row["message_type"].startswith(prefix)}
+    return {row["message_type"]: row["section"] for row in rows
+            if row["message_type"].startswith(prefix) and not (row.get("retired_from") or "").strip()}
 
 
 def load_multileg_codes() -> set[str]:
@@ -654,8 +768,12 @@ def check_equity_field_mapping(rows: list[dict[str, str]]) -> list[str]:
     return problems
 
 
-def check_scope(scope: Scope, pdf_path: Path, version: str, write: bool) -> int:
-    """Read one family's tables from the PDF and compare with its extract. Returns 0 or 1."""
+def check_scope(scope: Scope, pdf_path: Path, version: str, write: bool, superseded: list[dict[str, str]] | None = None) -> int:
+    """Read one family's tables from the PDF and compare with its extract. Returns 0 or 1.
+
+    superseded is what the pinned version retired or changed, for every
+    family: the field mapping is checked against the pinned rows and these.
+    """
     tag = "[field-requirements]"
     try:
         rows = extract(section_pages(pdf_path, scope), scope)
@@ -691,13 +809,65 @@ def check_scope(scope: Scope, pdf_path: Path, version: str, write: bool) -> int:
                 print(f"{tag}[FAIL] {k[0]} {k[1]}: PDF {from_pdf.get(k)} / CSV {from_csv.get(k)}")
         print(f"{tag}[FAIL] {relative} does not match the pinned specification")
         return 1
-    mapping_problems = check_field_mapping(rows) if scope is MULTILEG else check_equity_field_mapping(rows)
+    carried = model_rows(rows, superseded or [])
+    mapping_problems = check_field_mapping(carried) if scope is MULTILEG else check_equity_field_mapping(carried)
     for problem in mapping_problems:
         print(f"{tag}[FAIL] {problem}")
     if mapping_problems:
         return 1
     print(f"{tag} PASS: {len(rows)} rows for {events} {scope.name} events match CAT IM {version}, {scope.where}")
     return 0
+
+
+def check_superseded(pdf_path: Path, pins: dict, write: bool) -> list[dict[str, str]] | None:
+    """What the pinned version superseded, read from the version before it. None when the record of it is wrong."""
+    tag = "[field-requirements]"
+    all_pins = json.loads(PINS_FILE.read_text(encoding="utf-8"))
+    previous_pin = all_pins.get("cat_im_spec_previous")
+    relative = SUPERSEDED_CSV.relative_to(REPO)
+    if not previous_pin:
+        if SUPERSEDED_CSV.exists():
+            print(f"{tag}[FAIL] {relative} exists, and spec_pins.json pins no previous version to read it from")
+            return None
+        return []
+    previous_pdf = REPO / "primary-sources" / previous_pin["filename"]
+    if not previous_pdf.exists():
+        print(f"{tag}[FAIL] previous specification missing: {previous_pdf.name}")
+        return None
+    date = pins.get("superseded_from")
+    if not date:
+        print(f"{tag}[FAIL] spec_pins.json pins a previous version and gives no superseded_from date")
+        return None
+    found: list[dict[str, str]] = []
+    for scope in SCOPES:
+        current = extract(section_pages(pdf_path, scope), scope)
+        previous = extract(section_pages(previous_pdf, scope), scope)
+        problems = check_last_rows(previous, last_rows_by_headings(pdf_texts(previous_pdf)))
+        if problems:
+            for problem in problems:
+                print(f"{tag}[FAIL] {previous_pin['version']}: {problem}")
+            return None
+        found += superseded_rows(previous, current, previous_pin["version"], date)
+    # Every event the pinned version has no table for is one the event list marks retired, from that date.
+    retired = load_retired_events()
+    gone = {row["event_code"] for row in found if row["change"] == "event_retired"}
+    own = {code for code in retired if code[:2] in {scope.prefix for scope in SCOPES}}
+    if gone != own or any(retired[code] != date for code in gone):
+        print(f"{tag}[FAIL] events without a table in the pinned version are {sorted(gone)}; "
+              f"cat_im_event_types.csv marks {sorted(own)} retired from {sorted(set(retired.values()))}")
+        return None
+    if write:
+        write_superseded(found)
+        print(f"{tag} wrote {len(found)} superseded rows from {previous_pin['version']} to {relative}")
+        return found
+    if read_superseded() != found:
+        print(f"{tag}[FAIL] {relative} does not match what {pins['version']} supersedes of {previous_pin['version']}; run with --write")
+        return None
+    counts = {change: sum(1 for row in found if row["change"] == change) for change in ("event_retired", "field_retired", "include_key_changed")}
+    print(f"{tag} PASS: {len(found)} rows of {previous_pin['version']} are superseded from {date}: "
+          f"{counts['event_retired']} of retired events, {counts['field_retired']} retired fields, "
+          f"{counts['include_key_changed']} changed Include Keys")
+    return found
 
 
 def main() -> int:
@@ -711,8 +881,11 @@ def main() -> int:
         print(f"[field-requirements][FAIL] pinned specification missing: {pdf_path.name}")
         return 1
     try:
-        results = [check_scope(scope, pdf_path, pins["version"], args.write) for scope in SCOPES]
-    except ExtractionError as error:  # a pypdf that is too old
+        superseded = check_superseded(pdf_path, pins, args.write)
+        if superseded is None:
+            return 1
+        results = [check_scope(scope, pdf_path, pins["version"], args.write, superseded) for scope in SCOPES]
+    except ExtractionError as error:  # a pypdf that is too old, or a change that needs a decision
         print(f"[field-requirements][FAIL] {error}")
         return 1
     return 1 if any(results) else 0

@@ -84,7 +84,7 @@ The column is taken to hold the key of the table it names.
 
 ## The firm's order types as CAT `orderType` values
 
-The CAT field `orderType` allows `CAB`, `LMT`, `MKT` (CAT IM Technical Specifications 4.1.0r15, Appendix G). `ref_order_type` holds 25 order types of the firm's own. Each is given a CAT value in one of two ways: a passage of the specification that names the kind of order, or the specification's rule that a price is required for `LMT` and must be blank for `MKT`, applied to the pipeline row's `requires_price`.
+The CAT field `orderType` allows `CAB`, `LMT`, `MKT` (CAT IM Technical Specifications 4.2.0r4, Appendix G). `ref_order_type` holds 25 order types of the firm's own. Each is given a CAT value in one of two ways: a passage of the specification that names the kind of order, or the specification's rule that a price is required for `LMT` and must be blank for `MKT`, applied to the pipeline row's `requires_price`.
 
 | Basis | Order types |
 |---|---:|

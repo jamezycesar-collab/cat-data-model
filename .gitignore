@@ -27,3 +27,7 @@ cleanup_stale_branches.sh
 
 # Pinned external tools downloaded by scripts/fetch_tools.py
 .tools/
+
+# The pinned CAT IM specification is copyrighted and is not committed. CI downloads it and checks its hash
+# (see guardrails/fetch_pinned_specs.py). The two PDFs committed before this rule are left as they are.
+primary-sources/*v4.2.0r4_CLEAN.pdf

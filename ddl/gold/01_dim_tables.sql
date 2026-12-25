@@ -204,7 +204,7 @@ TBLPROPERTIES (
 );
 
 -- ----------------------------------------------------------------------------
--- 6. dim_event_type - static taxonomy (99 rows from CAT IM v4.1.0r15, SCD Type 0)
+-- 6. dim_event_type - static taxonomy (99 rows: 88 of CAT IM v4.2.0r4, 11 it retired; SCD Type 0)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS dim_event_type (
  dim_event_type_sk INT NOT NULL COMMENT 'Stable surrogate = 1..99 ordered by section number',
@@ -219,11 +219,12 @@ CREATE TABLE IF NOT EXISTS dim_event_type (
  is_correction_eligible BOOLEAN,
  active_flag BOOLEAN NOT NULL,
  effective_start_date DATE NOT NULL,
+ retired_from DATE COMMENT 'First Event Date on which the event is no longer reported. NULL for an event the pinned specification defines',
  record_source STRING NOT NULL,
  CONSTRAINT pk_dim_event_type PRIMARY KEY (dim_event_type_sk)
 )
 USING DELTA
-COMMENT 'Conformed FINRA CAT event taxonomy dimension - SCD Type 0 - 99 rows from v4.1.0r15'
+COMMENT 'Conformed FINRA CAT event taxonomy dimension - SCD Type 0 - 99 rows: the 88 events of v4.2.0r4 and the 11 it retired from 2026-12-14'
 TBLPROPERTIES (
  'delta.enableChangeDataFeed'='false',
  'compression.codec'='zstd',
@@ -235,8 +236,9 @@ TBLPROPERTIES (
 -- Seed: dim_event_type is populated by the DLT pipeline at
 -- dlt-pipelines/dim_pipelines/dlt_dim_event_type.py, which loads from the
 -- verified CSV at primary-sources/cat_im_event_types.csv (CAT IM Tech Specs
--- v4.1.0r15 Tables 15, 60, 61). 99 rows total: 39 equity + 35 simple option
--- + 25 multi-leg. Do not hand-INSERT here; that path produced fabrications
+-- v4.2.0r4). 99 rows total: the 88 events that version defines (39 equity +
+-- 30 simple option + 19 multi-leg) and the 11 quote events it retired from
+-- 2026-12-14 (retired_from), kept for earlier records. Do not hand-INSERT here; that path produced fabrications
 -- in v2.0.0 and is now rejected by the validator.
 
 -- ----------------------------------------------------------------------------

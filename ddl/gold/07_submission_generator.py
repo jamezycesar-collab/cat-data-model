@@ -7,7 +7,7 @@ Reads from the Gold fact tables, maps to CAT JSON fields per the
 ddl/gold/06_cat_field_mapping.csv mapping, BZip2-compresses, and
 SFTPs to the CAT Plan Processor by 08:00 ET on the next Trading Day.
 
-Source of truth: FINRA CAT IM Tech Specs v4.1.0r15 (Sections 6 and 7
+Source of truth: FINRA CAT IM Tech Specs v4.2.0r4 (Sections 6 and 7
 cover submission format and feedback). The CSV mapping is the bridge
 between our Gold columns and the spec field names; do not hand-edit
 columns not present in the CSV.
@@ -44,9 +44,9 @@ from typing import Any, Iterable, Iterator
 from zoneinfo import ZoneInfo
 
 
-# ---- Constants per CAT IM Tech Specs v4.1.0r15 -----------------------------
+# ---- Constants per CAT IM Tech Specs v4.2.0r4 ------------------------------
 
-CAT_SPEC_VERSION = "4.1.0r15"
+CAT_SPEC_VERSION = "4.2.0r4"
 
 # File Kind. Section 6.1.1, Table 143 (PDF p.359): "File Kind Alphanumeric (20)
 # Set to 'OrderEvents'. Case sensitive." Section 6.1 on the Schema Version (PDF

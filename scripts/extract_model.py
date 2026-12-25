@@ -670,6 +670,8 @@ def extract():
         "primary_sources": {
             "cat_event_types": {"file": EVENTS, "sha256": sha256(EVENTS), "rows": len(events),
                                 "distinct_codes": len(set(codes)),
+                                "retired": sum(1 for r in events if (r.get("retired_from") or "").strip()),
+                                "active": sum(1 for r in events if not (r.get("retired_from") or "").strip()),
                                 "pinned_expected_count": pins["cat_im_spec"]["expected_event_count"],
                                 "pinned_spec_version": pins["cat_im_spec"]["version"],
                                 "codes_not_upper_case": sorted(c for c in codes if c != c.upper()),
