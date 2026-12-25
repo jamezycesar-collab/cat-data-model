@@ -1,10 +1,10 @@
 id,pdf_page,where,quote
-order_type_values,471,"Appendix G: Data Dictionary, orderType",Allowed Values CAB Cabinet LMT Limit MKT Market
+order_type_values,430,"Appendix G: Data Dictionary, orderType",Allowed Values CAB Cabinet LMT Limit MKT Market
 price_rule,89,"Section 4.1, Table 16: New Order Event Field Specifications, field 19 price",Required when orderType is ‘LMT’. Must be blank when orderType is ‘MKT’.
 stop,80,"Section 3.5.1, Table 14: Reporting Requirements for Stop Orders",Stop An order that is triggered by the last sale price at which point the stopped order becomes a market order. MKT STOP=1.00
 stop_limit,80,"Section 3.5.1, Table 14: Reporting Requirements for Stop Orders",Stop Limit An order that is triggered by the last sale price at which point the stopped order becomes a limit order. LMT STOP=1.00
-moc,464,"Appendix G: Data Dictionary, handlingInstructions",MOC Market on Close – Instructs the trader to execute the order at the closing last sale price of regular market hours.
-loc,464,"Appendix G: Data Dictionary, handlingInstructions",LOC Limit on Close – Instructs the trader to execute the order at the closing price provided that the closing price is at or within the limit specified
-mtl,464,"Appendix G: Data Dictionary, handlingInstructions",MTL Market to Limit – An order that is sent in as a market order to execute at the current best price.
-peg,464,"Appendix G: Data Dictionary, handlingInstructions",PEG Indicates that the limit price is to be determined by a specific market price and/or volume factor
-alg,462,"Appendix G: Data Dictionary, handlingInstructions",ALG Order was received or originated with instructions to work using a Trading Algorithm
+moc,423,"Appendix G: Data Dictionary, handlingInstructions",MOC Market on Close – Instructs the trader to execute the order at the closing last sale price of regular market hours.
+loc,423,"Appendix G: Data Dictionary, handlingInstructions",LOC Limit on Close – Instructs the trader to execute the order at the closing price provided that the closing price is at or within the limit specified
+mtl,423,"Appendix G: Data Dictionary, handlingInstructions",MTL Market to Limit – An order that is sent in as a market order to execute at the current best price.
+peg,423,"Appendix G: Data Dictionary, handlingInstructions",PEG Indicates that the limit price is to be determined by a specific market price and/or volume factor
+alg,421,"Appendix G: Data Dictionary, handlingInstructions",ALG Order was received or originated with instructions to work using a Trading Algorithm

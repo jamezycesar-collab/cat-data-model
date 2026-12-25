@@ -66,13 +66,13 @@ section,event_name,message_type,category,phase,description
 5.1.10.3,Option Quote Received,MOQR,SIMPLE_OPTION_QUOTE,QUOTE,Reported when an option quote is received by an Industry Member.
 5.1.10.4,Option Quote Cancelled,MOQC,SIMPLE_OPTION_QUOTE,QUOTE,Reported when an option quote is cancelled.
 5.1.10.5,Option Quote Modified,MOQM,SIMPLE_OPTION_QUOTE,QUOTE,Reported when an option quote is modified.
-5.1.11,Option Trade,MOOT,SIMPLE_OPTION_EXECUTION,EXECUTION,Reported when a simple option order or the option leg of a multi-leg order is manually executed on an options trading floor.
-5.1.13.1,Option Order Fulfillment,MOOF,SIMPLE_OPTION_EXECUTION,FULFILLMENT,Reports the fill of a customer/client order in a combined option order scenario.
-5.1.13.2,Option Order Fulfillment Supplement,MOOFS,SIMPLE_OPTION_EXECUTION,FULFILLMENT,Reported when there is more than one options combined order associated with the fill of a customer/client order.
-5.1.14,Option Order Fulfillment Amendment,MOFA,SIMPLE_OPTION_EXECUTION,FULFILLMENT,Reports how an order fulfillment was amended.
-5.1.14,Option Post-Trade Allocation,MOPA,SIMPLE_OPTION_ALLOCATION,POST_TRADE,Reports how option positions are allocated to end customer accounts.
-5.1.15,Option Amended Allocation,MOAA,SIMPLE_OPTION_ALLOCATION,POST_TRADE,Reports an amendment to a previously reported allocation.
-5.1.16,Option Order Effective,MOOE,SIMPLE_OPTION,LIFECYCLE,Reported when an order or an underlying condition of an order becomes effective.
+5.1.10,Option Trade,MOOT,SIMPLE_OPTION_EXECUTION,EXECUTION,Reported when a simple option order or the option leg of a multi-leg order is manually executed on an options trading floor.
+5.1.11.1,Option Order Fulfillment,MOOF,SIMPLE_OPTION_EXECUTION,FULFILLMENT,Reports the fill of a customer/client order in a combined option order scenario.
+5.1.11.2,Option Order Fulfillment Supplement,MOOFS,SIMPLE_OPTION_EXECUTION,FULFILLMENT,Reported when there is more than one options combined order associated with the fill of a customer/client order.
+5.1.11.3,Option Order Fulfillment Amendment,MOFA,SIMPLE_OPTION_EXECUTION,FULFILLMENT,Reports how an order fulfillment was amended.
+5.1.12.1,Option Post-Trade Allocation,MOPA,SIMPLE_OPTION_ALLOCATION,POST_TRADE,Reports how option positions are allocated to end customer accounts.
+5.1.12.2,Option Amended Allocation,MOAA,SIMPLE_OPTION_ALLOCATION,POST_TRADE,Reports an amendment to a previously reported allocation.
+5.1.13,Option Order Effective,MOOE,SIMPLE_OPTION,LIFECYCLE,Reported when an order or an underlying condition of an order becomes effective.
 5.2.1,Multi-Leg New Order,MLNO,MULTILEG_OPTION,ORDER,Event used to report new Multi-Leg option orders to CAT.
 5.2.2,Multi-Leg Order Route,MLOR,MULTILEG_OPTION,ROUTING,Reported to CAT by an Industry Member that has routed a Multi-Leg option order.
 5.2.2.1,Multi-Leg Route Modified,MLMR,MULTILEG_OPTION,ROUTING,Reported when an Industry Member modifies a Multi-Leg option route.
@@ -96,5 +96,5 @@ section,event_name,message_type,category,phase,description
 5.2.8.4,Multi-Leg Quote Received,MLQR,MULTILEG_OPTION_QUOTE,QUOTE,Reported when a multi-leg quote is received by an Industry Member.
 5.2.8.5,Multi-Leg Quote Cancelled,MLQC,MULTILEG_OPTION_QUOTE,QUOTE,Reported when a multi-leg quote is cancelled.
 5.2.8.6,Multi-Leg Quote Modified,MLQM,MULTILEG_OPTION_QUOTE,QUOTE,Reported when a multi-leg quote is modified.
-5.2.9,Multi-Leg Order Supplement,MLOS,MULTILEG_OPTION,ORDER,Reported when a Multi-Leg order is being supplemented with additional information.
-5.2.10,Multi-Leg Order Effective,MLOE,MULTILEG_OPTION,LIFECYCLE,Reported when a Multi-Leg order or an underlying condition becomes effective.
+5.2.8,Multi-Leg Order Supplement,MLOS,MULTILEG_OPTION,ORDER,Reported when a Multi-Leg order is being supplemented with additional information.
+5.2.9,Multi-Leg Order Effective,MLOE,MULTILEG_OPTION,LIFECYCLE,Reported when a Multi-Leg order or an underlying condition becomes effective.
