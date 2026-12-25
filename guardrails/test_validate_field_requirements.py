@@ -283,26 +283,137 @@ def test_committed_equity_csv_matches_the_pinned_pdf():
     assert len({r["event_code"] for r in rows}) == 39
 
 
-def test_no_equity_table_is_cut_short():
-    # Read another way: in the text of each event's table, no row is numbered one past the last row read.
+# ---------------------------------------------------------------- every table is read to its end
+#
+# Until 2026-12-25 two equity tables were read short: Order Modified (MEOM) to row 50 of 54, and Order
+# Effective (MEOE) to row 17 of 33. A test here, "no equity table is cut short", passed all the same: it
+# looked for the next row in the same pages and between the same captions as the reader, so it was blind
+# where the reader was. What replaces it reads the PDF another way; see last_rows_by_headings.
+
+def _pinned_texts():
     import json
-    import re
     pins = json.loads(v.PINS_FILE.read_text(encoding="utf-8"))["cat_im_spec"]
-    pages = v.section_pages(v.REPO / "primary-sources" / pins["filename"], v.EQUITY)
-    text = " ".join(v.normalise(pages))
-    starts = [(m.start(), m.group(1)) for m in re.finditer(r"Table \d+: [^\u0000]{0,150}?\((ME[A-Z]+)\) 1 actionType ", text)]
-    assert len(starts) == 39
-    types = "|".join(sorted(v.EQUITY.data_type_starts))
-    top = {}
-    for row in v.read_csv(v.EQUITY.csv_path):
-        if row["seq"].isdigit():
-            top[row["event_code"]] = top.get(row["event_code"], 0) + 1
-    short = []
-    for index, (position, code) in enumerate(starts):
-        end = starts[index + 1][0] if index + 1 < len(starts) else len(text)
-        if re.search(rf" {top[code] + 1} [A-Za-z]+ (?:{types})\b", text[position:end]):
-            short.append(code)
-    assert short == []
+    return v.pdf_texts(v.REPO / "primary-sources" / pins["filename"])
+
+
+def test_every_event_table_of_the_pdf_is_found_by_its_headings():
+    by_headings = v.last_rows_by_headings(_pinned_texts())
+    # Every event of the specification has a table: 39 equity, 35 option, 25 multi-leg.
+    assert len(by_headings) == 99
+    assert {code[:2] for code in by_headings} == {"ME", "MO", "ML"}
+    assert sum(code.startswith("ME") for code in by_headings) == 39
+    assert sum(code.startswith("ML") for code in by_headings) == 25
+    # The two tables that were read short, with the page their last row is on.
+    assert by_headings["MEOM"] == (54, 137)
+    assert by_headings["MEOE"] == (33, 197)
+
+
+def test_both_extracts_reach_the_last_row_of_every_table():
+    by_headings = v.last_rows_by_headings(_pinned_texts())
+    for scope in v.SCOPES:
+        rows = v.read_csv(scope.csv_path)
+        assert v.check_last_rows(rows, by_headings) == [], scope.name
+        last = {}
+        for row in rows:
+            if row["seq"].isdigit():
+                last[row["event_code"]] = max(last.get(row["event_code"], 0), int(row["seq"]))
+        assert last == {code: by_headings[code][0] for code in last}, scope.name
+
+
+def test_the_rows_that_were_missing_are_in_the_extract():
+    rows = {(r["event_code"], r["seq"]): (r["field_name"], r["include_key"], r["pdf_page"]) for r in v.read_csv(v.EQUITY.csv_path)}
+    assert [rows[("MEOM", str(n))] for n in (51, 52, 53, 54)] == [
+        ("nbboSource", "A", "137"), ("nbboTimestamp", "A", "137"), ("netPrice", "C", "137"), ("BFMMFlag", "C", "137")]
+    meoe = [rows[("MEOE", str(n))][:2] for n in range(18, 34)]
+    assert meoe == [
+        ("quantity", "C"), ("minQty", "C"), ("orderType", "R"), ("seqNum", "A"), ("atsDisplayInd", "A"), ("displayPrice", "C"),
+        ("workingPrice", "C"), ("displayQty", "C"), ("nbbPrice", "A"), ("nbbQty", "A"), ("nboPrice", "A"), ("nboQty", "A"),
+        ("nbboSource", "A"), ("nbboTimestamp", "A"), ("triggerPrice", "C"), ("netPrice", "C")]
+    assert rows[("MEOE", "33")][2] == "197"
+    # The row before the page break keeps its key: "17 price ... Required if the field C <page> changed when ..."
+    assert rows[("MEOE", "17")][:2] == ("price", "C")
+    assert len(rows) == 1041
+
+
+def test_a_table_read_short_is_reported():
+    by_headings = v.last_rows_by_headings(_pinned_texts())
+    rows = v.read_csv(v.EQUITY.csv_path)
+    # The extract as it was: MEOM without its last four rows, MEOE without its last sixteen.
+    short = [r for r in rows if not ((r["event_code"] == "MEOM" and r["seq"].isdigit() and int(r["seq"]) > 50)
+                                     or (r["event_code"] == "MEOE" and r["seq"].isdigit() and int(r["seq"]) > 17))]
+    assert len(rows) - len(short) == 20
+    assert v.check_last_rows(short, by_headings) == [
+        "MEOE: the table was read to row 17, and the PDF has row 33 for it on page 197; the table was not read to its end",
+        "MEOM: the table was read to row 50, and the PDF has row 54 for it on page 137; the table was not read to its end",
+    ]
+    # An event with no table at all in the PDF is reported too.
+    assert v.check_last_rows([{"event_code": "MEZZ", "seq": "1"}], by_headings) == [
+        "MEZZ: no page of the PDF has the event's name over the column headings"]
+
+
+def test_the_pages_read_reach_the_last_page_of_the_last_table():
+    import json
+    pins = json.loads(v.PINS_FILE.read_text(encoding="utf-8"))["cat_im_spec"]
+    numbers = [number for number, _text in v.section_pages(v.REPO / "primary-sources" / pins["filename"], v.EQUITY)]
+    # Order Effective, the last equity table, is captioned on page 194 and ends on page 197.
+    assert 197 in numbers and numbers == list(range(numbers[0], numbers[-1] + 1))
+
+
+HEADINGS_TEXT = "Seq # Field Name Data Type Description Include Key "
+SECOND = (
+    "4.2. New Order Supplement Event A supplement. "
+    "Table 17: New Order Supplement Event Field Specifications New Order Supplement (MENOS) " + HEADINGS_TEXT
+    + "1 actionType Choice What the record is. R "
+    "2 errorROEID Unsigned Required for a repair. Must be blank when C "
+)
+
+
+def test_a_table_that_ends_after_the_next_one_starts_is_read_to_its_end():
+    # The text of a page is not always in reading order. Here the first table's last rows come after the
+    # caption and first rows of the second, under the first table's name and column headings: the order
+    # the PDF gives the page where Order Modified ends and its supplement begins.
+    first_page = EQ_HEAD + "5 price Price The price. C "
+    second_page = (
+        "Linkage Keys for this Reportable Event: Order Key " + SECOND
+        + "New Order (MENO) " + HEADINGS_TEXT
+        + "6 nbboSource Choice Where the quote came from. A 7 netPrice Price The net price. C "
+    )
+    third_page = (
+        "New Order Supplement (MENOS) " + HEADINGS_TEXT + "actionType is NEW. "
+        "3 firmROEID Text (64) The record's identifier. R 4 type Message Type MENOS R"
+    )
+    rows = v.extract([(88, first_page), (89, second_page), (90, third_page)], v.EQUITY)
+    meno = [(r["seq"], r["field_name"], r["include_key"], r["section"], r["table"], r["pdf_page"]) for r in rows if r["event_code"] == "MENO"]
+    assert meno[4:] == [("5", "price", "C", "4.1", "16", "88"), ("6", "nbboSource", "A", "4.1", "16", "89"), ("7", "netPrice", "C", "4.1", "16", "89")]
+    menos = [(r["seq"], r["field_name"], r["include_key"], r["section"]) for r in rows if r["event_code"] == "MENOS"]
+    # The supplement's second row keeps its own key, not the key of the row that follows it on the page.
+    assert menos == [("1", "actionType", "R", "4.2"), ("2", "errorROEID", "C", "4.2"), ("3", "firmROEID", "R", "4.2"), ("4", "type", "R", "4.2")]
+
+
+def test_the_same_page_read_without_the_repeated_headings_stops_short_and_is_reported():
+    # What the reader did before: without the first table's name over its headings, rows 6 and 7 belong
+    # to no table it is reading. The check on the last row is what says so.
+    first_page = EQ_HEAD + "5 price Price The price. C "
+    second_page = "Linkage Keys for this Reportable Event: Order Key " + SECOND + "6 nbboSource Choice Where the quote came from. A 7 netPrice Price The net price. C "
+    rows = v.extract([(88, first_page), (89, second_page)], v.EQUITY)
+    assert max(int(r["seq"]) for r in rows if r["event_code"] == "MENO") == 5
+    with_headings = second_page.replace("6 nbboSource", "New Order (MENO) " + HEADINGS_TEXT + "6 nbboSource")
+    by_headings = v.last_rows_by_headings([first_page, with_headings])
+    assert by_headings["MENO"] == (7, 2)
+    assert v.check_last_rows(rows, by_headings)[0].startswith("MENO: the table was read to row 5, and the PDF has row 7")
+
+
+def test_the_second_read_is_not_misled_by_sub_tables_or_numbers_in_sentences():
+    page = (
+        EQ_HEAD + "5 buyDetails Trade Side Details See Table 49. C 6 price Price At least 100 shares, or 12 Choice options. R "
+        "Table 49: Trade Side Details The details: " + HEADINGS_TEXT
+        + "<seq>.1.1 orderKeyDate Timestamp The key date. C <seq>.1.2 orderID Text (64) The order. C "
+        "12.n.3 quantity Real Quantity A part. C 15 reservedForFutureUse Field is Reserved for Future Use. "
+    )
+    # Rows 5 and 6, and the keyless row 15. Not "<seq>.1.2", not "12.n.3", and not "12 Choice".
+    assert v.last_rows_by_headings([page]) == {"MENO": (15, 1)}
+    # The table of contents is not a table.
+    assert v.last_rows_by_headings(["4.1. New Order Event ..... 51 " + page]) == {}
 
 
 def test_committed_equity_field_mapping_agrees_with_the_csv():
@@ -345,7 +456,8 @@ def test_side_details_by_reference_are_what_the_pdf_says():
     import json
     import re
     pins = json.loads(v.PINS_FILE.read_text(encoding="utf-8"))["cat_im_spec"]
-    text = " ".join(v.normalise(v.section_pages(v.REPO / "primary-sources" / pins["filename"], v.EQUITY)))
+    words = v.normalise(v.section_pages(v.REPO / "primary-sources" / pins["filename"], v.EQUITY))
+    text = " ".join(word for word in words if word != v.HEADINGS)
     starts = [(m.start(), m.group(1)) for m in re.finditer(r"Table \d+: [^\u0000]{0,150}?\((ME[A-Z]+)\) 1 actionType ", text)]
     span = {code: text[position:(starts[i + 1][0] if i + 1 < len(starts) else len(text))] for i, (position, code) in enumerate(starts)}
     for event, source in v.EQUITY_SIDE_DETAILS_BY_REFERENCE.items():

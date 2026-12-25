@@ -2,6 +2,67 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Two equity event tables were read short: MEOM and MEOE
+
+Pull request 1 of the CAT missing-events plan, on the owner's ask (2026-12-25). Still on CAT IM Tech Specs v4.1.0r15.
+
+### What was wrong
+
+`primary-sources/cat_im_equity_field_requirements.csv`, which everything about the equity events is generated from, lacked 20 rows:
+
+- **Order Modified (MEOM), rows 51 to 54** (PDF p.137): `nbboSource` (A), `nbboTimestamp` (A), `netPrice` (C), `BFMMFlag` (C).
+- **Order Effective (MEOE), rows 18 to 33** (PDF pp.196-197): `quantity` (C), `minQty` (C), `orderType` (R), `seqNum` (A), `atsDisplayInd` (A), `displayPrice` (C), `workingPrice` (C), `displayQty` (C), `nbbPrice`, `nbbQty`, `nboPrice`, `nboQty`, `nbboSource`, `nbboTimestamp` (all A), `triggerPrice` (C), `netPrice` (C).
+
+So the model did not know that an Order Effective event must carry an `orderType`, and had no `triggerPrice` on the equity side at all.
+
+### Why
+
+Two faults in the reader of the specification's tables, `guardrails/validate_field_requirements.py`:
+
+- **A page whose text is not in reading order.** On PDF p.137 the MEOM table ends at the top of the page and the next table (MEOMS) begins below it, but the text of the page gives the caption and first rows of MEOMS first and the last rows of MEOM after. The reader had moved on to MEOMS and ignored rows it was not expecting.
+- **Pages left unread.** The reader took the pages from the first caption to one page after the last caption. The last equity table, MEOE, is captioned on p.194 and ends on p.197.
+
+### Why nothing caught it
+
+The validator compared the CSV with what the reader read, so both were short by the same rows and agreed. A test named "no equity table is cut short" looked for a next row in the same pages and between the same captions as the reader, so it was blind where the reader was. That test is removed.
+
+### Fixed
+
+- **The reader.** It follows the event name the specification prints over the column headings at the start of a table and on every page the table runs on to ("Order Modified (Cancel/Replace) (MEOM) Seq # Field Name ..."). Rows under that name belong to that table, whatever table was being read, and each table keeps its own place in its numbering. The pages read end where a table of the family last stands under its headings.
+- **The extract.** Regenerated from the pinned PDF: 1,041 rows (1,021 before). Only the 20 rows above were added; no other row changed. The multi-leg extract is unchanged at 705 rows.
+
+### A second read, so it cannot recur silently
+
+- `last_rows_by_headings` reads where every event table ends in a way that shares only the list of data types with the reader. It takes every page of the PDF by itself, with no memory of the page before, finds each event's name over the column headings, and notes the highest row number under it.
+- `check_last_rows` fails the validator, before anything is written or compared, if the reader did not reach that row for any of its events.
+- On the pinned PDF it finds 99 event tables (39 equity, 35 option, 25 multi-leg) and agrees with both extracts on the last row of all 64 of theirs. Against the extract as it was, it reports exactly MEOM (row 50 of 54) and MEOE (row 17 of 33).
+- Its limit: it checks the end of each table. That no row is missing in the middle is the reader's own numbering check. The 35 simple-option tables have no extract, so they are found but not compared.
+
+### Carried through
+
+- **Silver.** `trigger_price` on `sat_equity_order_event_state`, in the four dialect files.
+- **Gold.** `trigger_price` on `fact_equity_order_events` (91 columns), in the four dialect files. The rule that an event must carry `order_type` now names MEOE.
+- **Field mapping.** A row for `triggerPrice`, and the event lists of 16 existing rows of `fact_equity_order_events` now name MEOM or MEOE where the tables carry the field: 213 equity rows, 390 in all.
+- **Pipeline.** `dlt_fact_equity_events.py` reads and writes `trigger_price` and stops on an Order Effective event without an `order_type`.
+- The submission generator already knew `triggerPrice` as a Price.
+
+### Order types: checked, not confirmed
+
+The specification allows `CAB`, `LMT` and `MKT` for `orderType` (Appendix G, PDF p.471). Whether order events hold those values could not be confirmed:
+
+- Nothing holds `order_type` to them on the equity, option or multi-leg tables: no `CHECK`, no pipeline rule.
+- Nothing loads Silver, so there is no order event to look at.
+- The translation from the firm's 25 order types (`ontology/mapping/order_type_translation.csv`) is read only by the script that reports on it. It is applied nowhere.
+
+A firm's own order type would therefore pass through to Gold and to a submission file unchanged. Not changed here: this item was a check.
+
+### Verification
+
+- `guardrails/test_validate_field_requirements.py`: 40 tests (33 before; one removed, eight added). They include a page built in the order p.137 gives its text, and the extract as it was, which must be reported.
+- With either reader fault put back, the validator fails on the second read and two tests fail.
+- `dlt-pipelines/tests/test_equity_pipeline.py`: three more tests, on `trigger_price` in every dialect, the mapping's event lists, and an Order Effective event without its order type.
+- Local PySpark 4.3.0 with a stand-in for `dlt`. Not run on Databricks.
+
 ## [Unreleased] - Submission generator: timestamps, numbers and dates in the specification's form
 
 On the owner's ask (2026-12-24).

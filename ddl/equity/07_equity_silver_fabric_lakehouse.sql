@@ -312,6 +312,7 @@ CREATE TABLE IF NOT EXISTS silver.sat_equity_order_event_state (
     leaves_quantity              DECIMAL(38, 18),
     request_timestamp            TIMESTAMP,
     prior_desk_order_id          STRING,
+    trigger_price                DECIMAL(38, 18),
     aggregated_orders_json       STRING,
     instrument_hk                STRING,
     venue_hk                     STRING,
