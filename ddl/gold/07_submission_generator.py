@@ -15,13 +15,25 @@ columns not present in the CSV.
 Usage:
   python3 07_submission_generator.py \\
       --submitter-id <ID> \\
-      --reporter-crd <IMID> \\
-      --source <equity_order_events|equity_allocation_events|multileg_order_events|cais_submission> \\
       --event-date YYYY-MM-DD \\
       --output-dir /path/to/out
 
---source names the Gold table the records come from. It is not the File Kind:
-every Industry Member file is of File Kind 'OrderEvents', whatever its events.
+writes the Industry Member events of one Event Date: the equity order events,
+equity allocation events and multi-leg order events together, one file per CAT
+Reporter IMID, split only where a file would pass the size limit. Every
+Industry Member file is of File Kind 'OrderEvents', whatever its events, so
+the three sources cannot each have a file of their own: for one reporter and
+one day the three names would be the same (Section 6.1.1). --source narrows the
+run to some of the sources.
+
+  python3 07_submission_generator.py --source cais_submission \\
+      --submitter-id <ID> --reporter-crd <IMID> --event-date YYYY-MM-DD --output-dir /path/to/out
+
+writes a CAIS file, as before.
+
+Nothing is written unless every record can be: a record with an order type CAT
+does not have, or longer than a line may be, stops the run with a list of all
+such records. No record is left out of a file silently.
 
 This module exposes top-level functions intended to run in a Databricks
 Job context where `spark` is provided. For local CLI use, see the
@@ -35,10 +47,12 @@ import csv
 import hashlib
 import json
 import logging
+import os
+import re
 import sys
 from dataclasses import dataclass, field
 from datetime import date, datetime
-from decimal import Decimal
+from decimal import ROUND_DOWN, Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Iterable, Iterator
 from zoneinfo import ZoneInfo
@@ -152,7 +166,8 @@ NANOSECOND_PADDING = "000"
 #   Unsigned        0 to 18,446,744,073,709,551,615, no fraction
 #   Date            "An 8-digit integer representing the date in YYYYMMDD"
 # "Records and values that fail validation will be rejected", so a value that
-# does not fit its type is refused here, not rounded or cut to fit.
+# does not fit its type is refused here, not rounded or cut to fit. The one
+# exception is the specification's own: see REAL_QUANTITY_SMALLEST below.
 #
 # (digits before the point, digits after the point, may be negative)
 CAT_NUMBER_TYPES = {
@@ -168,6 +183,7 @@ UNSIGNED_MAX = 18_446_744_073_709_551_615
 # guardrails/validate_field_specifications.py reads each from the pinned PDF,
 # and fails if the mapping gains a numeric field that is not here.
 CAT_NUMBER_FIELDS = {
+    "errorROEID": "Unsigned",
     "askPrice": "Price",
     "askQty": "Whole Quantity",
     "bidPrice": "Price",
@@ -215,6 +231,140 @@ CAT_SUPERSEDED_NUMBER_TYPES = {
 # at present.
 CAT_UNSETTLED_NUMBER_FIELDS = {}
 
+# A number that Gold holds as text. errorROEID is Unsigned in every event table
+# (for example Table 47, PDF p.169), and the specification's own record writes
+# "errorROEID":12345678 (PDF p.323). Gold and Silver hold error_roe_id as a
+# STRING, so the text is read as the number it spells: digits only, or the
+# record is refused.
+CAT_TEXT_NUMBER_FIELDS = frozenset({"errorROEID"})
+
+# Real Quantity, Table 3 (PDF p.54): "Real Quantity fields with a value less
+# than or equal to 0.0000009 must be rounded up to 0.000001. For all other Real
+# Quantity field values, truncate values beyond 6 six decimal places."
+# So a Real Quantity with more than six decimals is cut to six, not refused,
+# and a quantity too small to be written in six decimals becomes the smallest
+# one that can be.
+#
+# Two things the sentence does not settle, and what is done here:
+#   An exact zero stays 0. Read to the letter, zero is "less than or equal to
+#   0.0000009" and would become 0.000001; a leavesQty of 0 on a fully cancelled
+#   order would then say that something was left. [INFERRED] The rule is there
+#   so that a quantity that exists is not written as none.
+#   A value above 0.0000009 and below 0.000001 (0.00000095, say) is rounded up
+#   to 0.000001 too. Read to the letter it is one of the "other" values and
+#   would be cut to 0. [INFERRED] For the same reason.
+# A negative Real Quantity is still refused, and so is one with more than
+# twelve digits before the point.
+REAL_QUANTITY_SMALLEST = Decimal("0.000001")
+
+# Order types. Appendix G: Data Dictionary, orderType (PDF p.430): "Allowed
+# Values CAB Cabinet LMT Limit MKT Market". No other value may reach a file. A
+# record with another order type stops the run: generate_order_event_files
+# lists every such record, and writes nothing.
+# ontology/mapping/order_type_translation.csv holds a translation of the
+# pipeline's order types to these three. It is applied nowhere, and not here.
+CAT_ORDER_TYPES = ("CAB", "LMT", "MKT")
+ORDER_TYPE_FIELD = "orderType"
+FIRM_ROE_ID_COLUMN = "firm_roe_id"
+REPORTER_COLUMN = "cat_reporter_imid"
+
+# Name/Value Pairs, Table 3 (PDF pp.56-57): a JSON OBJECT. "A Boolean attribute
+# should only include the Name", written "AOK": true; a Non-Boolean attribute is
+# a Name with a Value, and the "Value accompanied by a Name must be formatted
+# as per the data type syntax required in JSON". The specification's example:
+#   "handlingInstructions":{"AOK": true, "DISP": 10.00,
+#       "TMO":"20190419T092316.123456789", "AucResp":"AuctionID456",
+#       "DLVT":["MM1","MM2","MM3"]}
+#   "timeInForce":{"DAY": 20190528}
+#
+# How Silver and Gold hold them. time_in_force and handling_instructions are
+# STRING columns, and until 2026-12-25 nothing said what the string is. It is
+# the specification's own CSV representation of the field (PDF pp.56-57):
+#   attributes separated by a pipe                    AOK|DISP=10.00
+#   a Boolean attribute is its Name alone             IOC
+#   a Non-Boolean attribute is Name=Value             DAY=20190528
+#   several values of one Name are separated by @     DLVT=MM1@MM2@MM3
+# That form is defined by the specification, holds every attribute, and needs
+# no change of column type. This module turns it into the JSON OBJECT.
+#
+# The Non-Boolean attributes and the data type of each value, from Appendix G:
+# Data Dictionary (handlingInstructions PDF pp.424-425, timeInForce PDF p.438).
+# Check 6 of guardrails/validate_field_specifications.py reads them from the
+# pinned PDF. A Name that is not here is written as a Boolean attribute; the
+# Boolean Names are not checked against the Data Dictionary's list, so a
+# misspelt one reaches CAT, which rejects it.
+CAT_NAME_VALUE_FIELDS = {
+    "timeInForce": {
+        "DAY": "Date",
+        "GFD": "Unsigned",
+        "GTD": "Date",
+        "GTT": "Timestamp",
+        "GTX": "Date",
+    },
+    "handlingInstructions": {
+        "AucResp": "Alphanumeric (40)",
+        "APCL": "Price",
+        "CASH": "Price",
+        "DISP": "Price",
+        "DISQ": "Real Quantity",
+        "DLVF": "Text 16",
+        "DLVT": "Array",
+        "STOP": "Price",
+        "SW": "Price",
+        "SWQ": "Whole Quantity",
+        "TMO": "Timestamp",
+    },
+}
+# "timeInForce is also defined as a Name/Value Pair, however only one attribute
+# is applicable" (PDF p.57).
+CAT_SINGLE_ATTRIBUTE_FIELDS = frozenset({"timeInForce"})
+
+# Array, Table 3 (PDF p.57): a JSON ARRAY, "atsOrderType":["PEG","midPEG"].
+# Silver and Gold hold ats_order_type in the specification's CSV form of an
+# Array, "Elements in the array are pipe delimited": PEG|midPEG.
+CAT_ARRAY_FIELDS = frozenset({"atsOrderType"})
+
+# Aggregated Orders, Table 3 (PDF pp.58-59): a Multi-Dimensional ARRAY, an array
+# of objects. Gold holds it in aggregated_orders_json as the JSON text of that
+# array. Its elements, from the sub-table "Aggregated Orders" of the events
+# that carry the field (for example Table 15, PDF p.89; rows 31.n.1 to 31.n.4
+# of primary-sources/cat_im_equity_field_requirements.csv): the name, and
+# whether the element is Required.
+# The specification's example writes "quantity" : "800", in quotes. The
+# sub-table gives quantity the type Real Quantity, which is a NUMBER, and that
+# is what is written.
+CAT_AGGREGATED_ORDERS_FIELDS = frozenset({"aggregatedOrders"})
+AGGREGATED_ORDER_ELEMENTS = {
+    "orderID": True,
+    "orderKeyDate": True,
+    "quantity": False,
+    "originatingIMID": False,
+}
+
+# A CAT Timestamp STRING (PDF pp.55-56): YYYYMMDD, then a space or the letter T,
+# then HHMMSS, then up to nine fractional digits. A timestamp inside a
+# Name/Value Pair or an aggregated order is held as text, and is written as it
+# is if it has this form.
+CAT_TIMESTAMP_TEXT = re.compile(r"\d{8}[T ]\d{6}(\.\d{1,9})?")
+
+# Lines and files. Section 6.1.2.1 (PDF p.322): "Each line in a file must
+# contain exactly one complete record", "The total maximum length of a line is
+# 8190 bytes", and "Non-printable characters and whitespace are bytes that are
+# included in the character count". The new-line that ends a record is counted
+# here as one of the line's bytes: the specification does not say whether it
+# is, and counting it cannot make a line too long.
+MAX_RECORD_BYTES = 8190
+# Section 6.1.3 (PDF p.325): "Files submitted through SFTP are limited to a
+# maximum uncompressed size of 100GB." Taken as 100 x 10^9 bytes, the smaller
+# reading of "GB". (Files entered through the CAT Reporter Portal have lower
+# limits, 1GB and 100,000 records; this module writes files for SFTP.)
+MAX_FILE_BYTES = 100 * 10 ** 9
+# Table 126 (PDF p.321): File Number, "6-digits long".
+MAX_FILE_NUMBER = 999_999
+# Table 126: CAT Reporter IMID, Alphanumeric (7); Group, Alphanumeric (20).
+REPORTER_IMID_TEXT = re.compile(r"[A-Za-z0-9]{1,7}")
+GROUP_TEXT = re.compile(r"[A-Za-z0-9]{1,20}")
+
 logger = logging.getLogger(__name__)
 
 
@@ -227,6 +377,26 @@ class SubmissionError(Exception):
 
 class FieldMappingError(SubmissionError):
     """Raised when the field-mapping CSV is missing or malformed."""
+
+
+class RefusedRecordsError(SubmissionError):
+    """Raised when records cannot go in a file. Lists every one of them; nothing was written.
+
+    records holds one (source, CAT Reporter IMID, firmROEID, what is wrong) for each.
+    """
+
+    def __init__(self, summary: str, records: list[tuple[str, str, str, str]]):
+        self.records = list(records)
+        lines = [f"  {source} {reporter} firmROEID {firm_roe_id}: {problem}" for source, reporter, firm_roe_id, problem in self.records]
+        super().__init__(f"{summary} No file was written. {len(self.records)} record(s):\n" + "\n".join(lines))
+
+
+class OrderTypeError(RefusedRecordsError):
+    """Raised when records carry an order type that is not one of CAT's."""
+
+
+class RecordTooLongError(RefusedRecordsError):
+    """Raised when records are longer than a line of a CAT file may be."""
 
 
 # ---- Field mapping --------------------------------------------------------
@@ -322,11 +492,13 @@ class CatNumber(str):
 def cat_number(value: Any, cat_type: str, field_name: str = "value") -> CatNumber:
     """A value as the JSON NUMBER of its CAT data type, exactly.
 
-    Nothing is rounded and nothing goes through a float. Zeros at the end of
-    the fraction are left off, which changes no value: every type allows that,
-    Real Quantity asks for it, and a type with no digits after the point must
-    not have a decimal point at all. A value that does not fit its type is
-    refused.
+    Nothing goes through a float. Zeros at the end of the fraction are left
+    off, which changes no value: every type allows that, Real Quantity asks for
+    it, and a type with no digits after the point must not have a decimal point
+    at all. A value that does not fit its type is refused, with one exception
+    the specification makes itself: a Real Quantity with more than six decimals
+    is cut to six, and one too small for six decimals becomes 0.000001 (see
+    REAL_QUANTITY_SMALLEST).
     """
     if cat_type not in CAT_NUMBER_TYPES:
         raise SubmissionError(f"{field_name}: {cat_type!r} is not a CAT number type this module knows")
@@ -338,6 +510,8 @@ def cat_number(value: Any, cat_type: str, field_name: str = "value") -> CatNumbe
     number = Decimal(value)
     if not number.is_finite():
         raise SubmissionError(f"{field_name}: {value!r} is not a finite number")
+    if cat_type == "Real Quantity" and number > 0:
+        number = REAL_QUANTITY_SMALLEST if number < REAL_QUANTITY_SMALLEST else number.quantize(REAL_QUANTITY_SMALLEST, rounding=ROUND_DOWN)
     text = format(number, "f")                      # plain digits, never an exponent
     negative = text.startswith("-")
     whole, _, fraction = text.lstrip("-").partition(".")
@@ -368,6 +542,138 @@ def cat_date(value: Any, field_name: str = "value") -> CatNumber:
     return CatNumber(f"{value.year:04d}{value.month:02d}{value.day:02d}")
 
 
+def _number_from_text(text: str, cat_type: str, where: str) -> CatNumber:
+    """The number a text spells, as its CAT type: digits, with a decimal point if the type has decimals."""
+    signed = "-?" if CAT_NUMBER_TYPES[cat_type][2] else ""
+    if not re.fullmatch(signed + r"\d+(\.\d+)?", text):
+        raise SubmissionError(f"{where}: {text!r} is not a number, so it cannot be written as a {cat_type}")
+    try:
+        number = Decimal(text)
+    except InvalidOperation:
+        raise SubmissionError(f"{where}: {text!r} is not a number, so it cannot be written as a {cat_type}") from None
+    return cat_number(number, cat_type, where)
+
+
+def _date_from_text(text: str, where: str) -> CatNumber:
+    if not re.fullmatch(r"\d{8}", text):
+        raise SubmissionError(f"{where}: {text!r} is not a CAT Date, the 8 digits YYYYMMDD")
+    try:
+        return cat_date(datetime.strptime(text, "%Y%m%d").date(), where)
+    except ValueError:
+        raise SubmissionError(f"{where}: {text!r} is not a calendar date") from None
+
+
+def _timestamp_text(text: Any, where: str) -> str:
+    if not isinstance(text, str) or not CAT_TIMESTAMP_TEXT.fullmatch(text):
+        raise SubmissionError(
+            f"{where}: {text!r} is not a CAT Timestamp STRING, 'YYYYMMDDTHHMMSS' with up to nine fractional digits")
+    return text
+
+
+def _attribute_value(text: str, cat_type: str, where: str) -> Any:
+    """The Value of a Non-Boolean attribute, in the JSON form of its data type."""
+    if cat_type in CAT_NUMBER_TYPES:
+        return _number_from_text(text, cat_type, where)
+    if cat_type == "Date":
+        return _date_from_text(text, where)
+    if cat_type == "Timestamp":
+        return _timestamp_text(text, where)
+    if cat_type == "Array":
+        values = text.split("@")
+        if not all(values):
+            raise SubmissionError(f"{where}: {text!r} has an empty value between its '@' delimiters")
+        return values
+    length = int(re.search(r"\d+", cat_type).group(0))
+    pattern = r"[A-Za-z0-9]+" if cat_type.startswith("Alphanumeric") else r"[\x20-\x7e]+"
+    if not text or len(text) > length or not re.fullmatch(pattern, text) or any(c in text for c in ',|"@'):
+        raise SubmissionError(f"{where}: {text!r} is not a value of type {cat_type}")
+    return text
+
+
+def cat_name_value_pairs(field_name: str, value: Any) -> dict:
+    """A Name/Value Pairs field as the JSON OBJECT, from the form Gold holds it in.
+
+    Gold holds the specification's CSV representation: attributes separated by
+    a pipe, a Boolean attribute as its Name, a Non-Boolean one as Name=Value
+    (see CAT_NAME_VALUE_FIELDS). A Boolean attribute becomes "Name": true; a
+    Value is written as the JSON form of its data type.
+    """
+    typed = CAT_NAME_VALUE_FIELDS[field_name]
+    if not isinstance(value, str) or not value:
+        raise SubmissionError(
+            f"{field_name}: {value!r} is not the text of a Name/Value Pairs field, such as 'IOC' or 'DAY=20190528'")
+    pairs: dict = {}
+    for attribute in value.split("|"):
+        name, has_value, text = attribute.partition("=")
+        if not re.fullmatch(r"[A-Za-z0-9]+", name):
+            raise SubmissionError(f"{field_name}: {attribute!r} in {value!r} does not begin with the Name of an attribute")
+        if name in pairs:
+            raise SubmissionError(f"{field_name}: {name} is given twice in {value!r}")
+        if has_value:
+            if name not in typed:
+                raise SubmissionError(
+                    f"{field_name}: {name} is given the value {text!r}, and it is not a Non-Boolean attribute of the field "
+                    f"(those are {', '.join(sorted(typed))})")
+            pairs[name] = _attribute_value(text, typed[name], f"{field_name} {name}")
+        elif name in typed:
+            raise SubmissionError(f"{field_name}: {name} needs a value of type {typed[name]}, and {value!r} gives it none")
+        else:
+            pairs[name] = True
+    if field_name in CAT_SINGLE_ATTRIBUTE_FIELDS and len(pairs) != 1:
+        raise SubmissionError(f"{field_name}: only one attribute is applicable, and {value!r} has {len(pairs)}")
+    return pairs
+
+
+def cat_array(field_name: str, value: Any) -> list:
+    """An Array field as the JSON ARRAY, from the pipe-delimited text Gold holds."""
+    if not isinstance(value, str) or not value:
+        raise SubmissionError(f"{field_name}: {value!r} is not the text of an Array field, such as 'PEG|midPEG'")
+    values = value.split("|")
+    if not all(values):
+        raise SubmissionError(f"{field_name}: {value!r} has an empty element between its pipe delimiters")
+    return values
+
+
+def cat_aggregated_orders(field_name: str, value: Any) -> list:
+    """An Aggregated Orders field as the JSON ARRAY of objects, from the JSON text Gold holds."""
+    if not isinstance(value, str):
+        raise SubmissionError(f"{field_name}: {value!r} is not the JSON text of an array of orders")
+    try:
+        orders = json.loads(value, parse_float=Decimal)
+    except ValueError as error:
+        raise SubmissionError(f"{field_name}: the text is not JSON ({error})") from None
+    if not isinstance(orders, list) or not all(isinstance(order, dict) for order in orders):
+        raise SubmissionError(f"{field_name}: the text is not a JSON array of objects")
+    written = []
+    for n, order in enumerate(orders, start=1):
+        where = f"{field_name}, order {n}"
+        unknown = sorted(set(order) - set(AGGREGATED_ORDER_ELEMENTS))
+        missing = sorted(name for name, required in AGGREGATED_ORDER_ELEMENTS.items() if required and order.get(name) in (None, ""))
+        if unknown or missing:
+            raise SubmissionError(
+                f"{where}: " + "; ".join(filter(None, [
+                    f"{unknown} are not elements of an aggregated order" if unknown else "",
+                    f"{missing} are required" if missing else ""])))
+        out: dict = {}
+        for name in AGGREGATED_ORDER_ELEMENTS:              # in the order of the specification's table
+            element = order.get(name)
+            if element is None:
+                continue
+            if name == "quantity":
+                if isinstance(element, str):
+                    out[name] = _number_from_text(element, "Real Quantity", f"{where} quantity")
+                else:
+                    out[name] = cat_number(element, "Real Quantity", f"{where} quantity")
+            elif name == "orderKeyDate":
+                out[name] = _timestamp_text(element, f"{where} orderKeyDate")
+            elif not isinstance(element, str) or not element:
+                raise SubmissionError(f"{where}: {name} is {element!r}, not text")
+            else:
+                out[name] = element
+        written.append(out)
+    return written
+
+
 def cat_value(field_name: str, value: Any) -> Any:
     """A Gold value as the field's CAT data type gives it.
 
@@ -375,6 +681,14 @@ def cat_value(field_name: str, value: Any) -> Any:
     refused: written as text, as it used to be, it would be a guess, and CAT
     would reject it.
     """
+    if field_name in CAT_NAME_VALUE_FIELDS:
+        return cat_name_value_pairs(field_name, value)
+    if field_name in CAT_ARRAY_FIELDS:
+        return cat_array(field_name, value)
+    if field_name in CAT_AGGREGATED_ORDERS_FIELDS:
+        return cat_aggregated_orders(field_name, value)
+    if field_name in CAT_TEXT_NUMBER_FIELDS and isinstance(value, str):
+        return _number_from_text(value, CAT_NUMBER_FIELDS[field_name], field_name)
     if field_name in CAT_NUMBER_FIELDS:
         return cat_number(value, CAT_NUMBER_FIELDS[field_name], field_name)
     if field_name in CAT_DATE_FIELDS:
@@ -390,13 +704,20 @@ def cat_value(field_name: str, value: Any) -> Any:
     return value
 
 
+def _encode_value(value: Any) -> str:
+    """A value as JSON text. A CatNumber is the number it spells, at any depth of an object or an array."""
+    if isinstance(value, CatNumber):
+        return str(value)
+    if isinstance(value, dict):
+        return "{" + ",".join(f"{json.dumps(key)}:{_encode_value(item)}" for key, item in value.items()) + "}"
+    if isinstance(value, (list, tuple)):
+        return "[" + ",".join(_encode_value(item) for item in value) + "]"
+    return json.dumps(value, default=_json_default, separators=(",", ":"))
+
+
 def encode_record(record: dict) -> str:
     """One record as a line of JSON, with each CatNumber written as the number it spells."""
-    parts = []
-    for key, value in record.items():
-        text = str(value) if isinstance(value, CatNumber) else json.dumps(value, default=_json_default, separators=(",", ":"))
-        parts.append(f"{json.dumps(key)}:{text}")
-    return "{" + ",".join(parts) + "}"
+    return _encode_value(record)
 
 
 def _json_default(obj: object) -> Any:
@@ -524,13 +845,16 @@ def generate_submission(rows: Iterable[dict],
                         meta: SubmissionMetadata,
                         mappings: list[FieldMapping],
                         output_dir: Path) -> SubmissionMetadata:
-    """Produce a single CAT submission file from an iterable of Gold rows.
+    """Produce a single CAIS file from an iterable of Gold rows.
 
-    The caller is responsible for partitioning rows into appropriate
-    files (one file per submitter+reporter+date+group+file-number tuple
-    per file-type). For multi-million-event production volumes, prefer
-    splitting by venue or symbol prefix.
+    Industry Member events are not written here: three sources share one File
+    Kind, so a file per source would give the same name to three files. Use
+    generate_order_event_files.
     """
+    if meta.file_type != CAIS_FILE_KIND:
+        raise SubmissionError(
+            f"{meta.source}: Industry Member events are written by generate_order_event_files, one combined file "
+            f"per CAT Reporter IMID. A file per source would have the name of the other sources' files.")
     output_dir.mkdir(parents=True, exist_ok=True)
     out_path = output_dir / meta.filename()
 
@@ -550,6 +874,203 @@ def generate_submission(rows: Iterable[dict],
         out_path, meta.record_count, uncompressed, sha,
     )
     return meta
+
+
+# ---- Industry Member files: one per CAT Reporter IMID -----------------------
+
+IM_SOURCES = tuple(source for source, (_table, kind) in SOURCES.items() if kind == CAT_IM_FILE_KIND)
+
+
+@dataclass
+class OrderEventsFile:
+    """One Industry Member file that was written."""
+    submitter_id: str
+    reporter_imid: str
+    generation_date: date
+    group: str
+    file_number: int
+    sources: tuple[str, ...]
+    record_count: int
+    uncompressed_size: int
+    sha256: str
+    path: Path
+    file_type: str = CAT_IM_FILE_KIND
+    spec_version: str = CAT_SPEC_VERSION
+    deadline_et: str = SUBMISSION_DEADLINES_BY_FILE_TYPE[CAT_IM_FILE_KIND]
+
+    def filename(self) -> str:
+        return self.path.name
+
+
+def order_events_file_name(submitter_id: str, reporter_imid: str, generation_date: date, group: str, file_number: int) -> str:
+    return FILE_NAME_TEMPLATE.format(
+        submitter_id=submitter_id, reporter_crd=reporter_imid, gen_date=generation_date.strftime("%Y%m%d"),
+        group=f"{group}_" if group else "", file_kind=CAT_IM_FILE_KIND, file_no=file_number) + ".bz2"
+
+
+def run_generation_date_and_group(run_at: datetime) -> tuple[date, str]:
+    """The File Generation Date and the Group of the files of a run, from the moment the run began.
+
+    File Generation Date (Table 126, PDF p.321): "The date the file was
+    generated or reported", not the Event Date of the records in it. It is the
+    date of the run in Eastern Time, the time CAT keeps. From 6 December 2026
+    the specification refuses a date more than one calendar day after the
+    upload, which a date of generation cannot be.
+
+    Group (Table 126): "Reporter defined string to guarantee uniqueness of a
+    file". It is the time of the run to the microsecond, as 'R' and twelve
+    digits, so two runs on one day do not give a file the same name, wherever
+    each run writes and whatever the other left behind. The base file name
+    "must be globally unique among all other Data Files" (PDF p.322).
+    """
+    if run_at.tzinfo is None or run_at.utcoffset() is None:
+        raise SubmissionError(f"The time of the run, {run_at!r}, has no time zone, so its date in Eastern Time cannot be told")
+    eastern = run_at.astimezone(ZoneInfo(CAT_TIME_ZONE))
+    return eastern.date(), f"R{eastern:%H%M%S}{eastern.microsecond:06d}"
+
+
+def _field_column(gold_table: str, event_code: str, cat_field: str, mappings: list[FieldMapping]) -> str | None:
+    for m in mappings_for(gold_table, event_code, mappings):
+        if m.cat_json_field == cat_field:
+            return m.gold_column
+    return None
+
+
+def generate_order_event_files(rows_by_source: dict[str, Iterable[dict]],
+                               submitter_id: str,
+                               run_at: datetime,
+                               mappings: list[FieldMapping],
+                               output_dir: Path,
+                               group: str | None = None,
+                               max_file_bytes: int = MAX_FILE_BYTES) -> list[OrderEventsFile]:
+    """Write the Industry Member events of a run: one file per CAT Reporter IMID, split only at the size limit.
+
+    rows_by_source gives the Gold rows of each source ('equity_order_events',
+    'equity_allocation_events', 'multileg_order_events'). The records of all
+    sources go in the same file: they have one File Kind, so a file per source
+    would give three files one name (Section 6.1.1).
+
+    A file holds the records of one reporter only: "All events within the file
+    must be for the same CAT Reporter IMID" (Section 6.1.3, PDF p.325). The
+    reporter of a record is its cat_reporter_imid. A reporter's records fill
+    file 000001; a file that would pass max_file_bytes uncompressed is closed
+    and the next has the next File Number.
+
+    Everything is checked before anything is written, and a run that cannot
+    write every record writes none:
+      an order type that is not CAB, LMT or MKT raises OrderTypeError, listing
+        every such record by firmROEID and type;
+      a record longer than 8,190 bytes raises RecordTooLongError, listing every
+        such record;
+      a file of the run's name that is already in output_dir raises
+        SubmissionError: a re-run does not reuse a name.
+    The files are written under a temporary name and given their own only when
+    all of them are complete.
+    """
+    for source in rows_by_source:
+        if source not in IM_SOURCES:
+            raise SubmissionError(f"{source!r} is not a source of Industry Member events; expected some of {list(IM_SOURCES)}")
+    if not isinstance(max_file_bytes, int) or max_file_bytes < MAX_RECORD_BYTES:
+        raise SubmissionError(f"A file must be allowed at least one record of {MAX_RECORD_BYTES} bytes; {max_file_bytes!r} was given")
+    generation_date, run_group = run_generation_date_and_group(run_at)
+    group = run_group if group is None else group
+    if not GROUP_TEXT.fullmatch(group):
+        raise SubmissionError(f"Group {group!r} is not Alphanumeric (20)")
+
+    # 1. Every record with an order type CAT does not have, before anything else is looked at.
+    held: list[tuple[str, str, dict]] = []          # (source, event code, row), in the order given
+    bad_types: list[tuple[str, str, str, str]] = []
+    for source in IM_SOURCES:
+        table = source_table(source)
+        for row in rows_by_source.get(source, ()):
+            event_code = row.get("cat_event_code") or row.get("event_code")
+            if not event_code:
+                raise SubmissionError(f"{source}: a row has no cat_event_code (firmROEID {row.get(FIRM_ROE_ID_COLUMN)!r})")
+            held.append((source, event_code, row))
+            column = _field_column(table, event_code, ORDER_TYPE_FIELD, mappings)
+            order_type = row.get(column) if column else None
+            if order_type is not None and order_type not in CAT_ORDER_TYPES:
+                bad_types.append((source, str(row.get(REPORTER_COLUMN)), str(row.get(FIRM_ROE_ID_COLUMN)), f"order type {order_type!r}"))
+    if bad_types:
+        raise OrderTypeError(
+            f"CAT's order types are {', '.join(CAT_ORDER_TYPES)} (Appendix G, orderType). These records carry another.", bad_types)
+    if not held:
+        raise SubmissionError("Cannot produce empty submission")
+
+    # 2. Every record as its line, by reporter. A record that cannot be written stops the run.
+    lines: dict[str, list[tuple[str, bytes]]] = {}
+    too_long: list[tuple[str, str, str, str]] = []
+    for source, event_code, row in held:
+        reporter, firm_roe_id = row.get(REPORTER_COLUMN), row.get(FIRM_ROE_ID_COLUMN)
+        if not isinstance(reporter, str) or not REPORTER_IMID_TEXT.fullmatch(reporter):
+            raise SubmissionError(
+                f"{source}, firmROEID {firm_roe_id!r}: {REPORTER_COLUMN} is {reporter!r}, not a CAT Reporter IMID "
+                f"(Alphanumeric (7)), so the record has no file to go in")
+        try:
+            shaped = shape_row(row, mappings_for(source_table(source), event_code, mappings))
+            line = (encode_record(shaped) + "\n").encode("utf-8")
+        except SubmissionError as error:
+            raise SubmissionError(f"{source}, reporter {reporter}, firmROEID {firm_roe_id!r}: {error}") from error
+        if len(line) > MAX_RECORD_BYTES:
+            too_long.append((source, reporter, str(firm_roe_id), f"{len(line)} bytes"))
+        lines.setdefault(reporter, []).append((source, line))
+    if too_long:
+        raise RecordTooLongError(
+            f"A line of a CAT file is at most {MAX_RECORD_BYTES} bytes (Section 6.1.2.1). These records are longer.", too_long)
+
+    # 3. The files of each reporter: split only where the next record would pass the limit.
+    planned: list[tuple[str, int, list[tuple[str, bytes]]]] = []
+    for reporter in sorted(lines):
+        file_number, size, batch = 1, 0, []
+        for source, line in lines[reporter]:
+            if batch and size + len(line) > max_file_bytes:
+                planned.append((reporter, file_number, batch))
+                file_number, size, batch = file_number + 1, 0, []
+            batch.append((source, line))
+            size += len(line)
+        planned.append((reporter, file_number, batch))
+        if file_number > MAX_FILE_NUMBER:
+            raise SubmissionError(f"Reporter {reporter} needs {file_number} files; a File Number has six digits")
+
+    # 4. No name of this run may be in use.
+    output_dir.mkdir(parents=True, exist_ok=True)
+    targets = [output_dir / order_events_file_name(submitter_id, reporter, generation_date, group, number)
+               for reporter, number, _batch in planned]
+    in_use = sorted(path.name for path in targets if path.exists())
+    if in_use:
+        raise SubmissionError(
+            f"{output_dir} already holds {in_use}. A file name is used once: a re-run takes another Group. No file was written.")
+
+    # 5. Write all of them under a temporary name, and name them only when all are complete.
+    written: list[OrderEventsFile] = []
+    parts: list[Path] = []
+    named: list[Path] = []
+    try:
+        for (reporter, number, batch), target in zip(planned, targets):
+            part = target.with_name("." + target.name + ".part")
+            parts.append(part)
+            digest, size = hashlib.sha256(), 0
+            with bz2.open(part, "xb") as handle:
+                for _source, line in batch:
+                    handle.write(line)
+                    digest.update(line)
+                    size += len(line)
+            written.append(OrderEventsFile(
+                submitter_id=submitter_id, reporter_imid=reporter, generation_date=generation_date, group=group,
+                file_number=number, sources=tuple(s for s in IM_SOURCES if any(source == s for source, _line in batch)),
+                record_count=len(batch), uncompressed_size=size, sha256=digest.hexdigest(), path=target))
+        for part, target in zip(parts, targets):
+            os.link(part, target)                   # fails if the name was taken meanwhile; never overwrites
+            named.append(target)
+            part.unlink()
+    except BaseException:
+        for path in parts + named:
+            path.unlink(missing_ok=True)
+        raise
+    for item in written:
+        logger.info("Wrote %s (%d records, %d bytes uncompressed, sha256=%s)",
+                    item.path, item.record_count, item.uncompressed_size, item.sha256)
+    return written
 
 
 # ---- Spark integration -----------------------------------------------------
@@ -604,16 +1125,22 @@ def collect_rows_from_gold(spark: Any, source: str, event_date: date) -> list[di
 
 
 def _build_argparser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--submitter-id", required=True)
-    p.add_argument("--reporter-crd", required=True)
-    p.add_argument("--source", required=True, choices=sorted(SOURCES),
-                   help="the Gold table the records come from; the File Kind follows from it")
+    p.add_argument("--source", nargs="+", default=list(IM_SOURCES), choices=sorted(SOURCES),
+                   help="the Gold tables the records come from. Default: every source of Industry Member events, "
+                        "which are written together. cais_submission is written alone")
     p.add_argument("--event-date", required=True,
-                   help="YYYY-MM-DD; the Gold partition to submit")
-    p.add_argument("--group", default="",
-                   help="optional Group of the file name; left out of the name when empty")
-    p.add_argument("--file-number", type=int, default=1)
+                   help="YYYY-MM-DD; the Gold partition to submit. It is not the date in the file name: "
+                        "that is the date of the run")
+    p.add_argument("--reporter-crd",
+                   help="CAIS only: the reporter of the file. An Industry Member file takes its reporter from its records")
+    p.add_argument("--group", default=None,
+                   help="Group of the file name. Industry Member files: default, the time of the run, so that no run "
+                        "reuses a name. CAIS: left out of the name when empty")
+    p.add_argument("--file-number", type=int, default=1, help="CAIS only")
+    p.add_argument("--max-file-bytes", type=int, default=MAX_FILE_BYTES,
+                   help="uncompressed size above which an Industry Member file is split")
     p.add_argument("--output-dir", required=True, type=Path)
     p.add_argument("--field-mapping",
                    default="ddl/gold/06_cat_field_mapping.csv",
@@ -627,19 +1154,32 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO,
                         format="%(asctime)s %(levelname)s %(message)s")
     args = _build_argparser().parse_args(argv)
+    run_at = datetime.now(ZoneInfo(CAT_TIME_ZONE))
 
     try:
         evt_date = datetime.strptime(args.event_date, "%Y-%m-%d").date()
     except ValueError as e:
         logger.error("Invalid --event-date: %s", e)
         return 2
+    sources = list(dict.fromkeys(args.source))
+    cais = "cais_submission" in sources
+    if cais and len(sources) > 1:
+        logger.error("cais_submission is written alone, not with %s", [s for s in sources if s != "cais_submission"])
+        return 2
+    if cais and not args.reporter_crd:
+        logger.error("--reporter-crd is required for cais_submission")
+        return 2
+    if not cais and (args.reporter_crd or args.file_number != 1):
+        logger.error("--reporter-crd and --file-number are for cais_submission. An Industry Member file takes its "
+                     "reporter from its records, and its File Number from their size")
+        return 2
 
     mappings = load_field_mappings(args.field_mapping)
     logger.info("Loaded %d field mappings from %s", len(mappings), args.field_mapping)
 
     if args.dry_run:
-        logger.info("Dry-run OK. source=%s file_kind=%s event_date=%s mappings=%d",
-                    args.source, source_file_kind(args.source), evt_date, len(mappings))
+        logger.info("Dry-run OK. sources=%s file_kind=%s event_date=%s mappings=%d",
+                    sources, source_file_kind(sources[0]), evt_date, len(mappings))
         return 0
 
     # In production this would obtain a Spark session; for unit tests the
@@ -647,35 +1187,43 @@ def main(argv: list[str] | None = None) -> int:
     try:
         from pyspark.sql import SparkSession  # type: ignore
         spark = SparkSession.builder.appName(
-            f"cat-submission-{args.source}-{evt_date}"
+            f"cat-submission-{'-'.join(sources)}-{evt_date}"
         ).getOrCreate()
     except ImportError:
         logger.error(
             "PySpark not available. Use this CLI inside a Databricks job, "
-            "or call generate_submission() directly with pre-fetched rows."
+            "or call generate_order_event_files() directly with pre-fetched rows."
         )
         return 3
 
-    rows = collect_rows_from_gold(spark, args.source, evt_date)
-    meta = SubmissionMetadata(
-        submitter_id=args.submitter_id,
-        reporter_crd=args.reporter_crd,
-        generation_date=evt_date,
-        source=args.source,
-        group=args.group,
-        file_number=args.file_number,
-    )
-    generate_submission(rows, meta, mappings, args.output_dir)
+    if cais:
+        rows = collect_rows_from_gold(spark, "cais_submission", evt_date)
+        meta = SubmissionMetadata(
+            submitter_id=args.submitter_id,
+            reporter_crd=args.reporter_crd,
+            generation_date=evt_date,
+            source="cais_submission",
+            group=args.group or "",
+            file_number=args.file_number,
+        )
+        generate_submission(rows, meta, mappings, args.output_dir)
+        report = [{"filename": meta.filename(), "file_kind": meta.file_type, "record_count": meta.record_count,
+                   "uncompressed_size": meta.uncompressed_size, "sha256": meta.sha256,
+                   "deadline_et": meta.deadline_et, "spec_version": meta.spec_version}]
+    else:
+        rows_by_source = {source: collect_rows_from_gold(spark, source, evt_date) for source in sources}
+        try:
+            files = generate_order_event_files(rows_by_source, args.submitter_id, run_at, mappings, args.output_dir,
+                                               group=args.group, max_file_bytes=args.max_file_bytes)
+        except RefusedRecordsError as error:
+            logger.error("%s", error)
+            return 4
+        report = [{"filename": f.filename(), "file_kind": f.file_type, "reporter": f.reporter_imid,
+                   "file_number": f.file_number, "sources": list(f.sources), "record_count": f.record_count,
+                   "uncompressed_size": f.uncompressed_size, "sha256": f.sha256,
+                   "deadline_et": f.deadline_et, "spec_version": f.spec_version} for f in files]
 
-    print(json.dumps({
-        "filename": meta.filename(),
-        "file_kind": meta.file_type,
-        "record_count": meta.record_count,
-        "uncompressed_size": meta.uncompressed_size,
-        "sha256": meta.sha256,
-        "deadline_et": meta.deadline_et,
-        "spec_version": meta.spec_version,
-    }, indent=2))
+    print(json.dumps(report, indent=2))
     return 0
 
 

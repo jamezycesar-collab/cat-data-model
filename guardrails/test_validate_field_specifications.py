@@ -176,12 +176,12 @@ def test_an_allocation_is_written_with_the_allocation_tables_columns(generator, 
     values = {"DECIMAL": decimal.Decimal("100.500000000000000000"), "BIGINT": 7, "INT": 7, "DATE": datetime.date(2017, 1, 3),
               "BOOLEAN": True}
     row = {m.gold_column: values.get(m.data_type, "x") for m in chosen}
-    row.update(cat_event_code="MEPA", firm_roe_id="20170101_1")
-    meta = generator.SubmissionMetadata("SUBID", "MYID", datetime.date(2017, 1, 1), "equity_allocation_events")
-    generator.generate_submission([row], meta, mappings, tmp_path)
+    row.update(cat_event_code="MEPA", firm_roe_id="20170101_1", cat_reporter_imid="MYID", error_roe_id=None)
+    run_at = datetime.datetime(2017, 1, 2, 9, 0, tzinfo=datetime.timezone.utc)
+    [meta] = generator.generate_order_event_files({"equity_allocation_events": [row]}, "SUBID", run_at, mappings, tmp_path)
     import bz2
-    written = json.loads(bz2.open(tmp_path / meta.filename(), "rt", encoding="utf-8").read())
-    assert meta.filename().endswith("_OrderEvents_000001.json.bz2")
+    written = json.loads(bz2.open(meta.path, "rt", encoding="utf-8").read())
+    assert meta.filename().startswith("SUBID_MYID_20170102_") and meta.filename().endswith("_OrderEvents_000001.json.bz2")
     assert written["type"] == "MEPA" and written["firmROEID"] == "20170101_1" and "allocationID" in written
     # Numbers and dates are JSON NUMBERs, not text.
     assert (written["price"], written["quantity"], written["tradeDate"]) == (100.5, 100.5, 20170103)
@@ -279,3 +279,47 @@ def test_a_wrong_type_a_missing_field_and_a_needless_hold_are_each_reported(cat_
     assert any("holds leavesQty back" in e for e in v.check_number_fields(cat_pdf_text, mapping, needless))
     assert "does not define" in v.check_number_fields(cat_pdf_text, mapping, "X = 1")[0]
 
+
+
+# ---------------------------------------------------------------- Name/Value attributes and order types (check 6)
+
+def test_the_generator_types_every_name_value_attribute_and_order_type_as_the_specification_does(cat_pdf_text):
+    assert v.check_structured_fields(cat_pdf_text, v.SUBMISSION_GENERATOR.read_text(encoding="utf-8")) == []
+
+
+def test_the_non_boolean_attributes_are_read_from_the_data_dictionary(cat_pdf_text):
+    # Appendix G of v4.2.0 r4: timeInForce (PDF p.438) and handlingInstructions (PDF pp.424-425).
+    assert v.name_value_types_in_spec(cat_pdf_text, "timeInForce") == {
+        "DAY": "Date", "GFD": "Unsigned", "GTD": "Date", "GTT": "Timestamp", "GTX": "Date"}
+    handling = v.name_value_types_in_spec(cat_pdf_text, "handlingInstructions")
+    assert handling == {"AucResp": "Alphanumeric (40)", "APCL": "Price", "CASH": "Price", "DISP": "Price", "DISQ": "Real Quantity",
+                        "DLVF": "Text 16", "DLVT": "Array", "STOP": "Price", "SW": "Price", "SWQ": "Whole Quantity", "TMO": "Timestamp"}
+    # APCL's entry runs over a page break; the page heading inside it is not taken for its type.
+    assert handling["APCL"] == "Price"
+    assert v.name_value_types_in_spec(cat_pdf_text, "notAField") == {}
+    assert v.order_types_in_spec(cat_pdf_text) == ["CAB", "LMT", "MKT"]
+
+
+def test_a_generator_that_differs_from_the_data_dictionary_is_reported(cat_pdf_text):
+    source = v.SUBMISSION_GENERATOR.read_text(encoding="utf-8")
+    # An attribute the generator would write as a Boolean, though the specification gives it a value.
+    without = source.replace('        "GTT": "Timestamp",\n', "")
+    assert without != source
+    assert any("GTT a value of type Timestamp" in e and "Boolean" in e for e in v.check_structured_fields(cat_pdf_text, without))
+    # A wrong type.
+    wrong = source.replace('"SWQ": "Whole Quantity"', '"SWQ": "Price"')
+    assert any("gives SWQ the type 'Price'" in e and "'Whole Quantity'" in e for e in v.check_structured_fields(cat_pdf_text, wrong))
+    # An attribute the specification does not have.
+    extra = source.replace('        "TMO": "Timestamp",\n', '        "TMO": "Timestamp",\n        "XYZ": "Price",\n')
+    assert any("gives XYZ a value; the specification does not" in e for e in v.check_structured_fields(cat_pdf_text, extra))
+    # An order type the specification does not allow.
+    more = source.replace('CAT_ORDER_TYPES = ("CAB", "LMT", "MKT")', 'CAT_ORDER_TYPES = ("CAB", "LMT", "MKT", "STP")')
+    assert any("allows the order types ['CAB', 'LMT', 'MKT', 'STP']" in e for e in v.check_structured_fields(cat_pdf_text, more))
+    # The tables gone.
+    gone = source.replace("CAT_NAME_VALUE_FIELDS = {", "OTHER = {")
+    assert v.check_structured_fields(cat_pdf_text, gone) == ["07_submission_generator.py no longer defines CAT_NAME_VALUE_FIELDS as a literal"]
+
+
+def test_error_roe_id_is_typed_as_the_event_tables_type_it(cat_pdf_text, generator):
+    assert v.number_types_in_spec(cat_pdf_text, "errorROEID") == {"Unsigned"}
+    assert generator.CAT_NUMBER_FIELDS["errorROEID"] == "Unsigned" and generator.CAT_TEXT_NUMBER_FIELDS == {"errorROEID"}

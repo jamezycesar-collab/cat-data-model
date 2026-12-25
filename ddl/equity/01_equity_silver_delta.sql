@@ -299,9 +299,9 @@ CREATE TABLE IF NOT EXISTS silver.sat_equity_order_event_state (
  quantity DECIMAL(38, 18), -- CAT quantity
  min_qty DECIMAL(38, 18), -- CAT minQty
  order_type STRING, -- CAT orderType
- time_in_force STRING, -- CAT timeInForce
+ time_in_force STRING, -- CAT timeInForce, held as the CSV text of the Name/Value Pairs (CAT IM 2.5.1): IOC or DAY=20190528
  trading_session STRING, -- CAT tradingSession
- handling_instructions STRING, -- CAT handlingInstructions
+ handling_instructions STRING, -- CAT handlingInstructions, held as the CSV text of the Name/Value Pairs (CAT IM 2.5.1): AOK|DISP=10.00|DLVT=MM1@MM2
  cust_dsp_intr_flag BOOLEAN, -- CAT custDspIntrFlag
  firm_designated_id STRING, -- CAT firmDesignatedID
  account_holder_type STRING, -- CAT accountHolderType
@@ -314,7 +314,7 @@ CREATE TABLE IF NOT EXISTS silver.sat_equity_order_event_state (
  display_price DECIMAL(38, 18), -- CAT displayPrice
  working_price DECIMAL(38, 18), -- CAT workingPrice
  display_qty DECIMAL(38, 18), -- CAT displayQty
- ats_order_type STRING, -- CAT atsOrderType
+ ats_order_type STRING, -- CAT atsOrderType, held as the CSV text of the Array (CAT IM 2.5.1): PEG|midPEG
  nbb_price DECIMAL(38, 18), -- CAT nbbPrice
  nbb_qty DECIMAL(38, 18), -- CAT nbbQty
  nbo_price DECIMAL(38, 18), -- CAT nboPrice
@@ -351,7 +351,7 @@ CREATE TABLE IF NOT EXISTS silver.sat_equity_order_event_state (
  request_timestamp TIMESTAMP, -- CAT requestTimestamp
  prior_desk_order_id STRING, -- CAT priorDeskOrderID
  trigger_price DECIMAL(38, 18), -- CAT triggerPrice
- aggregated_orders_json STRING, -- CAT aggregatedOrders, as reported
+ aggregated_orders_json STRING, -- CAT aggregatedOrders, held as the JSON text of the array of orders, as reported
  instrument_hk STRING, -- The instrument in hub_instrument that the symbol names. Resolved by the Silver loader
  venue_hk STRING, -- The venue in hub_venue, where this version of the event names one. Resolved by the Silver loader
  account_hk STRING, -- The account in hub_account, where this version of the event names one by its firmDesignatedID. Resolved by the Silver loader

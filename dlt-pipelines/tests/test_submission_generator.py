@@ -13,7 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""The timestamps the submission generator writes.
+"""The timestamps, numbers and dates the submission generator writes. Files and JSON types: test_submission_files.py.
 
 CAT IM Tech Specs v4.1.0r15, data type Timestamp (PDF p.54): a STRING of at
 most 25 characters, 'YYYYMMDD HHMMSS.CCCNNNNNN', the date and the time
@@ -158,7 +158,6 @@ def test_a_number_is_written_exactly_in_the_form_of_its_type(generator, value, c
 @pytest.mark.parametrize("value, cat_type, reason", [
     (D("1.123456789"), "Price", "9 digits after the decimal point"),          # one digit too many: not rounded
     (D("12345678901"), "Price", "11 digits before the decimal point"),
-    (D("0.0000001"), "Real Quantity", "7 digits after the decimal point"),
     (D("1234567890123"), "Real Quantity", "13 digits before the decimal point"),
     (D("100.5"), "Whole Quantity", "1 digits after the decimal point"),      # no decimal fraction component
     (D("-1"), "Real Quantity", "is negative"),
@@ -172,6 +171,8 @@ def test_a_number_is_written_exactly_in_the_form_of_its_type(generator, value, c
     (True, "Unsigned", "a bool cannot be written"),
 ])
 def test_a_value_that_does_not_fit_its_type_is_refused_not_rounded(generator, value, cat_type, reason):
+    # One exception, which the specification makes itself: a Real Quantity with more than six decimals is
+    # cut to six, and one too small for six decimals becomes 0.000001. test_submission_files.py has it.
     with pytest.raises(generator.SubmissionError, match=re.escape(reason)):
         generator.cat_number(value, cat_type, "field")
 
@@ -320,11 +321,10 @@ def test_why_the_conversion_is_done_in_spark(spark, generator):
 def test_a_file_holds_the_timestamp_in_the_specifications_form(spark, generator, tmp_path):
     import bz2
     row = next(r for r in generator.collect_cat_rows(spark, _gold_rows(spark)) if r["firm_roe_id"] == "late on the Eastern day")
-    row.update(cat_event_code="MENO", firm_roe_id="20260306_1")
+    row.update(cat_event_code="MENO", firm_roe_id="20260306_1", cat_reporter_imid="MYID")
     mappings = generator.load_field_mappings(REPO / "ddl" / "gold" / "06_cat_field_mapping.csv")
-    meta = generator.SubmissionMetadata("SUBID", "MYID", datetime.date(2026, 3, 7), "equity_order_events")
-    generator.generate_submission([row], meta, mappings, tmp_path)
-    written = json.loads(bz2.open(tmp_path / meta.filename(), "rt", encoding="utf-8").read())
+    [meta] = generator.generate_order_event_files({"equity_order_events": [row]}, "SUBID", datetime.datetime(2026, 3, 9, 18, 0, tzinfo=ZoneInfo("America/New_York")), mappings, tmp_path)
+    written = json.loads(bz2.open(meta.path, "rt", encoding="utf-8").read())
     # 04:30 UTC on 7 March is 23:30 on 6 March in Eastern Time: the Event Date of the record.
     assert written["eventTimestamp"] == "20260306T233000.000000000"
     assert written["firmROEID"].startswith(written["eventTimestamp"][:8])
@@ -340,9 +340,9 @@ def test_a_file_holds_numbers_and_dates_as_json_numbers(spark, generator, tmp_pa
     row = generator.collect_cat_rows(spark, gold)[0]
     assert (row["price"], row["trade_date"]) == (D("101.250000000000000000"), datetime.date(2026, 3, 6))
     mappings = generator.load_field_mappings(REPO / "ddl" / "gold" / "06_cat_field_mapping.csv")
-    meta = generator.SubmissionMetadata("SUBID", "MYID", datetime.date(2026, 3, 7), "equity_allocation_events")
-    generator.generate_submission([row], meta, mappings, tmp_path)
-    line = bz2.open(tmp_path / meta.filename(), "rt", encoding="utf-8").read().strip()
+    row.update(cat_reporter_imid="MYID")
+    [meta] = generator.generate_order_event_files({"equity_allocation_events": [row]}, "SUBID", datetime.datetime(2026, 3, 9, 18, 0, tzinfo=ZoneInfo("America/New_York")), mappings, tmp_path)
+    line = bz2.open(meta.path, "rt", encoding="utf-8").read().strip()
     # The text of the file, not a parsed value: a number has no quotes and no padding.
     for part in ('"price":101.25', '"quantity":300', '"tradeDate":20260306', '"settlementDate":20260309', '"cancelFlag":false'):
         assert part in line, (part, line)

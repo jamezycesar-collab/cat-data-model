@@ -2,6 +2,61 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Submission generator: JSON types, one file per reporter, limits, order types
+
+Step 3 of the CAT missing-events plan, on the owner's ask (2026-12-25). `ddl/gold/07_submission_generator.py`, against CAT IM Tech Specs v4.2.0r4.
+
+### What was wrong (each confirmed in the code and the PDF)
+
+- **JSON types.** `timeInForce` and `handlingInstructions` are Name/Value Pairs, a JSON OBJECT (PDF pp.56-57); `atsOrderType` is an ARRAY (p.57); `aggregatedOrders` is an ARRAY of objects (pp.58-59); `errorROEID` is Unsigned, a NUMBER (for example Table 47, p.169; the record on p.323 has `"errorROEID":12345678`). All five went out as JSON strings.
+- **File names.** Equity orders, equity allocations and multi-leg orders have one File Kind, so a file per source gave three files of one reporter and day the same name. "The base file name must be globally unique" (p.322).
+- **File date.** The File Generation Date was the Event Date. It is "The date the file was generated or reported" (Table 126, p.321).
+- **Reporters.** The reporter in the name came from the command line, whatever the records said. "All events within the file must be for the same CAT Reporter IMID" (p.325).
+- **Record length.** Nothing checked it. "The total maximum length of a line is 8190 bytes" (p.322).
+- **Real Quantity.** A value with more than six decimals stopped the file. The specification rounds and truncates it (p.54).
+- **Order types.** Whatever Gold held in `order_type` was written. Only `CAB`, `LMT` and `MKT` are allowed (Appendix G, p.430).
+
+### How Silver and Gold hold the Name/Value and Array fields (new: it was not defined)
+
+`time_in_force`, `handling_instructions` and `ats_order_type` are STRING columns, and nothing said what the string is. It is now defined as **the specification's own CSV representation** (PDF pp.56-57), and the column comments of the equity and multi-leg Silver and Gold DDL say so:
+
+| Field | Held as | Example | Written as |
+|---|---|---|---|
+| `timeInForce` | attributes separated by a pipe; a Boolean attribute is its Name, a Non-Boolean one is `Name=Value` | `DAY=20190528`, `IOC` | `{"DAY":20190528}`, `{"IOC":true}` |
+| `handlingInstructions` | the same; several values of one Name separated by `@` | `AOK\|DISP=10.00\|DLVT=MM1@MM2` | `{"AOK":true,"DISP":10,"DLVT":["MM1","MM2"]}` |
+| `atsOrderType` | elements separated by a pipe | `PEG\|midPEG` | `["PEG","midPEG"]` |
+| `aggregatedOrders` | the JSON text of the array, in `aggregated_orders_json` (as before) | `[{"orderID":"O1","orderKeyDate":"20190419T000000"}]` | the array, with `quantity` a NUMBER |
+
+That form is the specification's, holds every attribute, and needs no change of column type or migration. The Value of a Non-Boolean attribute is written in the JSON form of its data type, read from Appendix G (timeInForce p.438, handlingInstructions pp.424-425): a Date and a number as NUMBERs, a Timestamp as a string, `DLVT` as an array. `timeInForce` takes one attribute only (p.57).
+
+### Changed
+
+- **One combined file per CAT Reporter IMID.** `generate_order_event_files` writes the three Industry Member sources together, a file per reporter (the `cat_reporter_imid` of each record), split only where the next record would pass the size limit, with File Numbers rising from 000001. The limit is 100 GB uncompressed for SFTP (p.325), taken as 100 x 10^9 bytes.
+- **The name carries the run date,** in Eastern Time, and a Group made of the time of the run to the microsecond (`R` and twelve digits). Two runs cannot give a file the same name, wherever they write; a name already in the output folder is never written over.
+- **All or nothing.** Every record is checked before any file is written, and files are named only when all are complete.
+- **Order types.** A record whose order type is not `CAB`, `LMT` or `MKT` stops the run with `OrderTypeError`, which lists every such record by source, reporter, firmROEID and type. No file is written.
+- **Record length.** A record over 8,190 bytes, counting its new-line, stops the run with `RecordTooLongError`, listing every such record.
+- **Real Quantity.** A positive value below 0.000001 is written as 0.000001; any other value is cut to six decimals, not rounded.
+- **errorROEID** is read from Gold's text as the number it spells; text that is not digits is refused.
+- **CLI.** A run writes all Industry Member sources by default; `--source` narrows it. `--reporter-crd` and `--file-number` are for `cais_submission` only. `generate_submission` (one file) is for CAIS only now and refuses an Industry Member source.
+- `guardrails/validate_field_specifications.py`, **check 6**: reads the Non-Boolean attributes and their types, and the Allowed Values of orderType, from the pinned PDF and fails if the generator's tables differ.
+
+### Decisions made here that the specification does not settle
+
+- **An exact zero stays 0.** Read to the letter, zero is "less than or equal to 0.0000009" and would become 0.000001, so a `leavesQty` of 0 would say something was left. [INFERRED] The rule exists so that a quantity that exists is not written as none.
+- **A value between 0.0000009 and 0.000001 is rounded up to 0.000001.** Read to the letter it would be truncated to 0. [INFERRED] Same reason.
+- **The new-line counts toward the 8,190 bytes.** The specification does not say; counting it cannot make a line too long.
+- **"100GB" is 100 x 10^9 bytes,** the smaller reading.
+- **The File Generation Date is the run's date in Eastern Time.** The specification does not name a time zone for it.
+- **`"quantity"` inside aggregatedOrders is a NUMBER.** The specification's example writes `"quantity" : "800"` in quotes; the sub-table gives it the type Real Quantity.
+
+### Not done
+
+- **The order-type translation is still applied nowhere.** See "Known open issues" in `CLAUDE.md` for what applying `ontology/mapping/order_type_translation.csv` would take.
+- Boolean attribute Names are not checked against the Data Dictionary's list (about ninety for handlingInstructions): a misspelt one is written and CAT rejects it.
+- By the brief: new event sources, nested trade, fulfillment and leg details, and the missing-required-field check (step 4).
+- The option facts' `time_in_force` and `handling_instructions` comments were not changed; the generator has no option source.
+
 ## [Unreleased] - CAT IM Technical Specifications v4.2.0r4 pinned (was v4.1.0r15)
 
 Step 2 of the CAT missing-events plan, on the owner's ask (2026-12-25).
