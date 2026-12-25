@@ -350,10 +350,10 @@ def test_reporting_firm_is_found_through_the_reporter_dimension():
 
 
 
-# ---------------------------------------------------------------- the quote events are retired from 2026-12-14
+# ---------------------------------------------------------------- the quote events are retired from 2026-12-07
 
 QUOTE_FACT = "fact_multileg_quote_events"
-RETIRED_FROM = "2026-12-14"   # CAT IM Tech Specs v4.2.0 r4, revision history (PDF p.37): Production - December 14, 2026
+RETIRED_FROM = "2026-12-07"   # deployed to Production on 12/7/2026 (CAT newsletter of 2026-12-17, p.4); the spec's p.37 had planned December 14
 
 
 def test_the_retirement_rule_is_the_ddl_check_in_every_dialect_that_enforces_checks():
@@ -385,7 +385,7 @@ def test_a_quote_event_is_refused_from_the_date_and_history_still_loads(run):
  assert _failures(history, rules[QUOTE_FACT]) == {}
  def on(date):
   return history.withColumn("event_date", F.expr(f"DATE '{date}'"))
- assert _failures(on("2026-12-13"), rules[QUOTE_FACT]) == {}
+ assert _failures(on("2026-12-06"), rules[QUOTE_FACT]) == {}
  # The same record with the first Event Date the event is retired on, or a later one, is refused.
  assert _failures(on(RETIRED_FROM), rules[QUOTE_FACT]) == {"quote_events_retired": 1}
  assert _failures(on("2027-01-04"), rules[QUOTE_FACT]) == {"quote_events_retired": 1}

@@ -193,21 +193,21 @@ FAMILIES = {'order': {'events': ['MENO', 'MENOS', 'MEOR', 'MEMR', 'MECR', 'MEORS
                         'initiator_required': "cat_event_code NOT IN ('MEQC') OR initiator IS NOT NULL",
                         'mp_status_code_required': "cat_event_code NOT IN ('MEQS') OR mp_status_code IS NOT NULL",
                         'sender_imid_required_from': "cat_event_code NOT IN ('MEQR') OR event_date < DATE "
-                                                     "'2026-12-14' OR sender_imid IS NOT NULL",
+                                                     "'2026-12-07' OR sender_imid IS NOT NULL",
                         'destination_required_from': "cat_event_code NOT IN ('MERQ') OR event_date < DATE "
-                                                     "'2026-12-14' OR destination IS NOT NULL",
+                                                     "'2026-12-07' OR destination IS NOT NULL",
                         'rfq_id_retired': "cat_event_code NOT IN ('MENQ', 'MERQ', 'MEQR', 'MEQC', 'MEQM') OR "
-                                          "event_date < DATE '2026-12-14' OR rfq_id IS NULL",
+                                          "event_date < DATE '2026-12-07' OR rfq_id IS NULL",
                         'rfq_flag_retired': "cat_event_code NOT IN ('MENQ', 'MEQR') OR event_date < DATE "
-                                            "'2026-12-14' OR rfq_flag IS NULL",
+                                            "'2026-12-07' OR rfq_flag IS NULL",
                         'bid_relative_price_retired': "cat_event_code NOT IN ('MENQ', 'MERQ', 'MEQR', 'MEQM') OR "
-                                                      "event_date < DATE '2026-12-14' OR bid_relative_price IS NULL",
+                                                      "event_date < DATE '2026-12-07' OR bid_relative_price IS NULL",
                         'ask_relative_price_retired': "cat_event_code NOT IN ('MENQ', 'MERQ', 'MEQR', 'MEQM') OR "
-                                                      "event_date < DATE '2026-12-14' OR ask_relative_price IS NULL",
+                                                      "event_date < DATE '2026-12-07' OR ask_relative_price IS NULL",
                         'valid_until_duration_retired': "cat_event_code NOT IN ('MENQ', 'MERQ', 'MEQR', 'MEQM') OR "
-                                                        "event_date < DATE '2026-12-14' OR valid_until_duration IS "
+                                                        "event_date < DATE '2026-12-07' OR valid_until_duration IS "
                                                         'NULL',
-                        'sender_type_retired': "cat_event_code NOT IN ('MEQR') OR event_date < DATE '2026-12-14' OR "
+                        'sender_type_retired': "cat_event_code NOT IN ('MEQR') OR event_date < DATE '2026-12-07' OR "
                                                'sender_type IS NULL'}},
  'trade': {'events': ['MEOT', 'MEOTS'],
            'identifier': 'trade_id',

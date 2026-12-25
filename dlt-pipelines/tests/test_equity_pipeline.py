@@ -86,14 +86,14 @@ def test_notebook_rules_are_the_ddl_check_constraints(table):
  assert _config(table)["required"] == checks
  dated = {name for name in checks if not name.endswith("_required")}
  assert len(dated) == (8 if table == "fact_equity_quote_events" else 0)
- assert all("event_date < DATE '2026-12-14'" in checks[name] for name in dated)
+ assert all("event_date < DATE '2026-12-07'" in checks[name] for name in dated)
  codes = re.findall(r"'(ME[A-Z]+)'", re.search(r"CONSTRAINT\s+chk_fact_\w+?_code\s+CHECK\s*\((.*?)\)\)", body, re.S).group(1))
  assert _config(table)["events"] == codes
 
 
 def test_the_rules_are_not_empty():
  constants = _constants()
- # 56 rules that hold whatever the date, and the 8 of the quote fact that v4.2.0 dates from 2026-12-14.
+ # 56 rules that hold whatever the date, and the 8 of the quote fact that v4.2.0 dates from 2026-12-07.
  assert sum(len(c["required"]) for c in constants["FAMILIES"].values()) == 56 + 8
  assert sum(len(c["required"]) for c in constants["SIDES"].values()) == 4
 

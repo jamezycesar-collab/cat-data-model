@@ -500,7 +500,7 @@ CREATE TABLE gold.fact_multileg_quote_events (
  CONSTRAINT chk_fact_mlqe_req_receiver_imid CHECK (cat_event_code NOT IN ('MLQR') OR receiver_imid IS NOT NULL),
  CONSTRAINT chk_fact_mlqe_req_sender_type CHECK (cat_event_code NOT IN ('MLQR') OR sender_type IS NOT NULL),
  -- The six multi-leg quote events are retired from this date. Records of an earlier Event Date are history.
- CONSTRAINT chk_fact_mlqe_retired CHECK (event_date < CAST('2026-12-14' AS DATE))
+ CONSTRAINT chk_fact_mlqe_retired CHECK (event_date < CAST('2026-12-07' AS DATE))
 );
 
 CREATE TABLE gold.fact_multileg_quote_legs (

@@ -184,7 +184,7 @@
   "primary_sources": {
     "cat_event_types": {
       "file": "primary-sources/cat_im_event_types.csv",
-      "sha256": "5c2863069b9fd7e5d9ca81a324f08e5f70bbeafbcbd356c9f249abe8af558c9e",
+      "sha256": "ae9466f84127664352147b6d38ff2455f90693fca2ee14236fdc271495dce30b",
       "rows": 99,
       "distinct_codes": 99,
       "retired": 11,

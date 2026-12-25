@@ -222,14 +222,14 @@ CREATE TABLE gold.fact_equity_quote_events (
  CONSTRAINT chk_fact_eqqe_req_receiver_imid CHECK (cat_event_code NOT IN ('MEQR') OR receiver_imid IS NOT NULL),
  CONSTRAINT chk_fact_eqqe_req_initiator CHECK (cat_event_code NOT IN ('MEQC') OR initiator IS NOT NULL),
  CONSTRAINT chk_fact_eqqe_req_mp_status_code CHECK (cat_event_code NOT IN ('MEQS') OR mp_status_code IS NOT NULL),
- CONSTRAINT chk_fact_eqqe_ret_rfq_id CHECK (cat_event_code NOT IN ('MENQ', 'MERQ', 'MEQR', 'MEQC', 'MEQM') OR event_date < CAST('2026-12-14' AS DATE) OR rfq_id IS NULL),
- CONSTRAINT chk_fact_eqqe_ret_rfq_flag CHECK (cat_event_code NOT IN ('MENQ', 'MEQR') OR event_date < CAST('2026-12-14' AS DATE) OR rfq_flag IS NULL),
- CONSTRAINT chk_fact_eqqe_ret_bid_relative_price CHECK (cat_event_code NOT IN ('MENQ', 'MERQ', 'MEQR', 'MEQM') OR event_date < CAST('2026-12-14' AS DATE) OR bid_relative_price IS NULL),
- CONSTRAINT chk_fact_eqqe_ret_ask_relative_price CHECK (cat_event_code NOT IN ('MENQ', 'MERQ', 'MEQR', 'MEQM') OR event_date < CAST('2026-12-14' AS DATE) OR ask_relative_price IS NULL),
- CONSTRAINT chk_fact_eqqe_ret_valid_until_duration CHECK (cat_event_code NOT IN ('MENQ', 'MERQ', 'MEQR', 'MEQM') OR event_date < CAST('2026-12-14' AS DATE) OR valid_until_duration IS NULL),
- CONSTRAINT chk_fact_eqqe_reqfrom_sender_imid CHECK (cat_event_code NOT IN ('MEQR') OR event_date < CAST('2026-12-14' AS DATE) OR sender_imid IS NOT NULL),
- CONSTRAINT chk_fact_eqqe_reqfrom_destination CHECK (cat_event_code NOT IN ('MERQ') OR event_date < CAST('2026-12-14' AS DATE) OR destination IS NOT NULL),
- CONSTRAINT chk_fact_eqqe_ret_sender_type CHECK (cat_event_code NOT IN ('MEQR') OR event_date < CAST('2026-12-14' AS DATE) OR sender_type IS NULL)
+ CONSTRAINT chk_fact_eqqe_ret_rfq_id CHECK (cat_event_code NOT IN ('MENQ', 'MERQ', 'MEQR', 'MEQC', 'MEQM') OR event_date < CAST('2026-12-07' AS DATE) OR rfq_id IS NULL),
+ CONSTRAINT chk_fact_eqqe_ret_rfq_flag CHECK (cat_event_code NOT IN ('MENQ', 'MEQR') OR event_date < CAST('2026-12-07' AS DATE) OR rfq_flag IS NULL),
+ CONSTRAINT chk_fact_eqqe_ret_bid_relative_price CHECK (cat_event_code NOT IN ('MENQ', 'MERQ', 'MEQR', 'MEQM') OR event_date < CAST('2026-12-07' AS DATE) OR bid_relative_price IS NULL),
+ CONSTRAINT chk_fact_eqqe_ret_ask_relative_price CHECK (cat_event_code NOT IN ('MENQ', 'MERQ', 'MEQR', 'MEQM') OR event_date < CAST('2026-12-07' AS DATE) OR ask_relative_price IS NULL),
+ CONSTRAINT chk_fact_eqqe_ret_valid_until_duration CHECK (cat_event_code NOT IN ('MENQ', 'MERQ', 'MEQR', 'MEQM') OR event_date < CAST('2026-12-07' AS DATE) OR valid_until_duration IS NULL),
+ CONSTRAINT chk_fact_eqqe_reqfrom_sender_imid CHECK (cat_event_code NOT IN ('MEQR') OR event_date < CAST('2026-12-07' AS DATE) OR sender_imid IS NOT NULL),
+ CONSTRAINT chk_fact_eqqe_reqfrom_destination CHECK (cat_event_code NOT IN ('MERQ') OR event_date < CAST('2026-12-07' AS DATE) OR destination IS NOT NULL),
+ CONSTRAINT chk_fact_eqqe_ret_sender_type CHECK (cat_event_code NOT IN ('MEQR') OR event_date < CAST('2026-12-07' AS DATE) OR sender_type IS NULL)
 );
 
 CREATE TABLE gold.fact_equity_trade_events (

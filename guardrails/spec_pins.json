@@ -8,11 +8,20 @@
     "source_url": "https://www.catnmsplan.com/specifications/im",
     "download_url": "https://www.catnmsplan.com/sites/default/files/2026-10/10.21.26_CAT_Reporting_Technical_Specifications_for_Industry_Members_v4.2.0r4_CLEAN.pdf",
     "committed": false,
-    "superseded_from": "2026-12-14",
+    "superseded_from": "2026-12-07",
     "superseded_from_source": {
+      "document": "Monthly CAT Update newsletter, December 17, 2026",
+      "url": "https://www.catnmsplan.com/sites/default/files/2026-12/12.17.26-Monthly-CAT-Update-Newsletter-Final.pdf",
+      "sha256": "fe43bf6b79ec06563f627c553bdce088a1751cb12648822debd392bda583d8f0",
+      "pdf_page": 4,
+      "text": "The release was deployed to the Production and Production Mirror environments on 12/7/2026.",
+      "note": "Said of the release that removes the 'Not Immediately Actionable' electronic RFQ reporting requirements. The date the change went into production is the date from which CAT applies it, so the model uses it. Read and checked on 2026-12-25; the newsletter is not kept in the repository and no validator reads it."
+    },
+    "specification_states": {
+      "date": "2026-12-14",
       "pdf_page": 37,
       "text": "Production – December 14, 2026",
-      "note": "Revision history, entry for 4.2.0 (4/30/2026): removal of the 'Not Immediately Actionable' electronic RFQ reporting requirements. The events and fields this version retires, and the fields it newly requires, take effect on this date."
+      "note": "Revision history of the pinned specification, entry for 4.2.0 (4/30/2026): the production date planned when the specification was published. The release was deployed a week earlier (superseded_from_source), and the owner decided on 2026-12-25 to use the deployment date. validate_event_taxonomy.py checks that this text is on this page, and that a date other than this one has a source."
     },
     "ignored_codes": [
       "MEMX",

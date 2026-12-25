@@ -3,8 +3,9 @@
 """Events a version of the specification retired: kept for history, and refused from the date they are retired.
 
 CAT IM Tech Specs v4.2.0 removed the "Not Immediately Actionable" electronic
-RFQ reporting requirements, in production on 14 December 2026 (v4.2.0 r4,
-revision history, PDF p.37). Eleven events have no table in that version:
+RFQ reporting requirements. The release was deployed to production on
+7 December 2026 (CAT newsletter of 17 December 2026, p.4; the revision history
+of v4.2.0 r4, PDF p.37, had planned 14 December). Eleven events have no table in that version:
 five simple-option quote events and six multi-leg quote events. The event
 list keeps them with the date, dim_event_type carries it, and the facts that
 admit them refuse a record of that or a later Event Date.
@@ -29,7 +30,7 @@ OPTION_NOTEBOOK = REPO / "dlt-pipelines" / "fact_pipelines" / "dlt_fact_option_o
 OPTION_GOLD = REPO / "ddl" / "option" / "02_option_gold_delta.sql"
 OPTION_WAREHOUSE = REPO / "ddl" / "option" / "06_option_fabric_warehouse.sql"
 DIM_EVENT_TYPE_NOTEBOOK = REPO / "dlt-pipelines" / "dim_pipelines" / "dlt_dim_event_type.py"
-RETIRED_FROM = "2026-12-14"
+RETIRED_FROM = "2026-12-07"
 
 
 def _events() -> list[dict]:
@@ -94,7 +95,7 @@ def test_a_retired_option_event_is_refused_from_the_date_and_history_still_loads
  rule = _constants(OPTION_NOTEBOOK)["RETIRED_RULE"]
  def ok(event, date):
   return spark.sql(f"SELECT '{event}' AS cat_event_code, DATE '{date}' AS event_date").selectExpr(f"({rule}) AS ok").first()["ok"]
- assert ok(code, "2026-12-13") is True
+ assert ok(code, "2026-12-06") is True
  assert ok(code, "2026-03-06") is True
  assert ok(code, RETIRED_FROM) is False
  assert ok(code, "2027-02-01") is False
@@ -118,7 +119,7 @@ def test_dim_event_type_seeds_every_event_and_marks_the_retired_ones():
  assert len(rows) == 99 and all(len(row) == len(fields) for row in rows)
  retired = [row for row in rows if row["retired_from"] is not None]
  assert len(retired) == 11 and len(rows) - len(retired) == 88
- assert {row["retired_from"] for row in retired} == {datetime.date(2026, 12, 14)}
+ assert {row["retired_from"] for row in retired} == {datetime.date(2026, 12, 7)}
  # A retired event is not reportable, and is recorded against the version that last defined it.
  assert all(row["is_reportable"] is False and row["source_spec_version"] == "v4.1.0r15" for row in retired)
  assert all(row["is_reportable"] is True and row["source_spec_version"] == "v4.2.0r4"

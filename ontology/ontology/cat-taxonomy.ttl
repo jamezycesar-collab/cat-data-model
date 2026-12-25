@@ -44,8 +44,8 @@ cat:valuesHeldIn
     a owl:NamedIndividual , skos:ConceptScheme ;
     skos:prefLabel "CAT reportable event types"@en ;
     cat:valuesStatus "primary_source" ;
-    dcterms:source "primary-sources/cat_im_event_types.csv (SHA-256 5c2863069b9fd7e5d9ca81a324f08e5f70bbeafbcbd356c9f249abe8af558c9e), extracted from CAT Reporting Technical Specifications for Industry Members v4.2.0r4" ;
-    skos:editorialNote "[VERIFIED] 99 event types read from primary-sources/cat_im_event_types.csv: 88 that CAT Reporting Technical Specifications for Industry Members v4.2.0r4 defines, and 11 that it retired, kept for the records reported before 2026-12-14. The notation is the message type code, in the case the specification uses."@en .
+    dcterms:source "primary-sources/cat_im_event_types.csv (SHA-256 ae9466f84127664352147b6d38ff2455f90693fca2ee14236fdc271495dce30b), extracted from CAT Reporting Technical Specifications for Industry Members v4.2.0r4" ;
+    skos:editorialNote "[VERIFIED] 99 event types read from primary-sources/cat_im_event_types.csv: 88 that CAT Reporting Technical Specifications for Industry Members v4.2.0r4 defines, and 11 that it retired, kept for the records reported before 2026-12-07. The notation is the message type code, in the case the specification uses."@en .
 
 <https://w3id.org/cat-tlc/code/cat_event_type/MENO>
     a owl:NamedIndividual , skos:Concept ;

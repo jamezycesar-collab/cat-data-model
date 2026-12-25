@@ -21,15 +21,22 @@ Step 2 of the CAT missing-events plan, on the owner's ask (2026-12-25).
 
 ### The date
 
-Everything above takes effect from **2026-12-14**, the specification's production date, compared with the CAT Event Date of a record. A CAT newsletter is reported to say 7 December 2026; it was not read here, and the specification's date is used. If 7 December is right, the model admits one week of records CAT would reject. [INFERRED] That the date governs the Event Date is this model's reading; the specification does not say which date of a record it is compared with.
+Everything above takes effect from **2026-12-07**, compared with the CAT Event Date of a record.
+
+- [VERIFIED] The specification's revision history (v4.2.0r4, PDF p.37) planned "Production – December 14, 2026".
+- [VERIFIED] The release was deployed a week earlier. CAT's Monthly CAT Update newsletter of December 17, 2026 (p.4) says of the release that removes the RFQ requirements: "The release was deployed to the Production and Production Mirror environments on 12/7/2026." It is at https://www.catnmsplan.com/sites/default/files/2026-12/12.17.26-Monthly-CAT-Update-Newsletter-Final.pdf (SHA-256 `fe43bf6b…d8f0`, read 2026-12-25; not kept in the repository).
+- The owner decided on 2026-12-25 to use the deployment date: it is the day from which CAT applies the change. The pull request first used December 14; with that date the model would have admitted one week of records CAT rejects. `guardrails/spec_pins.json` records both dates and both sources, and `validate_event_taxonomy.py` requires a source whenever the date in use is not the specification's.
+- The newsletter lists the retired fields as "bidRelativePrice, askRelativePrice, RFQFlag and ValidUntilDuration". The specification's tables also retire RFQID and senderType; the model follows the tables.
+
+[INFERRED] That the date governs the Event Date is this model's reading; the specification does not say which date of a record it is compared with.
 
 ### Changed
 
-- `primary-sources/cat_im_event_types.csv`: still 99 rows, with a new column `retired_from` (`2026-12-14` on the 11). Sections of 9 active events renumbered.
+- `primary-sources/cat_im_event_types.csv`: still 99 rows, with a new column `retired_from` (`2026-12-07` on the 11). Sections of 9 active events renumbered.
 - `primary-sources/cat_im_field_requirements_superseded.csv` (new, generated): the 174 rows of v4.1.0r15 that v4.2.0 superseded, as that version had them: 152 of the six retired multi-leg events, 20 retired fields, 2 changed Include Keys.
 - `primary-sources/cat_im_equity_field_requirements.csv` (1,041 rows) and `cat_im_multileg_field_requirements.csv` (553 rows, was 705) regenerated from v4.2.0r4. The renumbering is in a commit of its own.
 - **Gold, equity quotes** (`fact_equity_quote_events`, Delta, Fabric Lakehouse, Fabric Warehouse; Hive has no CHECKs): six rules `chk_fact_eqqe_ret_<column>` (the field must be NULL on the events that retired it, from the date) and two `chk_fact_eqqe_reqfrom_<column>` (`destination` on MERQ, `sender_imid` on MEQR, required from the date). No column was dropped or made NOT NULL. The same eight rules are expectations of `dlt_fact_equity_events.py`.
-- **Gold, multi-leg quotes** (`fact_multileg_quote_events`): `chk_fact_mlqe_retired`, `event_date < 2026-12-14`, and the expectation `quote_events_retired` in `dlt_fact_multileg_events.py`.
+- **Gold, multi-leg quotes** (`fact_multileg_quote_events`): `chk_fact_mlqe_retired`, `event_date < 2026-12-07`, and the expectation `quote_events_retired` in `dlt_fact_multileg_events.py`.
 - **Gold, option events** (`fact_option_order_events`, Delta and Fabric Warehouse): `chk_fact_option_event_retired` / `chk_fact_oe_retired`, and the expectation `quote_events_retired` in `dlt_fact_option_order_events.py`: none of the five option quote codes from the date.
 - `dim_event_type`: new column `retired_from` (DDL and notebook); 99 rows, 88 reportable. A retired event is recorded against v4.1.0r15, the version that last defined it. Surrogate keys did not move.
 - `ddl/gold/06_cat_field_mapping.csv`: `required` is now Y on the `sender_imid` and `destination` rows of the equity quote fact.
@@ -49,7 +56,7 @@ Quantity rounding, JSON types, file naming, order types, new generator sources.
 
 ### Open
 
-See "Known open issues" in `CLAUDE.md`: the Event Date assumption, the newsletter's date, the MEMR spelling, Silver not enforcing the date, the RFQ link on new equity quotes, the option events' one-off comparison, and CI's dependence on catnmsplan.com.
+See "Known open issues" in `CLAUDE.md`: the Event Date assumption, the MEMR spelling, Silver not enforcing the date, the RFQ link on new equity quotes, the option events' one-off comparison, and CI's dependence on catnmsplan.com.
 
 ## [Unreleased] - Two equity event tables were read short: MEOM and MEOE
 

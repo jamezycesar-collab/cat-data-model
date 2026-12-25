@@ -61,11 +61,11 @@ section,event_name,message_type,category,phase,description,retired_from
 5.1.8,Option Order Adjusted,MOOJ,SIMPLE_OPTION,MODIFICATION,Used to report simple order modifications including changes to the price or quantity of the order.,
 5.1.9,Option Order Cancelled,MOOC,SIMPLE_OPTION,MODIFICATION,Reported when an order is fully or partially cancelled.,
 5.1.9.1,Option Order Cancel Request,MOOCR,SIMPLE_OPTION,MODIFICATION,Reported when a request to cancel a simple option order is received.,
-5.1.10.1,New Option Quote,MONQ,SIMPLE_OPTION_QUOTE,QUOTE,Reported when quotations in options Eligible Securities are originated.,2026-12-14
-5.1.10.2,Option Routed Quote,MORQ,SIMPLE_OPTION_QUOTE,QUOTE,Reported when quotations in option Eligible Securities are sent to a quote display facility or RFQ platform.,2026-12-14
-5.1.10.3,Option Quote Received,MOQR,SIMPLE_OPTION_QUOTE,QUOTE,Reported when an option quote is received by an Industry Member.,2026-12-14
-5.1.10.4,Option Quote Cancelled,MOQC,SIMPLE_OPTION_QUOTE,QUOTE,Reported when an option quote is cancelled.,2026-12-14
-5.1.10.5,Option Quote Modified,MOQM,SIMPLE_OPTION_QUOTE,QUOTE,Reported when an option quote is modified.,2026-12-14
+5.1.10.1,New Option Quote,MONQ,SIMPLE_OPTION_QUOTE,QUOTE,Reported when quotations in options Eligible Securities are originated.,2026-12-07
+5.1.10.2,Option Routed Quote,MORQ,SIMPLE_OPTION_QUOTE,QUOTE,Reported when quotations in option Eligible Securities are sent to a quote display facility or RFQ platform.,2026-12-07
+5.1.10.3,Option Quote Received,MOQR,SIMPLE_OPTION_QUOTE,QUOTE,Reported when an option quote is received by an Industry Member.,2026-12-07
+5.1.10.4,Option Quote Cancelled,MOQC,SIMPLE_OPTION_QUOTE,QUOTE,Reported when an option quote is cancelled.,2026-12-07
+5.1.10.5,Option Quote Modified,MOQM,SIMPLE_OPTION_QUOTE,QUOTE,Reported when an option quote is modified.,2026-12-07
 5.1.10,Option Trade,MOOT,SIMPLE_OPTION_EXECUTION,EXECUTION,Reported when a simple option order or the option leg of a multi-leg order is manually executed on an options trading floor.,
 5.1.11.1,Option Order Fulfillment,MOOF,SIMPLE_OPTION_EXECUTION,FULFILLMENT,Reports the fill of a customer/client order in a combined option order scenario.,
 5.1.11.2,Option Order Fulfillment Supplement,MOOFS,SIMPLE_OPTION_EXECUTION,FULFILLMENT,Reported when there is more than one options combined order associated with the fill of a customer/client order.,
@@ -90,11 +90,11 @@ section,event_name,message_type,category,phase,description,retired_from
 5.2.6.1,Multi-Leg Order Modification Request,MLOMR,MULTILEG_OPTION,MODIFICATION,Reported when the modification of a Multi-Leg options order was requested.,
 5.2.7,Multi-Leg Order Cancelled,MLOC,MULTILEG_OPTION,MODIFICATION,Reported when an order is fully cancelled.,
 5.2.7.1,Multi-Leg Order Cancel Request,MLOCR,MULTILEG_OPTION,MODIFICATION,Reported when the cancellation of a Multi-Leg options order was requested.,
-5.2.8.1,Multi-Leg New Quote,MLNQ,MULTILEG_OPTION_QUOTE,QUOTE,Reported when multi-leg quotations in Eligible Securities are originated.,2026-12-14
-5.2.8.2,Multi-Leg Routed Quote,MLRQ,MULTILEG_OPTION_QUOTE,QUOTE,Reported when multi-leg quotations in Eligible Securities are sent to a quote display facility or RFQ platform.,2026-12-14
-5.2.8.3,Multi-Leg Quote Supplement,MLQS,MULTILEG_OPTION_QUOTE,QUOTE,Reported when a Multi-Leg quote is being supplemented with additional information.,2026-12-14
-5.2.8.4,Multi-Leg Quote Received,MLQR,MULTILEG_OPTION_QUOTE,QUOTE,Reported when a multi-leg quote is received by an Industry Member.,2026-12-14
-5.2.8.5,Multi-Leg Quote Cancelled,MLQC,MULTILEG_OPTION_QUOTE,QUOTE,Reported when a multi-leg quote is cancelled.,2026-12-14
-5.2.8.6,Multi-Leg Quote Modified,MLQM,MULTILEG_OPTION_QUOTE,QUOTE,Reported when a multi-leg quote is modified.,2026-12-14
+5.2.8.1,Multi-Leg New Quote,MLNQ,MULTILEG_OPTION_QUOTE,QUOTE,Reported when multi-leg quotations in Eligible Securities are originated.,2026-12-07
+5.2.8.2,Multi-Leg Routed Quote,MLRQ,MULTILEG_OPTION_QUOTE,QUOTE,Reported when multi-leg quotations in Eligible Securities are sent to a quote display facility or RFQ platform.,2026-12-07
+5.2.8.3,Multi-Leg Quote Supplement,MLQS,MULTILEG_OPTION_QUOTE,QUOTE,Reported when a Multi-Leg quote is being supplemented with additional information.,2026-12-07
+5.2.8.4,Multi-Leg Quote Received,MLQR,MULTILEG_OPTION_QUOTE,QUOTE,Reported when a multi-leg quote is received by an Industry Member.,2026-12-07
+5.2.8.5,Multi-Leg Quote Cancelled,MLQC,MULTILEG_OPTION_QUOTE,QUOTE,Reported when a multi-leg quote is cancelled.,2026-12-07
+5.2.8.6,Multi-Leg Quote Modified,MLQM,MULTILEG_OPTION_QUOTE,QUOTE,Reported when a multi-leg quote is modified.,2026-12-07
 5.2.8,Multi-Leg Order Supplement,MLOS,MULTILEG_OPTION,ORDER,Reported when a Multi-Leg order is being supplemented with additional information.,
 5.2.9,Multi-Leg Order Effective,MLOE,MULTILEG_OPTION,LIFECYCLE,Reported when a Multi-Leg order or an underlying condition becomes effective.,

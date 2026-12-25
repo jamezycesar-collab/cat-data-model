@@ -31,7 +31,7 @@ DIALECTS = [REPO / "ddl" / "equity" / name for name in (
  "02_equity_gold_delta.sql", "04_equity_gold_hive.sql", "05_equity_gold_fabric_lakehouse.sql", "06_equity_gold_fabric_warehouse.sql")]
 REQUIREMENTS = REPO / "primary-sources" / "cat_im_equity_field_requirements.csv"
 SUPERSEDED = REPO / "primary-sources" / "cat_im_field_requirements_superseded.csv"
-RETIRED_FROM = "2026-12-14"   # CAT IM Tech Specs v4.2.0 r4, revision history (PDF p.37): Production - December 14, 2026
+RETIRED_FROM = "2026-12-07"   # deployed to Production on 12/7/2026 (CAT newsletter of 2026-12-17, p.4); the spec's p.37 had planned December 14
 DIM_DDL = REPO / "ddl" / "gold" / "01_dim_tables.sql"
 MULTILEG_GOLD = REPO / "ddl" / "multileg" / "02_multileg_gold_delta.sql"
 
@@ -376,11 +376,11 @@ def test_a_retired_field_is_refused_from_the_date_and_history_still_loads(spark,
  def ok(code, date, v):
   return spark.sql(f"SELECT '{code}' AS cat_event_code, DATE '{date}' AS event_date, CAST({v} AS {data_type}) AS {column}"
                    ).selectExpr(f"({expression}) AS ok").first()["ok"]
- assert ok(event, "2026-12-14", value) is False        # reported on the first day it is retired: refused
+ assert ok(event, "2026-12-07", value) is False        # reported on the first day it is retired: refused
  assert ok(event, "2027-06-01", value) is False
- assert ok(event, "2026-12-13", value) is True         # the day before: history, as v4.1.0 r15 had it
- assert ok(event, "2026-12-14", "NULL") is True        # left blank, as the specification now says
- assert ok(other, "2026-12-14", value) is True         # an event whose table did not retire the field
+ assert ok(event, "2026-12-06", value) is True         # the day before: history, as v4.1.0 r15 had it
+ assert ok(event, "2026-12-07", "NULL") is True        # left blank, as the specification now says
+ assert ok(other, "2026-12-07", value) is True         # an event whose table did not retire the field
 
 
 @pytest.mark.parametrize("column,event,other", [("destination", "MERQ", "MENQ"), ("sender_imid", "MEQR", "MENQ")])
@@ -390,7 +390,7 @@ def test_a_field_made_required_is_required_from_the_date_and_not_before(spark, g
  def ok(code, date, v):
   return spark.sql(f"SELECT '{code}' AS cat_event_code, DATE '{date}' AS event_date, CAST({v} AS STRING) AS {column}"
                    ).selectExpr(f"({expression}) AS ok").first()["ok"]
- assert ok(event, "2026-12-14", "NULL") is False
- assert ok(event, "2026-12-13", "NULL") is True
- assert ok(event, "2026-12-14", "'ABCD'") is True
- assert ok(other, "2026-12-14", "NULL") is True
+ assert ok(event, "2026-12-07", "NULL") is False
+ assert ok(event, "2026-12-06", "NULL") is True
+ assert ok(event, "2026-12-07", "'ABCD'") is True
+ assert ok(other, "2026-12-07", "NULL") is True

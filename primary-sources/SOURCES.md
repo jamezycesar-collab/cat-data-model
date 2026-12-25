@@ -16,21 +16,27 @@ Two PDFs were committed before this rule was applied and are still in the reposi
 
 ### What v4.2.0 changed, and from when
 
-v4.2.0 removed the "Not Immediately Actionable" electronic RFQ reporting requirements. Its revision history (v4.2.0r4, PDF p.37) gives the dates: "Industry Test – November 23, 2026, Production – December 14, 2026". The model uses **2026-12-14**, and applies it to the CAT Event Date of a record.
+v4.2.0 removed the "Not Immediately Actionable" electronic RFQ reporting requirements. The model applies the change from **2026-12-07**, compared with the CAT Event Date of a record.
+
+- [VERIFIED] The specification's revision history (v4.2.0r4, PDF p.37) planned: "Industry Test – November 23, 2026, Production – December 14, 2026".
+- [VERIFIED] The release was deployed a week earlier. Monthly CAT Update newsletter, December 17, 2026, p.4: "The release was deployed to the Production and Production Mirror environments on 12/7/2026." Address: https://www.catnmsplan.com/sites/default/files/2026-12/12.17.26-Monthly-CAT-Update-Newsletter-Final.pdf. SHA-256 `fe43bf6b79ec06563f627c553bdce088a1751cb12648822debd392bda583d8f0`, read 2026-12-25. The newsletter is not kept here and no validator reads it.
+- The owner decided on 2026-12-25 to use the deployment date, the day from which CAT applies the change. `guardrails/spec_pins.json` holds both: `superseded_from` with `superseded_from_source` (the newsletter) and `specification_states` (the specification's date, page and words, which `validate_event_taxonomy.py` checks against the PDF).
+
+What changed:
 
 - [VERIFIED] 11 events have no field table in v4.2.0r4: MONQ, MORQ, MOQR, MOQC, MOQM (simple option) and MLNQ, MLRQ, MLQS, MLQR, MLQC, MLQM (multi-leg).
 - [VERIFIED] 20 equity quote field positions became `retiredFieldPosition`, and "Retired Fields are grayed out and must remain blank" (PDF p.59): RFQID on MENQ, MERQ, MEQR, MEQC, MEQM; validUntilDuration, bidRelativePrice and askRelativePrice on MENQ, MERQ, MEQR, MEQM; RFQFlag on MENQ, MEQR; senderType on MEQR.
 - [VERIFIED] Two Include Keys changed from C to R: destination on MERQ (PDF p.156) and senderIMID on MEQR (PDF p.160).
 - [VERIFIED] No other row of an equity or multi-leg event table changed except in its section, table or page number, and three names in the Route Modified table (below). The 30 option events that remain were compared in the same way with an ad hoc read (the option tables have no committed extract) and show no field or Include Key change.
 - [INFERRED] The Route Modified table (MEMR, PDF p.100) writes `AffiliateFlag`, `IsoInd` and `DupROIDCond` where v4.1.0r15 and every other table of v4.2.0r4 write `affiliateFlag`, `isoInd` and `dupROIDCond`, with the same descriptions and Include Keys. This is treated as a slip in the specification: the extract keeps the PDF's spelling, and `FIELD_NAME_ALIASES` in `guardrails/validate_field_requirements.py` maps the three to the field's name. Nothing in the model was renamed. Not confirmed with FINRA CAT.
-- [UNVERIFIED] A CAT newsletter is reported to give 7 December 2026 as the production date. That newsletter was not read here; the specification's own date is used. If the earlier date is right, the rules below admit one week of records that CAT would reject.
+- The newsletter lists the retired fields as "bidRelativePrice, askRelativePrice, RFQFlag and ValidUntilDuration". The specification's tables also retire RFQID and senderType; the model follows the tables.
 - [INFERRED] That the date governs the Event Date of a record, and not the date a file is submitted, is this model's reading. The specification gives a production date and does not say which date of a record it is compared with.
 
 ## Files
 
 | File | Source | Contents |
 |------|--------|----------|
-| `cat_im_event_types.csv` | CAT spec Tables 15, 60, 61 | 99 event types with section, name, message-type code, category, phase, description and `retired_from`: the 88 that v4.2.0r4 defines (blank `retired_from`) and the 11 it retired, kept for the records reported before `2026-12-14`. A retired event's section is that of v4.1.0r15, the last version it was in |
+| `cat_im_event_types.csv` | CAT spec Tables 15, 60, 61 | 99 event types with section, name, message-type code, category, phase, description and `retired_from`: the 88 that v4.2.0r4 defines (blank `retired_from`) and the 11 it retired, kept for the records reported before `2026-12-07`. A retired event's section is that of v4.1.0r15, the last version it was in |
 | `cat_im_field_requirements_superseded.csv` | The pinned CAT spec and the version before it (`cat_im_spec_previous` in `guardrails/spec_pins.json`) | 174 rows of v4.1.0r15 that v4.2.0 superseded, as v4.1.0r15 had them, with `spec_version`, `superseded_from` and `change`: 152 rows of the six retired multi-leg events (`event_retired`), 20 retired equity quote fields (`field_retired`), 2 changed Include Keys (`include_key_changed`). Written by `guardrails/validate_field_requirements.py --write` by comparing the two PDFs; never edited by hand. The model's generators and checks read the pinned extract together with this file |
 | `cat_im_action_types.csv` | CAT spec Section 7.6 and the `actionType` row of the event field tables | 4 `actionType` values (NEW, RPR, COR, DEL) with section and description |
 | `cat_im_multileg_field_requirements.csv` | CAT spec Section 5.2, the field table of each of the 19 multi-leg events (Tables 94 to 124) and their Leg Details and Aggregated Orders sub-tables | 553 rows (705 for 25 events under v4.1.0r15; the six quote events are in `cat_im_field_requirements_superseded.csv`). One row per table row: event code, section, table number, sequence number, field name, Include Key (R required, C conditional, O optional, as Table 4 of the spec defines them; blank for retired and reserved positions) and PDF page. Written by `guardrails/validate_field_requirements.py --write`; never edited by hand |
@@ -55,7 +61,7 @@ When FINRA publishes a new spec version:
 
 1. Download the new CLEAN PDF. Do not commit it.
 2. In `guardrails/spec_pins.json`, move the current `cat_im_spec` entry to `cat_im_spec_previous` and pin the new PDF as `cat_im_spec` with its `download_url`. Add the new file name to `.gitignore`.
-3. Update the SHA-256 in this README and in `guardrails/spec_pins.json`. If the new version retires or changes anything, give `superseded_from` the date its revision history states, with the page and the words.
+3. Update the SHA-256 in this README and in `guardrails/spec_pins.json`. If the new version retires or changes anything, give `superseded_from` the date it takes effect, and `specification_states` the date its revision history states, with the page and the words. If CAT deploys the release on another day, use that day and record where it is stated in `superseded_from_source`.
 4. Walk every section that lists event types or enumerations; update the CSVs to match.
 5. Run `guardrails/validate_event_taxonomy.py` and resolve any drift.
 6. Update the version reference in `README.md`, the wiki, and `dlt_ref_cat_taxonomy.py`.

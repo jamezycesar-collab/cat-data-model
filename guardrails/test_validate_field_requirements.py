@@ -541,7 +541,7 @@ def test_a_table_s_own_spelling_of_a_name_is_not_a_change():
 
 def test_the_committed_record_of_what_v4_2_0_superseded():
     rows = v.read_superseded()
-    assert {(r["spec_version"], r["superseded_from"]) for r in rows} == {("4.1.0r15", "2026-12-14")}
+    assert {(r["spec_version"], r["superseded_from"]) for r in rows} == {("4.1.0r15", "2026-12-07")}
     by_change = {}
     for r in rows:
         by_change.setdefault(r["change"], []).append(r)
@@ -574,19 +574,19 @@ def test_the_model_carries_retired_fields_and_events_with_their_date():
     still = {(r["event_code"], r["seq"]) for r in carried if r["field_name"] == v.RETIRED_POSITION}
     assert len(newly) == 20 and not (newly & still) and still
     at = {(r["event_code"], r["field_name"]): r for r in carried if r["seq"].isdigit()}
-    assert (at[("MEQC", "RFQID")]["include_key"], at[("MEQC", "RFQID")]["retired_from"]) == ("C", "2026-12-14")
+    assert (at[("MEQC", "RFQID")]["include_key"], at[("MEQC", "RFQID")]["retired_from"]) == ("C", "2026-12-07")
     changed = at[("MERQ", "destination")]
-    assert (changed["include_key"], changed["previous_include_key"], changed["changed_from"]) == ("R", "C", "2026-12-14")
+    assert (changed["include_key"], changed["previous_include_key"], changed["changed_from"]) == ("R", "C", "2026-12-07")
     assert "retired_from" not in at[("MENO", "orderID")]
     # Multi-leg: the 19 events of the pinned version, and the six retired ones as they last were.
     multileg = v.model_rows(v.read_csv(v.MULTILEG.csv_path), v.read_superseded())
     assert len(multileg) == 553 + 152
     assert {r["event_code"] for r in multileg if r.get("event_retired")} == {"MLNQ", "MLRQ", "MLQS", "MLQR", "MLQC", "MLQM"}
-    assert {r["retired_from"] for r in multileg if r.get("event_retired")} == {"2026-12-14"}
+    assert {r["retired_from"] for r in multileg if r.get("event_retired")} == {"2026-12-07"}
 
 
 def test_retired_events_are_not_among_the_events_the_pinned_version_defines():
     assert len(v.load_event_sections("ML")) == 19 and len(v.load_event_sections("ME")) == 39 and len(v.load_event_sections("MO")) == 30
     retired = v.load_retired_events()
-    assert len(retired) == 11 and set(retired.values()) == {"2026-12-14"}
+    assert len(retired) == 11 and set(retired.values()) == {"2026-12-07"}
     assert sorted(code for code in retired if code.startswith("MO")) == ["MONQ", "MOQC", "MOQM", "MOQR", "MORQ"]

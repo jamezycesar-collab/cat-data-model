@@ -215,7 +215,18 @@ def main() -> int:
             if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
                 errors.append(f"{code}: retired_from {date!r} is not a date (YYYY-MM-DD)")
         superseded_from = cat_pin.get("superseded_from")
-        source = cat_pin.get("superseded_from_source") or {}
+        # What the specification itself says, quoted from a page of the pinned PDF.
+        source = cat_pin.get("specification_states") or {}
+        # The date in use can differ from the specification's: a release can be deployed on another day
+        # than the one planned. Then the pin must say where the date comes from, in that source's words.
+        other = cat_pin.get("superseded_from_source") or {}
+        if superseded_from and source.get("date") and superseded_from != source["date"]:
+            missing = [key for key in ("document", "url", "sha256", "pdf_page", "text") if not other.get(key)]
+            if missing:
+                errors.append(
+                    f"spec_pins.json uses {superseded_from}, and the specification states {source['date']}; "
+                    f"superseded_from_source must give {missing}"
+                )
         if retired and not superseded_from:
             errors.append("The event list has retired events, and spec_pins.json gives no superseded_from date")
         later = sorted(code for code, date in retired.items() if superseded_from and date > superseded_from)
@@ -240,7 +251,7 @@ def main() -> int:
                     if source["text"] not in page_text:
                         errors.append(
                             f"spec_pins.json quotes {source['text']!r} from PDF page {source['pdf_page']} for the date "
-                            f"{superseded_from}; the page does not contain it"
+                            f"{source.get('date')}; the page does not contain it"
                         )
                 only_in_csv = csv_codes - pdf_codes - ignored
                 only_in_pdf = pdf_codes - csv_codes - ignored
