@@ -25,6 +25,14 @@ ORDER_EVENT_CODES = [
     "MOOE",
 ]
 
+# The five option quote events were retired by CAT IM Tech Specs v4.2.0: the removal of the "Not
+# Immediately Actionable" electronic RFQ reporting requirements, deployed to production on 7 December 2026
+# (CAT newsletter of 17 December 2026, p.4; the v4.2.0 r4 revision history, PDF p.37, had planned 14 December). One of that or a later Event Date is refused; the records
+# of an earlier Event Date are history, and load as they always did.
+RETIRED_EVENT_CODES = ["MONQ", "MORQ", "MOQR", "MOQC", "MOQM"]
+RETIRED_FROM = "2026-12-07"
+RETIRED_RULE = "cat_event_code NOT IN ('MONQ','MORQ','MOQR','MOQC','MOQM') OR event_date < DATE '2026-12-07'"
+
 
 @dlt.view(
     name="v_option_order_events_curated",
@@ -73,12 +81,14 @@ def v_option_order_events_curated():
 @dlt.expect_all_or_fail({
     "valid_event_code":     "cat_event_code IS NOT NULL",
     "non_null_event_dts":   "event_dts IS NOT NULL",
+    "quote_events_retired": RETIRED_RULE,
     "valid_side":           "side IS NULL OR side IN ('BUY','SELL','SELLSHORT','SELLSHORTEXEMPT')",
 })
 @dlt.table(
     name="fact_option_order_events",
     comment="Header-grain row per simple-option order/quote/lifecycle event "
-            "(Section 5.1 of CAT IM Tech Specs v4.1.0r15, excl. exec/alloc).",
+            "(Section 5.1 of CAT IM Tech Specs v4.2.0r4, excl. exec/alloc; the five "
+            "quote events it retired are kept for records before 2026-12-07).",
     partition_cols=["event_date"],
 )
 def fact_option_order_events():

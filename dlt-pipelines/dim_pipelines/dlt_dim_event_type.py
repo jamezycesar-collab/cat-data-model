@@ -9,8 +9,9 @@ from pathlib import Path
 import dlt
 from pyspark.sql import functions as F
 from pyspark.sql.types import (
-    StructType, StructField, IntegerType, StringType, BooleanType,
+    StructType, StructField, IntegerType, StringType, BooleanType, DateType,
 )
+from datetime import date
 
 
 SCHEMA = StructType([
@@ -27,10 +28,15 @@ SCHEMA = StructType([
     StructField("is_options",            BooleanType(), False),
     StructField("is_multileg",           BooleanType(), False),
     StructField("is_reportable",         BooleanType(), False),
+    StructField("retired_from",          DateType(),    True),
     StructField("source_spec_version",   StringType(),  False),
 ])
 
-CAT_SPEC_VERSION = "v4.1.0r15"
+CAT_SPEC_VERSION = "v4.2.0r4"
+# The version that last defined the events the pinned version retired.
+PREVIOUS_SPEC_VERSION = "v4.1.0r15"
+ACTIVE_EVENT_COUNT = 88
+RETIRED_EVENT_COUNT = 11
 SOURCE_CSV = "primary-sources/cat_im_event_types.csv"
 CAT_IM_FILE_KIND = "OrderEvents"
 
@@ -56,6 +62,7 @@ def _csv_to_rows():
         reader = csv.DictReader(f)
         for sk, r in enumerate(reader, start=1):
             is_manual, is_electronic, is_options, is_multileg = _category_to_flags(r["category"])
+            retired_from = (r.get("retired_from") or "").strip()
             # Every Industry Member event is of File Kind 'OrderEvents' (CAT IM Tech Specs
             # v4.1.0r15, Section 6.1.1, Table 143, and Section 6.1 on the Schema Version).
             # Options and multi-leg events are told apart by is_options and is_multileg.
@@ -73,13 +80,18 @@ def _csv_to_rows():
                 is_electronic,
                 is_options,
                 is_multileg,
-                True,           # is_reportable
-                CAT_SPEC_VERSION,
+                # An event the pinned version retired is kept, with the first Event Date it is no
+                # longer reported on. Records of an earlier date still need its name.
+                not retired_from,                                   # is_reportable
+                date.fromisoformat(retired_from) if retired_from else None,
+                PREVIOUS_SPEC_VERSION if retired_from else CAT_SPEC_VERSION,
             ))
 
-    if len(rows) != 99:
+    active = sum(1 for row in rows if row[13] is None)
+    if (active, len(rows) - active) != (ACTIVE_EVENT_COUNT, RETIRED_EVENT_COUNT):
         raise ValueError(
-            f"Expected 99 CAT event types in v4.1.0r15 spec, got {len(rows)}. "
+            f"Expected {ACTIVE_EVENT_COUNT} CAT event types in the {CAT_SPEC_VERSION} spec and {RETIRED_EVENT_COUNT} "
+            f"that it retired, got {active} and {len(rows) - active}. "
             f"Update spec_pins.json and the validator before changing this expectation."
         )
     return rows
@@ -87,6 +99,8 @@ def _csv_to_rows():
 
 @dlt.expect_all_or_fail({
     "exactly_99_events": "(SELECT COUNT(*) FROM dim_event_type) = 99",
+    "exactly_88_active_events": "(SELECT COUNT(*) FROM dim_event_type WHERE retired_from IS NULL) = 88",
+    "a_retired_event_is_not_reportable": "is_reportable = (retired_from IS NULL)",
     "cat_event_code_unique": "cat_event_code IS NOT NULL",
     "valid_section": "section_number IS NOT NULL",
     "submission_file_type_enum":
@@ -95,7 +109,8 @@ def _csv_to_rows():
 @dlt.table(
     name="dim_event_type",
     comment=f"Conformed CAT event-type dimension. Loaded from primary-sources CSV "
-            f"matched to FINRA CAT IM Tech Specs {CAT_SPEC_VERSION}. 99 rows.",
+            f"matched to FINRA CAT IM Tech Specs {CAT_SPEC_VERSION}. 99 rows: the 88 events that version "
+            f"defines and the 11 it retired, each with the date it is retired from.",
     table_properties={
         "delta.enableChangeDataFeed": "false",
         "scd_type": "0",

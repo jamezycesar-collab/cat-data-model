@@ -70,7 +70,9 @@ def test_cat_event_types_are_exactly_the_pinned_codes_in_their_own_case():
     concepts = _concepts_of("cat_event_type")
     assert sorted(concepts) == sorted(e["message_type"] for e in events)
     pins = json.loads((REPO / bt.SPEC_PINS).read_text())
-    assert len(concepts) == pins["cat_im_spec"]["expected_event_count"]
+    # Every event of the list is a concept: those the pinned version defines, and those it retired.
+    retired = [e for e in events if (e.get("retired_from") or "").strip()]
+    assert len(concepts) == len(events) == pins["cat_im_spec"]["expected_event_count"] + len(retired)
     g = _graph()
     for e in events:
         node = concepts[e["message_type"]]

@@ -4,7 +4,9 @@
 
 Orders and quotes are separate processes with separate keys (CAT IM Tech Specs
 v4.1.0r15, Section 5.2), so each has its own fact; the request for quote is
-what links them. Reads the Silver multi-leg hubs, links and satellites and the
+what links them. The quote events were retired by v4.2.0 from 7 December
+2026: the quote fact and its legs hold history and refuse a later Event Date
+(see QUOTE_RETIRED). Reads the Silver multi-leg hubs, links and satellites and the
 Gold dimensions.
 
 The column lists and the *_REQUIRED rules below are generated from the Gold
@@ -201,6 +203,15 @@ QUOTE_REQUIRED = {
   "cat_event_code NOT IN ('MLQR') OR receiver_imid IS NOT NULL",
  'sender_type_required':
   "cat_event_code NOT IN ('MLQR') OR sender_type IS NOT NULL",
+}
+
+# The six multi-leg quote events were retired by CAT IM Tech Specs v4.2.0: the removal of the "Not
+# Immediately Actionable" electronic RFQ reporting requirements, deployed to production on 7 December 2026
+# (CAT newsletter of 17 December 2026, p.4; the v4.2.0 r4 revision history, PDF p.37, had planned 14 December). A quote event of that or a later Event Date is refused. The
+# records of an earlier Event Date are history, and load as they always did.
+QUOTE_EVENTS_RETIRED_FROM = "2026-12-07"
+QUOTE_RETIRED = {
+ "quote_events_retired": "event_date < DATE '2026-12-07'",
 }
 
 RECORD_RULES = {
@@ -411,6 +422,7 @@ def v_multileg_quote_events():
 
 @dlt.expect_all_or_fail({
  **_rules("multileg_quote_event_sk", QUOTE_EVENT_CODES, QUOTE_REQUIRED),
+ **QUOTE_RETIRED,
  "rfq_resolved": "rfq_sk IS NOT NULL",
  "quote_key_not_null": "quote_key_date IS NOT NULL AND quote_id IS NOT NULL AND rfq_id IS NOT NULL",
 })

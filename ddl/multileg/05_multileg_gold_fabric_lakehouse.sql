@@ -231,11 +231,13 @@ CREATE TABLE IF NOT EXISTS gold.fact_multileg_quote_events (
     CONSTRAINT chk_fact_mlqe_req_destination_type CHECK (cat_event_code NOT IN ('MLRQ') OR destination_type IS NOT NULL),
     CONSTRAINT chk_fact_mlqe_req_received_quote_id CHECK (cat_event_code NOT IN ('MLQR') OR received_quote_id IS NOT NULL),
     CONSTRAINT chk_fact_mlqe_req_receiver_imid CHECK (cat_event_code NOT IN ('MLQR') OR receiver_imid IS NOT NULL),
-    CONSTRAINT chk_fact_mlqe_req_sender_type CHECK (cat_event_code NOT IN ('MLQR') OR sender_type IS NOT NULL)
+    CONSTRAINT chk_fact_mlqe_req_sender_type CHECK (cat_event_code NOT IN ('MLQR') OR sender_type IS NOT NULL),
+    -- The six multi-leg quote events are retired from this date. Records of an earlier Event Date are history.
+    CONSTRAINT chk_fact_mlqe_retired CHECK (event_date < DATE '2026-12-07')
 )
 USING DELTA
 PARTITIONED BY (event_date)
-COMMENT 'Gold fact: one row per multi-leg quote event, as held after corrections (6 event codes, CAT IM Tech Specs v4.1.0r15, Section 5.2.8). Keyed in CAT by the Quote Key. Which fields an event must carry is in primary-sources/cat_im_multileg_field_requirements.csv.';
+COMMENT 'Gold fact: one row per multi-leg quote event, as held after corrections (6 event codes, all retired by CAT IM Tech Specs v4.2.0 from 2026-12-07; CAT IM Tech Specs v4.1.0r15, Section 5.2.8). Keyed in CAT by the Quote Key. Which fields an event must carry is in primary-sources/cat_im_multileg_field_requirements.csv.';
 
 
 CREATE TABLE IF NOT EXISTS gold.fact_multileg_quote_legs (

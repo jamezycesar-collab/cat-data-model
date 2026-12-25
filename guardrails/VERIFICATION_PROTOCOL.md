@@ -51,9 +51,9 @@ The model covers 99 reportable event types
 
 ## Workflow for adding or updating reference data
 
-1. Place the new spec PDF in `primary-sources/`.
+1. Place the new spec PDF in `primary-sources/`. Do not commit it: the specifications are copyrighted. Add its file name to `.gitignore`.
 2. Compute its SHA-256: `sha256sum primary-sources/*.pdf`.
-3. Update `guardrails/spec_pins.json` with the new filename, version, hash, and effective date.
+3. Update `guardrails/spec_pins.json` with the new filename, version, hash, effective date and `download_url`, so that `guardrails/fetch_pinned_specs.py` (which CI runs) can fetch it and check the hash. Keep the version it replaces as `cat_im_spec_previous`: what the new version retires or changes is read from it. If the new version retires an event or a field, or changes an Include Key, record the date it does so from (`superseded_from`) with the PDF page and the words that state it, and keep the retired rows: records reported before that date still follow the earlier version.
 4. Re-extract the affected CSV(s) by walking the spec section by section. Do NOT diff against the prior CSV and assume nothing changed.
 5. Update `expected_event_count` in `spec_pins.json` to match the new CSV row count.
 6. Run `python3 guardrails/validate_event_taxonomy.py`. Fix any errors.

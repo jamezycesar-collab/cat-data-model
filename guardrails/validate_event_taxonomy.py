@@ -55,33 +55,43 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def extract_cat_codes_from_pdf(pdf_path: Path) -> set[str]:
-    """Pull every Message Type code from CAT IM Tech Specs Tables 15, 60, 61.
+_EVENT_TABLE_RE = re.compile(r"\((M[EOL][A-Z]{2,4})\) Seq ?# Field Name Data Type Description Include Key")
 
-    The tables appear right before sections 4.1, 5.1.1 and 5.2.1. Each
-    row is "section_number  Event Name  M[EOL][A-Z]{2,4}  Description".
-    We extract codes that match the pattern and live in those summary
-    pages.
+
+def extract_cat_codes_from_pdf(pdf_path: Path) -> set[str]:
+    """Every event the specification defines: every Message Type that has a field table.
+
+    Each event has a table of its fields, headed by its name and code over the
+    column headings: "New Order (MENO) Seq # Field Name Data Type Description
+    Include Key". An event the specification has retired has no such table.
+
+    Until 2026-12-25 this read the codes from the summary tables (Tables 15,
+    60 and 61), starting at the first page that named one of them. The
+    revision history names them too, "Table 60: Summary of Simple Option
+    Events to include new MONQ, ...", so in a version that retires events the
+    retired codes were still read from there, and a retirement went unseen.
     """
     reader = PdfReader(str(pdf_path))
-    table_text = ""
-    in_table = False
+    codes: set[str] = set()
     for page in reader.pages:
-        text = page.extract_text() or ""
-        if "Table 15: Equity Events" in text or "Table 60: Summary of Simple Option" in text \
-                or "Table 61: Summary of Multi" in text:
-            in_table = True
-        if in_table:
-            table_text += "\n" + text
-        # End markers: section bodies start after the tables
-        if in_table and ("4.1. New Order Event" in text and "Table 15" not in text) \
-                and ("Table 60" not in table_text):
-            in_table = False
-        if "5.1. Simple Option Events" in text and "5.1.1." in text:
-            in_table = False
-    # Pattern: M followed by E or O or L, then 2-4 letters, as standalone token
-    codes = set(re.findall(r"\b(M[EOL][A-Z]{2,4})\b", table_text))
+        flat = " ".join((page.extract_text() or "").split())
+        if "....." in flat:
+            continue                              # the table of contents
+        codes |= set(_EVENT_TABLE_RE.findall(flat))
     return codes
+
+
+def read_event_types(csv_path: Path) -> tuple[set[str], dict[str, str]]:
+    """(active codes, {retired code: the date it is retired from}) of the event list."""
+    active: set[str] = set()
+    retired: dict[str, str] = {}
+    with csv_path.open() as f:
+        for row in csv.DictReader(f):
+            if (row.get("retired_from") or "").strip():
+                retired[row["message_type"]] = row["retired_from"].strip()
+            else:
+                active.add(row["message_type"])
+    return active, retired
 
 
 def extract_cat_codes_from_csv(csv_path: Path) -> set[str]:
@@ -193,12 +203,35 @@ def main() -> int:
     if not cat_csv.exists():
         errors.append(f"CSV missing: {cat_csv}")
     else:
-        csv_codes = extract_cat_codes_from_csv(cat_csv)
+        # The event list keeps the events a version of the specification has retired, each with the date
+        # it is retired from, so that history still has a name for them. The pinned PDF defines the rest.
+        csv_codes, retired = read_event_types(cat_csv)
         if len(csv_codes) != cat_pin["expected_event_count"]:
             errors.append(
-                f"CSV has {len(csv_codes)} codes; spec v{cat_pin['version']} "
+                f"CSV has {len(csv_codes)} active codes; spec v{cat_pin['version']} "
                 f"defines {cat_pin['expected_event_count']}. Update CSV or pin."
             )
+        for code, date in sorted(retired.items()):
+            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+                errors.append(f"{code}: retired_from {date!r} is not a date (YYYY-MM-DD)")
+        superseded_from = cat_pin.get("superseded_from")
+        # What the specification itself says, quoted from a page of the pinned PDF.
+        source = cat_pin.get("specification_states") or {}
+        # The date in use can differ from the specification's: a release can be deployed on another day
+        # than the one planned. Then the pin must say where the date comes from, in that source's words.
+        other = cat_pin.get("superseded_from_source") or {}
+        if superseded_from and source.get("date") and superseded_from != source["date"]:
+            missing = [key for key in ("document", "url", "sha256", "pdf_page", "text") if not other.get(key)]
+            if missing:
+                errors.append(
+                    f"spec_pins.json uses {superseded_from}, and the specification states {source['date']}; "
+                    f"superseded_from_source must give {missing}"
+                )
+        if retired and not superseded_from:
+            errors.append("The event list has retired events, and spec_pins.json gives no superseded_from date")
+        later = sorted(code for code, date in retired.items() if superseded_from and date > superseded_from)
+        if later:
+            errors.append(f"Events retired after the pinned version's date {superseded_from}: {later}")
         # ----- CAT CSV vs PDF reconciliation -----
         if cat_pdf.exists():
             try:
@@ -207,6 +240,19 @@ def main() -> int:
                 warnings.append(f"PDF code extraction failed: {e}")
             else:
                 ignored = set(cat_pin.get("ignored_codes", []))
+                still_defined = sorted(set(retired) & pdf_codes)
+                if still_defined:
+                    errors.append(
+                        f"Events the CSV marks retired still have a field table in the PDF: {still_defined}"
+                    )
+                # The date the retirements take effect is quoted from the PDF, on the page the pin names.
+                if retired and source.get("text"):
+                    page_text = " ".join((PdfReader(str(cat_pdf)).pages[int(source["pdf_page"]) - 1].extract_text() or "").split())
+                    if source["text"] not in page_text:
+                        errors.append(
+                            f"spec_pins.json quotes {source['text']!r} from PDF page {source['pdf_page']} for the date "
+                            f"{source.get('date')}; the page does not contain it"
+                        )
                 only_in_csv = csv_codes - pdf_codes - ignored
                 only_in_pdf = pdf_codes - csv_codes - ignored
                 if only_in_csv:

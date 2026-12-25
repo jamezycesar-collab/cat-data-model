@@ -18,6 +18,10 @@ jobs:
           python-version: '3.11'
       - name: Install Python dependencies
         run: pip install -r requirements.txt
+      # The pinned CAT IM specification is copyrighted and is not committed. Download it and check its
+      # SHA-256 against guardrails/spec_pins.json, and check the committed PDFs the same way.
+      - name: Fetch the pinned specification PDFs, checksum verified
+        run: python3 guardrails/fetch_pinned_specs.py
       - name: Validate event taxonomy against spec PDFs
         run: python3 guardrails/validate_event_taxonomy.py --strict
       - name: Check for fabricated event codes

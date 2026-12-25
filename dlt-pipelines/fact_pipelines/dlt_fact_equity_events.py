@@ -2,7 +2,7 @@
 # Copyright 2026 cat-data-model contributors
 """Equity Gold: the five equity event facts and the side details of trades and order fulfillments.
 
-The 39 equity events of CAT IM Tech Specs v4.1.0r15, Section 4, fall into five
+The 39 equity events of CAT IM Tech Specs v4.2.0r4, Section 4, fall into five
 families by the key their table carries (order, quote, trade, fulfillment,
 allocation). Each family has a hub, an event link and an event satellite in
 Silver and a fact in Gold, and one loader below serves all five.
@@ -191,7 +191,24 @@ FAMILIES = {'order': {'events': ['MENO', 'MENOS', 'MEOR', 'MEMR', 'MECR', 'MEORS
                                                      'NULL',
                         'receiver_imid_required': "cat_event_code NOT IN ('MEQR') OR receiver_imid IS NOT NULL",
                         'initiator_required': "cat_event_code NOT IN ('MEQC') OR initiator IS NOT NULL",
-                        'mp_status_code_required': "cat_event_code NOT IN ('MEQS') OR mp_status_code IS NOT NULL"}},
+                        'mp_status_code_required': "cat_event_code NOT IN ('MEQS') OR mp_status_code IS NOT NULL",
+                        'sender_imid_required_from': "cat_event_code NOT IN ('MEQR') OR event_date < DATE "
+                                                     "'2026-12-07' OR sender_imid IS NOT NULL",
+                        'destination_required_from': "cat_event_code NOT IN ('MERQ') OR event_date < DATE "
+                                                     "'2026-12-07' OR destination IS NOT NULL",
+                        'rfq_id_retired': "cat_event_code NOT IN ('MENQ', 'MERQ', 'MEQR', 'MEQC', 'MEQM') OR "
+                                          "event_date < DATE '2026-12-07' OR rfq_id IS NULL",
+                        'rfq_flag_retired': "cat_event_code NOT IN ('MENQ', 'MEQR') OR event_date < DATE "
+                                            "'2026-12-07' OR rfq_flag IS NULL",
+                        'bid_relative_price_retired': "cat_event_code NOT IN ('MENQ', 'MERQ', 'MEQR', 'MEQM') OR "
+                                                      "event_date < DATE '2026-12-07' OR bid_relative_price IS NULL",
+                        'ask_relative_price_retired': "cat_event_code NOT IN ('MENQ', 'MERQ', 'MEQR', 'MEQM') OR "
+                                                      "event_date < DATE '2026-12-07' OR ask_relative_price IS NULL",
+                        'valid_until_duration_retired': "cat_event_code NOT IN ('MENQ', 'MERQ', 'MEQR', 'MEQM') OR "
+                                                        "event_date < DATE '2026-12-07' OR valid_until_duration IS "
+                                                        'NULL',
+                        'sender_type_retired': "cat_event_code NOT IN ('MEQR') OR event_date < DATE '2026-12-07' OR "
+                                               'sender_type IS NULL'}},
  'trade': {'events': ['MEOT', 'MEOTS'],
            'identifier': 'trade_id',
            'hub_identifier': 'equity_trade_bk_tradeID',

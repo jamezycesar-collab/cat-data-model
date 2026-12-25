@@ -182,15 +182,21 @@ def build():
     codes = [e["message_type"] for e in events]
     if len(set(codes)) != len(codes):
         problems.append(f"{EVENTS}: duplicate message types")
-    if len(codes) != pins["cat_im_spec"]["expected_event_count"]:
-        problems.append(f"{EVENTS}: {len(codes)} rows, but {SPEC_PINS} expects "
+    # The event list keeps the events a version of the specification retired, with the date they are
+    # retired from. The pinned version defines the others.
+    retired = [e["message_type"] for e in events if (e.get("retired_from") or "").strip()]
+    active = len(codes) - len(retired)
+    if active != pins["cat_im_spec"]["expected_event_count"]:
+        problems.append(f"{EVENTS}: {active} active rows, but {SPEC_PINS} expects "
                         f"{pins['cat_im_spec']['expected_event_count']}")
     schemes["cat_event_type"] = {
         "id": "cat_event_type", "label": "CAT reportable event types", "status": "primary_source",
         "entity": "ref_cat_event_type",
         "source": f"{EVENTS} (SHA-256 {sha256(EVENTS)}), extracted from {cat_spec}",
-        "note": f"[VERIFIED] {len(codes)} event types read from {EVENTS}, which is extracted from {cat_spec}. "
-                "The notation is the message type code, in the case the specification uses.",
+        "note": f"[VERIFIED] {len(codes)} event types read from {EVENTS}: {active} that {cat_spec} defines"
+                + (f", and {len(retired)} that it retired, kept for the records reported before "
+                   f"{min(e['retired_from'] for e in events if (e.get('retired_from') or '').strip())}. " if retired else ". ")
+                + "The notation is the message type code, in the case the specification uses.",
         "concepts": [{"notation": e["message_type"], "label": e["event_name"], "label_lang": "en",
                       "definition": e["description"], "section": e["section"]} for e in events],
     }

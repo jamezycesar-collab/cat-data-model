@@ -1,15 +1,40 @@
 {
   "cat_im_spec": {
-    "filename": "03.06.26_CAT_Reporting_Technical_Specifications_for_Industry_Members_v4.1.0r15_CLEAN.pdf",
-    "version": "4.1.0r15",
-    "effective_date": "2026-03-06",
-    "sha256": "f2147aea55f048aa9c85b3d53633eaa573d9889b50e7f08decb2d242b035a625",
-    "expected_event_count": 99,
+    "filename": "10.21.26_CAT_Reporting_Technical_Specifications_for_Industry_Members_v4.2.0r4_CLEAN.pdf",
+    "version": "4.2.0r4",
+    "effective_date": "2026-10-21",
+    "sha256": "5ad6ab910713d8e9ace6a2edd11b4c4058bce3fa2382bcaff6a5287e06c36b9e",
+    "expected_event_count": 88,
     "source_url": "https://www.catnmsplan.com/specifications/im",
+    "download_url": "https://www.catnmsplan.com/sites/default/files/2026-10/10.21.26_CAT_Reporting_Technical_Specifications_for_Industry_Members_v4.2.0r4_CLEAN.pdf",
+    "committed": false,
+    "superseded_from": "2026-12-07",
+    "superseded_from_source": {
+      "document": "Monthly CAT Update newsletter, December 17, 2026",
+      "url": "https://www.catnmsplan.com/sites/default/files/2026-12/12.17.26-Monthly-CAT-Update-Newsletter-Final.pdf",
+      "sha256": "fe43bf6b79ec06563f627c553bdce088a1751cb12648822debd392bda583d8f0",
+      "pdf_page": 4,
+      "text": "The release was deployed to the Production and Production Mirror environments on 12/7/2026.",
+      "note": "Said of the release that removes the 'Not Immediately Actionable' electronic RFQ reporting requirements. The date the change went into production is the date from which CAT applies it, so the model uses it. Read and checked on 2026-12-25; the newsletter is not kept in the repository and no validator reads it."
+    },
+    "specification_states": {
+      "date": "2026-12-14",
+      "pdf_page": 37,
+      "text": "Production – December 14, 2026",
+      "note": "Revision history of the pinned specification, entry for 4.2.0 (4/30/2026): the production date planned when the specification was published. The release was deployed a week earlier (superseded_from_source), and the owner decided on 2026-12-25 to use the deployment date. validate_event_taxonomy.py checks that this text is on this page, and that a date other than this one has a source."
+    },
     "ignored_codes": [
       "MEMX",
       "MEMXOP"
     ]
+  },
+  "cat_im_spec_previous": {
+    "filename": "03.06.26_CAT_Reporting_Technical_Specifications_for_Industry_Members_v4.1.0r15_CLEAN.pdf",
+    "version": "4.1.0r15",
+    "effective_date": "2026-03-06",
+    "sha256": "f2147aea55f048aa9c85b3d53633eaa573d9889b50e7f08decb2d242b035a625",
+    "committed": true,
+    "note": "The version before the pinned one. The events and fields the pinned version retires are read from it, so that history keeps a checked definition."
   },
   "cais_spec": {
     "filename": "08.14.25_Full_CAIS_Technical_Specifications_2.2.0_r4_CLEAN.pdf",

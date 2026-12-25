@@ -1,7 +1,7 @@
 -- Equity Gold-layer DDL (Delta Lake / Databricks).
 --
 -- The model of record for equity events (decided 2026-12-22). The 39 equity
--- events of CAT IM Tech Specs v4.1.0r15, Section 4, fall into five families by
+-- events of CAT IM Tech Specs v4.2.0r4, Section 4, fall into five families by
 -- the key their table carries, and each family has its own fact:
 -- fact_equity_order_events          - one row per equity order event (24 codes)
 -- fact_equity_quote_events          - one row per equity quote event (8 codes)
@@ -177,7 +177,7 @@ CREATE TABLE IF NOT EXISTS gold.fact_equity_order_events (
 )
 USING DELTA
 PARTITIONED BY (event_date)
-COMMENT 'Gold fact: one row per equity order event, as held after corrections (24 event codes, CAT IM Tech Specs v4.1.0r15, Section 4). Keyed in CAT by the Order Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.';
+COMMENT 'Gold fact: one row per equity order event, as held after corrections (24 event codes, CAT IM Tech Specs v4.2.0r4, Section 4). Keyed in CAT by the Order Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.';
 
 
 CREATE TABLE IF NOT EXISTS gold.fact_equity_quote_events (
@@ -283,11 +283,19 @@ CREATE TABLE IF NOT EXISTS gold.fact_equity_quote_events (
  CONSTRAINT chk_fact_eqqe_req_destination_type CHECK (cat_event_code NOT IN ('MERQS') OR destination_type IS NOT NULL),
  CONSTRAINT chk_fact_eqqe_req_receiver_imid CHECK (cat_event_code NOT IN ('MEQR') OR receiver_imid IS NOT NULL),
  CONSTRAINT chk_fact_eqqe_req_initiator CHECK (cat_event_code NOT IN ('MEQC') OR initiator IS NOT NULL),
- CONSTRAINT chk_fact_eqqe_req_mp_status_code CHECK (cat_event_code NOT IN ('MEQS') OR mp_status_code IS NOT NULL)
+ CONSTRAINT chk_fact_eqqe_req_mp_status_code CHECK (cat_event_code NOT IN ('MEQS') OR mp_status_code IS NOT NULL),
+ CONSTRAINT chk_fact_eqqe_ret_rfq_id CHECK (cat_event_code NOT IN ('MENQ', 'MERQ', 'MEQR', 'MEQC', 'MEQM') OR event_date < DATE '2026-12-07' OR rfq_id IS NULL),
+ CONSTRAINT chk_fact_eqqe_ret_rfq_flag CHECK (cat_event_code NOT IN ('MENQ', 'MEQR') OR event_date < DATE '2026-12-07' OR rfq_flag IS NULL),
+ CONSTRAINT chk_fact_eqqe_ret_bid_relative_price CHECK (cat_event_code NOT IN ('MENQ', 'MERQ', 'MEQR', 'MEQM') OR event_date < DATE '2026-12-07' OR bid_relative_price IS NULL),
+ CONSTRAINT chk_fact_eqqe_ret_ask_relative_price CHECK (cat_event_code NOT IN ('MENQ', 'MERQ', 'MEQR', 'MEQM') OR event_date < DATE '2026-12-07' OR ask_relative_price IS NULL),
+ CONSTRAINT chk_fact_eqqe_ret_valid_until_duration CHECK (cat_event_code NOT IN ('MENQ', 'MERQ', 'MEQR', 'MEQM') OR event_date < DATE '2026-12-07' OR valid_until_duration IS NULL),
+ CONSTRAINT chk_fact_eqqe_reqfrom_sender_imid CHECK (cat_event_code NOT IN ('MEQR') OR event_date < DATE '2026-12-07' OR sender_imid IS NOT NULL),
+ CONSTRAINT chk_fact_eqqe_reqfrom_destination CHECK (cat_event_code NOT IN ('MERQ') OR event_date < DATE '2026-12-07' OR destination IS NOT NULL),
+ CONSTRAINT chk_fact_eqqe_ret_sender_type CHECK (cat_event_code NOT IN ('MEQR') OR event_date < DATE '2026-12-07' OR sender_type IS NULL)
 )
 USING DELTA
 PARTITIONED BY (event_date)
-COMMENT 'Gold fact: one row per equity quote event, as held after corrections (8 event codes, CAT IM Tech Specs v4.1.0r15, Section 4). Keyed in CAT by the Quote Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.';
+COMMENT 'Gold fact: one row per equity quote event, as held after corrections (8 event codes, CAT IM Tech Specs v4.2.0r4, Section 4). Keyed in CAT by the Quote Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.';
 
 
 CREATE TABLE IF NOT EXISTS gold.fact_equity_trade_events (
@@ -371,7 +379,7 @@ CREATE TABLE IF NOT EXISTS gold.fact_equity_trade_events (
 )
 USING DELTA
 PARTITIONED BY (event_date)
-COMMENT 'Gold fact: one row per equity trade event, as held after corrections (2 event codes, CAT IM Tech Specs v4.1.0r15, Section 4). Keyed in CAT by the Trade Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.';
+COMMENT 'Gold fact: one row per equity trade event, as held after corrections (2 event codes, CAT IM Tech Specs v4.2.0r4, Section 4). Keyed in CAT by the Trade Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.';
 
 
 CREATE TABLE IF NOT EXISTS gold.fact_equity_trade_sides (
@@ -470,7 +478,7 @@ CREATE TABLE IF NOT EXISTS gold.fact_equity_fulfillment_events (
 )
 USING DELTA
 PARTITIONED BY (event_date)
-COMMENT 'Gold fact: one row per equity fulfillment event, as held after corrections (3 event codes, CAT IM Tech Specs v4.1.0r15, Section 4). Keyed in CAT by the Fulfillment Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.';
+COMMENT 'Gold fact: one row per equity fulfillment event, as held after corrections (3 event codes, CAT IM Tech Specs v4.2.0r4, Section 4). Keyed in CAT by the Fulfillment Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.';
 
 
 CREATE TABLE IF NOT EXISTS gold.fact_equity_fulfillment_sides (
@@ -569,4 +577,4 @@ CREATE TABLE IF NOT EXISTS gold.fact_equity_allocation_events (
 )
 USING DELTA
 PARTITIONED BY (event_date)
-COMMENT 'Gold fact: one row per equity allocation event, as held after corrections (2 event codes, CAT IM Tech Specs v4.1.0r15, Section 4). Keyed in CAT by the Allocation Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.';
+COMMENT 'Gold fact: one row per equity allocation event, as held after corrections (2 event codes, CAT IM Tech Specs v4.2.0r4, Section 4). Keyed in CAT by the Allocation Key. Which fields an event must carry is in primary-sources/cat_im_equity_field_requirements.csv.';

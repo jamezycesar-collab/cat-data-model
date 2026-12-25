@@ -496,7 +496,7 @@ def test_specification_quotes_are_checked_against_the_pinned_pdf():
     for q in quotes:
         assert q["quote"] in bm.spec_page(int(q["pdf_page"])), q["id"]
     problems = _with_table(bm.SPEC_QUOTES, lambda rows: [dict(rows[0], quote="Allowed Values LMT Limit MKT Market STP Stop")] + rows[1:])
-    assert any("order_type_values: the quote is not on PDF page 471" in p for p in problems), problems
+    assert any("order_type_values: the quote is not on PDF page 430" in p for p in problems), problems
     problems = _with_table(bm.SPEC_QUOTES, lambda rows: [dict(r, pdf_page="81") if r["id"] == "stop" else r for r in rows])
     assert any("stop: the quote is not on PDF page 81" in p for p in problems), problems
     # A value the table says the specification states must be in the passage it cites.

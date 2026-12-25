@@ -164,6 +164,7 @@ CREATE TABLE dim_event_type (
  event_description NVARCHAR(400) NULL,
  is_cais_event BIT NULL,
  cat_spec_version NVARCHAR(10) NULL,
+ retired_from DATE NULL,
  load_date DATETIME2(7) NOT NULL,
  record_source NVARCHAR(200) NOT NULL
 )

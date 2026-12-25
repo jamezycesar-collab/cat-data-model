@@ -38,6 +38,13 @@ def cat_pdf_text() -> str:
 
 
 @pytest.fixture(scope="module")
+def previous_pdf_text() -> str:
+    """The version before the pinned one: where a field the pinned version retired still has its data type."""
+    pins = json.loads(v.PINS_FILE.read_text(encoding="utf-8"))
+    return v.extract_pdf_text(pins["cat_im_spec_previous"]["filename"])
+
+
+@pytest.fixture(scope="module")
 def generator():
     spec = importlib.util.spec_from_file_location("submission_generator", v.SUBMISSION_GENERATOR)
     module = importlib.util.module_from_spec(spec)
@@ -182,19 +189,24 @@ def test_an_allocation_is_written_with_the_allocation_tables_columns(generator, 
 
 # ---------------------------------------------------------------- number and date fields (check 5)
 
-def test_the_generator_types_every_number_and_date_field_as_the_specification_does(cat_pdf_text):
+def test_the_generator_types_every_number_and_date_field_as_the_specification_does(cat_pdf_text, previous_pdf_text):
     source = v.SUBMISSION_GENERATOR.read_text(encoding="utf-8")
-    assert v.check_number_fields(cat_pdf_text, v.load_field_mapping(), source) == []
+    assert v.check_number_fields(cat_pdf_text, v.load_field_mapping(), source, previous_pdf_text) == []
+    # validUntilDuration is retired from every table of the pinned version. Without the version before,
+    # nothing gives it a type, and that is reported.
+    assert any("validUntilDuration" in e for e in v.check_number_fields(cat_pdf_text, v.load_field_mapping(), source))
 
 
-def test_the_specification_gives_each_typed_field_one_type_and_one_field_two(cat_pdf_text, generator):
+def test_the_specification_gives_each_typed_field_one_type_and_one_field_two(cat_pdf_text, previous_pdf_text, generator):
     for field, cat_type in generator.CAT_NUMBER_FIELDS.items():
         if field not in generator.CAT_SUPERSEDED_NUMBER_TYPES:
             assert v.number_types_in_spec(cat_pdf_text, field) == {cat_type}, field
     for field in generator.CAT_DATE_FIELDS:
         assert v.number_types_in_spec(cat_pdf_text, field) == {"Date"}, field
-    # Table 134 (MLQR) still shows the type the field had before the specification changed it.
-    assert v.number_types_in_spec(cat_pdf_text, "validUntilDuration") == {"Numeric (4,6)", "Real Quantity"}
+    # v4.2.0 retired validUntilDuration from every table, so the pinned version gives it no type. In
+    # v4.1.0 r15, Table 134 (MLQR) still showed the type the field had before that version changed it.
+    assert v.number_types_in_spec(cat_pdf_text, "validUntilDuration") == set()
+    assert v.number_types_in_spec(previous_pdf_text, "validUntilDuration") == {"Numeric (4,6)", "Real Quantity"}
     assert v.number_types_in_spec(cat_pdf_text, "notAField") == set()
     assert list(generator.CAT_SUPERSEDED_NUMBER_TYPES) == ["validUntilDuration"]
 
@@ -207,7 +219,9 @@ def test_the_specification_says_it_changed_valid_until_duration(cat_pdf_text, ge
     assert change + " and clarified the description on applicable events and in Appendix G: Data Dictionary" in flat
 
 
-def test_a_superseded_type_is_allowed_only_on_the_specifications_own_word(cat_pdf_text):
+def test_a_superseded_type_is_allowed_only_on_the_specifications_own_word(previous_pdf_text):
+    # The field's types are read from v4.1.0 r15: the pinned version has retired it.
+    cat_pdf_text = previous_pdf_text
     mapping = [{"gold_table": "fact_equity_quote_events", "cat_json_field": "validUntilDuration", "data_type": "DECIMAL"}]
     base = ('CAT_NUMBER_FIELDS = {"validUntilDuration": "Real Quantity"}\nCAT_DATE_FIELDS = frozenset()\n'
             'CAT_UNSETTLED_NUMBER_FIELDS = {}\n')
@@ -222,7 +236,7 @@ def test_a_superseded_type_is_allowed_only_on_the_specifications_own_word(cat_pd
     # Nor does an old type that no table shows.
     gone = good.replace('("Numeric (4,6)"', '("Numeric (9,9)"')
     errors = v.check_number_fields(cat_pdf_text, mapping, gone)
-    assert any("no table of the pinned specification shows it any more" in e for e in errors)
+    assert any("shows it any more" in e for e in errors)
     # And the superseded type must not be the one the field is given.
     backwards = good.replace('"validUntilDuration": "Real Quantity"', '"validUntilDuration": "Numeric (4,6)"')
     assert v.check_number_fields(cat_pdf_text, mapping, backwards) != []

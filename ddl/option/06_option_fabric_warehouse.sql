@@ -178,7 +178,12 @@ CREATE TABLE gold.fact_option_order_events (
         'MOCO','MOCOM','MOCOC',
         'MOOM','MOOMS','MOOMR','MOOJ','MOOC','MOOCR',
         'MONQ','MORQ','MOQR','MOQC','MOQM',
-        'MOOE'))
+        'MOOE')),
+    -- The five option quote events were retired by CAT IM Tech Specs v4.2.0. The release went into
+    -- production on 2026-12-07 (CAT newsletter of 2026-12-17, p.4; the revision history of v4.2.0r4,
+    -- PDF p.37, had planned December 14). Records of an earlier Event Date are history and still load.
+    CONSTRAINT chk_fact_oe_retired CHECK (
+        cat_event_code NOT IN ('MONQ','MORQ','MOQR','MOQC','MOQM') OR event_date < CAST('2026-12-07' AS DATE))
 );
 
 CREATE TABLE gold.fact_option_executions (

@@ -10,6 +10,8 @@ reader and the field-mapping check on the pinned PDF and the committed files.
 Run: python3 guardrails/test_validate_field_requirements.py
 """
 import sys
+
+import pytest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -298,14 +300,14 @@ def _pinned_texts():
 
 def test_every_event_table_of_the_pdf_is_found_by_its_headings():
     by_headings = v.last_rows_by_headings(_pinned_texts())
-    # Every event of the specification has a table: 39 equity, 35 option, 25 multi-leg.
-    assert len(by_headings) == 99
+    # Every event of the specification has a table: 39 equity, 30 option, 19 multi-leg (v4.2.0 r4).
+    assert len(by_headings) == 88
     assert {code[:2] for code in by_headings} == {"ME", "MO", "ML"}
     assert sum(code.startswith("ME") for code in by_headings) == 39
-    assert sum(code.startswith("ML") for code in by_headings) == 25
+    assert sum(code.startswith("ML") for code in by_headings) == 19
     # The two tables that were read short, with the page their last row is on.
-    assert by_headings["MEOM"] == (54, 137)
-    assert by_headings["MEOE"] == (33, 197)
+    assert by_headings["MEOM"] == (54, 136)
+    assert by_headings["MEOE"] == (33, 190)
 
 
 def test_both_extracts_reach_the_last_row_of_every_table():
@@ -323,13 +325,13 @@ def test_both_extracts_reach_the_last_row_of_every_table():
 def test_the_rows_that_were_missing_are_in_the_extract():
     rows = {(r["event_code"], r["seq"]): (r["field_name"], r["include_key"], r["pdf_page"]) for r in v.read_csv(v.EQUITY.csv_path)}
     assert [rows[("MEOM", str(n))] for n in (51, 52, 53, 54)] == [
-        ("nbboSource", "A", "137"), ("nbboTimestamp", "A", "137"), ("netPrice", "C", "137"), ("BFMMFlag", "C", "137")]
+        ("nbboSource", "A", "136"), ("nbboTimestamp", "A", "136"), ("netPrice", "C", "136"), ("BFMMFlag", "C", "136")]
     meoe = [rows[("MEOE", str(n))][:2] for n in range(18, 34)]
     assert meoe == [
         ("quantity", "C"), ("minQty", "C"), ("orderType", "R"), ("seqNum", "A"), ("atsDisplayInd", "A"), ("displayPrice", "C"),
         ("workingPrice", "C"), ("displayQty", "C"), ("nbbPrice", "A"), ("nbbQty", "A"), ("nboPrice", "A"), ("nboQty", "A"),
         ("nbboSource", "A"), ("nbboTimestamp", "A"), ("triggerPrice", "C"), ("netPrice", "C")]
-    assert rows[("MEOE", "33")][2] == "197"
+    assert rows[("MEOE", "33")][2] == "190"
     # The row before the page break keeps its key: "17 price ... Required if the field C <page> changed when ..."
     assert rows[("MEOE", "17")][:2] == ("price", "C")
     assert len(rows) == 1041
@@ -343,8 +345,8 @@ def test_a_table_read_short_is_reported():
                                      or (r["event_code"] == "MEOE" and r["seq"].isdigit() and int(r["seq"]) > 17))]
     assert len(rows) - len(short) == 20
     assert v.check_last_rows(short, by_headings) == [
-        "MEOE: the table was read to row 17, and the PDF has row 33 for it on page 197; the table was not read to its end",
-        "MEOM: the table was read to row 50, and the PDF has row 54 for it on page 137; the table was not read to its end",
+        "MEOE: the table was read to row 17, and the PDF has row 33 for it on page 190; the table was not read to its end",
+        "MEOM: the table was read to row 50, and the PDF has row 54 for it on page 136; the table was not read to its end",
     ]
     # An event with no table at all in the PDF is reported too.
     assert v.check_last_rows([{"event_code": "MEZZ", "seq": "1"}], by_headings) == [
@@ -355,8 +357,8 @@ def test_the_pages_read_reach_the_last_page_of_the_last_table():
     import json
     pins = json.loads(v.PINS_FILE.read_text(encoding="utf-8"))["cat_im_spec"]
     numbers = [number for number, _text in v.section_pages(v.REPO / "primary-sources" / pins["filename"], v.EQUITY)]
-    # Order Effective, the last equity table, is captioned on page 194 and ends on page 197.
-    assert 197 in numbers and numbers == list(range(numbers[0], numbers[-1] + 1))
+    # Order Effective, the last equity table, ends on page 190.
+    assert 190 in numbers and numbers == list(range(numbers[0], numbers[-1] + 1))
 
 
 HEADINGS_TEXT = "Seq # Field Name Data Type Description Include Key "
@@ -417,7 +419,9 @@ def test_the_second_read_is_not_misled_by_sub_tables_or_numbers_in_sentences():
 
 
 def test_committed_equity_field_mapping_agrees_with_the_csv():
-    assert v.check_equity_field_mapping(v.read_csv(v.EQUITY.csv_path)) == []
+    # The mapping is checked on the fields the model carries: the pinned version's and what it superseded.
+    carried = v.model_rows(v.read_csv(v.EQUITY.csv_path), v.read_superseded())
+    assert v.check_equity_field_mapping(carried) == []
 
 
 def test_equity_mapping_check_catches_a_wrong_row():
@@ -494,3 +498,95 @@ if __name__ == "__main__":
     print()
     print(f"{len(tests) - failed}/{len(tests)} tests passed")
     sys.exit(1 if failed else 0)
+
+
+# ---------------------------------------------------------------- what the pinned version superseded
+
+def _row(event, seq, name, key, **more):
+    return {**{c: "" for c in v.COLUMNS}, "event_code": event, "seq": seq, "field_name": name, "include_key": key, **more}
+
+
+def test_superseded_rows_are_what_the_new_version_retired_or_changed():
+    previous = [_row("MEAA", "1", "kept", "R"), _row("MEAA", "2", "gone", "C"), _row("MEAA", "3", "tighter", "C"),
+                _row("MEAA", "4", "reservedForFutureUse", ""), _row("MEBB", "1", "kept", "R")]
+    current = [_row("MEAA", "1", "kept", "R"), _row("MEAA", "2", v.RETIRED_POSITION, ""), _row("MEAA", "3", "tighter", "R"),
+               _row("MEAA", "4", "reservedForFutureUse", "")]
+    found = v.superseded_rows(previous, current, "1.0", "2030-01-01")
+    assert [(r["event_code"], r["seq"], r["field_name"], r["include_key"], r["change"]) for r in found] == [
+        ("MEAA", "2", "gone", "C", "field_retired"), ("MEAA", "3", "tighter", "C", "include_key_changed"),
+        ("MEBB", "1", "kept", "R", "event_retired")]
+    assert {(r["spec_version"], r["superseded_from"]) for r in found} == {("1.0", "2030-01-01")}
+
+
+def test_a_renamed_or_added_field_is_not_guessed_at():
+    with pytest.raises(v.ExtractionError, match="needs a decision"):
+        v.superseded_rows([_row("MEAA", "1", "old", "R")], [_row("MEAA", "1", "new", "R")], "1.0", "2030-01-01")
+    with pytest.raises(v.ExtractionError, match="adds"):
+        v.superseded_rows([_row("MEAA", "1", "a", "R")], [_row("MEAA", "1", "a", "R"), _row("MEAA", "2", "b", "R")], "1.0", "2030-01-01")
+    with pytest.raises(v.ExtractionError, match="gone from the pinned version"):
+        v.superseded_rows([_row("MEAA", "1", "a", "R"), _row("MEAA", "2", "b", "R")], [_row("MEAA", "1", "a", "R")], "1.0", "2030-01-01")
+
+
+def test_a_table_s_own_spelling_of_a_name_is_not_a_change():
+    # MEMR of v4.2.0 r4 writes three names with a capital (PDF p.100). The extract keeps what the PDF says.
+    extract = {(r["event_code"], r["seq"]): r["field_name"] for r in v.read_csv(v.EQUITY.csv_path)}
+    assert [extract[("MEMR", n)] for n in ("27", "28", "31")] == ["AffiliateFlag", "IsoInd", "DupROIDCond"]
+    assert v.FIELD_NAME_ALIASES == {("MEMR", "AffiliateFlag"): "affiliateFlag", ("MEMR", "IsoInd"): "isoInd",
+                                    ("MEMR", "DupROIDCond"): "dupROIDCond"}
+    # They are not reported as superseded, and the model uses the field's name.
+    assert not [r for r in v.read_superseded() if r["event_code"] == "MEMR"]
+    carried = {(r["event_code"], r["seq"]): r["field_name"] for r in v.model_rows(v.read_csv(v.EQUITY.csv_path), v.read_superseded())}
+    assert [carried[("MEMR", n)] for n in ("27", "28", "31")] == ["affiliateFlag", "isoInd", "dupROIDCond"]
+
+
+def test_the_committed_record_of_what_v4_2_0_superseded():
+    rows = v.read_superseded()
+    assert {(r["spec_version"], r["superseded_from"]) for r in rows} == {("4.1.0r15", "2026-12-07")}
+    by_change = {}
+    for r in rows:
+        by_change.setdefault(r["change"], []).append(r)
+    assert {change: len(found) for change, found in by_change.items()} == {"event_retired": 152, "field_retired": 20, "include_key_changed": 2}
+    assert {r["event_code"] for r in by_change["event_retired"]} == {"MLNQ", "MLRQ", "MLQS", "MLQR", "MLQC", "MLQM"}
+    retired = {}
+    for r in by_change["field_retired"]:
+        retired.setdefault(r["field_name"], set()).add(r["event_code"])
+    assert retired == {
+        "RFQID": {"MENQ", "MERQ", "MEQR", "MEQC", "MEQM"},
+        "validUntilDuration": {"MENQ", "MERQ", "MEQR", "MEQM"},
+        "bidRelativePrice": {"MENQ", "MERQ", "MEQR", "MEQM"},
+        "askRelativePrice": {"MENQ", "MERQ", "MEQR", "MEQM"},
+        "RFQFlag": {"MENQ", "MEQR"},
+        "senderType": {"MEQR"},
+    }
+    assert sorted((r["event_code"], r["field_name"], r["include_key"]) for r in by_change["include_key_changed"]) == [
+        ("MEQR", "senderIMID", "C"), ("MERQ", "destination", "C")]
+    # In the pinned extract those positions are retired, and the two fields are Required.
+    now = {(r["event_code"], r["seq"]): r for r in v.read_csv(v.EQUITY.csv_path)}
+    assert all(now[(r["event_code"], r["seq"])]["field_name"] == v.RETIRED_POSITION for r in by_change["field_retired"])
+    assert all(now[(r["event_code"], r["seq"])]["include_key"] == "R" for r in by_change["include_key_changed"])
+
+
+def test_the_model_carries_retired_fields_and_events_with_their_date():
+    carried = v.model_rows(v.read_csv(v.EQUITY.csv_path), v.read_superseded())
+    assert len(carried) == 1041
+    # The positions v4.2.0 retired carry their field again. Those retired by an earlier version stay as they are.
+    newly = {(r["event_code"], r["seq"]) for r in v.read_superseded() if r["change"] == "field_retired"}
+    still = {(r["event_code"], r["seq"]) for r in carried if r["field_name"] == v.RETIRED_POSITION}
+    assert len(newly) == 20 and not (newly & still) and still
+    at = {(r["event_code"], r["field_name"]): r for r in carried if r["seq"].isdigit()}
+    assert (at[("MEQC", "RFQID")]["include_key"], at[("MEQC", "RFQID")]["retired_from"]) == ("C", "2026-12-07")
+    changed = at[("MERQ", "destination")]
+    assert (changed["include_key"], changed["previous_include_key"], changed["changed_from"]) == ("R", "C", "2026-12-07")
+    assert "retired_from" not in at[("MENO", "orderID")]
+    # Multi-leg: the 19 events of the pinned version, and the six retired ones as they last were.
+    multileg = v.model_rows(v.read_csv(v.MULTILEG.csv_path), v.read_superseded())
+    assert len(multileg) == 553 + 152
+    assert {r["event_code"] for r in multileg if r.get("event_retired")} == {"MLNQ", "MLRQ", "MLQS", "MLQR", "MLQC", "MLQM"}
+    assert {r["retired_from"] for r in multileg if r.get("event_retired")} == {"2026-12-07"}
+
+
+def test_retired_events_are_not_among_the_events_the_pinned_version_defines():
+    assert len(v.load_event_sections("ML")) == 19 and len(v.load_event_sections("ME")) == 39 and len(v.load_event_sections("MO")) == 30
+    retired = v.load_retired_events()
+    assert len(retired) == 11 and set(retired.values()) == {"2026-12-07"}
+    assert sorted(code for code in retired if code.startswith("MO")) == ["MONQ", "MOQC", "MOQM", "MOQR", "MORQ"]

@@ -69,6 +69,11 @@ jobs:
       - name: Fetch pinned tools (ROBOT and Konclude), checksum verified
         run: python scripts/fetch_tools.py --with-konclude
 
+      # The pinned CAT IM specification is copyrighted and is not committed. Download it and check its
+      # SHA-256 against guardrails/spec_pins.json, and check the committed PDFs the same way.
+      - name: Fetch the pinned specification PDFs, checksum verified
+        run: python guardrails/fetch_pinned_specs.py
+
       - name: Vendored ontologies match the manifest and every import resolves locally
         run: python scripts/vendor_imports.py check
 

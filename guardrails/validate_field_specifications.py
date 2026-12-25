@@ -300,8 +300,17 @@ def _literal(source: str, name: str):
     return None
 
 
-def check_number_fields(cat_pdf_text: str, mappings: list[dict[str, str]], generator_source: str) -> list[str]:
-    """The generator's tables of number and date fields against the mapping and the pinned specification."""
+def check_number_fields(cat_pdf_text: str, mappings: list[dict[str, str]], generator_source: str,
+                        previous_pdf_text: str = "") -> list[str]:
+    """The generator's tables of number and date fields against the mapping and the pinned specification.
+
+    A field the pinned version has retired from every table that carried it
+    has no data type there any more. The model keeps it for the records
+    reported before, so its type is read from the version before, where
+    spec_pins.json pins one (previous_pdf_text).
+    """
+    def source_of(field: str) -> str:
+        return cat_pdf_text if number_types_in_spec(cat_pdf_text, field) or not previous_pdf_text else previous_pdf_text
     numbers = _literal(generator_source, "CAT_NUMBER_FIELDS")
     dates = _literal(generator_source, "CAT_DATE_FIELDS")
     unsettled = _literal(generator_source, "CAT_UNSETTLED_NUMBER_FIELDS")
@@ -311,7 +320,7 @@ def check_number_fields(cat_pdf_text: str, mappings: list[dict[str, str]], gener
                 "CAT_UNSETTLED_NUMBER_FIELDS as literals"]
     declared = {**numbers, **{field: "Date" for field in dates}}
     errors = []
-    flat_spec = " ".join(cat_pdf_text.split())
+    flat_spec = " ".join((cat_pdf_text + " " + previous_pdf_text).split())
     # A superseded type is allowed beside a field's own only while the specification both still shows it
     # somewhere and says, in the words quoted, that the field was changed away from it.
     for field, (old_type, change) in sorted(superseded.items()):
@@ -321,14 +330,14 @@ def check_number_fields(cat_pdf_text: str, mappings: list[dict[str, str]], gener
             errors.append(
                 f"07_submission_generator.py says the specification changed {field} with the words {change!r}; "
                 f"the pinned specification does not contain them")
-        if old_type not in number_types_in_spec(cat_pdf_text, field):
+        if old_type not in number_types_in_spec(source_of(field), field):
             errors.append(
                 f"07_submission_generator.py names {old_type!r} as a superseded type of {field}; no table of the "
-                f"pinned specification shows it any more, so the entry should be removed")
+                f"specification its type is read from shows it any more, so the entry should be removed")
     # A field may be held back as unsettled only while the specification really gives it more than one
     # type, and exactly the types listed. Once the specification agrees with itself, it must be typed.
     for field, types in sorted(unsettled.items()):
-        in_spec = number_types_in_spec(cat_pdf_text, field)
+        in_spec = number_types_in_spec(source_of(field), field)
         if field in declared:
             errors.append(f"07_submission_generator.py lists {field} both as typed and as unsettled")
         if in_spec != set(types) or len(in_spec) < 2:
@@ -353,7 +362,7 @@ def check_number_fields(cat_pdf_text: str, mappings: list[dict[str, str]], gener
             errors.append(
                 f"{field} is a {gold_type} in 06_cat_field_mapping.csv and a {declared[field]} in 07_submission_generator.py")
     for field, cat_type in sorted(declared.items()):
-        in_spec = number_types_in_spec(cat_pdf_text, field)
+        in_spec = number_types_in_spec(source_of(field), field)
         if field in superseded:
             in_spec = in_spec - {superseded[field][0]}
         if in_spec != {cat_type}:
@@ -520,7 +529,13 @@ def main() -> int:
 
     # ----- Check 5: the generator knows the CAT data type of every number and date field -----
     if cat_pdf_text:
-        errors.extend(check_number_fields(cat_pdf_text, mappings, SUBMISSION_GENERATOR.read_text(encoding="utf-8")))
+        previous_pin = pins.get("cat_im_spec_previous")
+        try:
+            previous_text = extract_pdf_text(previous_pin["filename"]) if previous_pin else ""
+        except FileNotFoundError as e:
+            errors.append(str(e))
+            previous_text = ""
+        errors.extend(check_number_fields(cat_pdf_text, mappings, SUBMISSION_GENERATOR.read_text(encoding="utf-8"), previous_text))
 
     # ----- Also count unverified candidates (informational only) -----
     candidates = load_unverified_candidates()

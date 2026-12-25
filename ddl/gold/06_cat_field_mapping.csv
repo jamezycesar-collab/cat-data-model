@@ -101,8 +101,8 @@ fact_equity_quote_events,rfq_flag,RFQFlag,OrderEvents,"MENQ,MEQR",BOOLEAN,N,,Sec
 fact_equity_quote_events,bid_relative_price,bidRelativePrice,OrderEvents,"MENQ,MERQ,MEQR,MEQM",STRING,N,256,Section 4.10.1 row 34: CAT bidRelativePrice,VERIFIED
 fact_equity_quote_events,ask_relative_price,askRelativePrice,OrderEvents,"MENQ,MERQ,MEQR,MEQM",STRING,N,256,Section 4.10.1 row 35: CAT askRelativePrice,VERIFIED
 fact_equity_quote_events,valid_until_duration,validUntilDuration,OrderEvents,"MENQ,MERQ,MEQR,MEQM",DECIMAL,N,,Section 4.10.1 row 36: CAT validUntilDuration,VERIFIED
-fact_equity_quote_events,sender_imid,senderIMID,OrderEvents,"MERQ,MERQS,MEQR",STRING,N,8,Section 4.10.3 row 11: CAT senderIMID,VERIFIED
-fact_equity_quote_events,destination,destination,OrderEvents,"MERQ,MERQS",STRING,N,8,Section 4.10.3 row 12: CAT destination,VERIFIED
+fact_equity_quote_events,sender_imid,senderIMID,OrderEvents,"MERQ,MERQS,MEQR",STRING,Y,8,Section 4.10.3 row 11: CAT senderIMID,VERIFIED
+fact_equity_quote_events,destination,destination,OrderEvents,"MERQ,MERQS",STRING,Y,8,Section 4.10.3 row 12: CAT destination,VERIFIED
 fact_equity_quote_events,routed_quote_id,routedQuoteID,OrderEvents,"MERQ,MERQS",STRING,N,64,Section 4.10.3 row 13: CAT routedQuoteID,VERIFIED
 fact_equity_quote_events,quote_rejected_flag,quoteRejectedFlag,OrderEvents,"MERQ,MERQS",BOOLEAN,Y,,Section 4.10.3 row 18: CAT quoteRejectedFlag,VERIFIED
 fact_equity_quote_events,dup_roid_cond,dupROIDCond,OrderEvents,"MERQ,MEQR",BOOLEAN,Y,,Section 4.10.3 row 20: CAT dupROIDCond,VERIFIED

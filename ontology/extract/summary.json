@@ -184,11 +184,13 @@
   "primary_sources": {
     "cat_event_types": {
       "file": "primary-sources/cat_im_event_types.csv",
-      "sha256": "030c93031acb40e4b496fb96b6e51850ea7763f2f331d7e9e5067690ea56a404",
+      "sha256": "ae9466f84127664352147b6d38ff2455f90693fca2ee14236fdc271495dce30b",
       "rows": 99,
       "distinct_codes": 99,
-      "pinned_expected_count": 99,
-      "pinned_spec_version": "4.1.0r15",
+      "retired": 11,
+      "active": 88,
+      "pinned_expected_count": 88,
+      "pinned_spec_version": "4.2.0r4",
       "codes_not_upper_case": [],
       "by_category": {
         "EQUITY_ALLOCATION": 2,
