@@ -110,6 +110,7 @@ CREATE TABLE IF NOT EXISTS gold.fact_equity_order_events (
  leaves_quantity DECIMAL(38, 18), -- CAT leavesQty
  request_timestamp TIMESTAMP, -- CAT requestTimestamp
  prior_desk_order_id STRING, -- CAT priorDeskOrderID
+ trigger_price DECIMAL(38, 18), -- CAT triggerPrice
  aggregated_orders_json STRING, -- CAT aggregatedOrders, as reported
  source_file STRING NOT NULL,
  source_batch_id STRING NOT NULL,
@@ -150,7 +151,7 @@ CREATE TABLE IF NOT EXISTS gold.fact_equity_order_events (
  CONSTRAINT chk_fact_eqoe_req_solicitation_flag CHECK (cat_event_code NOT IN ('MENO', 'MEOA') OR solicitation_flag IS NOT NULL),
  CONSTRAINT chk_fact_eqoe_req_side CHECK (cat_event_code NOT IN ('MENO', 'MEOR', 'MEMR', 'MEOA', 'MEIR', 'MEIM', 'MEIMR', 'MECO', 'MECOM', 'MECOC', 'MEOM', 'MEOMR') OR side IS NOT NULL),
  CONSTRAINT chk_fact_eqoe_req_quantity CHECK (cat_event_code NOT IN ('MENO', 'MEOR', 'MEMR', 'MEOA', 'MEIR', 'MEIM', 'MEIMR', 'MECO', 'MECOM', 'MEOM', 'MEOMR') OR quantity IS NOT NULL),
- CONSTRAINT chk_fact_eqoe_req_order_type CHECK (cat_event_code NOT IN ('MENO', 'MEOR', 'MEMR', 'MEOA', 'MEIR', 'MEIM', 'MEIMR', 'MECO', 'MECOM', 'MEOM', 'MEOMR') OR order_type IS NOT NULL),
+ CONSTRAINT chk_fact_eqoe_req_order_type CHECK (cat_event_code NOT IN ('MENO', 'MEOR', 'MEMR', 'MEOA', 'MEIR', 'MEIM', 'MEIMR', 'MECO', 'MECOM', 'MEOM', 'MEOMR', 'MEOE') OR order_type IS NOT NULL),
  CONSTRAINT chk_fact_eqoe_req_time_in_force CHECK (cat_event_code NOT IN ('MENO', 'MEOR', 'MEMR', 'MEOA', 'MEIR', 'MEIM', 'MEIMR', 'MECO', 'MECOM', 'MEOM', 'MEOMR', 'MEOJ', 'MEOE') OR time_in_force IS NOT NULL),
  CONSTRAINT chk_fact_eqoe_req_trading_session CHECK (cat_event_code NOT IN ('MENO', 'MEOR', 'MEMR', 'MEOA', 'MEIR', 'MEIM', 'MEIMR', 'MECO', 'MECOM', 'MEOM', 'MEOMR', 'MEOE') OR trading_session IS NOT NULL),
  CONSTRAINT chk_fact_eqoe_req_cust_dsp_intr_flag CHECK (cat_event_code NOT IN ('MENO', 'MEOA', 'MEOM', 'MEOMR') OR cust_dsp_intr_flag IS NOT NULL),

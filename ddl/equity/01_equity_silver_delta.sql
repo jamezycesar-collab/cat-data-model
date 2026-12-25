@@ -350,6 +350,7 @@ CREATE TABLE IF NOT EXISTS silver.sat_equity_order_event_state (
  leaves_quantity DECIMAL(38, 18), -- CAT leavesQty
  request_timestamp TIMESTAMP, -- CAT requestTimestamp
  prior_desk_order_id STRING, -- CAT priorDeskOrderID
+ trigger_price DECIMAL(38, 18), -- CAT triggerPrice
  aggregated_orders_json STRING, -- CAT aggregatedOrders, as reported
  instrument_hk STRING, -- The instrument in hub_instrument that the symbol names. Resolved by the Silver loader
  venue_hk STRING, -- The venue in hub_venue, where this version of the event names one. Resolved by the Silver loader

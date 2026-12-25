@@ -92,6 +92,7 @@ CREATE TABLE IF NOT EXISTS gold.fact_equity_order_events (
     leaves_quantity          DECIMAL(38, 18) COMMENT 'CAT leavesQty',
     request_timestamp        TIMESTAMP COMMENT 'CAT requestTimestamp',
     prior_desk_order_id      STRING COMMENT 'CAT priorDeskOrderID',
+    trigger_price            DECIMAL(38, 18) COMMENT 'CAT triggerPrice',
     aggregated_orders_json   STRING COMMENT 'CAT aggregatedOrders, as reported',
     source_file              STRING,
     source_batch_id          STRING,

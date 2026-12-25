@@ -38,10 +38,12 @@ from __future__ import annotations
 import argparse
 import csv
 import dataclasses
+import functools
 import json
 import re
 import sys
 from pathlib import Path
+from typing import Iterable
 
 REPO = Path(__file__).resolve().parents[1]
 PINS_FILE = Path(__file__).parent / "spec_pins.json"
@@ -65,6 +67,9 @@ DASHES = {"\u2013", "\u2014", "-"}
 SUBTABLE_NAME_WORDS = {"Aggregated", "Orders", "Leg", "Details"}
 FOOTER = "\u0000FOOTER\u0000"
 PAGE = "\u0000PAGE"
+# Where the column headings of a table stood: at its start, and again at the top of each page it runs on to.
+HEADINGS = "\u0000HEADINGS\u0000"
+COLUMN_HEADINGS_RE = r"Seq ?# Field Name Data Type Description Include Key"
 # A page footnote is short. Longer than this and the words after a key are not one.
 FOOTNOTE_MAX_WORDS = 60
 # Every event table opens with these four fields, in this order.
@@ -123,7 +128,7 @@ def normalise(pages: list[tuple[int, str]]) -> list[str]:
     text = " ".join(f"{PAGE}{number}\u0000 {body}" for number, body in pages)
     text = " ".join(text.split())
     text = re.sub(r"Version \d+\.\d+\.\d+ r\d+ \d+", FOOTER, text)
-    text = re.sub(r"Seq ?# Field Name Data Type Description Include Key", " ", text)
+    text = re.sub(COLUMN_HEADINGS_RE, f" {HEADINGS} ", text)
     return text.split()
 
 
@@ -134,7 +139,7 @@ def _key_of(block: list[str], field: str) -> str:
     what follows is a page footer, a table caption, the linkage keys, or the
     frame of a sub-table.
     """
-    words = [w for w in block if not w.startswith(PAGE)]
+    words = [w for w in block if not w.startswith(PAGE) and w != HEADINGS]
     found: list[str] = []
     for i, word in enumerate(words):
         if word not in INCLUDE_KEYS:
@@ -173,9 +178,20 @@ def _is_heading(words: list[str], i: int, scope: Scope) -> bool:
 
 
 def extract(pages: list[tuple[int, str]], scope: Scope = MULTILEG) -> list[dict[str, str]]:
-    """Rows of every event table of one family in the given pages (the whole of its part of the specification)."""
+    """Rows of every event table of one family in the given pages (the whole of its part of the specification).
+
+    A table that runs on to another page repeats its name and its column
+    headings there: "Order Effective (MEOE) Seq # Field Name ...". The text of
+    a page does not always come in reading order. Where a table ends on a page
+    and the next begins on it, the end of the first can come after the start of
+    the second. So the repeated headings say which table the rows after them
+    belong to, whatever table was being read, and each table keeps its own
+    place in its numbering.
+    """
     words = normalise(pages)
-    text = " ".join(words)
+    # The captions are found in the text without the column-heading markers, as they always were.
+    position = [i for i, word in enumerate(words) if word != HEADINGS]
+    text = " ".join(words[i] for i in position)
 
     # Where each event table starts, and which event it is for.
     starts: list[tuple[int, str, str]] = []
@@ -183,7 +199,7 @@ def extract(pages: list[tuple[int, str]], scope: Scope = MULTILEG) -> list[dict[
         code = re.match(r"[^\u0000]{0,150}?\((" + scope.prefix + r"[A-Z]+)\)", text[match.end():])
         if not code:
             raise ExtractionError(f"Table {match.group(1)}: no event code after the title")
-        word_index = len(text[: match.start()].split())
+        word_index = position[len(text[: match.start()].split())]
         starts.append((word_index, match.group(1), code.group(1)))
     if not starts:
         raise ExtractionError(f"no {scope.name} event table found")
@@ -198,6 +214,12 @@ def extract(pages: list[tuple[int, str]], scope: Scope = MULTILEG) -> list[dict[
     expected_placeholder = 1
     open_row: dict[str, str] | None = None
     open_start = 0
+    # For each table already begun: where it is in its numbering, the heading it stands under, and its
+    # caption, which ends with the name it repeats above its column headings on a later page.
+    place: dict[str, dict] = {}
+    table_section = ""
+    caption_at = 0
+    code_word = re.compile(r"^\((" + scope.prefix + r"[A-Z]+)\)$")
 
     def close(end: int) -> None:
         nonlocal open_row
@@ -206,18 +228,58 @@ def extract(pages: list[tuple[int, str]], scope: Scope = MULTILEG) -> list[dict[
             rows.append(open_row)
             open_row = None
 
+    def leave() -> None:
+        """Remember where the table being read has got to."""
+        if code is not None:
+            place[code].update(top=expected_top, sub=expected_sub, placeholder=expected_placeholder)
+
     for i, word in enumerate(words):
         if word.startswith(PAGE):
             page = word[len(PAGE):].strip("\u0000")
             continue
         if i in table_at:
             close(i)
+            leave()
             table, code = table_at[i]
             expected_top, expected_sub, expected_placeholder = 1, {}, 1
+            table_section = section
+            caption_at = i
+            if code in place:
+                raise ExtractionError(f"{code}: a second table for the event starts on page {page}")
+            place[code] = {"table": table, "section": section, "name": None, "top": 1, "sub": {}, "placeholder": 1}
+            continue
+        if word == HEADINGS:
+            named = code_word.match(words[i - 1]) if i else None
+            if not named or named.group(1) not in place:
+                continue                      # the headings of a sub-table, which names no event
+            other = named.group(1)
+            if place[other]["name"] is None:
+                # The table's own start: "Table N: <title> <name> (<code>) <headings>". The caption ends
+                # with the name the table repeats on later pages.
+                if other != code:
+                    raise ExtractionError(f"{other}: column headings on page {page} stand outside the table's caption")
+                place[other]["name"] = [w for w in words[caption_at:i] if not w.startswith(PAGE)]
+                continue
+            if other == code:
+                continue                      # the same table, on its next page
+            # Another table continues here. Its name stands before the headings, and is not part of the
+            # row that was being read.
+            caption = place[other]["name"]
+            length = 0
+            while length < len(caption) and length < i and words[i - 1 - length] == caption[-1 - length]:
+                length += 1
+            # At least "<a word of the name> (<code>)".
+            if length < 2:
+                raise ExtractionError(f"{other}: column headings on page {page} are not under the table's name")
+            close(i - length)
+            leave()
+            code, table, table_section = other, place[other]["table"], place[other]["section"]
+            expected_top, expected_sub, expected_placeholder = place[other]["top"], place[other]["sub"], place[other]["placeholder"]
             continue
         if scope.section_re.match(word) and i + 1 < len(words) and _is_heading(words, i, scope):
             # A heading in the body. It ends the table before it.
             close(i)
+            leave()
             section = word.rstrip(".")
             table = code = None
             continue
@@ -236,7 +298,7 @@ def extract(pages: list[tuple[int, str]], scope: Scope = MULTILEG) -> list[dict[
             expected_placeholder += 1
             close(i)
             open_row = {
-                "event_code": code, "section": section, "table": table,
+                "event_code": code, "section": table_section, "table": table,
                 "seq": word, "field_name": field, "include_key": "", "pdf_page": page,
             }
             open_start = i + 2
@@ -253,7 +315,7 @@ def extract(pages: list[tuple[int, str]], scope: Scope = MULTILEG) -> list[dict[
             expected_sub[top] += 1
         close(i)
         open_row = {
-            "event_code": code, "section": section, "table": table,
+            "event_code": code, "section": table_section, "table": table,
             "seq": word, "field_name": field, "include_key": "", "pdf_page": page,
         }
         open_start = i + 2
@@ -301,8 +363,9 @@ def check_shape(rows: list[dict[str, str]], multileg_codes: set[str], scope: Sco
     return problems
 
 
-def section_pages(pdf_path: Path, scope: Scope = MULTILEG) -> list[tuple[int, str]]:
-    """Text of the pages that hold one family's event tables, from the first to the page after the last."""
+@functools.lru_cache(maxsize=2)
+def pdf_texts(pdf_path: Path) -> tuple[str, ...]:
+    """Text of every page of the PDF, in page order."""
     try:
         import pypdf
         from pypdf import PdfReader
@@ -316,8 +379,81 @@ def section_pages(pdf_path: Path, scope: Scope = MULTILEG) -> list[tuple[int, st
             f"pypdf {pypdf.__version__} is too old to read the specification's tables; "
             f"{MIN_PYPDF[0]}.{MIN_PYPDF[1]} or later is needed (pip install -r requirements.txt)"
         )
-    reader = PdfReader(str(pdf_path))
-    texts = [page.extract_text() or "" for page in reader.pages]
+    return tuple(page.extract_text() or "" for page in PdfReader(str(pdf_path)).pages)
+
+
+# ---------------------------------------------------------------------------
+# Where each table ends, read a second way
+#
+# extract() follows the tables from start to end: it finds a caption, counts
+# the rows up from 1, and stops at the next heading or caption. If it stops
+# early, the rows it missed are simply absent, and comparing the CSV with what
+# extract() reads cannot show it, because both are short by the same rows.
+# That happened: until 2026-12-25 the Order Modified table (MEOM) ended four
+# rows early and the Order Effective table (MEOE) sixteen.
+#
+# This read shares nothing with extract() but the list of data types. It takes
+# every page of the PDF, one at a time, with no memory of the page before. On
+# each page it looks for an event's name over the column headings, "(MEOE) Seq
+# # Field Name ...", which the specification prints at the start of a table and
+# again on every page the table runs on to. The rows that follow, up to the
+# next such heading or the end of the page, are that event's. The highest row
+# number seen for an event, on any page, is where its table ends.
+# ---------------------------------------------------------------------------
+_EVENT_HEADINGS_RE = re.compile(r"\((M[A-Z]{3,5})\) " + COLUMN_HEADINGS_RE)
+
+
+def last_rows_by_headings(texts: Iterable[str]) -> dict[str, tuple[int, int]]:
+    """{event code: (number of the last row of its table, PDF page of that row)}, for every event table in the PDF."""
+    types = "|".join(sorted(re.escape(t) for t in DATA_TYPE_STARTS | {"Trade", "Fulfillment"}))
+    keyless = "|".join(sorted(KEYLESS_FIELDS))
+    # A whole number that starts a row: not part of "12.n.3", "<seq>.1.2" or a word.
+    row = re.compile(rf"(?<![\w.<>])(\d+) (?:(?:{keyless})\b|[A-Za-z]+ (?:{types})\b)")
+    last: dict[str, tuple[int, int]] = {}
+    for number, text in enumerate(texts, start=1):
+        flat = " ".join(text.split())
+        if "....." in flat:
+            continue                                  # the table of contents
+        headings = list(_EVENT_HEADINGS_RE.finditer(flat))
+        for index, heading in enumerate(headings):
+            end = headings[index + 1].start() if index + 1 < len(headings) else len(flat)
+            code = heading.group(1)
+            for found in row.finditer(flat[heading.end():end]):
+                if int(found.group(1)) > last.get(code, (0, 0))[0]:
+                    last[code] = (int(found.group(1)), number)
+    return last
+
+
+def check_last_rows(rows: list[dict[str, str]], by_headings: dict[str, tuple[int, int]]) -> list[str]:
+    """Each event's last row as read by extract() against the last row read from the page headings."""
+    read: dict[str, int] = {}
+    for row in rows:
+        if row["seq"].isdigit():
+            read[row["event_code"]] = max(read.get(row["event_code"], 0), int(row["seq"]))
+    problems = []
+    for code in sorted(read):
+        if code not in by_headings:
+            problems.append(f"{code}: no page of the PDF has the event's name over the column headings")
+        elif by_headings[code][0] != read[code]:
+            last, page = by_headings[code]
+            problems.append(
+                f"{code}: the table was read to row {read[code]}, and the PDF has row {last} for it on page {page}; "
+                f"the table was not read to its end")
+    return problems
+
+
+def _last_table_page(texts: list[str], scope: Scope) -> int:
+    """Index of the last page on which an event table of the family stands under its column headings."""
+    heading = re.compile(r"\(" + scope.prefix + r"[A-Z]+\) " + COLUMN_HEADINGS_RE)
+    pages = [i for i, text in enumerate(texts) if "....." not in text and heading.search(" ".join(text.split()))]
+    if not pages:
+        raise ExtractionError(f"{scope.where}: no {scope.name} event table found in the PDF")
+    return pages[-1]
+
+
+def section_pages(pdf_path: Path, scope: Scope = MULTILEG) -> list[tuple[int, str]]:
+    """Text of the pages that hold one family's event tables, from the first to the page after the last."""
+    texts = list(pdf_texts(pdf_path))
     first = last = None
     if scope is not MULTILEG:
         # From the page before the first event table, for its heading, to the page after the last.
@@ -325,7 +461,9 @@ def section_pages(pdf_path: Path, scope: Scope = MULTILEG) -> list[tuple[int, st
         hits = [i for i, text in enumerate(texts) if "....." not in text and caption.search(" ".join(text.split()))]
         if not hits:
             raise ExtractionError(f"{scope.where}: no {scope.name} event table found in the PDF")
-        return [(index + 1, texts[index]) for index in range(max(hits[0] - 1, 0), min(hits[-1] + 2, len(texts)))]
+        # A table runs on past the page of its caption. It repeats its name and column headings on each
+        # page it reaches, so the last such page is where the family's tables end.
+        return [(index + 1, texts[index]) for index in range(max(hits[0] - 1, 0), min(_last_table_page(texts, scope) + 2, len(texts)))]
     for index, text in enumerate(texts):
         flat = " ".join(text.split())
         # The table of contents has the same headings followed by dot leaders.
@@ -335,6 +473,7 @@ def section_pages(pdf_path: Path, scope: Scope = MULTILEG) -> list[tuple[int, st
             last = index
     if first is None or last is None:
         raise ExtractionError("Section 5.2 not found in the PDF")
+    last = max(last, _last_table_page(texts, scope))
     # One page more: a table can end on the page after its last heading.
     return [(index + 1, texts[index]) for index in range(first, min(last + 2, len(texts)))]
 
@@ -525,6 +664,8 @@ def check_scope(scope: Scope, pdf_path: Path, version: str, write: bool) -> int:
         return 1
     sections = load_event_sections(scope.prefix)
     problems = check_shape(rows, set(sections), scope, sections)
+    # Before anything is written or compared: was every table read to its end?
+    problems += check_last_rows(rows, last_rows_by_headings(pdf_texts(pdf_path)))
     if problems:
         for problem in problems:
             print(f"{tag}[FAIL] {problem}")

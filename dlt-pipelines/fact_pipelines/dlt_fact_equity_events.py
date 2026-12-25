@@ -56,7 +56,8 @@ FAMILIES = {'order': {'events': ['MENO', 'MENOS', 'MEOR', 'MEMR', 'MECR', 'MEORS
                                  'prior_routed_order_id', 'cancel_qty', 'receiver_imid', 'sender_type',
                                  'parent_order_key_date', 'parent_order_id', 'receiving_desk_type', 'desk_order_id',
                                  'prior_order_key_date', 'prior_order_id', 'initiator', 'leaves_quantity',
-                                 'request_timestamp', 'prior_desk_order_id', 'aggregated_orders_json'],
+                                 'request_timestamp', 'prior_desk_order_id', 'trigger_price',
+                                 'aggregated_orders_json'],
            'columns': ['equity_order_event_sk', 'event_date', 'event_timestamp', 'date_sk', 'cat_reporter_sk',
                        'party_sk', 'instrument_sk', 'venue_sk', 'account_sk', 'desk_sk', 'trader_sk', 'event_type_sk',
                        'rfq_sk', 'firm_roe_id', 'action_type', 'error_roe_id', 'cat_event_code', 'cat_reporter_imid',
@@ -73,8 +74,8 @@ FAMILIES = {'order': {'events': ['MENO', 'MENOS', 'MEOR', 'MEMR', 'MECR', 'MEORS
                        'quote_id', 'prior_routed_order_id', 'cancel_qty', 'receiver_imid', 'sender_type',
                        'parent_order_key_date', 'parent_order_id', 'receiving_desk_type', 'desk_order_id',
                        'prior_order_key_date', 'prior_order_id', 'initiator', 'leaves_quantity', 'request_timestamp',
-                       'prior_desk_order_id', 'aggregated_orders_json', 'source_file', 'source_batch_id',
-                       'dv2_source_hk', 'quality_outcome'],
+                       'prior_desk_order_id', 'trigger_price', 'aggregated_orders_json', 'source_file',
+                       'source_batch_id', 'dv2_source_hk', 'quality_outcome'],
            'not_null': ['equity_order_event_sk', 'event_date', 'event_timestamp', 'date_sk', 'cat_reporter_sk',
                         'party_sk', 'event_type_sk', 'firm_roe_id', 'action_type', 'cat_event_code',
                         'cat_reporter_imid', 'order_key_date', 'cat_order_id', 'symbol', 'source_file',
@@ -94,8 +95,8 @@ FAMILIES = {'order': {'events': ['MENO', 'MENOS', 'MEOR', 'MEMR', 'MECR', 'MEORS
                         'quantity_required': "cat_event_code NOT IN ('MENO', 'MEOR', 'MEMR', 'MEOA', 'MEIR', 'MEIM', "
                                              "'MEIMR', 'MECO', 'MECOM', 'MEOM', 'MEOMR') OR quantity IS NOT NULL",
                         'order_type_required': "cat_event_code NOT IN ('MENO', 'MEOR', 'MEMR', 'MEOA', 'MEIR', "
-                                               "'MEIM', 'MEIMR', 'MECO', 'MECOM', 'MEOM', 'MEOMR') OR order_type IS "
-                                               'NOT NULL',
+                                               "'MEIM', 'MEIMR', 'MECO', 'MECOM', 'MEOM', 'MEOMR', 'MEOE') OR "
+                                               'order_type IS NOT NULL',
                         'time_in_force_required': "cat_event_code NOT IN ('MENO', 'MEOR', 'MEMR', 'MEOA', 'MEIR', "
                                                   "'MEIM', 'MEIMR', 'MECO', 'MECOM', 'MEOM', 'MEOMR', 'MEOJ', "
                                                   "'MEOE') OR time_in_force IS NOT NULL",

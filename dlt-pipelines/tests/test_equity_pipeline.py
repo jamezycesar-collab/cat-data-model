@@ -590,3 +590,65 @@ def test_every_event_code_is_seeded_with_the_one_file_kind_the_specification_has
 @pytest.mark.parametrize("table", GOLD_TABLES)
 def test_the_ddl_reader_of_the_data_checks_agrees_with_this_files(table):
  assert equity_ddl_columns(table) == [name for name, _t, _nn in _tables(GOLD_DDL)[table]["columns"]]
+
+
+# ---------------------------------------------------------------- the fields of the two tables that were read short
+#
+# Until 2026-12-25 the extract lacked rows 51 to 54 of Order Modified (MEOM) and rows 18 to 33 of Order
+# Effective (MEOE). So nothing knew that MEOE must carry an orderType, or that it has a triggerPrice.
+
+EQUITY_DDL_FILES = {
+    "silver": ["01_equity_silver_delta.sql", "03_equity_silver_hive.sql", "07_equity_silver_fabric_lakehouse.sql",
+               "08_equity_silver_fabric_warehouse.sql"],
+    "gold": ["02_equity_gold_delta.sql", "04_equity_gold_hive.sql", "05_equity_gold_fabric_lakehouse.sql",
+             "06_equity_gold_fabric_warehouse.sql"],
+}
+
+
+def _mapping_rows(column):
+    import csv
+    with (REPO / "ddl" / "gold" / "06_cat_field_mapping.csv").open(encoding="utf-8", newline="") as handle:
+        return [r for r in csv.DictReader(handle) if r["gold_table"] == "fact_equity_order_events" and r["gold_column"] == column]
+
+
+def test_the_order_fact_and_its_satellite_have_a_trigger_price_in_every_dialect():
+    for layer, table in (("silver", "sat_equity_order_event_state"), ("gold", "fact_equity_order_events")):
+        for name in EQUITY_DDL_FILES[layer]:
+            tables = {t.split(".")[-1]: body for t, body, *_ in find_create_tables((REPO / "ddl" / "equity" / name).read_text(encoding="utf-8"))}
+            found = re.search(r"^\s*trigger_price\s+(DECIMAL\s*\(\s*\d+\s*,\s*\d+\s*\))", tables[table], re.M)
+            assert found, (name, table)
+            assert found.group(1).replace(" ", "") == "DECIMAL(38,18)", (name, found.group(1))
+    order = _constants()["FAMILIES"]["order"]
+    assert "trigger_price" in order["columns"] and "trigger_price" in order["satellite_columns"]
+    assert "trigger_price" not in order["not_null"]            # conditional: MEOE row 32
+
+
+def test_the_mapping_names_the_events_that_were_missing():
+    def events(column):
+        (row,) = _mapping_rows(column)
+        return set(row["cat_event_codes"].split(","))
+    assert events("trigger_price") == {"MEOE"}
+    assert _mapping_rows("trigger_price")[0]["cat_json_field"] == "triggerPrice"
+    assert events("bfmm_flag") == {"MENO", "MEOM"}
+    for column in ("nbbo_source", "nbbo_timestamp", "net_price"):
+        assert {"MEOM", "MEOE"} <= events(column), column
+    for column in ("quantity", "min_qty", "order_type", "seq_num", "ats_display_ind", "display_price", "working_price",
+                   "display_qty", "nbb_price", "nbb_qty", "nbo_price", "nbo_qty"):
+        assert "MEOE" in events(column), column
+
+
+def test_an_order_effective_event_without_its_order_type_stops_the_pipeline(spark):
+    rule = _constants()["FAMILIES"]["order"]["required"]["order_type_required"]
+    assert "'MEOE'" in rule
+    rows = spark.createDataFrame(
+        [("MEOE", None, "an Order Effective event with no orderType"),
+         ("MEOE", "LMT", "an Order Effective event with one"),
+         ("MEOC", None, "a cancel, which carries no orderType")],
+        "cat_event_code STRING, order_type STRING, what STRING")
+    stopped = [r["what"] for r in rows.filter(f"NOT ({rule})").collect()]
+    assert stopped == ["an Order Effective event with no orderType"]
+    # The Gold table says the same.
+    body = _tables(GOLD_DDL)["fact_equity_order_events"]["body"]
+    check = re.search(r"CONSTRAINT chk_fact_eqoe_req_order_type CHECK \((.*?)\),?\s*$", body, re.M).group(1)
+    assert "'MEOE'" in check and check.endswith("order_type IS NOT NULL")
+

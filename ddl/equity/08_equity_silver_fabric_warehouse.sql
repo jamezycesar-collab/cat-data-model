@@ -278,6 +278,7 @@ CREATE TABLE silver.sat_equity_order_event_state (
  leaves_quantity DECIMAL(38, 18),
  request_timestamp DATETIME2(7),
  prior_desk_order_id VARCHAR(64),
+ trigger_price DECIMAL(38, 18),
  aggregated_orders_json VARCHAR(MAX),
  instrument_hk VARCHAR(64),
  venue_hk VARCHAR(64),
