@@ -347,6 +347,13 @@ CAT_ARRAY_FIELDS = frozenset({"atsOrderType"})
 # A quote has two such fields, one for each side (Table 38, rows 30 and 31, and
 # Table 39, PDF pp.152-153), held in ask_aggregated_orders_json and
 # bid_aggregated_orders_json; their elements are the same four.
+# An empty list of a quote's aggregated orders is no orders, and the field is
+# left out of the record: it does not meet "Required when
+# representativeQuoteInd is 'A' or 'C'", and written as [] it would stand where
+# the field "Must be blank" (representativeQuoteInd 'N' or 'S', PDF p.152). The
+# aggregatedOrders of an order event is not treated so: an empty list there is
+# written as it is.
+QUOTE_AGGREGATED_ORDERS_FIELDS = frozenset({"askAggregatedOrders", "bidAggregatedOrders"})
 CAT_AGGREGATED_ORDERS_FIELDS = frozenset({"aggregatedOrders", "askAggregatedOrders", "bidAggregatedOrders"})
 AGGREGATED_ORDER_ELEMENTS = {
     "orderID": True,
@@ -457,6 +464,14 @@ FIELD_RETIRED = "field_retired"
 #                    not unpriced therefore has a bid or an ask above 0.
 #   bidQty, askQty   "Must be populated with a value greater than '0' if the
 #                    bidPrice field is populated with a value greater than '0'."
+#                    A price and its quantity go together (errors 2005, 2006,
+#                    2009 and 2010, PDF p.386): bidPrice "must be populated if
+#                    bidQty is populated", bidQty "must be populated if
+#                    bidPrice is populated", askPrice "Required when askQty is
+#                    populated", askQty "Required [when] askPrice is populated".
+#                    Of an unpriced quote (PDF pp.149, 155, 159): "the price
+#                    and quantity of the applicable side must be blank or must
+#                    be populated with zero".
 #   quoteWantedInd   MEQR, p.161: "When quoteWantedInd is populated, bid and ask
 #                    fields are not required."
 #   firmDesignatedID MENQ, p.151: "Required when representativeQuoteInd is
@@ -974,7 +989,10 @@ def _shape_present(gold_row: dict, mappings: list[FieldMapping]) -> dict:
         value = gold_row.get(m.gold_column)
         if value is None or value == "":
             continue
-        out[m.cat_json_field] = cat_value(m.cat_json_field, value)
+        written = cat_value(m.cat_json_field, value)
+        if written == [] and m.cat_json_field in QUOTE_AGGREGATED_ORDERS_FIELDS:
+            continue
+        out[m.cat_json_field] = written
     return out
 
 
@@ -1123,12 +1141,18 @@ def quote_problems(event_code: str, record: dict) -> list[str]:
         problems.append("actionType is NEW, and errorROEID is given")
     if event_code in PRICED_QUOTE_EVENTS:
         for price, quantity in QUOTE_SIDES:
-            if _above_zero(record, price) and not _above_zero(record, quantity):
+            if price in record and quantity not in record:
+                problems.append(f"{price} is given, and {quantity} is not")
+            elif quantity in record and price not in record:
+                problems.append(f"{quantity} is given, and {price} is not")
+            elif _above_zero(record, price) and not _above_zero(record, quantity):
                 problems.append(f"{price} is above 0, and {quantity} is not")
         unpriced = record.get("unpricedInd")
         priced = [price for price, _quantity in QUOTE_SIDES if _above_zero(record, price)]
-        if unpriced is True and priced:
-            problems.append(f"unpricedInd is true, and {' and '.join(priced)} {'is' if len(priced) == 1 else 'are'} above 0")
+        if unpriced is True:
+            above = [name for side in QUOTE_SIDES for name in side if _above_zero(record, name)]
+            if above:
+                problems.append(f"unpricedInd is true, and {', '.join(above)} {'is' if len(above) == 1 else 'are'} above 0")
         if unpriced is False and not priced and "quoteWantedInd" not in record:
             problems.append("unpricedInd is false, and neither bidPrice nor askPrice is above 0")
     representative = record.get("representativeQuoteInd")

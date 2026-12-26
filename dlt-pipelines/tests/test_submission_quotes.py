@@ -255,18 +255,30 @@ NOT_PRICED = "unpricedInd is false, and neither bidPrice nor askPrice is above 0
     (dict(unpriced_ind=False, **ALL_ZERO), NOT_PRICED),
     (dict(unpriced_ind=False, bid_price=ZERO, bid_qty=TWELVE, ask_price=None, ask_qty=None), NOT_PRICED),
     # A price above 0 has its quantity above 0.
-    (dict(unpriced_ind=False, bid_qty=None), "bidPrice is above 0, and bidQty is not"),
     (dict(unpriced_ind=False, bid_qty=ZERO), "bidPrice is above 0, and bidQty is not"),
-    (dict(unpriced_ind=False, ask_qty=None), "askPrice is above 0, and askQty is not"),
     (dict(unpriced_ind=False, ask_qty=ZERO), "askPrice is above 0, and askQty is not"),
-    (dict(unpriced_ind=False, bid_qty=None, ask_qty=ZERO), "bidPrice is above 0, and bidQty is not; askPrice is above 0, and askQty is not"),
-    # An unpriced quote has its prices blank or 0.
+    # A price and its quantity go together, on either side, also when the other side is whole
+    # (errors 2005, 2006, 2009, 2010, PDF p.386).
+    (dict(unpriced_ind=False, bid_qty=None), "bidPrice is given, and bidQty is not"),
+    (dict(unpriced_ind=False, ask_qty=None), "askPrice is given, and askQty is not"),
+    (dict(unpriced_ind=False, bid_price=None), "bidQty is given, and bidPrice is not"),
+    (dict(unpriced_ind=False, ask_price=None), "askQty is given, and askPrice is not"),
+    (dict(unpriced_ind=False, bid_price=ZERO, bid_qty=None), "bidPrice is given, and bidQty is not"),       # a price of 0 too
+    (dict(unpriced_ind=False, ask_price=None, ask_qty=ZERO), "askQty is given, and askPrice is not"),       # and a quantity of 0
+    (dict(unpriced_ind=False, bid_qty=None, ask_qty=ZERO), "bidPrice is given, and bidQty is not; askPrice is above 0, and askQty is not"),
+    (dict(unpriced_ind=False, bid_qty=None, ask_price=None), "bidPrice is given, and bidQty is not; askQty is given, and askPrice is not"),
+    # An unpriced quote has its prices and its quantities blank or 0 (PDF pp.149, 155, 159).
     (dict(unpriced_ind=True, **NO_PRICES), None),
     (dict(unpriced_ind=True, **ALL_ZERO), None),
-    (dict(unpriced_ind=True, bid_price=ZERO, bid_qty=None, ask_price=None, ask_qty=None), None),
-    (dict(unpriced_ind=True, ask_price=None, ask_qty=None), "unpricedInd is true, and bidPrice is above 0"),
-    (dict(unpriced_ind=True, bid_price=None, bid_qty=None), "unpricedInd is true, and askPrice is above 0"),
-    (dict(unpriced_ind=True), "unpricedInd is true, and bidPrice and askPrice are above 0"),
+    (dict(unpriced_ind=True, bid_price=ZERO, bid_qty=ZERO, ask_price=None, ask_qty=None), None),
+    (dict(unpriced_ind=True, bid_price=ZERO, bid_qty=None, ask_price=None, ask_qty=None), "bidPrice is given, and bidQty is not"),
+    (dict(unpriced_ind=True, ask_price=None, ask_qty=None), "unpricedInd is true, and bidPrice, bidQty are above 0"),
+    (dict(unpriced_ind=True, bid_price=None, bid_qty=None), "unpricedInd is true, and askPrice, askQty are above 0"),
+    (dict(unpriced_ind=True), "unpricedInd is true, and bidPrice, bidQty, askPrice, askQty are above 0"),
+    (dict(unpriced_ind=True, bid_price=ZERO, bid_qty=D("10.000000000000000000"), ask_price=None, ask_qty=None),
+     "unpricedInd is true, and bidQty is above 0"),                                                         # a quantity alone
+    (dict(unpriced_ind=True, bid_price=ZERO, bid_qty=ZERO, ask_price=ZERO, ask_qty=D("10.000000000000000000")),
+     "unpricedInd is true, and askQty is above 0"),
 ])
 def test_the_prices_and_quantities_of_a_quote_agree_with_unpriced_ind(generator, mappings, tmp_path, event, values, wrong):
     row = quote(event, **values)
@@ -284,6 +296,8 @@ def test_a_request_for_a_quote_needs_no_price(generator, mappings, tmp_path):
     check(generator, mappings, tmp_path, quote("MEQR", quote_wanted_ind=None, unpriced_ind=False, **NO_PRICES), NOT_PRICED)
     # A price that is given still needs its quantity.
     check(generator, mappings, tmp_path, quote("MEQR", quote_wanted_ind="B", unpriced_ind=False, bid_qty=None),
+          "bidPrice is given, and bidQty is not")
+    check(generator, mappings, tmp_path, quote("MEQR", quote_wanted_ind="B", unpriced_ind=False, bid_qty=ZERO),
           "bidPrice is above 0, and bidQty is not")
 
 
@@ -339,6 +353,35 @@ def test_a_representative_quote_gives_the_orders_of_the_side_it_represents(gener
     row = full_row(QUOTES, event, **(REPRESENTATIVE_QUOTE if event == "MENQ" else {}),
                    representative_quote_ind=indicator, ask_aggregated_orders_json=ask, bid_aggregated_orders_json=bid)
     check(generator, mappings, tmp_path, row, wrong)
+
+
+def test_an_empty_list_of_a_quotes_aggregated_orders_is_left_out_of_the_record(generator, mappings, tmp_path):
+    def new_quote(indicator, ask, bid):
+        return full_row(QUOTES, "MENQ", **REPRESENTATIVE_QUOTE, representative_quote_ind=indicator,
+                        ask_aggregated_orders_json=ask, bid_aggregated_orders_json=bid)
+    # Where the field must be blank (N or S, PDF p.152), an empty list is no orders: the record is written,
+    # and the field is not in it, not even as [].
+    for indicator in ("N", "S"):
+        row = new_quote(indicator, "[]", "[]")
+        [written] = run(generator, mappings, tmp_path / f"blank{indicator}", [row])
+        line = text_of(written.path)
+        assert "askAggregatedOrders" not in line and "bidAggregatedOrders" not in line and "[]" not in line
+    # One side with orders, the other an empty list: the side with orders is written, the other is left out.
+    record = one_record(generator, mappings, tmp_path / "a", new_quote("A", ASK, "[]"))
+    assert record["askAggregatedOrders"] == [{"orderID": "ASK1", "orderKeyDate": "20260306T000000"}] and "bidAggregatedOrders" not in record
+    supplement = full_row(QUOTES, "MENQS", representative_quote_ind="B", ask_aggregated_orders_json="[]", bid_aggregated_orders_json=BID)
+    record = one_record(generator, mappings, tmp_path / "s", supplement)
+    assert "askAggregatedOrders" not in record and len(record["bidAggregatedOrders"]) == 1
+    # Where the orders are required, an empty list does not meet the requirement: refused.
+    check(generator, mappings, tmp_path, new_quote("C", ASK, "[]"), "representativeQuoteInd is C, and bidAggregatedOrders are not given")
+    check(generator, mappings, tmp_path, full_row(QUOTES, "MENQS", representative_quote_ind="A", ask_aggregated_orders_json="[]",
+                                                  bid_aggregated_orders_json=None),
+          "representativeQuoteInd is A, and askAggregatedOrders are not given")
+    # The aggregatedOrders of an order event is not treated so: an empty list there is written as it is.
+    order = full_row("fact_equity_order_events", "MENO", aggregated_orders_json="[]")
+    [written] = generator.generate_order_event_files({"equity_order_events": [order]}, "SUBID", RUN_AT, mappings, tmp_path / "order")
+    assert '"aggregatedOrders":[]' in text_of(written.path)
+    assert generator.QUOTE_AGGREGATED_ORDERS_FIELDS == {"askAggregatedOrders", "bidAggregatedOrders"}
 
 
 @pytest.mark.parametrize("indicator", ["N", "S"])
@@ -415,8 +458,8 @@ def test_several_faulty_quotes_are_all_listed_with_all_their_faults(generator, m
         run(generator, mappings, tmp_path, rows)
     assert [(r[2], r[3]) for r in error.value.records] == [
         (f"{EVENT_DAY}_MENQ1", "missing symbol; RFQID is retired and must be blank; actionType is NEW, and errorROEID is given; "
-                               "bidPrice is above 0, and bidQty is not"),
-        (f"{EVENT_DAY}_MERQ3", "unpricedInd is true, and bidPrice and askPrice are above 0; manualFlag is false, and routedQuoteID is missing; "
+                               "bidPrice is given, and bidQty is not"),
+        (f"{EVENT_DAY}_MERQ3", "unpricedInd is true, and bidPrice, bidQty, askPrice, askQty are above 0; manualFlag is false, and routedQuoteID is missing; "
                                "destinationType is D, and session is missing"),
         (f"{EVENT_DAY}_MEQM4", "missing unsolicitedInd; priorQuoteID is the same as quoteID"),
         (f"{EVENT_DAY}_MENQS5", "representativeQuoteInd is S, which is not a value of a New Quote Supplement"),

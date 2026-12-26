@@ -22,7 +22,7 @@ Step 5 of the CAT missing-events plan, on the owner's ask (2026-12-26). `ddl/gol
 | Rule | Events | Refused when |
 |---|---|---|
 | `errorROEID` (row 2 of each table) | all 8 | `actionType` RPR without it; NEW with it |
-| Prices (pp.150-151, 156, 161, 164-165) | MENQ, MERQ, MEQR, MEQM | `unpricedInd` false and neither `bidPrice` nor `askPrice` above 0; a price above 0 whose quantity is not; `unpricedInd` true and a price above 0 |
+| Prices (pp.149-151, 155-156, 159, 161, 164-165; errors 2005, 2006, 2009, 2010, p.386) | MENQ, MERQ, MEQR, MEQM | `unpricedInd` false and neither `bidPrice` nor `askPrice` above 0; a price without its quantity, or a quantity without its price, on either side; a price above 0 whose quantity is 0; `unpricedInd` true and a price or a quantity above 0 |
 | Request for a quote (p.161) | MEQR | With `quoteWantedInd`, no price is needed |
 | Whose quote (p.151) | MENQ | No `representativeQuoteInd` and no `firmDesignatedID`; an FDID without `accountHolderType`; a `representativeQuoteInd` with an FDID, account holder type or `unsolicitedInd` |
 | Orders represented (pp.152, 154) | MENQ, MENQS | A or C without ask orders, B or C without bid orders; MENQ with N or S and orders; MENQS with N or S |
@@ -44,7 +44,7 @@ Each needs another record, the quote's history, or a fact about the reporter or 
 
 ### Decisions made here that the specification does not settle
 
-- **An empty list of aggregated orders is no orders.** `[]` does not meet "Required when representativeQuoteInd is 'A'".
+- **An empty list of a quote's aggregated orders is no orders, and is left out of the record.** `[]` does not meet "Required when representativeQuoteInd is 'A'", and is not written where the field "Must be blank" (N or S). This is for `askAggregatedOrders` and `bidAggregatedOrders` only; an empty `aggregatedOrders` on an order event is still written as `[]`.
 - **A quote that is not unpriced must have a price above 0 on at least one side,** even when both prices are given as 0. The field text speaks of the other price being "blank"; the owner's brief reads it as "needs a bid or ask price above 0".
 - **A retired field is refused whatever the Event Date.** A record of before 2026-12-07 that holds one cannot be submitted with this module: the file is checked against the specification in force.
 
