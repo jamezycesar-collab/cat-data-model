@@ -24,6 +24,9 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from cat_rows import full_row  # noqa: E402
+
 REPO = pathlib.Path(__file__).resolve().parents[2]
 GENERATOR = REPO / "ddl" / "gold" / "07_submission_generator.py"
 D = decimal.Decimal
@@ -47,29 +50,42 @@ def mappings(generator):
     return generator.load_field_mappings(REPO / "ddl" / "gold" / "06_cat_field_mapping.csv")
 
 
+# Each row has a value in every column its event's fields are mapped to (cat_rows.full_row), so that it
+# carries every field the event requires. What a test is about is set on top of that.
+
 def order(n, reporter="ABCD", **values):
     """A New Order event (MENO) as fact_equity_order_events holds it."""
-    row = dict(cat_event_code="MENO", firm_roe_id=f"{EVENT_DAY}_O{n}", cat_reporter_imid=reporter, action_type="NEW",
-               cat_order_id=f"ORD{n}", symbol="XYZ", side="B", order_type="LMT", price=D("10.010000000000000000"),
-               quantity=D("500.000000000000000000"), time_in_force="DAY=20260306")
+    row = full_row("fact_equity_order_events", "MENO", firm_roe_id=f"{EVENT_DAY}_O{n}", cat_reporter_imid=reporter,
+                   action_type="NEW", error_roe_id=None, order_type="LMT", price=D("10.010000000000000000"),
+                   quantity=D("500.000000000000000000"), time_in_force="DAY=20260306", handling_instructions=None,
+                   ats_order_type=None, aggregated_orders_json=None)
     row.update(values)
     return row
 
 
 def allocation(n, reporter="ABCD", **values):
-    row = dict(cat_event_code="MEPA", firm_roe_id=f"{EVENT_DAY}_A{n}", cat_reporter_imid=reporter, action_type="NEW",
-               allocation_id=f"AL{n}", symbol="XYZ", price=D("10.010000000000000000"), quantity=D("100.000000000000000000"),
-               trade_date=datetime.date(2026, 3, 6), settlement_date=datetime.date(2026, 3, 9))
+    row = full_row("fact_equity_allocation_events", "MEPA", firm_roe_id=f"{EVENT_DAY}_A{n}", cat_reporter_imid=reporter,
+                   action_type="NEW", error_roe_id=None, price=D("10.010000000000000000"), quantity=D("100.000000000000000000"),
+                   trade_date=datetime.date(2026, 3, 6), settlement_date=datetime.date(2026, 3, 9))
     row.update(values)
     return row
 
 
 def multileg(n, reporter="ABCD", **values):
-    row = dict(cat_event_code="MLNO", firm_roe_id=f"{EVENT_DAY}_M{n}", cat_reporter_imid=reporter, action_type="NEW",
-               cat_order_id=f"MLO{n}", order_type="MKT", time_in_force="IOC", quantity=D("10.000000000000000000"),
-               number_of_legs=D("2.000000000000000000"))
+    """A Multi-Leg New Order event (MLNO). Its two legs are given to the generator by write()."""
+    row = full_row("fact_multileg_order_events", "MLNO", firm_roe_id=f"{EVENT_DAY}_M{n}", cat_reporter_imid=reporter,
+                   action_type="NEW", error_roe_id=None, order_type="MKT", time_in_force="IOC",
+                   quantity=D("10.000000000000000000"), handling_instructions=None, aggregated_orders_json=None,
+                   multileg_order_event_sk=f"{reporter}-{n}")
     row.update(values)
     return row
+
+
+def legs_of(rows) -> list[dict]:
+    """Two legs for each multi-leg order, as fact_multileg_order_legs holds them."""
+    return [dict(multileg_order_event_sk=row["multileg_order_event_sk"], leg_seq=seq, leg_option_id=f"XYZ   260320C0010{seq}000",
+                 leg_side=side, leg_ratio_quantity=D("1.000000000000000000"))
+            for row in rows for seq, side in ((1, "B"), (2, "SL"))]
 
 
 def read(path) -> list[dict]:
@@ -82,6 +98,8 @@ def text_of(path) -> str:
 
 def write(generator, mappings, tmp_path, rows_by_source, **options):
     options.setdefault("run_at", RUN_AT)
+    if "multileg_order_events" in rows_by_source:
+        options.setdefault("details_by_source", {"multileg_order_events": legs_of(rows_by_source["multileg_order_events"])})
     return generator.generate_order_event_files(rows_by_source, "SUBID", options.pop("run_at"), mappings, tmp_path, **options)
 
 
@@ -291,8 +309,10 @@ def test_a_re_run_does_not_reuse_a_name(generator, mappings, tmp_path):
 
 
 def test_a_file_is_split_only_at_the_size_limit_with_rising_numbers(generator, mappings, tmp_path):
-    # Records of about 3,700 bytes; a limit of 8,190 bytes holds two of them and not three.
-    orders = [order(n, handling_instructions="DLVT=" + "@".join(f"MM{n}{i:04d}" for i in range(380))) for n in range(1, 6)]
+    # Records of about 3,500 bytes; a limit of 8,190 bytes holds two of them and not three.
+    plain = len((generator.encode_record(generator.shape_row(order(1), generator.mappings_for("fact_equity_order_events", "MENO", mappings))) + "\n").encode())
+    entries = (3500 - plain) // 10                        # a value is written as "MM10001", with its comma
+    orders = [order(n, handling_instructions="DLVT=" + "@".join(f"MM{n}{i:04d}" for i in range(entries))) for n in range(1, 6)]
     sizes = [len((generator.encode_record(generator.shape_row(o, generator.mappings_for("fact_equity_order_events", "MENO", mappings))) + "\n").encode())
              for o in orders]
     assert all(2 * size <= generator.MAX_RECORD_BYTES < 3 * size for size in sizes)
@@ -429,7 +449,7 @@ def test_the_order_types_are_listed_before_any_other_fault_is_reported(generator
     assert [r[2] for r in refused.value.records] == [f"{EVENT_DAY}_O2", f"{EVENT_DAY}_O3"]
     # With the order types put right, the other fault stops the run, and names the record.
     rows = {"equity_order_events": [order(1, time_in_force="DAY"), order(2), order(3)]}
-    with pytest.raises(generator.SubmissionError, match=f"firmROEID '{EVENT_DAY}_O1': timeInForce: DAY needs a value of type Date"):
+    with pytest.raises(generator.IncompleteRecordsError, match=f"firmROEID {EVENT_DAY}_O1: timeInForce: DAY needs a value of type Date"):
         write(generator, mappings, tmp_path, rows)
     assert no_files(tmp_path)
 
@@ -452,7 +472,8 @@ def test_the_translation_table_is_not_applied(generator):
 def test_the_command_line_writes_industry_member_sources_together_and_cais_alone(generator):
     parser = generator._build_argparser()
     args = parser.parse_args(["--submitter-id", "SUBID", "--event-date", "2026-03-06", "--output-dir", "out"])
-    assert args.source == ["equity_order_events", "equity_allocation_events", "multileg_order_events"]
+    assert args.source == ["equity_order_events", "equity_trade_events", "equity_fulfillment_events",
+                           "equity_allocation_events", "multileg_order_events"]
     assert args.group is None and args.max_file_bytes == generator.MAX_FILE_BYTES
     base = ["--submitter-id", "SUBID", "--event-date", "2026-03-06", "--output-dir", "out", "--dry-run"]
     mapping = ["--field-mapping", str(REPO / "ddl" / "gold" / "06_cat_field_mapping.csv")]

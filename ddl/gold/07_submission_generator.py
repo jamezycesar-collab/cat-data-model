@@ -18,22 +18,28 @@ Usage:
       --event-date YYYY-MM-DD \\
       --output-dir /path/to/out
 
-writes the Industry Member events of one Event Date: the equity order events,
-equity allocation events and multi-leg order events together, one file per CAT
-Reporter IMID, split only where a file would pass the size limit. Every
-Industry Member file is of File Kind 'OrderEvents', whatever its events, so
-the three sources cannot each have a file of their own: for one reporter and
-one day the three names would be the same (Section 6.1.1). --source narrows the
-run to some of the sources.
+writes the Industry Member events of one Event Date: the equity order, trade,
+fulfillment and allocation events and the multi-leg order events together, one
+file per CAT Reporter IMID, split only where a file would pass the size limit.
+Every Industry Member file is of File Kind 'OrderEvents', whatever its events,
+so the sources cannot each have a file of their own: for one reporter and one
+day their names would be the same (Section 6.1.1). --source narrows the run to
+some of the sources.
+
+A trade or a fulfillment is written with its side details (buyDetails and
+sellDetails, clientDetails and firmDetails), and a multi-leg order event with
+its legs (legDetails), read from the Gold side and leg tables.
 
   python3 07_submission_generator.py --source cais_submission \\
       --submitter-id <ID> --reporter-crd <IMID> --event-date YYYY-MM-DD --output-dir /path/to/out
 
 writes a CAIS file, as before.
 
-Nothing is written unless every record can be: a record with an order type CAT
-does not have, or longer than a line may be, stops the run with a list of all
-such records. No record is left out of a file silently.
+Nothing is written unless every record can be. A record with an order type CAT
+does not have, one that lacks a field its event requires, one whose side
+details break a rule of the specification, or one longer than a line may be,
+stops the run with a list of all such records. No record is left out of a file
+silently.
 
 This module exposes top-level functions intended to run in a Databricks
 Job context where `spark` is provided. For local CLI use, see the
@@ -106,13 +112,15 @@ VALID_FILE_TYPES = set(SUBMISSION_DEADLINES_BY_FILE_TYPE.keys())
 # the file they go in. Three Industry Member sources share one File Kind, so
 # the source, not the File Kind, says which table is read and which rows of
 # the field mapping apply.
-# The equity quote, trade and fulfillment facts, the option facts and the
-# multi-leg quote fact have no entry: this module has never read them.
+# The equity quote fact, the option facts and the multi-leg quote fact have no
+# entry: this module has never read them.
 SOURCES = {
-    "equity_order_events":      ("fact_equity_order_events", CAT_IM_FILE_KIND),
-    "equity_allocation_events": ("fact_equity_allocation_events", CAT_IM_FILE_KIND),
-    "multileg_order_events":    ("fact_multileg_order_events", CAT_IM_FILE_KIND),
-    "cais_submission":          ("fact_cais_submission", CAIS_FILE_KIND),
+    "equity_order_events":       ("fact_equity_order_events", CAT_IM_FILE_KIND),
+    "equity_trade_events":       ("fact_equity_trade_events", CAT_IM_FILE_KIND),
+    "equity_fulfillment_events": ("fact_equity_fulfillment_events", CAT_IM_FILE_KIND),
+    "equity_allocation_events":  ("fact_equity_allocation_events", CAT_IM_FILE_KIND),
+    "multileg_order_events":     ("fact_multileg_order_events", CAT_IM_FILE_KIND),
+    "cais_submission":           ("fact_cais_submission", CAIS_FILE_KIND),
 }
 GOLD_SCHEMA = "gold"
 
@@ -341,6 +349,106 @@ AGGREGATED_ORDER_ELEMENTS = {
     "originatingIMID": False,
 }
 
+# Nested details. Trade Side Details, Fulfillment Side Details and Leg Details
+# are Multi-Dimensional ARRAYs (PDF p.58): an array of objects. buyDetails and
+# sellDetails "are two different fields. Each field is defined to contain an
+# ARRAY that is limited to one object":
+#   "buyDetails" : [ {"orderID" : "OrderABC", "orderKeyDate": "20190419T000000", "side" : "B"} ]
+# Gold holds them in tables of their own, one row per side or per leg, tied to
+# the event by the event's row key:
+#   (the Gold table, the column that ties a row to its event, the column that
+#    names the CAT field of a row or None when there is one field, the CAT
+#    fields, the column the rows are ordered by or None)
+DETAIL_TABLES = {
+    "equity_trade_events": ("fact_equity_trade_sides", "equity_trade_event_sk", "detail_field", ("buyDetails", "sellDetails"), None),
+    "equity_fulfillment_events": ("fact_equity_fulfillment_sides", "equity_fulfillment_event_sk", "detail_field",
+                                  ("clientDetails", "firmDetails"), None),
+    "multileg_order_events": ("fact_multileg_order_legs", "multileg_order_event_sk", None, ("legDetails",), "leg_seq"),
+}
+SIDE_DETAIL_FIELDS = frozenset({"buyDetails", "sellDetails", "clientDetails", "firmDetails"})
+LEG_DETAIL_FIELD = "legDetails"
+
+# Which fields an event must carry. Read, when a run starts, from the two
+# extracts of the specification's event tables under primary-sources/, which
+# guardrails/validate_field_requirements.py holds to the pinned PDF row for row.
+# Nothing about a requirement is typed here.
+FIELD_REQUIREMENT_FILES = ("cat_im_equity_field_requirements.csv", "cat_im_multileg_field_requirements.csv")
+REQUIRED_KEY = "R"
+# Positions of an event table that hold no field.
+NO_FIELD_NAMES = frozenset({"retiredFieldPosition", "reservedForFutureUse"})
+# An event whose side details have no sub-table of their own in the extract,
+# and the event whose sub-table they refer to. Order Fulfillment Amendment
+# (Table 55, PDF p.182), of clientDetails and firmDetails: "Refer to Fulfillment
+# Side Details in Table 52: Fulfillment Side Details", the sub-table of MEOF.
+SIDE_DETAILS_BY_REFERENCE = {"MEFA": "MEOF"}
+
+# The rules of the specification on side details that this module holds a
+# record to (Section 4.11, PDF pp.168-175; Section 4.12, PDF pp.176-182):
+#   sideDetailsInd (Table 47, row 21; Appendix G, PDF p.436): "When
+#     sideDetailsInd is 'BUY', only the buyDetails are populated. When
+#     sideDetailsInd is 'SELL', only the sellDetails are populated." And the
+#     side it names is there: "If sideDetailsInd = BUY, buyDetails must be
+#     populated. If sideDetailsInd = SELL, buyDetails must not be populated"
+#     (error 2108, PDF p.390), and the same of sellDetails (error 2115, PDF
+#     p.391).
+#   fulfillmentLinkType (Table 150, PDF pp.375-376), on MEOF and MEFA:
+#     'Y'   "the orderID field in the firm side details is required to be
+#           populated."
+#     'YS'  "firmDetails in the MEOF and MEFA events must be blank, and the
+#           details of each representative order used to fill the
+#           customer/client order must be provided in a MEOFS event."
+#     'FOR' "the firmDetails must be blank."
+#     On an amendment the side details are "Required if changed" (Table 55,
+#     PDF p.182), so an MEFA with 'Y' and no firmDetails is not at fault; one
+#     that gives firmDetails must give their orderID.
+#   clientDetails (errors 2121 to 2125, PDF p.391): "orderID must be
+#     populated", "orderKeyDate must be populated", "firmDesignatedID must be
+#     blank", "accountHolderType must be blank".
+#   One or the other (Tables 48, 50, 52): "When firmDesignatedID is populated,
+#     orderID must be blank. When orderID is populated, firmDesignatedID must
+#     be blank."
+#   orderKeyDate: "Required if orderID is populated."
+#   accountHolderType: "Required if firmDesignatedID is populated."
+#   Each side: "Limited to 1 set of details for each side."
+#   A Trade Supplement (Table 49): buyDetails "Required if the subject order
+#     was a buy order", sellDetails "Required if the subject order was a sell
+#     order": it has one or the other.
+# sideDetailsInd: (the details that must be given, the details that must not be)
+ONE_SIDED = {"BUY": ("buyDetails", "sellDetails"), "SELL": ("sellDetails", "buyDetails")}
+LINK_TYPE_EVENTS = frozenset({"MEOF", "MEFA"})
+LINK_TYPES_WITHOUT_FIRM_DETAILS = {
+    "YS": "with YS they go in MEOFS events",
+    "FOR": "an order routed to a foreign destination has none",
+}
+LINK_TYPE_WITH_FIRM_ORDER = "Y"
+# The event whose side details are "Required if changed": it may leave the firm details out.
+RESTATES_DETAILS_IF_CHANGED = "MEFA"
+CLIENT_DETAILS = "clientDetails"
+CLIENT_DETAILS_REQUIRED = ("orderID", "orderKeyDate")
+CLIENT_DETAILS_BLANK = ("firmDesignatedID", "accountHolderType")
+TRADE_SUPPLEMENT = "MEOTS"
+
+# The Multi-Leg Order Supplement (MLOS, Section 5.2.8, PDF p.313). "Multi-Leg
+# Order Supplement events are considered as additions to a Multi-Leg Order
+# event, not replacements or modifications", and when an order "has more legs
+# than can be represented in an order event, additional legs must be
+# represented in a Multi-Leg Order Supplement event": the legs of a supplement
+# are the additional ones only. Gold gives a supplement all the legs of its
+# order, and Silver does not tie a leg to an event, so which legs are the
+# supplement's own cannot be told. They are never written.
+# When a supplement must have legs is in its own table (Table 122, row 19, PDF
+# p.316): legDetails "Must be populated when the aggregatedOrders and
+# firmDesignatedID fields are blank and when the routeRejectedFlag is 'false'."
+# Such a supplement is refused: its legs are required and cannot be written.
+# The Route Linkage Key fields (routedOrderID and the rest) say which route a
+# supplement is of; they do not take the place of legs.
+# A supplement that has aggregated orders or an FDID, or whose
+# routeRejectedFlag is 'true', is written without legs. If it adds legs as
+# well, they are lost: nothing in Gold tells it from one that adds no legs.
+MULTILEG_SUPPLEMENT = "MLOS"
+SUPPLEMENT_CARRIES = ("aggregatedOrders", "firmDesignatedID")
+SUPPLEMENT_FLAG = "routeRejectedFlag"
+
 # A CAT Timestamp STRING (PDF pp.55-56): YYYYMMDD, then a space or the letter T,
 # then HHMMSS, then up to nine fractional digits. A timestamp inside a
 # Name/Value Pair or an aggregated order is held as text, and is written as it
@@ -397,6 +505,13 @@ class OrderTypeError(RefusedRecordsError):
 
 class RecordTooLongError(RefusedRecordsError):
     """Raised when records are longer than a line of a CAT file may be."""
+
+
+class IncompleteRecordsError(RefusedRecordsError):
+    """Raised when records lack a field their event requires, or cannot be written as the specification has them.
+
+    Each record is listed once, with everything that is wrong with it.
+    """
 
 
 # ---- Field mapping --------------------------------------------------------
@@ -759,6 +874,196 @@ def shape_row(gold_row: dict, mappings: list[FieldMapping]) -> dict:
     return _drop_nulls(out)
 
 
+def _shape_present(gold_row: dict, mappings: list[FieldMapping]) -> dict:
+    """The CAT fields of a Gold row that have a value. A NULL or an empty text is no value, and is left out."""
+    out: dict = {}
+    for m in mappings:
+        value = gold_row.get(m.gold_column)
+        if value is None or value == "":
+            continue
+        out[m.cat_json_field] = cat_value(m.cat_json_field, value)
+    return out
+
+
+# ---- What an event requires -------------------------------------------------
+
+
+@dataclass(frozen=True)
+class EventRequirements:
+    """The fields of one event, from the specification's table of it."""
+    required: tuple[str, ...]                    # top-level fields with Include Key R
+    parents: tuple[str, ...]                     # top-level fields that hold details: an array of objects
+    nested_required: dict                        # {parent: the fields of each of its objects with Include Key R}
+
+
+def default_requirements_directory() -> Path:
+    return Path(__file__).resolve().parents[2] / "primary-sources"
+
+
+def load_field_requirements(directory: Path | None = None) -> dict[str, EventRequirements]:
+    """{event code: what it requires}, read from the extracts of the specification's event tables.
+
+    A row whose Seq # is a number is a field of the event. A row 'N.n.k' is a
+    field of each object of the field in row N (the legs, the aggregated
+    orders). A row '<seq>.1.k' is a field of the side details of the event:
+    of each of its side-detail fields.
+    """
+    directory = directory or default_requirements_directory()
+    rows: list[dict] = []
+    for name in FIELD_REQUIREMENT_FILES:
+        path = directory / name
+        if not path.exists():
+            raise SubmissionError(f"Field requirements not found: {path}. Without them a record cannot be checked, so none is written")
+        with path.open(newline="", encoding="utf-8") as handle:
+            rows.extend(csv.DictReader(handle))
+    top: dict[str, dict[str, tuple[str, str]]] = {}          # event -> seq -> (field, key)
+    for row in rows:
+        if row["seq"].isdigit() and row["field_name"] not in NO_FIELD_NAMES:
+            top.setdefault(row["event_code"], {})[row["seq"]] = (row["field_name"], row["include_key"])
+    nested: dict[str, dict[str, list[str]]] = {event: {} for event in top}
+    parents: dict[str, list[str]] = {event: [] for event in top}
+    for event, fields in top.items():
+        for name, _key in fields.values():
+            if name in SIDE_DETAIL_FIELDS or name == LEG_DETAIL_FIELD:
+                parents[event].append(name)
+    for row in rows:
+        event, seq = row["event_code"], row["seq"]
+        if seq.isdigit() or row["field_name"] in NO_FIELD_NAMES or event not in top:
+            continue
+        of_row = re.fullmatch(r"(\d+)\.n\.\d+", seq)
+        if of_row:
+            owners = [top[event][of_row.group(1)][0]] if of_row.group(1) in top[event] else []
+        elif seq.startswith("<seq>."):
+            owners = [name for name in parents[event] if name in SIDE_DETAIL_FIELDS]
+        else:
+            raise SubmissionError(f"{path.name}: {event} row {seq!r} is neither a field nor a field of a sub-table")
+        for owner in owners:
+            nested[event].setdefault(owner, [])
+            if row["include_key"] == REQUIRED_KEY:
+                nested[event][owner].append(row["field_name"])
+    for event, source in SIDE_DETAILS_BY_REFERENCE.items():
+        if event in top and source in top:
+            for owner in parents[event]:
+                if owner in SIDE_DETAIL_FIELDS and owner not in nested[event]:
+                    nested[event][owner] = list(next(iter(v for k, v in nested[source].items() if k in SIDE_DETAIL_FIELDS), []))
+    return {event: EventRequirements(
+        required=tuple(name for name, key in fields.values() if key == REQUIRED_KEY),
+        parents=tuple(parents[event]),
+        nested_required={owner: tuple(names) for owner, names in nested[event].items()})
+        for event, fields in top.items()}
+
+
+def _lacks(record: dict, name: str) -> bool:
+    """True when the record has no field of that name.
+
+    Capitals are not told apart: the Route Modified table of v4.2.0r4 writes
+    AffiliateFlag, IsoInd and DupROIDCond (PDF p.100) for the fields every
+    other table, and the field mapping, write affiliateFlag, isoInd and
+    dupROIDCond.
+    """
+    wanted = name.lower()
+    return not any(key.lower() == wanted for key in record)
+
+
+def side_detail_problems(event_code: str, record: dict) -> list[str]:
+    """What breaks a rule of the specification on side details (see ONE_SIDED and the notes above it)."""
+    problems: list[str] = []
+    indicator = record.get("sideDetailsInd")
+    if indicator in ONE_SIDED:
+        wanted, barred = ONE_SIDED[indicator]
+        if wanted not in record:
+            problems.append(f"sideDetailsInd is {indicator}, and {wanted} are not given")
+        if barred in record:
+            problems.append(f"sideDetailsInd is {indicator}, and {barred} are given")
+    if event_code in LINK_TYPE_EVENTS:
+        link = record.get("fulfillmentLinkType")
+        firm = record.get("firmDetails")
+        if link in LINK_TYPES_WITHOUT_FIRM_DETAILS and firm is not None:
+            problems.append(f"fulfillmentLinkType is {link}, and firmDetails are given: {LINK_TYPES_WITHOUT_FIRM_DETAILS[link]}")
+        if link == LINK_TYPE_WITH_FIRM_ORDER:
+            if firm is None and event_code != RESTATES_DETAILS_IF_CHANGED:
+                problems.append(f"fulfillmentLinkType is {link}, and firmDetails are not given: their orderID is required")
+            elif firm is not None and any("orderID" not in details for details in firm):
+                problems.append(f"fulfillmentLinkType is {link}, and firmDetails.orderID is not given")
+    if event_code == TRADE_SUPPLEMENT and "buyDetails" not in record and "sellDetails" not in record:
+        problems.append("a Trade Supplement has neither buyDetails nor sellDetails")
+    for details in record.get(CLIENT_DETAILS, ()):
+        lacking = [f"{CLIENT_DETAILS}.{name}" for name in CLIENT_DETAILS_REQUIRED if name not in details]
+        if lacking:
+            problems.append(f"missing {', '.join(lacking)}")
+        given = [name for name in CLIENT_DETAILS_BLANK if name in details]
+        if given:
+            problems.append(f"{CLIENT_DETAILS} has {' and '.join(given)}, which must be blank on the client side")
+    for name in sorted((SIDE_DETAIL_FIELDS - {CLIENT_DETAILS}) & set(record)):
+        for details in record[name]:
+            if "firmDesignatedID" in details and "orderID" in details:
+                problems.append(f"{name} has both firmDesignatedID and orderID")
+            if "orderID" in details and "orderKeyDate" not in details:
+                problems.append(f"missing {name}.orderKeyDate, required when orderID is given")
+            if "firmDesignatedID" in details and "accountHolderType" not in details:
+                problems.append(f"missing {name}.accountHolderType, required when firmDesignatedID is given")
+    return problems
+
+
+def record_problems(event_code: str, record: dict, requirements: dict[str, EventRequirements]) -> list[str]:
+    """Everything that keeps a record from being written as its event requires. Empty when nothing does."""
+    if event_code not in requirements:
+        return [f"primary-sources has no field requirements for the event {event_code}, so the record cannot be checked"]
+    wanted = requirements[event_code]
+    missing = [name for name in wanted.required if _lacks(record, name)]
+    for parent, names in wanted.nested_required.items():
+        objects = record.get(parent)
+        if not isinstance(objects, list):
+            continue
+        for n, details in enumerate(objects, start=1):
+            where = f"{parent}[{n}]" if parent == LEG_DETAIL_FIELD or len(objects) > 1 else parent
+            missing.extend(f"{where}.{name}" for name in names if isinstance(details, dict) and _lacks(details, name))
+    problems = [f"missing {', '.join(missing)}"] if missing else []
+    problems.extend(side_detail_problems(event_code, record))
+    if event_code == MULTILEG_SUPPLEMENT:
+        carries = any(name in record for name in SUPPLEMENT_CARRIES) or record.get(SUPPLEMENT_FLAG) is True
+        if not carries:
+            problems.append(
+                "a supplement with no aggregated orders and no FDID, whose routeRejectedFlag is false, must have legDetails, "
+                "and its legs cannot be written: Gold gives it all the legs of its order, not the additional ones")
+    return problems
+
+
+def nested_details(source: str, event_code: str, row: dict, detail_rows: list[dict],
+                   mappings: list[FieldMapping], requirements: dict[str, EventRequirements]) -> tuple[dict, list[str]]:
+    """The detail fields of a record, from the rows of the Gold side or leg table that belong to its event.
+
+    Returns the fields, and what is wrong with the rows. Side details are an
+    array of one object; leg details an array of the legs in leg_seq order.
+    """
+    if source not in DETAIL_TABLES:
+        return {}, []
+    table, _key, field_column, _fields, order_column = DETAIL_TABLES[source]
+    parents = requirements[event_code].parents if event_code in requirements else ()
+    shape = mappings_for(table, event_code, mappings)
+    out: dict = {}
+    problems: list[str] = []
+    if field_column is None:
+        if LEG_DETAIL_FIELD not in parents or event_code == MULTILEG_SUPPLEMENT or not detail_rows:
+            return {}, []
+        order = [leg.get(order_column) for leg in detail_rows]
+        if any(not isinstance(n, int) or isinstance(n, bool) for n in order) or len(set(order)) != len(order):
+            return {}, [f"the legs cannot be put in order: {order_column} is {order}"]
+        out[LEG_DETAIL_FIELD] = [_shape_present(leg, shape) for leg in sorted(detail_rows, key=lambda leg: leg[order_column])]
+        return out, []
+    given: dict = {}
+    for side in detail_rows:
+        given.setdefault(side.get(field_column), []).append(side)
+    for name in sorted(given, key=str):
+        if name not in parents:
+            problems.append(f"{name!r} is not a detail field of {event_code}")
+        elif len(given[name]) > 1:
+            problems.append(f"{name} has {len(given[name])} sets of details; a side is limited to 1")
+        else:
+            out[name] = [_shape_present(given[name][0], shape)]
+    return out, problems
+
+
 def rows_to_json_lines(rows: Iterable[dict],
                        gold_table: str,
                        mappings: list[FieldMapping]) -> Iterator[str]:
@@ -942,13 +1247,21 @@ def generate_order_event_files(rows_by_source: dict[str, Iterable[dict]],
                                mappings: list[FieldMapping],
                                output_dir: Path,
                                group: str | None = None,
-                               max_file_bytes: int = MAX_FILE_BYTES) -> list[OrderEventsFile]:
+                               max_file_bytes: int = MAX_FILE_BYTES,
+                               details_by_source: dict[str, Iterable[dict]] | None = None,
+                               requirements: dict[str, EventRequirements] | None = None) -> list[OrderEventsFile]:
     """Write the Industry Member events of a run: one file per CAT Reporter IMID, split only at the size limit.
 
-    rows_by_source gives the Gold rows of each source ('equity_order_events',
-    'equity_allocation_events', 'multileg_order_events'). The records of all
-    sources go in the same file: they have one File Kind, so a file per source
-    would give three files one name (Section 6.1.1).
+    rows_by_source gives the Gold rows of each source (IM_SOURCES). The records
+    of all sources go in the same file: they have one File Kind, so a file per
+    source would give several files one name (Section 6.1.1).
+
+    details_by_source gives the rows of the Gold side or leg table of a source
+    (DETAIL_TABLES): the sides of the trades and fulfillments, the legs of the
+    multi-leg orders. A row belongs to the event whose row key it carries.
+
+    requirements is what each event requires (load_field_requirements). Left
+    out, it is read from primary-sources/.
 
     A file holds the records of one reporter only: "All events within the file
     must be for the same CAT Reporter IMID" (Section 6.1.3, PDF p.325). The
@@ -960,6 +1273,10 @@ def generate_order_event_files(rows_by_source: dict[str, Iterable[dict]],
     write every record writes none:
       an order type that is not CAB, LMT or MKT raises OrderTypeError, listing
         every such record by firmROEID and type;
+      a record that lacks a field its event requires, at the top or inside its
+        details, or that cannot be written as the specification has it, raises
+        IncompleteRecordsError, listing every such record once with all that is
+        wrong with it. A column that is not in a row is a field that is missing;
       a record longer than 8,190 bytes raises RecordTooLongError, listing every
         such record;
       a file of the run's name that is already in output_dir raises
@@ -972,6 +1289,16 @@ def generate_order_event_files(rows_by_source: dict[str, Iterable[dict]],
             raise SubmissionError(f"{source!r} is not a source of Industry Member events; expected some of {list(IM_SOURCES)}")
     if not isinstance(max_file_bytes, int) or max_file_bytes < MAX_RECORD_BYTES:
         raise SubmissionError(f"A file must be allowed at least one record of {MAX_RECORD_BYTES} bytes; {max_file_bytes!r} was given")
+    for source in details_by_source or {}:
+        if source not in DETAIL_TABLES:
+            raise SubmissionError(f"{source!r} has no details; expected some of {list(DETAIL_TABLES)}")
+    if requirements is None:
+        requirements = load_field_requirements()
+    details: dict[str, dict] = {}
+    for source, detail_rows in (details_by_source or {}).items():
+        key = DETAIL_TABLES[source][1]
+        for detail in detail_rows:
+            details.setdefault(source, {}).setdefault(detail.get(key), []).append(detail)
     generation_date, run_group = run_generation_date_and_group(run_at)
     group = run_group if group is None else group
     if not GROUP_TEXT.fullmatch(group):
@@ -997,23 +1324,36 @@ def generate_order_event_files(rows_by_source: dict[str, Iterable[dict]],
     if not held:
         raise SubmissionError("Cannot produce empty submission")
 
-    # 2. Every record as its line, by reporter. A record that cannot be written stops the run.
+    # 2. Every record as its line, by reporter, with its details. Every record that cannot be written
+    #    as its event requires is found before the run stops, and each is listed with all that is wrong.
     lines: dict[str, list[tuple[str, bytes]]] = {}
     too_long: list[tuple[str, str, str, str]] = []
+    incomplete: list[tuple[str, str, str, str]] = []
     for source, event_code, row in held:
         reporter, firm_roe_id = row.get(REPORTER_COLUMN), row.get(FIRM_ROE_ID_COLUMN)
+        faults: list[str] = []
+        line = b""
         if not isinstance(reporter, str) or not REPORTER_IMID_TEXT.fullmatch(reporter):
-            raise SubmissionError(
-                f"{source}, firmROEID {firm_roe_id!r}: {REPORTER_COLUMN} is {reporter!r}, not a CAT Reporter IMID "
-                f"(Alphanumeric (7)), so the record has no file to go in")
+            faults.append(f"{REPORTER_COLUMN} is {reporter!r}, not a CAT Reporter IMID (Alphanumeric (7)), so the record has no file to go in")
         try:
-            shaped = shape_row(row, mappings_for(source_table(source), event_code, mappings))
+            shaped = _shape_present(row, mappings_for(source_table(source), event_code, mappings))
+            own = details.get(source, {}).get(row.get(DETAIL_TABLES[source][1]), []) if source in DETAIL_TABLES else []
+            nested, nested_faults = nested_details(source, event_code, row, own, mappings, requirements)
+            shaped.update(nested)
+            faults.extend(nested_faults)
+            faults.extend(record_problems(event_code, shaped, requirements))
             line = (encode_record(shaped) + "\n").encode("utf-8")
         except SubmissionError as error:
-            raise SubmissionError(f"{source}, reporter {reporter}, firmROEID {firm_roe_id!r}: {error}") from error
+            faults.append(str(error))
+        if faults:
+            incomplete.append((source, str(reporter), str(firm_roe_id), "; ".join(faults)))
+            continue
         if len(line) > MAX_RECORD_BYTES:
             too_long.append((source, reporter, str(firm_roe_id), f"{len(line)} bytes"))
         lines.setdefault(reporter, []).append((source, line))
+    if incomplete:
+        raise IncompleteRecordsError(
+            "These records lack a field their event requires, or cannot be written as the specification has them.", incomplete)
     if too_long:
         raise RecordTooLongError(
             f"A line of a CAT file is at most {MAX_RECORD_BYTES} bytes (Section 6.1.2.1). These records are longer.", too_long)
@@ -1121,6 +1461,14 @@ def collect_rows_from_gold(spark: Any, source: str, event_date: date) -> list[di
     return collect_cat_rows(spark, df)
 
 
+def collect_details_from_gold(spark: Any, source: str, event_date: date) -> list[dict]:
+    """The rows of a source's side or leg table that belong to the events of one event-date partition."""
+    table, key, _field, _fields, _order = DETAIL_TABLES[source]
+    events = spark.table(f"{GOLD_SCHEMA}.{source_table(source)}").filter(
+        f"event_date = '{event_date.strftime('%Y-%m-%d')}'").select(key)
+    return collect_cat_rows(spark, spark.table(f"{GOLD_SCHEMA}.{table}").join(events, key, "left_semi"))
+
+
 # ---- CLI -------------------------------------------------------------------
 
 
@@ -1145,6 +1493,8 @@ def _build_argparser() -> argparse.ArgumentParser:
     p.add_argument("--field-mapping",
                    default="ddl/gold/06_cat_field_mapping.csv",
                    type=Path)
+    p.add_argument("--field-requirements", default=None, type=Path,
+                   help="folder of the extracts of the specification's event tables; default, primary-sources/ of this repository")
     p.add_argument("--dry-run", action="store_true",
                    help="Validate inputs and exit without writing")
     return p
@@ -1212,9 +1562,12 @@ def main(argv: list[str] | None = None) -> int:
                    "deadline_et": meta.deadline_et, "spec_version": meta.spec_version}]
     else:
         rows_by_source = {source: collect_rows_from_gold(spark, source, evt_date) for source in sources}
+        details_by_source = {source: collect_details_from_gold(spark, source, evt_date) for source in sources if source in DETAIL_TABLES}
         try:
             files = generate_order_event_files(rows_by_source, args.submitter_id, run_at, mappings, args.output_dir,
-                                               group=args.group, max_file_bytes=args.max_file_bytes)
+                                               group=args.group, max_file_bytes=args.max_file_bytes,
+                                               details_by_source=details_by_source,
+                                               requirements=load_field_requirements(args.field_requirements))
         except RefusedRecordsError as error:
             logger.error("%s", error)
             return 4
