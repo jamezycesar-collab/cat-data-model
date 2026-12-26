@@ -136,7 +136,7 @@ def test_a_column_comment_that_lists_another_kind_is_reported():
 def test_every_industry_member_source_has_the_one_file_kind(generator):
     assert generator.CAT_IM_FILE_KIND == KIND
     kinds = {source: generator.source_file_kind(source) for source in generator.SOURCES}
-    assert kinds == {"equity_order_events": KIND, "equity_trade_events": KIND, "equity_fulfillment_events": KIND,
+    assert kinds == {"equity_order_events": KIND, "equity_quote_events": KIND, "equity_trade_events": KIND, "equity_fulfillment_events": KIND,
                      "equity_allocation_events": KIND, "multileg_order_events": KIND, "cais_submission": "CAIS"}
     assert set(generator.VALID_FILE_TYPES) == {KIND, "CAIS"}
     with pytest.raises(generator.SubmissionError):

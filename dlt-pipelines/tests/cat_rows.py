@@ -37,6 +37,15 @@ BY_FIELD = {
                          [{"orderID": "AGG1", "orderKeyDate": "20260306T000000", "quantity": 800}]),
     "sideDetailsInd": ("NA", "NA"),
     "fulfillmentLinkType": ("Y", "Y"),
+    # Equity quotes. A quote that is priced, on both sides, representing customer orders on both.
+    "unpricedInd": (False, False),
+    "representativeQuoteInd": ("C", "C"),
+    "askAggregatedOrders": ('[{"orderID":"ASK1","orderKeyDate":"20260306T000000","quantity":"300"}]',
+                            [{"orderID": "ASK1", "orderKeyDate": "20260306T000000", "quantity": 300}]),
+    "bidAggregatedOrders": ('[{"orderID":"BID1","orderKeyDate":"20260306T000000"},{"orderID":"BID2","orderKeyDate":"20260306T000000"}]',
+                            [{"orderID": "BID1", "orderKeyDate": "20260306T000000"}, {"orderID": "BID2", "orderKeyDate": "20260306T000000"}]),
+    "receiverIMID": ("123:RCVR", "123:RCVR"),        # not the sender
+    "priorQuoteID": ("PRIORQ1", "PRIORQ1"),          # not the quoteID
 }
 # Gold data type of the field mapping -> (the value Gold holds, the value the JSON record has)
 BY_TYPE = {
@@ -75,8 +84,14 @@ def _values(row: dict, event: str, n: int):
 
 
 def full_row(table: str, event: str, n: int = 1, **overrides) -> dict:
-    """A Gold row of the table with a value in every column the field mapping gives the event."""
-    row = {m["gold_column"]: _values(m, event, n)[0] for m in mapping_rows() if _applies(m, table, event)}
+    """A Gold row of the table with a value in every column that holds a field of the event's table.
+
+    A column the mapping keeps for a field the specification has retired (the
+    RFQ fields of the equity quotes) has no value: such a field must be blank.
+    """
+    fields = set(spec_fields(event))
+    row = {m["gold_column"]: _values(m, event, n)[0] for m in mapping_rows()
+           if _applies(m, table, event) and m["cat_json_field"] in fields}
     row.update(overrides)
     return row
 

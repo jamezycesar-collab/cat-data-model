@@ -472,7 +472,7 @@ def test_the_translation_table_is_not_applied(generator):
 def test_the_command_line_writes_industry_member_sources_together_and_cais_alone(generator):
     parser = generator._build_argparser()
     args = parser.parse_args(["--submitter-id", "SUBID", "--event-date", "2026-03-06", "--output-dir", "out"])
-    assert args.source == ["equity_order_events", "equity_trade_events", "equity_fulfillment_events",
+    assert args.source == ["equity_order_events", "equity_quote_events", "equity_trade_events", "equity_fulfillment_events",
                            "equity_allocation_events", "multileg_order_events"]
     assert args.group is None and args.max_file_bytes == generator.MAX_FILE_BYTES
     base = ["--submitter-id", "SUBID", "--event-date", "2026-03-06", "--output-dir", "out", "--dry-run"]

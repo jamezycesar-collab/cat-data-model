@@ -18,8 +18,8 @@ Usage:
       --event-date YYYY-MM-DD \\
       --output-dir /path/to/out
 
-writes the Industry Member events of one Event Date: the equity order, trade,
-fulfillment and allocation events and the multi-leg order events together, one
+writes the Industry Member events of one Event Date: the equity order, quote,
+trade, fulfillment and allocation events and the multi-leg order events together, one
 file per CAT Reporter IMID, split only where a file would pass the size limit.
 Every Industry Member file is of File Kind 'OrderEvents', whatever its events,
 so the sources cannot each have a file of their own: for one reporter and one
@@ -112,10 +112,13 @@ VALID_FILE_TYPES = set(SUBMISSION_DEADLINES_BY_FILE_TYPE.keys())
 # the file they go in. Three Industry Member sources share one File Kind, so
 # the source, not the File Kind, says which table is read and which rows of
 # the field mapping apply.
-# The equity quote fact, the option facts and the multi-leg quote fact have no
-# entry: this module has never read them.
+# The option facts have no entry: this module has never read them. Nor has the
+# multi-leg quote fact, whose six events CAT IM v4.2.0 retired.
+# Every row of a source is written. Whether a quote is one that must be
+# reported to CAT (Section 4.10, CAT FAQ B45) is decided before it is in Gold.
 SOURCES = {
     "equity_order_events":       ("fact_equity_order_events", CAT_IM_FILE_KIND),
+    "equity_quote_events":       ("fact_equity_quote_events", CAT_IM_FILE_KIND),
     "equity_trade_events":       ("fact_equity_trade_events", CAT_IM_FILE_KIND),
     "equity_fulfillment_events": ("fact_equity_fulfillment_events", CAT_IM_FILE_KIND),
     "equity_allocation_events":  ("fact_equity_allocation_events", CAT_IM_FILE_KIND),
@@ -341,7 +344,17 @@ CAT_ARRAY_FIELDS = frozenset({"atsOrderType"})
 # The specification's example writes "quantity" : "800", in quotes. The
 # sub-table gives quantity the type Real Quantity, which is a NUMBER, and that
 # is what is written.
-CAT_AGGREGATED_ORDERS_FIELDS = frozenset({"aggregatedOrders"})
+# A quote has two such fields, one for each side (Table 38, rows 30 and 31, and
+# Table 39, PDF pp.152-153), held in ask_aggregated_orders_json and
+# bid_aggregated_orders_json; their elements are the same four.
+# An empty list of a quote's aggregated orders is no orders, and the field is
+# left out of the record: it does not meet "Required when
+# representativeQuoteInd is 'A' or 'C'", and written as [] it would stand where
+# the field "Must be blank" (representativeQuoteInd 'N' or 'S', PDF p.152). The
+# aggregatedOrders of an order event is not treated so: an empty list there is
+# written as it is.
+QUOTE_AGGREGATED_ORDERS_FIELDS = frozenset({"askAggregatedOrders", "bidAggregatedOrders"})
+CAT_AGGREGATED_ORDERS_FIELDS = frozenset({"aggregatedOrders", "askAggregatedOrders", "bidAggregatedOrders"})
 AGGREGATED_ORDER_ELEMENTS = {
     "orderID": True,
     "orderKeyDate": True,
@@ -427,6 +440,101 @@ CLIENT_DETAILS = "clientDetails"
 CLIENT_DETAILS_REQUIRED = ("orderID", "orderKeyDate")
 CLIENT_DETAILS_BLANK = ("firmDesignatedID", "accountHolderType")
 TRADE_SUPPLEMENT = "MEOTS"
+
+# Fields the pinned specification has retired. "Retired Fields are grayed out
+# and must remain blank" (PDF p.59). The field mapping still has a row for each,
+# because Gold keeps the column for the records of before, so a value in one
+# would be written. A record that holds one is refused. Which fields are
+# retired, on which events, is read from the record of what the pinned version
+# superseded, which guardrails/validate_field_requirements.py rebuilds from the
+# two PDFs: the rows whose change is "field_retired".
+FIELD_SUPERSEDED_FILE = "cat_im_field_requirements_superseded.csv"
+FIELD_RETIRED = "field_retired"
+
+# The rules on an equity quote that this module holds a record to (Section
+# 4.10, PDF pp.148-166). Each is in the description of a field of the event's
+# table, or in the error codes of Appendix E.
+#   errorROEID       "Required when actionType is 'RPR'. Must be blank when
+#                    actionType is 'NEW'." (row 2 of all eight tables)
+#   bidPrice         "When unpricedInd is 'true', must be blank, or populated
+#   askPrice         with a value of '0'. When unpricedInd is 'false', must be
+#                    populated with a value greater than 0 if the askPrice
+#                    field is blank", and the same of askPrice (MENQ pp.150-151,
+#                    MERQ p.156, MEQR p.161, MEQM pp.164-165). A quote that is
+#                    not unpriced therefore has a bid or an ask above 0.
+#   bidQty, askQty   "Must be populated with a value greater than '0' if the
+#                    bidPrice field is populated with a value greater than '0'."
+#                    A price and its quantity go together (errors 2005, 2006,
+#                    2009 and 2010, PDF p.386): bidPrice "must be populated if
+#                    bidQty is populated", bidQty "must be populated if
+#                    bidPrice is populated", askPrice "Required when askQty is
+#                    populated", askQty "Required [when] askPrice is populated".
+#                    Of an unpriced quote (PDF pp.149, 155, 159): "the price
+#                    and quantity of the applicable side must be blank or must
+#                    be populated with zero".
+#   quoteWantedInd   MEQR, p.161: "When quoteWantedInd is populated, bid and ask
+#                    fields are not required."
+#   firmDesignatedID MENQ, p.151: "Required when representativeQuoteInd is
+#                    null." accountHolderType: "Must be provided when
+#                    firmDesignatedID is present. ... Must be blank when
+#                    representativeQuoteInd is present." unsolicitedInd: "Must
+#                    be blank when the representativeQuoteInd field is
+#                    populated." And firmDesignatedID "Must be blank for an
+#                    Industry Member generating quotes and displaying them on a
+#                    Display-only Facility", the one that has a
+#                    representativeQuoteInd.
+#   askAggregatedOrders  MENQ p.152, MENQS p.154: "Required when
+#   bidAggregatedOrders  representativeQuoteInd is 'A' or 'C'" (ask), "'B' or
+#                    'C'" (bid). MENQ: "Must be blank when
+#                    representativeQuoteInd is 'N' or 'S'." MENQS: "'S' or 'N'
+#                    are not valid values for this event."
+#   routedQuoteID    MERQ, p.156: "Required when manualFlag is 'false'."
+#   receivedQuoteID  MEQR, p.160: "Required when manualFlag is 'false'."
+#   session          MERQ p.157, MERQS p.159: "Required when destinationType is
+#                    'D'."
+#   senderIMID       Error 2189 (PDF p.394): on "Quote Received events,
+#                    senderIMID must not equal receiverIMID."
+#   priorQuoteID     MEQM, p.164: "When populated, the priorQuoteID must not be
+#                    equal to the quoteID within the record." It and
+#                    priorQuoteKeyDate are the Prior Quote Key (p.165): one is
+#                    not given without the other.
+QUOTE_EVENTS = frozenset({"MENQ", "MENQS", "MERQ", "MERQS", "MEQR", "MEQC", "MEQM", "MEQS"})
+PRICED_QUOTE_EVENTS = frozenset({"MENQ", "MERQ", "MEQR", "MEQM"})
+QUOTE_SIDES = (("bidPrice", "bidQty"), ("askPrice", "askQty"))
+REPRESENTATIVE_NEEDS = {"A": ("askAggregatedOrders",), "B": ("bidAggregatedOrders",),
+                        "C": ("askAggregatedOrders", "bidAggregatedOrders")}
+REPRESENTATIVE_WITHOUT_ORDERS = ("N", "S")
+MANUAL_FLAG_FALSE_NEEDS = {"MERQ": "routedQuoteID", "MEQR": "receivedQuoteID"}
+DISPLAY_ONLY_FACILITY = "D"
+SESSION_EVENTS = frozenset({"MERQ", "MERQS"})
+
+# What the specification asks of a quote that cannot be told from one record,
+# and is not checked here:
+#   electronicTimestamp  "Required when manualFlag is 'true' and the event is
+#                        systematized": whether it was systematized is not in
+#                        the record.
+#   seqNum               "Required if two MENQs are submitted ... using the
+#                        onlyOneQuoteFlag method ... and both MENQ events have
+#                        the same timestamp" (also MERQ); "Required for
+#                        inter-dealer quotation systems only" (MEQC, MEQM,
+#                        MEQS): needs the other record, or what the reporter is.
+#   originatingIMID      "Must be provided to support linkage to an event that
+#                        was reported with a different CATReporterIMID": needs
+#                        the other event.
+#   quantity             of an aggregated order, "Required when a partial
+#                        quantity of the order is being represented": needs the
+#                        order.
+#   onlyOneQuoteFlag     that a Quote Modified event "must not be used" when the
+#                        flag of the related New Quote is 'true', and that a
+#                        quote cancelled and reported anew has another quoteID:
+#                        need the quote's history.
+#   the display-only     "An unpriced quote generated to cancel and clear an
+#   clear                existing two-sided quotation in NMS Security on a
+#                        Display-Only Facility must ... [have] the bidPrice,
+#                        bidQty, askPrice and askQty fields all populated with
+#                        a value of zero": that a record is such a quote is not
+#                        in the record. An unpriced quote with blank prices and
+#                        one with all four zeros are both written.
 
 # The Multi-Leg Order Supplement (MLOS, Section 5.2.8, PDF p.313). "Multi-Leg
 # Order Supplement events are considered as additions to a Multi-Leg Order
@@ -881,7 +989,10 @@ def _shape_present(gold_row: dict, mappings: list[FieldMapping]) -> dict:
         value = gold_row.get(m.gold_column)
         if value is None or value == "":
             continue
-        out[m.cat_json_field] = cat_value(m.cat_json_field, value)
+        written = cat_value(m.cat_json_field, value)
+        if written == [] and m.cat_json_field in QUOTE_AGGREGATED_ORDERS_FIELDS:
+            continue
+        out[m.cat_json_field] = written
     return out
 
 
@@ -894,6 +1005,7 @@ class EventRequirements:
     required: tuple[str, ...]                    # top-level fields with Include Key R
     parents: tuple[str, ...]                     # top-level fields that hold details: an array of objects
     nested_required: dict                        # {parent: the fields of each of its objects with Include Key R}
+    retired: tuple[str, ...] = ()                # fields the pinned specification retired from the event
 
 
 def default_requirements_directory() -> Path:
@@ -941,6 +1053,14 @@ def load_field_requirements(directory: Path | None = None) -> dict[str, EventReq
             nested[event].setdefault(owner, [])
             if row["include_key"] == REQUIRED_KEY:
                 nested[event][owner].append(row["field_name"])
+    superseded = directory / FIELD_SUPERSEDED_FILE
+    if not superseded.exists():
+        raise SubmissionError(f"The record of retired fields was not found: {superseded}. Without it a retired field could be written")
+    retired: dict[str, list[str]] = {}
+    with superseded.open(newline="", encoding="utf-8") as handle:
+        for row in csv.DictReader(handle):
+            if row["change"] == FIELD_RETIRED and row["field_name"] not in retired.setdefault(row["event_code"], []):
+                retired[row["event_code"]].append(row["field_name"])
     for event, source in SIDE_DETAILS_BY_REFERENCE.items():
         if event in top and source in top:
             for owner in parents[event]:
@@ -949,7 +1069,8 @@ def load_field_requirements(directory: Path | None = None) -> dict[str, EventReq
     return {event: EventRequirements(
         required=tuple(name for name, key in fields.values() if key == REQUIRED_KEY),
         parents=tuple(parents[event]),
-        nested_required={owner: tuple(names) for owner, names in nested[event].items()})
+        nested_required={owner: tuple(names) for owner, names in nested[event].items()},
+        retired=tuple(retired.get(event, ())))
         for event, fields in top.items()}
 
 
@@ -1005,6 +1126,73 @@ def side_detail_problems(event_code: str, record: dict) -> list[str]:
     return problems
 
 
+def _above_zero(record: dict, name: str) -> bool:
+    """True when the record has the number and it is greater than 0."""
+    return name in record and Decimal(str(record[name])) > 0
+
+
+def quote_problems(event_code: str, record: dict) -> list[str]:
+    """What breaks a rule of the specification on an equity quote (see QUOTE_EVENTS and the notes above it)."""
+    problems: list[str] = []
+    action = record.get("actionType")
+    if action == "RPR" and "errorROEID" not in record:
+        problems.append("actionType is RPR, and errorROEID is not given")
+    if action == "NEW" and "errorROEID" in record:
+        problems.append("actionType is NEW, and errorROEID is given")
+    if event_code in PRICED_QUOTE_EVENTS:
+        for price, quantity in QUOTE_SIDES:
+            if price in record and quantity not in record:
+                problems.append(f"{price} is given, and {quantity} is not")
+            elif quantity in record and price not in record:
+                problems.append(f"{quantity} is given, and {price} is not")
+            elif _above_zero(record, price) and not _above_zero(record, quantity):
+                problems.append(f"{price} is above 0, and {quantity} is not")
+        unpriced = record.get("unpricedInd")
+        priced = [price for price, _quantity in QUOTE_SIDES if _above_zero(record, price)]
+        if unpriced is True:
+            above = [name for side in QUOTE_SIDES for name in side if _above_zero(record, name)]
+            if above:
+                problems.append(f"unpricedInd is true, and {', '.join(above)} {'is' if len(above) == 1 else 'are'} above 0")
+        if unpriced is False and not priced and "quoteWantedInd" not in record:
+            problems.append("unpricedInd is false, and neither bidPrice nor askPrice is above 0")
+    representative = record.get("representativeQuoteInd")
+    if event_code == "MENQ":
+        if representative is None:
+            if "firmDesignatedID" not in record:
+                problems.append("representativeQuoteInd is not given, and firmDesignatedID is missing")
+        else:
+            barred = [name for name in ("firmDesignatedID", "accountHolderType", "unsolicitedInd") if name in record]
+            if barred:
+                problems.append(f"representativeQuoteInd is given, and {', '.join(barred)} must be blank")
+        if "firmDesignatedID" in record and "accountHolderType" not in record and representative is None:
+            problems.append("firmDesignatedID is given, and accountHolderType is missing")
+    if event_code in ("MENQ", "MENQS") and representative is not None:
+        for name in REPRESENTATIVE_NEEDS.get(representative, ()):
+            if not record.get(name):
+                problems.append(f"representativeQuoteInd is {representative}, and {name} are not given")
+        if representative in REPRESENTATIVE_WITHOUT_ORDERS:
+            if event_code == "MENQS":
+                problems.append(f"representativeQuoteInd is {representative}, which is not a value of a New Quote Supplement")
+            else:
+                given = [name for name in ("askAggregatedOrders", "bidAggregatedOrders") if record.get(name)]
+                if given:
+                    problems.append(f"representativeQuoteInd is {representative}, and {' and '.join(given)} are given")
+    needs = MANUAL_FLAG_FALSE_NEEDS.get(event_code)
+    if needs and record.get("manualFlag") is False and needs not in record:
+        problems.append(f"manualFlag is false, and {needs} is missing")
+    if event_code in SESSION_EVENTS and record.get("destinationType") == DISPLAY_ONLY_FACILITY and "session" not in record:
+        problems.append(f"destinationType is {DISPLAY_ONLY_FACILITY}, and session is missing")
+    if event_code == "MEQR" and "senderIMID" in record and record.get("senderIMID") == record.get("receiverIMID"):
+        problems.append("senderIMID is the same as receiverIMID")
+    if event_code == "MEQM":
+        if "priorQuoteID" in record and record["priorQuoteID"] == record.get("quoteID"):
+            problems.append("priorQuoteID is the same as quoteID")
+        if ("priorQuoteID" in record) != ("priorQuoteKeyDate" in record):
+            given, lacking = ("priorQuoteID", "priorQuoteKeyDate") if "priorQuoteID" in record else ("priorQuoteKeyDate", "priorQuoteID")
+            problems.append(f"{given} is given, and {lacking} is missing")
+    return problems
+
+
 def record_problems(event_code: str, record: dict, requirements: dict[str, EventRequirements]) -> list[str]:
     """Everything that keeps a record from being written as its event requires. Empty when nothing does."""
     if event_code not in requirements:
@@ -1019,7 +1207,12 @@ def record_problems(event_code: str, record: dict, requirements: dict[str, Event
             where = f"{parent}[{n}]" if parent == LEG_DETAIL_FIELD or len(objects) > 1 else parent
             missing.extend(f"{where}.{name}" for name in names if isinstance(details, dict) and _lacks(details, name))
     problems = [f"missing {', '.join(missing)}"] if missing else []
+    held = [name for name in wanted.retired if not _lacks(record, name)]
+    if held:
+        problems.append(f"{', '.join(held)} {'is' if len(held) == 1 else 'are'} retired and must be blank")
     problems.extend(side_detail_problems(event_code, record))
+    if event_code in QUOTE_EVENTS:
+        problems.extend(quote_problems(event_code, record))
     if event_code == MULTILEG_SUPPLEMENT:
         carries = any(name in record for name in SUPPLEMENT_CARRIES) or record.get(SUPPLEMENT_FLAG) is True
         if not carries:
