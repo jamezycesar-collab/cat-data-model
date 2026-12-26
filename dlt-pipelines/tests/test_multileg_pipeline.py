@@ -31,6 +31,8 @@ NOTEBOOK = REPO / "dlt-pipelines" / "fact_pipelines" / "dlt_fact_multileg_events
 GOLD_DDL = REPO / "ddl" / "multileg" / "02_multileg_gold_delta.sql"
 SILVER_DDL = REPO / "ddl" / "multileg" / "01_multileg_silver_delta.sql"
 DIM_DDL = REPO / "ddl" / "gold" / "01_dim_tables.sql"
+OPERATIONAL_DDL = REPO / "ddl" / "gold" / "03_operational_tables.sql"
+CORE_LINKS_DDL = REPO / "ddl" / "dv2" / "dv2_links.sql"
 REQUIREMENTS = REPO / "primary-sources" / "cat_im_multileg_field_requirements.csv"
 
 sys.path.insert(0, str(REPO / "guardrails"))
@@ -157,6 +159,10 @@ def run(spark):
  silver, dims = _tables(SILVER_DDL), _tables(DIM_DDL)
  _create(spark, silver_db, silver)
  _create(spark, gold_db, dims, only={"dim_party", "dim_cat_reporter", "dim_event_type", "dim_venue", "dim_instrument"})
+ # The notebook reads CAT's error feedback and the delete instructions since 2026-12-26. This scenario has neither:
+ # both tables are empty, and every record below comes out as it did before. test_multileg_repairs.py has the cases.
+ _create(spark, gold_db, _tables(OPERATIONAL_DDL), only={"cat_feedback_error"})
+ _create(spark, silver_db, _tables(CORE_LINKS_DDL), only={"link_cat_delete_instruction"})
  st = {t: dict(c) for t, (c, _) in silver.items()}
  dt = {t: dict(c) for t, (c, _) in dims.items()}
  constants = _notebook_constants()

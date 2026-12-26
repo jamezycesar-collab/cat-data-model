@@ -196,8 +196,10 @@ def test_required_fields_follow_the_specification(gold, spec, family):
  table = gold[f"fact_equity_{family}_events"]
  rules = _per_event(table)
  for field, (column, _type, not_null) in _cat(table).items():
-  if column.endswith("_json") or field in ("CATReporterIMID", "errorROEID"):
-   continue  # a parent of a sub-table; the resolved reporter; the repair rule has its own CHECK
+  if field in ("CATReporterIMID", "errorROEID"):
+   continue  # the resolved reporter; the repair rule has its own CHECK
+  # A column that holds a sub-table as reported (aggregated_orders_json and the two of a quote) is held to
+  # the extract like any other. Until 2026-12-26 these were skipped, which hid that MEOMS requires one.
   required = [e for e in events[family] if carried[family][field].get(e) == "R"]
   if len(required) == len(events[family]):
    assert not_null and column not in rules, (column, "is required on every event")
@@ -288,6 +290,32 @@ def test_every_check_is_an_expression_spark_can_evaluate(spark, gold, table_name
  frame = spark.sql(f"SELECT {columns}")
  for name, expression in table["checks"].items():
   frame.selectExpr(f"({expression}) AS ok").collect()
+
+
+def test_the_order_supplement_must_carry_its_aggregated_orders(spark, gold, spec):
+ # aggregatedOrders is Include Key R on MEOMS (Table 33 row 11, PDF p.137) and C on MENO, MENOS and MEOM.
+ _events, carried, _ = spec
+ assert carried["order"]["aggregatedOrders"] == {"MENO": "C", "MENOS": "C", "MEOM": "C", "MEOMS": "R"}
+ table = gold["fact_equity_order_events"]
+ assert _per_event(table)["aggregated_orders_json"] == ["MEOMS"]
+ rule = table["checks"]["chk_fact_eqoe_req_aggregated_orders_json"]
+ assert rule == "cat_event_code NOT IN ('MEOMS') OR aggregated_orders_json IS NOT NULL"
+ def ok(code, value):
+  return spark.sql(f"SELECT '{code}' AS cat_event_code, CAST({value} AS STRING) AS aggregated_orders_json").selectExpr(f"({rule}) AS ok").first()["ok"]
+ orders = "'[{\"orderID\":\"A1\",\"orderKeyDate\":\"20260306T000000\"}]'"
+ assert ok("MEOMS", orders) is True              # a supplement with its aggregated orders
+ assert ok("MEOMS", "NULL") is False             # and one without: refused
+ assert ok("MEOM", "NULL") is True and ok("MENO", "NULL") is True and ok("MENOS", "NULL") is True
+ # The rule is in every dialect that carries the other rules (Hive carries none).
+ for name in ("05_equity_gold_fabric_lakehouse.sql", "06_equity_gold_fabric_warehouse.sql"):
+  text = " ".join((REPO / "ddl" / "equity" / name).read_text(encoding="utf-8").split())
+  assert f"CONSTRAINT chk_fact_eqoe_req_aggregated_orders_json CHECK ({rule})" in text, name
+ assert "chk_fact_eqoe_req_aggregated_orders_json" not in (REPO / "ddl" / "equity" / "04_equity_gold_hive.sql").read_text(encoding="utf-8")
+ # A quote's two aggregated-order fields are conditional on every quote event: no rule, and none is NOT NULL.
+ quote = gold["fact_equity_quote_events"]
+ for column in ("ask_aggregated_orders_json", "bid_aggregated_orders_json"):
+  assert column not in _per_event(quote) and not next(nn for n, _t, nn, _c in quote["columns"] if n == column)
+ assert {key for field in ("askAggregatedOrders", "bidAggregatedOrders") for key in carried["quote"][field].values()} == {"C"}
 
 
 def test_a_per_event_rule_rejects_the_event_it_names_and_no_other(spark, gold, spec):

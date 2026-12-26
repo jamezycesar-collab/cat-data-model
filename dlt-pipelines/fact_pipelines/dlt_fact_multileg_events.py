@@ -12,6 +12,22 @@ Gold dimensions.
 The column lists and the *_REQUIRED rules below are generated from the Gold
 DDL, which is generated from primary-sources/cat_im_multileg_field_requirements.csv.
 dlt-pipelines/tests/test_multileg_pipeline.py fails if they differ from the DDL.
+
+What Gold holds is each record as it stands (CAT IM Tech Specs v4.2.0r4,
+Section 7.6), as the equity and option notebooks hold theirs. The Silver
+satellite keeps every version of a record:
+  COR  a firm initiated correction reuses the firmROEID of the original, so it
+       is a new row for the same record, and the current row is loaded
+  RPR  a repair quotes the errorROEID CAT gave the record in error. Where it
+       has another firmROEID or Event Date than that record, the record it
+       replaces is left out (see "Repairs" below)
+  DEL  a delete instruction names a record by its firmROEID or by the
+       errorROEID CAT gave it, and has no event type. Silver keeps the
+       instructions in link_cat_delete_instruction, and the record each one
+       names is left out (see "Delete instructions" below). A record whose
+       current satellite row is a delete is left out as well
+The legs of a record that is left out go with it: both leg facts are built
+from the events that stand.
 """
 import dlt
 from pyspark.sql import functions as F
@@ -304,6 +320,173 @@ def _lineage(events):
 
 
 # ---------------------------------------------------------------------------
+# The key of a multi-leg record. A record is named by its Event Date, its CAT
+# Reporter IMID and its firmROEID (CAT IM 2.3.3). The multi-leg links do not
+# hold all three, as the equity and option links do:
+#   the CAT Reporter IMID is the one in the key of the order or the quote, in
+#     its hub (multileg_order_bk_imid, multileg_quote_bk_imid);
+#   link_multileg_event has no event_date: it is the date of event_timestamp
+#     in Eastern Time (see eastern_date below). link_multileg_quote_event has
+#     the column.
+# ---------------------------------------------------------------------------
+REPLACED_KEY = ["event_date", "cat_reporter_imid", "firm_roe_id"]
+
+# The Event Date. "Event Date must represent the date portion of the
+# eventTimestamp reported in the record" (CAT IM Tech Specs v4.2.0r4, Section
+# 2.3.3, of the firmROEID, PDF p.43), and a timestamp is reported in Eastern
+# Time: "All timestamps submitted in STRING format must be in Eastern Time
+# (ET)" (Table 3, PDF p.55). A Silver TIMESTAMP is an instant, so
+# its date depends on the time zone it is read in. Read in the session's time
+# zone, as it was until 2026-12-26, an order of 8 PM Eastern got the next
+# day's date on a session in UTC: the date in its row key and its partition
+# was then not the date CAT's error feedback holds for the record, and a repair
+# of it under another firmROEID did not find it. The date is the same now
+# whatever the session's time zone.
+CAT_TIME_ZONE = "America/New_York"
+
+
+def eastern_date(timestamp_column):
+ """The date of a TIMESTAMP column in Eastern Time, whatever the session's time zone."""
+ return F.to_date(F.expr(f"convert_timezone('{CAT_TIME_ZONE}', {timestamp_column})"))
+# family: (event link, its hash key, hub, the hub's hash key, the hub column that holds the IMID, the event satellite)
+FAMILY_TABLES = {
+ "order": ("link_multileg_event", "multileg_event_hk", "hub_multileg_order", "multileg_order_hk",
+           "multileg_order_bk_imid", "sat_multileg_event_state"),
+ "quote": ("link_multileg_quote_event", "multileg_quote_event_hk", "hub_multileg_quote", "multileg_quote_hk",
+           "multileg_quote_bk_imid", "sat_multileg_quote_event_state"),
+}
+
+
+def _keyed_links(family):
+ """Each event of a family with the key of its record: event_date, cat_reporter_imid, firm_roe_id."""
+ link_table, event_hk, hub_table, hub_hk, imid, _satellite = FAMILY_TABLES[family]
+ link = spark.table(f"{SILVER_DB}.{link_table}")
+ event_date = F.col("event_date") if "event_date" in link.columns else eastern_date("event_timestamp")
+ hub = spark.table(f"{SILVER_DB}.{hub_table}").select(hub_hk, F.col(imid).alias("cat_reporter_imid"))
+ return link.select(event_hk, hub_hk, "firm_roe_id", event_date.alias("event_date")).join(hub, hub_hk).select(event_hk, *REPLACED_KEY)
+
+
+# ---------------------------------------------------------------------------
+# Repairs. A repair must quote the errorROEID that CAT provided in its error
+# feedback, and a repair processed in time eliminates the previously
+# submitted record (CAT IM Tech Specs v4.2.0r4, Section 7.6.1, PDF p.362,
+# rules 2 and 7). A repair must be used when the error was in the firmROEID or
+# the eventTimestamp (rule 4), so the repaired record can have a different key
+# from the one it replaces, and then the two are different rows in Silver.
+# CAT's error feedback pairs each errorROEID with the record in error, and
+# cat_feedback_error holds that pairing. This gives the key of every record a
+# repair replaced under another key. Each family leaves those records out.
+#
+# A firmROEID is unique for the Event Date and CAT Reporter IMID across all
+# events, so the keys are looked for in both families, whichever family the
+# repair is in. The record in error is taken to have been reported under the
+# CAT Reporter IMID of the repair. Every version of a repair counts, not only
+# its current one: once a repair is processed the record it replaced is gone,
+# whatever happens to the repair later. A repair whose errorROEID is not in
+# cat_feedback_error replaces nothing, and the record in error stays.
+# ---------------------------------------------------------------------------
+def _replaced_by_repairs():
+ """Key of each record that a repair replaced under a different firmROEID or Event Date."""
+ in_error = (
+  spark.table(f"{GOLD_DB}.cat_feedback_error").filter(F.col("error_roe_id").isNotNull()).select(
+   F.col("error_roe_id").alias("_error_roe_id"),
+   F.col("event_date").alias("_error_event_date"),
+   F.col("firm_roe_id").alias("_error_firm_roe_id"),
+  ).distinct()
+ )
+ repairs = None
+ for family, (_link, event_hk, _hub, _hub_hk, _imid, satellite) in FAMILY_TABLES.items():
+  versions = (
+   spark.table(f"{SILVER_DB}.{satellite}")
+   .filter((F.col("action_type") == "RPR") & F.col("error_roe_id").isNotNull())
+   .select(event_hk, "error_roe_id")
+  )
+  of_family = _keyed_links(family).join(versions, event_hk).select(*REPLACED_KEY, "error_roe_id")
+  repairs = of_family if repairs is None else repairs.unionByName(of_family)
+ return (
+  repairs.join(in_error, F.col("error_roe_id") == F.col("_error_roe_id"))
+  .filter((F.col("_error_event_date") != F.col("event_date")) | (F.col("_error_firm_roe_id") != F.col("firm_roe_id")))
+  .select(
+   F.col("_error_event_date").alias("event_date"),
+   F.col("cat_reporter_imid"),
+   F.col("_error_firm_roe_id").alias("firm_roe_id"),
+  )
+  .distinct()
+ )
+
+
+dlt.view(
+ name="v_multileg_replaced_records",
+ comment="Keys of the multi-leg records a repair replaced under another firmROEID or Event Date.",
+)(_replaced_by_repairs)
+
+
+# ---------------------------------------------------------------------------
+# Delete instructions. A delete instruction has three fields: actionType,
+# errorROEID and firmROEID (CAT IM Tech Specs v4.2.0r4, Section 7.6.3, PDF
+# p.365). It has no type, so it belongs to no event family, and Silver keeps
+# it as received in link_cat_delete_instruction, with the CAT Reporter IMID of
+# the file it came in. One for a record that drew no CAT error gives the
+# firmROEID. One for a record whose error was in the firmROEID or the
+# eventTimestamp must give the errorROEID alone, and the record it names is
+# then the one CAT's error feedback pairs with that errorROEID, which
+# cat_feedback_error holds.
+#
+# A record is named by its CAT Reporter IMID and firmROEID: the firmROEID
+# begins with the Event Date. "A firmROEID used in a CAT record for which
+# received a Delete instruction was reported may be re-used after the Delete
+# instruction is processed", so an instruction removes only what was loaded
+# before it: a record whose current version is later stands.
+#
+# An instruction that names no record - its errorROEID is not in
+# cat_feedback_error, or it gives neither identifier - stops the pipeline. A
+# delete that cannot be applied is not dropped. A firm learns an errorROEID
+# from the feedback, so this happens only while the feedback is not loaded.
+# The instructions are not multi-leg instructions: nothing in one says what it
+# deletes, so every instruction is read, and one that names a record of
+# another product finds no multi-leg record and removes nothing.
+# ---------------------------------------------------------------------------
+def _delete_instructions():
+ """For each record a delete instruction names: its CAT Reporter IMID and firmROEID, and when the last instruction was loaded."""
+ in_error = (
+  spark.table(f"{GOLD_DB}.cat_feedback_error").filter(F.col("error_roe_id").isNotNull()).select(
+   F.col("error_roe_id").alias("_error_roe_id"),
+   F.col("firm_roe_id").alias("_error_firm_roe_id"),
+  ).distinct()
+ )
+ instructions = spark.table(f"{SILVER_DB}.link_cat_delete_instruction").select(
+  "cat_reporter_imid", "error_roe_id", "firm_roe_id", "load_date")
+ by_error_only = F.col("firm_roe_id").isNull() & (F.col("error_roe_id") == F.col("_error_roe_id"))
+ return (
+  instructions.join(in_error, by_error_only, "left")
+  .withColumn("firm_roe_id", F.coalesce(F.col("firm_roe_id"), F.col("_error_firm_roe_id")))
+  .groupBy("cat_reporter_imid", "firm_roe_id")
+  .agg(F.max("load_date").alias("deleted_at"), F.count(F.lit(1)).alias("instructions"))
+ )
+
+
+dlt.expect_all_or_fail({"delete_names_a_record": "firm_roe_id IS NOT NULL"})(
+ dlt.view(
+  name="v_multileg_delete_instructions",
+  comment="The records delete instructions name, by CAT Reporter IMID and firmROEID, and when each was last deleted.",
+ )(_delete_instructions)
+)
+
+
+def _standing(events):
+ """The events that stand: not deleted by an instruction, and not replaced by a repair under another key."""
+ deleted = dlt.read("v_multileg_delete_instructions").select(
+  F.col("cat_reporter_imid").alias("_deleted_imid"), F.col("firm_roe_id").alias("_deleted_roe_id"), "deleted_at")
+ return (
+  events
+  .join(deleted, (F.col("cat_reporter_imid") == F.col("_deleted_imid")) & (F.col("firm_roe_id") == F.col("_deleted_roe_id")), "left")
+  # A version loaded after the instruction is a firmROEID used again, and stands.
+  .filter(F.col("deleted_at").isNull() | (F.col("_version_loaded") > F.col("deleted_at")))
+  .join(dlt.read("v_multileg_replaced_records"), REPLACED_KEY, "left_anti")
+ )
+
+
+# ---------------------------------------------------------------------------
 # dim_rfq - one row per RFQID as reported
 # ---------------------------------------------------------------------------
 @dlt.expect_all_or_fail({"dim_rfq_sk_not_null": "dim_rfq_sk IS NOT NULL", "rfq_id_not_null": "rfq_id IS NOT NULL"})
@@ -327,15 +510,16 @@ def v_multileg_order_events():
  link = spark.table(f"{SILVER_DB}.link_multileg_event").select(
   "multileg_event_hk", "multileg_order_hk", "firm_roe_id", "event_timestamp", "venue_hk",
   F.col("event_code").alias("cat_event_code"),
-  F.to_date(F.col("event_timestamp")).alias("event_date"),
+  eastern_date("event_timestamp").alias("event_date"),
   F.col("record_source").alias("_link_record_source"), F.col("dv2_source_hk").alias("_link_source_hk"))
  hub = spark.table(f"{SILVER_DB}.hub_multileg_order").select(
   "multileg_order_hk",
   F.col("multileg_order_bk_imid").alias("cat_reporter_imid"),
   F.col("multileg_order_bk_keyDate").cast("timestamp").alias("order_key_date"),
   F.col("multileg_order_bk_orderID").alias("cat_order_id"))
- sat = _current("sat_multileg_event_state").select("multileg_event_hk", *ORDER_CAT_COLUMNS, "aggregated_orders_json")
- events = (
+ sat = _current("sat_multileg_event_state").select(
+  "multileg_event_hk", F.col("load_dts").alias("_version_loaded"), *ORDER_CAT_COLUMNS, "aggregated_orders_json")
+ events = _standing(
   link.join(hub, "multileg_order_hk")
   .join(sat, "multileg_event_hk", "left")
   # A delete instruction removes the record; Gold holds what stands.
@@ -406,8 +590,9 @@ def v_multileg_quote_events():
   F.col("multileg_quote_bk_imid").alias("cat_reporter_imid"),
   F.col("multileg_quote_bk_keyDate").cast("timestamp").alias("quote_key_date"),
   F.col("multileg_quote_bk_quoteID").alias("quote_id"))
- sat = _current("sat_multileg_quote_event_state").select("multileg_quote_event_hk", *QUOTE_CAT_COLUMNS)
- events = (
+ sat = _current("sat_multileg_quote_event_state").select(
+  "multileg_quote_event_hk", F.col("load_dts").alias("_version_loaded"), *QUOTE_CAT_COLUMNS)
+ events = _standing(
   link.join(hub, "multileg_quote_hk")
   .join(sat, "multileg_quote_event_hk", "left")
   .filter(F.col("action_type").isNull() | (F.col("action_type") != "DEL"))

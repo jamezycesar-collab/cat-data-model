@@ -138,7 +138,9 @@ FAMILIES = {'order': {'events': ['MENO', 'MENOS', 'MEOR', 'MEMR', 'MECR', 'MEORS
                         'initiator_required': "cat_event_code NOT IN ('MEIM', 'MEIC', 'MEOM', 'MEOJ', 'MEOC') OR "
                                               'initiator IS NOT NULL',
                         'leaves_quantity_required': "cat_event_code NOT IN ('MEIM', 'MEIC', 'MECOM', 'MECOC', "
-                                                    "'MEOM', 'MEOC') OR leaves_quantity IS NOT NULL"}},
+                                                    "'MEOM', 'MEOC') OR leaves_quantity IS NOT NULL",
+                        'aggregated_orders_json_required': "cat_event_code NOT IN ('MEOMS') OR "
+                                                           'aggregated_orders_json IS NOT NULL'}},
  'quote': {'events': ['MENQ', 'MENQS', 'MERQ', 'MERQS', 'MEQR', 'MEQC', 'MEQM', 'MEQS'],
            'identifier': 'quote_id',
            'hub_identifier': 'equity_quote_bk_quoteID',
