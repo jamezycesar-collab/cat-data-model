@@ -2,6 +2,58 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Submission generator: equity quotes
+
+Step 5 of the CAT missing-events plan, on the owner's ask (2026-12-26). `ddl/gold/07_submission_generator.py`, against CAT IM Tech Specs v4.2.0r4, Section 4.10 (PDF pp.148-166).
+
+### What was missing (each confirmed in the code and the PDF)
+
+- **No source for equity quotes.** MENQ, MENQS, MERQ, MERQS, MEQR, MEQC, MEQM and MEQS could not be written. Every required field of the eight tables has a row of the field mapping.
+- **`askAggregatedOrders` and `bidAggregatedOrders` would have gone out as text.** They are Aggregated Orders, an array of objects (Table 38, rows 30 and 31; Table 39, PDF pp.152-153).
+- **Retired fields would have been written.** The field mapping still has rows for `RFQID`, `RFQFlag`, `bidRelativePrice`, `askRelativePrice`, `validUntilDuration` and `senderType`, because Gold keeps the columns for records of before 2026-12-07. "Retired Fields are grayed out and must remain blank" (PDF p.59).
+
+### Added
+
+- **Source `equity_quote_events`** (`fact_equity_quote_events`), in the same combined file. Every row is written: which quotes must be reported is settled before a quote is in Gold.
+- **Aggregated orders of a quote as arrays,** with the same four elements as an order's.
+- **Retired fields refused.** Which fields are retired, on which events, is read from `primary-sources/cat_im_field_requirements_superseded.csv` (the 20 `field_retired` rows), not typed. A record that holds one is refused and listed.
+- **Quote rules,** each a refusal listed with the record, as in step 4:
+
+| Rule | Events | Refused when |
+|---|---|---|
+| `errorROEID` (row 2 of each table) | all 8 | `actionType` RPR without it; NEW with it |
+| Prices (pp.150-151, 156, 161, 164-165) | MENQ, MERQ, MEQR, MEQM | `unpricedInd` false and neither `bidPrice` nor `askPrice` above 0; a price above 0 whose quantity is not; `unpricedInd` true and a price above 0 |
+| Request for a quote (p.161) | MEQR | With `quoteWantedInd`, no price is needed |
+| Whose quote (p.151) | MENQ | No `representativeQuoteInd` and no `firmDesignatedID`; an FDID without `accountHolderType`; a `representativeQuoteInd` with an FDID, account holder type or `unsolicitedInd` |
+| Orders represented (pp.152, 154) | MENQ, MENQS | A or C without ask orders, B or C without bid orders; MENQ with N or S and orders; MENQS with N or S |
+| Route's quote ID (pp.156, 160) | MERQ, MEQR | `manualFlag` false without `routedQuoteID` / `receivedQuoteID` |
+| Session (pp.157, 159) | MERQ, MERQS | `destinationType` D without `session` |
+| Sender and receiver (error 2189, p.394) | MEQR | `senderIMID` equal to `receiverIMID` |
+| Prior quote key (pp.164-165) | MEQM | `priorQuoteID` equal to `quoteID`; one of `priorQuoteID` and `priorQuoteKeyDate` without the other |
+
+### Not checkable from one record, and not checked
+
+Each needs another record, the quote's history, or a fact about the reporter or the venue. The record is written.
+
+- `electronicTimestamp`: "Required when manualFlag is 'true' and the event is systematized."
+- `seqNum`: required when two events share a timestamp under the onlyOneQuoteFlag method, or "for inter-dealer quotation systems only".
+- `originatingIMID`: required where the linked event was reported under another CATReporterIMID.
+- `quantity` of an aggregated order: "Required when a partial quantity of the order is being represented."
+- `onlyOneQuoteFlag`: that a Quote Modified "must not be used" when the related New Quote had it true, and that a re-reported quote has another quoteID.
+- The display-only clear: that an unpriced quote clearing a two-sided quotation has all four of bid and ask price and quantity at zero. An unpriced quote with blank prices and one with four zeros are both written.
+
+### Decisions made here that the specification does not settle
+
+- **An empty list of aggregated orders is no orders.** `[]` does not meet "Required when representativeQuoteInd is 'A'".
+- **A quote that is not unpriced must have a price above 0 on at least one side,** even when both prices are given as 0. The field text speaks of the other price being "blank"; the owner's brief reads it as "needs a bid or ask price above 0".
+- **A retired field is refused whatever the Event Date.** A record of before 2026-12-07 that holds one cannot be submitted with this module: the file is checked against the specification in force.
+
+### Out of scope, raised
+
+- **The same `errorROEID` rule is in every event table, not only the quotes'.** It is enforced here for the eight quote events only, as asked. For the other sources Gold has a CHECK for it; the generator does not check it.
+- **Error 2189 also says "On Order Route or New Quote events, senderIMID must not equal destination."** MERQ has both fields and is not named. Not enforced.
+- By the brief: which quotes are reportable, options, submission tracking, deletes.
+
 ## [Unreleased] - Submission generator: trades, fulfillments, nested details, required fields
 
 Step 4 of the CAT missing-events plan, on the owner's ask (2026-12-26: "stop the run", not "hold records back"). `ddl/gold/07_submission_generator.py`, against CAT IM Tech Specs v4.2.0r4.

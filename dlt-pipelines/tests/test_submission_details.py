@@ -144,7 +144,7 @@ def problems(generator, mappings, tmp_path, source, row, detail_rows=()):
 # ---------------------------------------------------------------- 1. the new sources
 
 def test_trades_and_fulfillments_are_sources_and_go_in_the_combined_file(generator, mappings, tmp_path):
-    assert generator.IM_SOURCES == ("equity_order_events", "equity_trade_events", "equity_fulfillment_events",
+    assert generator.IM_SOURCES == ("equity_order_events", "equity_quote_events", "equity_trade_events", "equity_fulfillment_events",
                                     "equity_allocation_events", "multileg_order_events")
     assert generator.source_table("equity_trade_events") == TRADES and generator.source_table("equity_fulfillment_events") == FULFILLMENTS
     t, f, m = trade(), fulfillment(), multileg()
@@ -158,7 +158,7 @@ def test_trades_and_fulfillments_are_sources_and_go_in_the_combined_file(generat
                  "multileg_order_events": legs(m)})
     # One file for the reporter, of the one File Kind, with the five sources' records.
     assert len(files) == 1 and files[0].filename() == "SUBID_ABCD_20260309_R180507123456_OrderEvents_000001.json.bz2"
-    assert files[0].sources == generator.IM_SOURCES
+    assert files[0].sources == tuple(s for s in generator.IM_SOURCES if s != "equity_quote_events")
     assert [r["type"] for r in records(files[0].path)] == ["MENO", "MEOT", "MEOF", "MEPA", "MLNO"]
 
 
@@ -504,7 +504,7 @@ def test_the_requirements_are_read_from_primary_sources(generator, mappings, tmp
     # Another folder gives other requirements: here, an allocation that no longer requires a symbol.
     folder = tmp_path / "requirements"
     folder.mkdir()
-    for name in generator.FIELD_REQUIREMENT_FILES:
+    for name in generator.FIELD_REQUIREMENT_FILES + (generator.FIELD_SUPERSEDED_FILE,):
         shutil.copy(REPO / "primary-sources" / name, folder / name)
     path = folder / "cat_im_equity_field_requirements.csv"
     text = path.read_text(encoding="utf-8")
