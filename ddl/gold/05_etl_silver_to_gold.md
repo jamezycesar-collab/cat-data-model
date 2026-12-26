@@ -188,11 +188,13 @@ An instruction removes only what was loaded before it, because a firmROEID may b
 **Limits.**
 
 - A repair is matched to its original only once the error feedback is in `cat_feedback_error`. Until then both stay in Gold; the next run after the feedback is loaded puts it right, because the tables are rebuilt.
-- A delete instruction whose `errorROEID` is not yet in `cat_feedback_error` stops the pipeline until the feedback is loaded. The instructions are read whatever product they concern, so one about an option record does the same.
+- A delete instruction whose `errorROEID` is not yet in `cat_feedback_error` stops the pipeline until the feedback is loaded. The instructions are read whatever product they concern, so one about an option or a multi-leg record does the same.
 - The key uses the IMID as Silver gives it. A correction or delete that Silver resolves to a different IMID from the original's misses the record.
 - The timing rules of Section 7.6 (a correction after T+4 is "appended to the audit trail" and does not replace the record for CAT's processing) are not modelled. Gold always shows the firm's latest version.
 - File deletion (Section 7.6.4) is not modelled as such. It has to arrive as one delete instruction per record.
 - Nothing in this repository loads the equity Silver tables or `link_cat_delete_instruction`.
+
+**The option and multi-leg notebooks do the same.** `dlt_fact_option_events.py` is the equity loader with `optionID` for `symbol`. `dlt_fact_multileg_events.py` applies the same repairs and delete instructions since 2026-12-26 (`v_multileg_replaced_records`, `v_multileg_delete_instructions`), across its two families, order and quote. It differs in where it reads the key of a record, because the multi-leg links do not hold all three parts: the CAT Reporter IMID is the one in the key of the order or the quote, in its hub (`multileg_order_bk_imid`, `multileg_quote_bk_imid`), and `link_multileg_event` has no `event_date`, so the Event Date of an order event is the date of its `event_timestamp`. The legs of a record that is left out go with it: the leg facts are built from the events that stand.
 
 ### 3.2 Dimension lookup (point-in-time correct)
 

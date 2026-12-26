@@ -2,6 +2,39 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Multi-leg repairs and deletes; MEOMS must carry its aggregated orders
+
+Two fixes, on the owner's ask (2026-12-26). Against CAT IM Tech Specs v4.2.0r4.
+
+### 1. The multi-leg notebook did not apply repairs or delete instructions
+
+**What was wrong.** `dlt_fact_multileg_events.py` knew a delete only as a `DEL` row of the event satellite. It did not read `link_cat_delete_instruction`, so a record deleted by an instruction stayed in Gold, and an instruction that gives the errorROEID alone could not reach it at all. It did not match repairs, so a record repaired under another firmROEID or Event Date stayed in Gold beside its repair. The equity and option notebooks did both.
+
+**What it does now**, as they do (Section 7.6.1, PDF p.362; Section 7.6.3, PDF p.365; the document prints those pages as 324 and 327):
+
+- A record repaired under another firmROEID or Event Date is left out. The record in error is found through `cat_feedback_error`, and looked for in both families, order and quote, whichever family the repair is in.
+- A record named in `link_cat_delete_instruction`, by its firmROEID or by the errorROEID CAT gave it, is left out. A version loaded after the instruction is a firmROEID used again, and stands. An instruction that names no record stops the run.
+- The legs of a record that is left out go with it: both leg facts are built from the events that stand.
+
+**What differs from the other two notebooks** is where the key of a record is read (`FAMILY_TABLES`, `_keyed_links`): the multi-leg links have no `cat_reporter_imid`, so the reporter is the IMID in the key of the order or the quote, in its hub; and `link_multileg_event` has no `event_date`, so the date is that of `event_timestamp`.
+
+**All other records come out unchanged.** The scenario of `test_multileg_pipeline.py` has no repair across keys and no delete instruction; its assertions were not touched and pass.
+
+**`dlt-pipelines/tests/test_multileg_repairs.py`** (16 tests): a repair under another firmROEID; under another Event Date; across families, both ways; kept firmROEID; no feedback; repaired then deleted; the same firmROEID under another IMID; deletes by firmROEID and by errorROEID alone, of an order and of a quote; a firmROEID used again; another reporter's instruction; an instruction that names no record; the legs of every removed record.
+
+### 2. The equity order fact let an Order Modified Supplement through without its aggregated orders
+
+**What was wrong.** `aggregatedOrders` is Include Key R on MEOMS (Table 33, row 11, PDF p.137). `fact_equity_order_events` had no rule for it: the generator of the DDL left out columns that hold a sub-table as reported, and `test_equity_gold.py` skipped every column ending in `_json`. The same gap on MOOMS was closed in the option fact on 2026-12-26.
+
+**Fixed.** `chk_fact_eqoe_req_aggregated_orders_json` in the Delta, Fabric Lakehouse and Fabric Warehouse files (Hive carries no checks), and the same rule in the equity notebook (`aggregated_orders_json_required`). `test_equity_gold.py` no longer skips the `_json` columns, so the two aggregated-order columns of a quote are held to the extract too: both are conditional on every quote event, and have no rule. No other line of the equity DDL changed.
+
+### Not done
+
+- A deployed `fact_equity_order_events` does not gain the new constraint by itself: the file creates the table. No migration is written.
+- `link_multileg_event` still has no `event_date` or `cat_reporter_imid`; the notebook derives both. `to_date(event_timestamp)` reads the date in the session's time zone, as it did before this change.
+- Nothing loads `link_cat_delete_instruction` or `cat_feedback_error`.
+- Legs are still not tied to an event in Silver: every event of an order that has legs is given all the legs of the order.
+
 ## [Unreleased] - Submission generator: simple option events
 
 Step 9, the last of the CAT missing-events plan, on the owner's ask (2026-12-26). Against CAT IM Tech Specs v4.2.0r4.

@@ -137,7 +137,8 @@ CREATE TABLE IF NOT EXISTS gold.fact_equity_order_events (
     CONSTRAINT chk_fact_eqoe_req_parent_order_id CHECK (cat_event_code NOT IN ('MECO') OR parent_order_id IS NOT NULL),
     CONSTRAINT chk_fact_eqoe_req_receiving_desk_type CHECK (cat_event_code NOT IN ('MEIR', 'MEIM', 'MEIMR') OR receiving_desk_type IS NOT NULL),
     CONSTRAINT chk_fact_eqoe_req_initiator CHECK (cat_event_code NOT IN ('MEIM', 'MEIC', 'MEOM', 'MEOJ', 'MEOC') OR initiator IS NOT NULL),
-    CONSTRAINT chk_fact_eqoe_req_leaves_quantity CHECK (cat_event_code NOT IN ('MEIM', 'MEIC', 'MECOM', 'MECOC', 'MEOM', 'MEOC') OR leaves_quantity IS NOT NULL)
+    CONSTRAINT chk_fact_eqoe_req_leaves_quantity CHECK (cat_event_code NOT IN ('MEIM', 'MEIC', 'MECOM', 'MECOC', 'MEOM', 'MEOC') OR leaves_quantity IS NOT NULL),
+    CONSTRAINT chk_fact_eqoe_req_aggregated_orders_json CHECK (cat_event_code NOT IN ('MEOMS') OR aggregated_orders_json IS NOT NULL)
 )
 USING DELTA
 PARTITIONED BY (event_date)

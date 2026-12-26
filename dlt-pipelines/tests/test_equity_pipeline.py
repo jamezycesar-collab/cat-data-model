@@ -93,8 +93,9 @@ def test_notebook_rules_are_the_ddl_check_constraints(table):
 
 def test_the_rules_are_not_empty():
  constants = _constants()
- # 56 rules that hold whatever the date, and the 8 of the quote fact that v4.2.0 dates from 2026-12-07.
- assert sum(len(c["required"]) for c in constants["FAMILIES"].values()) == 56 + 8
+ # 57 rules that hold whatever the date, and the 8 of the quote fact that v4.2.0 dates from 2026-12-07.
+ # (56 until 2026-12-26, when the rule that an Order Modified Supplement carries its aggregated orders was added.)
+ assert sum(len(c["required"]) for c in constants["FAMILIES"].values()) == 57 + 8
  assert sum(len(c["required"]) for c in constants["SIDES"].values()) == 4
 
 
@@ -660,3 +661,23 @@ def test_an_order_effective_event_without_its_order_type_stops_the_pipeline(spar
     check = re.search(r"CONSTRAINT chk_fact_eqoe_req_order_type CHECK \((.*?)\),?\s*$", body, re.M).group(1)
     assert "'MEOE'" in check and check.endswith("order_type IS NOT NULL")
 
+
+
+def test_an_order_modified_supplement_without_its_aggregated_orders_stops_the_pipeline(spark):
+    # aggregatedOrders is required on MEOMS (Table 33 row 11, PDF p.137). The rule the notebook loads the order fact under:
+    rule = _constants()["FAMILIES"]["order"]["required"]["aggregated_orders_json_required"]
+    assert rule == "cat_event_code NOT IN ('MEOMS') OR aggregated_orders_json IS NOT NULL"
+    rows = spark.createDataFrame(
+        [("MEOMS", None, "an Order Modified Supplement with no aggregated orders"),
+         ("MEOMS", '[{"orderID":"A1","orderKeyDate":"20260306T000000"}]', "an Order Modified Supplement with them"),
+         ("MEOM", None, "an Order Modified event, where they are conditional"),
+         ("MENOS", None, "a New Order Supplement, where they are conditional")],
+        "cat_event_code STRING, aggregated_orders_json STRING, what STRING")
+    stopped = [r["what"] for r in rows.filter(f"NOT ({rule})").collect()]
+    assert stopped == ["an Order Modified Supplement with no aggregated orders"]
+    # The Gold table says the same, and the notebook reads the column from the satellite.
+    body = _tables(GOLD_DDL)["fact_equity_order_events"]["body"]
+    check = re.search(r"CONSTRAINT chk_fact_eqoe_req_aggregated_orders_json CHECK \((.*?)\),?\s*$", body, re.M).group(1)
+    assert check == rule
+    order = _constants()["FAMILIES"]["order"]
+    assert "aggregated_orders_json" in order["satellite_columns"] and "aggregated_orders_json" not in order["not_null"]
