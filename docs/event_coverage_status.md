@@ -83,4 +83,4 @@ Coverage depth is informational only - not enforced. A simple cancellation event
 - [VERIFIED] 94 of 99 codes have at least one row in `06_cat_field_mapping.csv` (computed by `validate_event_coverage.py`)
 - [VERIFIED] The 5 allowlisted codes are the simple-option quote events flagged by audit step 4 (F4.1); the other three it flagged are now covered
 - [VERIFIED] Every code in the allowlist exists in `primary-sources/cat_im_event_types.csv` (validator joins on `message_type`)
-- [VERIFIED] No Gold table admits the five allowlisted codes: `dlt-pipelines/tests/test_option_gold.py` and `test_retired_events.py` check the four dialect files. The option notebook `dlt_fact_option_order_events.py` still routes them, with its retirement rule, until the notebooks are moved to the event facts.
+- [VERIFIED] No Gold table admits the five allowlisted codes: `dlt-pipelines/tests/test_option_gold.py` and `test_retired_events.py` check the four dialect files. The option notebook, `dlt_fact_option_events.py`, takes none of them either.

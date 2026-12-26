@@ -38,9 +38,7 @@ dlt-pipelines/
 │ ├── dlt_dim_desk.py
 │ └── dlt_dim_trader.py
 ├── fact_pipelines/ Event-grain and snapshot facts
-│ ├── dlt_fact_option_order_events.py
-│ ├── dlt_fact_option_executions.py
-│ ├── dlt_fact_option_allocations.py
+│ ├── dlt_fact_option_events.py Simple option: the four event facts and the trade and fulfillment side details
 │ ├── dlt_fact_multileg_events.py Multi-leg: dim_rfq, order and quote facts, their legs
 │ ├── dlt_fact_equity_events.py Equity: the five event facts and the trade and fulfillment side details
 │ ├── dlt_fact_cais_fdid.py
@@ -86,9 +84,13 @@ Two DLT pipelines are defined:
 | `gold_dim_pipeline` | SCD2 merge of 6 dims + seed of 2 static dims | Nightly 02:00 ET | Advanced | Current |
 | `gold_fact_pipeline` | Current-state load of the facts listed in the config; the three CAT event facts apply corrections, repairs and deletes with `apply_changes` | Every 15 min intraday | Advanced | Current |
 
-`gold_fact_pipeline` in `config/pipeline_config.json` lists ten notebooks:
-the three CAT equity facts, the three simple-option facts, the multi-leg
-notebook and the three CAIS facts. One file in `fact_pipelines/` is left out
+`gold_fact_pipeline` in `config/pipeline_config.json` lists six notebooks:
+the equity notebook, the simple-option notebook, the multi-leg notebook and
+the three CAIS facts. The simple-option notebook, `dlt_fact_option_events.py`,
+replaced three on 2026-12-26 (`dlt_fact_option_order_events.py`,
+`dlt_fact_option_executions.py`, `dlt_fact_option_allocations.py`); it loads
+the six option event tables from the option Silver event model, as the equity
+notebook loads the equity ones. One file in `fact_pipelines/` is left out
 on purpose: `dlt_fact_cat_customer_records.py` is a deprecation marker that
 refuses to run.
 

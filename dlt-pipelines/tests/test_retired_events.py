@@ -10,9 +10,10 @@ five simple-option quote events and six multi-leg quote events. The event
 list keeps them with the date and dim_event_type carries it. The multi-leg
 quote fact admits its six and refuses a record of that or a later Event Date.
 The option order fact admitted the five option quote events until 2026-12-26;
-rebuilt for the option order events, it admits none of them. The option
-notebook is still the one written for the table before, and keeps its
-retirement rule until the notebooks are moved.
+rebuilt for the option order events, it admits none of them, and neither
+does the option notebook, dlt_fact_option_events.py: a retired code is in no
+family, and the rule each option fact is loaded under stops the pipeline on
+one, whatever the Event Date.
 
 The multi-leg quote fact is tested in test_multileg_pipeline.py and the
 retired equity quote fields in test_equity_gold.py.
@@ -30,7 +31,7 @@ from pyspark.sql import SparkSession
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 EVENT_LIST = REPO / "primary-sources" / "cat_im_event_types.csv"
-OPTION_NOTEBOOK = REPO / "dlt-pipelines" / "fact_pipelines" / "dlt_fact_option_order_events.py"
+OPTION_NOTEBOOK = REPO / "dlt-pipelines" / "fact_pipelines" / "dlt_fact_option_events.py"
 OPTION_DDL = [REPO / "ddl" / "option" / name for name in (
  "02_option_gold_delta.sql", "04_option_gold_hive.sql", "05_option_silver_fabric_lakehouse.sql", "06_option_fabric_warehouse.sql")]
 UNCOVERED = REPO / "guardrails" / "known_uncovered_events.csv"
@@ -68,20 +69,21 @@ def test_the_event_list_keeps_the_eleven_retired_events_with_their_date():
  assert sorted(retired) == ["MLNQ", "MLQC", "MLQM", "MLQR", "MLQS", "MLRQ", "MONQ", "MOQC", "MOQM", "MOQR", "MORQ"]
 
 
-def test_the_option_notebook_retires_the_option_quote_events_of_the_event_list():
+def test_the_option_notebook_takes_no_retired_option_quote_event():
  constants = _constants(OPTION_NOTEBOOK)
  listed = [e["message_type"] for e in _events() if e["retired_from"] and e["message_type"].startswith("MO")]
- assert constants["RETIRED_EVENT_CODES"] == listed
- assert constants["RETIRED_FROM"] == RETIRED_FROM
- codes = ",".join(f"'{code}'" for code in listed)
- assert constants["RETIRED_RULE"] == f"cat_event_code NOT IN ({codes}) OR event_date < DATE '{RETIRED_FROM}'"
- # The rule is one the fact is loaded under.
+ assert listed == ["MONQ", "MORQ", "MOQR", "MOQC", "MOQM"]
+ families = constants["FAMILIES"]
+ admitted = [code for config in families.values() for code in config["events"]]
+ # The notebook's events are the 30 option events the event list still has, and none it retired.
+ current = [e["message_type"] for e in _events() if not e["retired_from"] and e["message_type"].startswith("MO")]
+ assert sorted(admitted) == sorted(current) and len(admitted) == 30
+ assert not set(listed) & set(admitted)
  source = OPTION_NOTEBOOK.read_text(encoding="utf-8")
- loaded_under = source[source.index("@dlt.expect_all_or_fail", source.index("RETIRED_RULE =")):source.index('name="fact_option_order_events"')]
- assert '"quote_events_retired": RETIRED_RULE' in loaded_under
- # The notebook still routes the codes, as the table before 2026-12-26 took them. The rebuilt fact does not
- # admit them (the next test); the notebook is moved to the event facts in a later step.
- assert set(listed) <= set(constants["ORDER_EVENT_CODES"])
+ assert not [code for code in listed if f"'{code}'" in source]
+ # The notebook that routed them, and carried a rule dated 2026-12-07 for them, is gone with the table it wrote.
+ assert not (OPTION_NOTEBOOK.parent / "dlt_fact_option_order_events.py").exists()
+ assert "RETIRED_RULE" not in constants and "RETIRED_EVENT_CODES" not in constants
 
 
 def test_no_option_fact_admits_a_retired_option_quote_event_in_any_dialect():
@@ -108,17 +110,19 @@ def test_the_retired_option_quote_events_are_recorded_without_a_target_table():
 
 
 @pytest.mark.parametrize("code", ["MONQ", "MORQ", "MOQR", "MOQC", "MOQM"])
-def test_the_option_notebooks_rule_refuses_a_retired_event_from_the_date(spark, code):
- # The notebook's rule, as it stands until the notebook is moved to the event facts.
- rule = _constants(OPTION_NOTEBOOK)["RETIRED_RULE"]
- def ok(event, date):
-  return spark.sql(f"SELECT '{event}' AS cat_event_code, DATE '{date}' AS event_date").selectExpr(f"({rule}) AS ok").first()["ok"]
- assert ok(code, "2026-12-06") is True
- assert ok(code, "2026-03-06") is True
- assert ok(code, RETIRED_FROM) is False
- assert ok(code, "2027-02-01") is False
- # An option event v4.2.0 still defines is taken on any date.
- assert ok("MONO", RETIRED_FROM) is True and ok("MOOE", "2027-02-01") is True
+def test_every_option_fact_refuses_a_retired_event_on_any_date(spark, code):
+ # The rule each option fact is loaded under, as the notebook builds it from its events.
+ families = _constants(OPTION_NOTEBOOK)["FAMILIES"]
+ source = OPTION_NOTEBOOK.read_text(encoding="utf-8")
+ assert 'rules["event_code_valid"] = "cat_event_code IN (" + ", ".join(repr(c) for c in config["events"]) + ")"' in source
+ for family, config in families.items():
+  rule = "cat_event_code IN (" + ", ".join(repr(c) for c in config["events"]) + ")"
+  def ok(event, date):
+   return spark.sql(f"SELECT '{event}' AS cat_event_code, DATE '{date}' AS event_date").selectExpr(f"({rule}) AS ok").first()["ok"]
+  # Before the date and after it alike: the fact holds the events of the pinned version only.
+  assert ok(code, "2026-12-06") is False and ok(code, RETIRED_FROM) is False and ok(code, "2027-02-01") is False, family
+  # An event of the family is taken on any date.
+  assert ok(config["events"][0], RETIRED_FROM) is True and ok(config["events"][-1], "2026-03-06") is True, family
 
 
 def test_dim_event_type_seeds_every_event_and_marks_the_retired_ones():

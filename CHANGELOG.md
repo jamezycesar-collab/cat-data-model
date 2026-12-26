@@ -2,6 +2,42 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Option pipeline: one notebook loads the six option event tables
+
+Step 8 of the CAT missing-events plan, on the owner's ask (2026-12-26). Options are left unlinked to the instrument dimension, as the owner decided.
+
+### What was wrong (each confirmed in the files)
+
+- **The three option notebooks did not match the Gold tables.** `dlt_fact_option_order_events.py` built the columns of the table as it was before 2026-12-26 and routed the five retired quote codes. `dlt_fact_option_executions.py` and `dlt_fact_option_allocations.py` loaded the two superseded facts.
+- **All three read superseded Silver tables** (`link_option_event`, `sat_option_event_state`, `sat_option_order_state`).
+- **All three would fail on an ambiguous column.** Each joined `link_option_event` to `sat_option_event_state` and then selected `record_source`, which both tables have.
+- **None of them handled a correction, a repair or a delete instruction**, and none resolved the reporter.
+
+### Added
+
+- **`dlt-pipelines/fact_pipelines/dlt_fact_option_events.py`**, on the pattern of `dlt_fact_equity_events.py`. It loads `fact_option_order_events`, `fact_option_trade_events`, `fact_option_fulfillment_events`, `fact_option_allocation_events`, `fact_option_trade_sides` and `fact_option_fulfillment_sides` from the option Silver event model. Its column lists and rules are generated from the Gold DDL and enforced with `expect_all_or_fail`: every NOT NULL column, the event codes of the fact, the three record rules and the per-event rules (28 on the order fact, 5 on the fulfillment fact, 3 on the fulfillment sides).
+- **Records as they stand.** A correction replaces its original. A repair under another firmROEID or Event Date removes the record it replaced, found through `cat_feedback_error` and looked for across all four option families. A delete instruction removes the record it names, by firmROEID or by errorROEID; one that names no record stops the run.
+- **Resolved as for equity**: reporter, reporting firm (through the reporter), venue, account, desk, trader, event type, and the RFQ key on the order fact.
+- **`dlt-pipelines/tests/test_option_pipeline.py`** (59 tests). The notebook is run on a small Silver scenario: one event of each of the 30 option events, holding only what its table requires, loads into the fact of its family and passes every rule. Then a correction, five repair cases (one across families), delete instructions by both identifiers, sides, and three incomplete records, each of which breaks exactly the rule it should.
+
+### Removed
+
+- **`dlt_fact_option_order_events.py`, `dlt_fact_option_executions.py`, `dlt_fact_option_allocations.py`.** `pipeline_config.json` lists the one notebook in their place (six fact notebooks in all), and the README follows.
+
+### Changed
+
+- **`test_retired_events.py`**: the option notebook takes none of the five retired quote codes, and the rule each option fact is loaded under refuses one on any date. The dated rule of the old notebook went with the notebook.
+
+### Open, by the owner's decision
+
+- **`instrument_sk` is empty on every option row.** The option satellites point to `hub_option_instrument`, `dim_instrument` is built from `hub_instrument`, and nothing links the two hubs. No link was added. The option is on every row as `option_id`.
+
+### Not done
+
+- No DDL changed. `fact_option_executions`, `fact_option_allocations` and the four superseded Silver tables are kept; nothing loads them now. Their DDL comments still say they are kept until the notebooks are moved.
+- Nothing loads option Silver: there is no Silver loader. The submission generator has no option source, and option order types are not translated.
+- Not run on Databricks. The notebook is run in the tests with a stand-in for `dlt`, as the equity one is.
+
 ## [Unreleased] - Option Gold: event facts on the equity pattern
 
 Step 7 of the CAT missing-events plan, on the owner's ask (2026-12-26). Against CAT IM Tech Specs v4.2.0r4, Section 5.1.
