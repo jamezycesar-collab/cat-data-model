@@ -98,7 +98,7 @@ def full_row(table: str, event: str, n: int = 1, **overrides) -> dict:
 
 def spec_fields(event: str) -> list[str]:
     """The top-level fields of the event in the specification's table of it, as the field mapping spells them."""
-    family = "multileg" if event.startswith("ML") else "equity"
+    family = "multileg" if event.startswith("ML") else "option" if event.startswith("MO") else "equity"
     with (REPO / "primary-sources" / f"cat_im_{family}_field_requirements.csv").open(newline="", encoding="utf-8") as handle:
         return [SPELLED.get(r["field_name"], r["field_name"]) for r in csv.DictReader(handle)
                 if r["event_code"] == event and r["seq"].isdigit() and r["field_name"] not in NO_FIELD_NAMES]

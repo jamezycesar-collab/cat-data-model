@@ -19,7 +19,8 @@ Usage:
       --output-dir /path/to/out
 
 writes the Industry Member events of one Event Date: the equity order, quote,
-trade, fulfillment and allocation events and the multi-leg order events together, one
+trade, fulfillment and allocation events, the multi-leg order events and the
+simple option order, trade, fulfillment and allocation events together, one
 file per CAT Reporter IMID, split only where a file would pass the size limit.
 Every Industry Member file is of File Kind 'OrderEvents', whatever its events,
 so the sources cannot each have a file of their own: for one reporter and one
@@ -109,11 +110,16 @@ SUBMISSION_DEADLINES_BY_FILE_TYPE = {
 VALID_FILE_TYPES = set(SUBMISSION_DEADLINES_BY_FILE_TYPE.keys())
 
 # Where the records of a file come from: the Gold table, and the File Kind of
-# the file they go in. Three Industry Member sources share one File Kind, so
+# the file they go in. The Industry Member sources share one File Kind, so
 # the source, not the File Kind, says which table is read and which rows of
 # the field mapping apply.
-# The option facts have no entry: this module has never read them. Nor has the
-# multi-leg quote fact, whose six events CAT IM v4.2.0 retired.
+# The four simple option event facts are sources since 2026-12-26, after the
+# equity and multi-leg ones, so the records of those come out as they did. The
+# multi-leg quote fact has no entry: CAT IM v4.2.0 retired its six events. It
+# retired the five simple option quote events too; no option fact admits one,
+# and a row that carries such a code is refused (it has no field requirements).
+# fact_option_executions and fact_option_allocations, which the event facts
+# supersede, are not read.
 # Every row of a source is written. Whether a quote is one that must be
 # reported to CAT (Section 4.10, CAT FAQ B45) is decided before it is in Gold.
 SOURCES = {
@@ -123,6 +129,10 @@ SOURCES = {
     "equity_fulfillment_events": ("fact_equity_fulfillment_events", CAT_IM_FILE_KIND),
     "equity_allocation_events":  ("fact_equity_allocation_events", CAT_IM_FILE_KIND),
     "multileg_order_events":     ("fact_multileg_order_events", CAT_IM_FILE_KIND),
+    "option_order_events":       ("fact_option_order_events", CAT_IM_FILE_KIND),
+    "option_trade_events":       ("fact_option_trade_events", CAT_IM_FILE_KIND),
+    "option_fulfillment_events": ("fact_option_fulfillment_events", CAT_IM_FILE_KIND),
+    "option_allocation_events":  ("fact_option_allocation_events", CAT_IM_FILE_KIND),
     "cais_submission":           ("fact_cais_submission", CAIS_FILE_KIND),
 }
 GOLD_SCHEMA = "gold"
@@ -377,15 +387,19 @@ DETAIL_TABLES = {
     "equity_fulfillment_events": ("fact_equity_fulfillment_sides", "equity_fulfillment_event_sk", "detail_field",
                                   ("clientDetails", "firmDetails"), None),
     "multileg_order_events": ("fact_multileg_order_legs", "multileg_order_event_sk", None, ("legDetails",), "leg_seq"),
+    "option_trade_events": ("fact_option_trade_sides", "option_trade_event_sk", "detail_field", ("buyDetails", "sellDetails"), None),
+    "option_fulfillment_events": ("fact_option_fulfillment_sides", "option_fulfillment_event_sk", "detail_field",
+                                  ("clientDetails", "firmDetails"), None),
 }
 SIDE_DETAIL_FIELDS = frozenset({"buyDetails", "sellDetails", "clientDetails", "firmDetails"})
 LEG_DETAIL_FIELD = "legDetails"
 
-# Which fields an event must carry. Read, when a run starts, from the two
+# Which fields an event must carry. Read, when a run starts, from the three
 # extracts of the specification's event tables under primary-sources/, which
 # guardrails/validate_field_requirements.py holds to the pinned PDF row for row.
 # Nothing about a requirement is typed here.
-FIELD_REQUIREMENT_FILES = ("cat_im_equity_field_requirements.csv", "cat_im_multileg_field_requirements.csv")
+FIELD_REQUIREMENT_FILES = ("cat_im_equity_field_requirements.csv", "cat_im_multileg_field_requirements.csv",
+                           "cat_im_option_field_requirements.csv")
 REQUIRED_KEY = "R"
 # Positions of an event table that hold no field.
 NO_FIELD_NAMES = frozenset({"retiredFieldPosition", "reservedForFutureUse"})
@@ -393,7 +407,10 @@ NO_FIELD_NAMES = frozenset({"retiredFieldPosition", "reservedForFutureUse"})
 # and the event whose sub-table they refer to. Order Fulfillment Amendment
 # (Table 55, PDF p.182), of clientDetails and firmDetails: "Refer to Fulfillment
 # Side Details in Table 52: Fulfillment Side Details", the sub-table of MEOF.
-SIDE_DETAILS_BY_REFERENCE = {"MEFA": "MEOF"}
+# Option Order Fulfillment Amendment (Table 90, PDF p.257), of the same two
+# fields: "Refer to Table 87: Options Fulfillment Side Details", the sub-table
+# of MOOF.
+SIDE_DETAILS_BY_REFERENCE = {"MEFA": "MEOF", "MOFA": "MOOF"}
 
 # The rules of the specification on side details that this module holds a
 # record to (Section 4.11, PDF pp.168-175; Section 4.12, PDF pp.176-182):
@@ -434,12 +451,61 @@ LINK_TYPES_WITHOUT_FIRM_DETAILS = {
     "FOR": "an order routed to a foreign destination has none",
 }
 LINK_TYPE_WITH_FIRM_ORDER = "Y"
-# The event whose side details are "Required if changed": it may leave the firm details out.
-RESTATES_DETAILS_IF_CHANGED = "MEFA"
+# The events whose side details are "Required if changed" (Table 55, PDF p.182; Table 90, PDF p.257):
+# each may leave the firm details out.
+RESTATES_DETAILS_IF_CHANGED = frozenset({"MEFA", "MOFA"})
 CLIENT_DETAILS = "clientDetails"
 CLIENT_DETAILS_REQUIRED = ("orderID", "orderKeyDate")
 CLIENT_DETAILS_BLANK = ("firmDesignatedID", "accountHolderType")
 TRADE_SUPPLEMENT = "MEOTS"
+
+# The rules on the side details of a simple option event (Section 5.1.10, PDF
+# pp.248-250; Section 5.1.11, PDF pp.251-257). Those above that are not of one
+# event hold here as well: only the side sideDetailsInd names (the Option Trade
+# table says the same, rows 18 to 20, PDF p.249); what the client side must and
+# must not have (errors 2121 to 2125 name no product); not both an orderID and
+# an FDID; an orderKeyDate with an orderID; an accountHolderType with an FDID
+# (Tables 85 and 87 word all three as the equity tables do).
+#   The Option Trade (MOOT) "is one-sided. All parties to the trade ... are
+#     required to report an Option Trade event with the sideDetailsInd
+#     populated indicating which side of the trade the Industry Member was
+#     associated with" (PDF p.248). So sideDetailsInd is BUY or SELL: it is
+#     never NA, the value an equity trade uses when it gives both sides.
+#   manualFlag (Table 84, row 10, PDF p.249): "Must be marked as 'true'."
+#   A side of it has one or the other (Table 85, PDF p.250): "When orderID is
+#     populated, firmDesignatedID must be blank. When orderID is blank,
+#     firmDesignatedID must be populated."
+#   capacity (Table 84, row 16, and Table 85): "Must be 'P' when
+#     firmDesignatedID field is populated."
+#   fulfillmentLinkType on MOOF and MOFA (Table 150, PDF p.376; Appendix G,
+#     PDF p.420):
+#     'O'   "the orderID field in the firmDetails is required to be populated."
+#     'OS'  "firmDetails in the MOOF and MOFA event must be blank, and the
+#           details of each representative order ... must be provided in a
+#           MOOFS event".
+#     'OE'  "MOOF and MOFA events ... are required to contain the FDID of the
+#     'OME' firm account from which the order was filled. In addition, the
+#           accountHolderType must be populated".
+#     'OML' "must be used ... to report the fill of a Multi-Leg option order at
+#           the leg level when the orderID referenced in the firmDetails is a
+#           Multi-Leg New Order event." [INFERRED] The firm details therefore
+#           give an orderID. The specification does not say "required" of it,
+#           as it does for 'O'; it says what that orderID refers to.
+#     On an amendment the side details are "Required if changed" (Table 90,
+#     PDF p.257): an MOFA that gives no firmDetails is not at fault under 'O',
+#     'OML', 'OE' or 'OME'; one that gives them must give what its value asks.
+#     Y, YS, YP, YE and FOR are "Allowed Values for Equity Events" only (PDF
+#     p.420), and an option fulfillment that carries one is refused. A value
+#     that is in neither list is not looked at here: CAT rejects it.
+OPTION_TRADE = "MOOT"
+OPTION_TRADE_CAPACITY_WITH_FDID = "P"
+OPTION_LINK_TYPE_EVENTS = frozenset({"MOOF", "MOFA"})
+OPTION_LINK_TYPES_WITHOUT_FIRM_DETAILS = {"OS": "with OS they go in MOOFS events"}
+# (the value, whether the rule is the specification's own word or an inference from it)
+OPTION_LINK_TYPES_WITH_FIRM_ORDER = {"O": "", "OML": " [INFERRED: Table 150 says the orderID in the firmDetails is that of a Multi-Leg New Order]"}
+OPTION_LINK_TYPES_WITH_FIRM_ACCOUNT = ("OE", "OME")
+FIRM_ACCOUNT_FIELDS = ("firmDesignatedID", "accountHolderType")
+EQUITY_ONLY_LINK_TYPES = ("Y", "YS", "YP", "YE", "FOR")
 
 # Fields the pinned specification has retired. "Retired Fields are grayed out
 # and must remain blank" (PDF p.59). The field mapping still has a row for each,
@@ -1102,10 +1168,47 @@ def side_detail_problems(event_code: str, record: dict) -> list[str]:
         if link in LINK_TYPES_WITHOUT_FIRM_DETAILS and firm is not None:
             problems.append(f"fulfillmentLinkType is {link}, and firmDetails are given: {LINK_TYPES_WITHOUT_FIRM_DETAILS[link]}")
         if link == LINK_TYPE_WITH_FIRM_ORDER:
-            if firm is None and event_code != RESTATES_DETAILS_IF_CHANGED:
+            if firm is None and event_code not in RESTATES_DETAILS_IF_CHANGED:
                 problems.append(f"fulfillmentLinkType is {link}, and firmDetails are not given: their orderID is required")
             elif firm is not None and any("orderID" not in details for details in firm):
                 problems.append(f"fulfillmentLinkType is {link}, and firmDetails.orderID is not given")
+    if event_code in OPTION_LINK_TYPE_EVENTS:
+        link = record.get("fulfillmentLinkType")
+        firm = record.get("firmDetails")
+        amendment = event_code in RESTATES_DETAILS_IF_CHANGED
+        if link in EQUITY_ONLY_LINK_TYPES:
+            problems.append(f"fulfillmentLinkType is {link}, a value of equity events only: an option fulfillment has O, OS, OE, OML or OME")
+        if link in OPTION_LINK_TYPES_WITHOUT_FIRM_DETAILS and firm is not None:
+            problems.append(f"fulfillmentLinkType is {link}, and firmDetails are given: {OPTION_LINK_TYPES_WITHOUT_FIRM_DETAILS[link]}")
+        if link in OPTION_LINK_TYPES_WITH_FIRM_ORDER:
+            note = OPTION_LINK_TYPES_WITH_FIRM_ORDER[link]
+            if firm is None and not amendment:
+                problems.append(f"fulfillmentLinkType is {link}, and firmDetails are not given: their orderID is required{note}")
+            elif firm is not None and any("orderID" not in details for details in firm):
+                problems.append(f"fulfillmentLinkType is {link}, and firmDetails.orderID is not given{note}")
+        if link in OPTION_LINK_TYPES_WITH_FIRM_ACCOUNT:
+            if firm is None and not amendment:
+                problems.append(f"fulfillmentLinkType is {link}, and firmDetails are not given: "
+                                f"the FDID of the firm account and its accountHolderType are required")
+            elif firm is not None:
+                lacking = [name for name in FIRM_ACCOUNT_FIELDS if any(name not in details for details in firm)]
+                if lacking:
+                    problems.append(f"fulfillmentLinkType is {link}, and firmDetails.{' and firmDetails.'.join(lacking)} "
+                                    f"{'is' if len(lacking) == 1 else 'are'} not given")
+    if event_code == OPTION_TRADE:
+        if indicator is not None and indicator not in ONE_SIDED:
+            problems.append(f"sideDetailsInd is {indicator}: an Option Trade is one-sided, and its sideDetailsInd is BUY or SELL")
+        if "manualFlag" in record and record["manualFlag"] is not True:
+            problems.append("manualFlag is not true: on an Option Trade it must be")
+        with_fdid = False
+        for name in ("buyDetails", "sellDetails"):
+            for details in record.get(name, ()):
+                with_fdid = with_fdid or "firmDesignatedID" in details
+                if "orderID" not in details and "firmDesignatedID" not in details:
+                    problems.append(f"{name} has neither orderID nor firmDesignatedID: a side of an Option Trade has one of them")
+        if with_fdid and record.get("capacity") != OPTION_TRADE_CAPACITY_WITH_FDID:
+            problems.append(f"capacity is {record.get('capacity')}, and a side gives a firmDesignatedID: "
+                            f"capacity must be {OPTION_TRADE_CAPACITY_WITH_FDID} then")
     if event_code == TRADE_SUPPLEMENT and "buyDetails" not in record and "sellDetails" not in record:
         problems.append("a Trade Supplement has neither buyDetails nor sellDetails")
     for details in record.get(CLIENT_DETAILS, ()):

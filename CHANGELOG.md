@@ -2,6 +2,57 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Submission generator: simple option events
+
+Step 9, the last of the CAT missing-events plan, on the owner's ask (2026-12-26). Against CAT IM Tech Specs v4.2.0r4.
+
+### What was missing
+
+- **The generator had no option source.** It wrote the 39 equity and 19 multi-leg events. The 30 simple option events were in Gold since step 7 and loaded since step 8, and could not be submitted.
+
+### Added
+
+- **Four sources** in `ddl/gold/07_submission_generator.py`: `option_order_events`, `option_trade_events`, `option_fulfillment_events`, `option_allocation_events`, reading the four option event facts. Their records go in the same combined file per CAT Reporter IMID, after the earlier sources, so the 58 earlier events come out as they did: a test compares the lines byte for byte.
+- **Side details** from `fact_option_trade_sides` and `fact_option_fulfillment_sides`.
+- **Requirements** are also read from `primary-sources/cat_im_option_field_requirements.csv`. MOFA's side details are those of MOOF's sub-table (PDF p.257).
+- **The Option Trade (MOOT), Section 5.1.10**, each rule read in the PDF:
+
+| Rule | Where |
+|---|---|
+| `sideDetailsInd` is BUY or SELL, never NA: the event "is one-sided" | p.248 |
+| Only the side it names is given, and that side is there | Table 84, rows 18 to 20, p.249 |
+| `manualFlag` is true: "Must be marked as 'true'" | Table 84, row 10, p.249 |
+| A side has an `orderID` or a `firmDesignatedID`, not both and not neither | Table 85, p.250 |
+| `capacity` is P when a side gives a `firmDesignatedID` | Table 84, row 16, and Table 85 |
+
+- **`fulfillmentLinkType` on MOOF and MOFA** (Table 150, PDF p.376; Appendix G, p.420):
+
+| Value | What the record must have |
+|---|---|
+| O | `firmDetails.orderID` |
+| OS | no `firmDetails` (they go in MOOFS events) |
+| OE, OME | `firmDesignatedID` and `accountHolderType` in `firmDetails` |
+| OML | `firmDetails.orderID`. **[INFERRED]** Table 150 says the value is used "when the orderID referenced in the firmDetails is a Multi-Leg New Order event"; it does not say "required", as it does for O. The code, its refusal message and this entry mark it |
+| Y, YS, YP, YE, FOR | refused: "Allowed Values for Equity Events" only |
+
+  An MOFA may leave `firmDetails` out under O, OML, OE or OME: its side details are "Required if changed" (Table 90, p.257).
+- **The side rules options share with equity** now apply to option records: what the client side must and must not have (errors 2121 to 2125, which name no product), an `orderKeyDate` with an `orderID`, an `accountHolderType` with a `firmDesignatedID`, one set of details per side.
+- **`dlt-pipelines/tests/test_submission_options.py`** (95 tests): every field of all 30 events in its JSON type; each rule both ways; equity, multi-leg and option events in one file; the five retired option quotes refused from every option source; a record that breaks a rule stops the run and no file is written.
+
+### Decisions made here
+
+- **A side of an Option Trade with neither an orderID nor an FDID is refused.** Table 85 says "When orderID is blank, firmDesignatedID must be populated", so the rule is "one of them", not only "not both".
+- **OE and OME follow the amendment rule too**: an MOFA with no `firmDetails` is written.
+- **A value of `fulfillmentLinkType` that is in neither list is not looked at.** Only the five equity values are refused by name; CAT rejects anything else.
+- **A retired option quote is refused as an event with no field requirements**, the refusal any unknown event gets. No fact admits one, so this guards a row that should not exist.
+
+### Not done
+
+- OML and OME are also values of MEOF and MEFA (Table 150). The equity fulfillment rules have nothing for them, as before.
+- Option order types are not translated: an option order with a type other than CAB, LMT or MKT stops the run, as an equity one does.
+- The other conditional rules of the option event tables are not enforced here (for example what an order event must carry when `manualFlag` is true). Gold's NOT NULL columns and per-event CHECKs are.
+- No deletes, no sending of files, no Silver loader, no migrations, and the MEOMS rule in equity: all out of scope.
+
 ## [Unreleased] - Option pipeline: one notebook loads the six option event tables
 
 Step 8 of the CAT missing-events plan, on the owner's ask (2026-12-26). Options are left unlinked to the instrument dimension, as the owner decided.
