@@ -130,86 +130,326 @@ CREATE TABLE silver.sat_option_event_state (
 
 -- ===== Gold =====
 
+-- THE OPTION GOLD EVENT FACTS (2026-12-26). The 30 simple option events of CAT IM Tech Specs v4.2.0r4,
+-- Section 5.1, fall into four families by the key their table carries, and each family has its own fact:
+--   fact_option_order_events        one row per option order event (24 codes), key: orderKeyDate, CATReporterIMID, optionID, orderID
+--   fact_option_trade_events        one row per option trade event (MOOT)
+--   fact_option_trade_sides         one row per side of a trade event (buyDetails, sellDetails)
+--   fact_option_fulfillment_events  one row per option fulfillment event (MOOF, MOOFS, MOFA)
+--   fact_option_fulfillment_sides   one row per side of a fulfillment event (clientDetails, firmDetails)
+--   fact_option_allocation_events   one row per option allocation event (MOPA, MOAA)
+-- Every fact carries the reporter (cat_reporter_imid, cat_reporter_sk) and the optionID of its key. NOT NULL is
+-- kept for what every event of the fact carries; a field only some events must carry has a CHECK naming those
+-- events. Both are generated from primary-sources/cat_im_option_field_requirements.csv. Row keys are
+-- deterministic hashes set by the pipeline, not identity columns.
+--
+-- fact_option_order_events REPLACES the table of that name. The table before it held 29 codes (the five
+-- option quote events CAT IM v4.2.0 retired among them) under NOT NULL columns that no option event carries
+-- in full, so no event could be loaded into it as the specification defines it. The retired quote events
+-- are not admitted here: their tables are not in the pinned version.
+-- MIGRATION NEEDED: these statements create tables, they do not change one. A fact_option_order_events that
+-- is already deployed keeps its old columns. It needs a migration, which is not written here.
+
 CREATE TABLE gold.fact_option_order_events (
-    option_event_sk             BIGINT IDENTITY(1,1) NOT NULL,
-    event_dts                   DATETIME2(7) NOT NULL,
-    event_date                  DATE NOT NULL,
-    date_sk                     BIGINT NOT NULL,
-    instrument_sk               BIGINT NOT NULL,
-    party_sk                    BIGINT NOT NULL,
-    trader_sk                   BIGINT,
-    desk_sk                     BIGINT,
-    account_sk                  BIGINT,
-    venue_sk                    BIGINT,
-    event_type_sk               BIGINT NOT NULL,
-    option_id                   VARCHAR(22) NOT NULL,
-    cat_order_id                VARCHAR(64) NOT NULL,
-    cat_event_code              VARCHAR(8)  NOT NULL,
-    side                        VARCHAR(8),
-    price                       DECIMAL(38, 18),
-    quantity                    DECIMAL(38, 18),
-    leaves_qty                  DECIMAL(38, 18),
-    cancel_qty                  DECIMAL(38, 18),
-    order_type                  VARCHAR(12),
-    time_in_force               VARCHAR(8),
-    trading_session             VARCHAR(16),
-    open_close_indicator        VARCHAR(2),
-    handling_instructions       VARCHAR(32),
-    net_price                   DECIMAL(38, 18),
-    parent_order_id             VARCHAR(64),
-    prior_order_id              VARCHAR(64),
-    initiator                   VARCHAR(8),
-    trigger_price               DECIMAL(38, 18),
-    -- CAT IM v4.1.0r15 spec-mapping columns added in Tier 17.4
-    order_key_date              DATETIME2(7) NOT NULL,  -- section 5.1.1 row 6 orderKeyDate
-    event_timestamp             DATETIME2(7) NOT NULL,  -- section 5.1.1 row 9 eventTimestamp
-    manual_flag                 BIT NOT NULL,           -- section 5.1.1 row 10 manualFlag
-    manual_order_key_date       DATETIME2(7),           -- section 5.1.1 row 11 manualOrderKeyDate
-    manual_order_id             VARCHAR(64),            -- section 5.1.1 row 12 manualOrderID
-    electronic_dup_flag         BIT NOT NULL,           -- section 5.1.1 row 13 electronicDupFlag
-    electronic_timestamp        DATETIME2(7),           -- section 5.1.1 row 14 electronicTimestamp
-    dept_type                   VARCHAR(16) NOT NULL,   -- section 5.1.1 row 15 deptType
-    min_qty                     DECIMAL(38, 18),        -- section 5.1.1 row 19 minQty
-    solicitation_flag           BIT NOT NULL,           -- section 5.1.1 row 28 solicitationFlag
-    rfq_id                      VARCHAR(64),            -- section 5.1.1 row 32 RFQID
-    representative_ind          VARCHAR(4),             -- section 5.1.1 row 30 representativeInd
-    exch_origin_code            VARCHAR(8),             -- section 5.1.3 row 28 exchOriginCode
-    firm_designated_id          VARCHAR(40),            -- section 5.1.1 row 24 firmDesignatedID
-    account_holder_type         VARCHAR(2),             -- section 5.1.1 row 25 accountHolderType
-    affiliate_flag              BIT,                    -- section 5.1.1 row 26 affiliateFlag
-    sender_imid                 VARCHAR(8),             -- section 5.1.3 row 14 senderIMID
-    receiver_imid               VARCHAR(8),             -- section 5.1.4 row 15 receiverIMID
-    sender_type                 VARCHAR(8) NOT NULL,    -- section 5.1.4 row 17 senderType
-    originating_imid            VARCHAR(8),             -- section 5.1.3 row 9 originatingIMID
-    destination                 VARCHAR(8)  NOT NULL,   -- section 5.1.3 row 15 destination
-    destination_type            VARCHAR(4)  NOT NULL,   -- section 5.1.3 row 16 destinationType
-    routed_order_id             VARCHAR(64),            -- section 5.1.3 row 17 routedOrderID
-    session                     VARCHAR(40),            -- section 5.1.3 row 18 session
-    route_rejected_flag         BIT,                    -- section 5.1.3 row 27 routeRejectedFlag
-    multi_leg_ind               BIT,                    -- section 5.1.3 row 30 multiLegInd
-    paired_order_id             VARCHAR(64),            -- section 5.1.3 row 34 pairedOrderID
-    prior_order_key_date        DATETIME2(7),           -- section 5.1.7 row 9 priorOrderKeyDate
-    parent_order_key_date       DATETIME2(7),           -- section 5.1.6.1 row 9 parentOrderKeyDate
-    request_timestamp           DATETIME2(7),           -- section 5.1.7 row 33 requestTimestamp
-    source_file                 VARCHAR(256) NOT NULL,
-    source_batch_id             VARCHAR(64)  NOT NULL,
-    dv2_source_hk               VARCHAR(64)  NOT NULL,
-    quality_outcome             VARCHAR(16),
-    CONSTRAINT pk_fact_option_event PRIMARY KEY NONCLUSTERED (option_event_sk) NOT ENFORCED,
-    CONSTRAINT chk_fact_oe_code CHECK (cat_event_code IN (
-        'MONO','MONOS','MOOR','MOMR','MOCR','MOORS','MOMRS','MOCRS','MOOA',
-        'MOIR','MOIM','MOIC','MOIMR','MOICR',
-        'MOCO','MOCOM','MOCOC',
-        'MOOM','MOOMS','MOOMR','MOOJ','MOOC','MOOCR',
-        'MONQ','MORQ','MOQR','MOQC','MOQM',
-        'MOOE')),
-    -- The five option quote events were retired by CAT IM Tech Specs v4.2.0. The release went into
-    -- production on 2026-12-07 (CAT newsletter of 2026-12-17, p.4; the revision history of v4.2.0r4,
-    -- PDF p.37, had planned December 14). Records of an earlier Event Date are history and still load.
-    CONSTRAINT chk_fact_oe_retired CHECK (
-        cat_event_code NOT IN ('MONQ','MORQ','MOQR','MOQC','MOQM') OR event_date < CAST('2026-12-07' AS DATE))
+ option_order_event_sk BIGINT NOT NULL,
+ event_date DATE NOT NULL,
+ event_timestamp DATETIME2(7) NOT NULL,
+ date_sk INT NOT NULL,
+ cat_reporter_sk BIGINT NOT NULL,
+ party_sk BIGINT NOT NULL,
+ instrument_sk BIGINT,
+ venue_sk BIGINT,
+ account_sk BIGINT,
+ desk_sk BIGINT,
+ trader_sk BIGINT,
+ event_type_sk INT NOT NULL,
+ rfq_sk BIGINT,
+ firm_roe_id VARCHAR(64) NOT NULL,
+ action_type VARCHAR(16) NOT NULL,
+ error_roe_id VARCHAR(40),
+ cat_event_code VARCHAR(8) NOT NULL,
+ cat_reporter_imid VARCHAR(8) NOT NULL,
+ order_key_date DATETIME2(7) NOT NULL,
+ cat_order_id VARCHAR(64) NOT NULL,
+ option_id VARCHAR(22) NOT NULL,
+ manual_flag BIT,
+ manual_order_key_date DATETIME2(7),
+ manual_order_id VARCHAR(64),
+ electronic_dup_flag BIT,
+ electronic_timestamp DATETIME2(7),
+ dept_type VARCHAR(16),
+ side VARCHAR(16),
+ price DECIMAL(38, 18),
+ quantity DECIMAL(38, 18),
+ min_qty DECIMAL(38, 18),
+ order_type VARCHAR(16),
+ time_in_force VARCHAR(256),
+ trading_session VARCHAR(16),
+ handling_instructions VARCHAR(256),
+ firm_designated_id VARCHAR(40),
+ account_holder_type VARCHAR(16),
+ affiliate_flag BIT,
+ solicitation_flag BIT,
+ open_close_indicator VARCHAR(16),
+ representative_ind VARCHAR(16),
+ rfq_id VARCHAR(64),
+ net_price DECIMAL(38, 18),
+ originating_imid VARCHAR(8),
+ sender_imid VARCHAR(8),
+ destination VARCHAR(8),
+ destination_type VARCHAR(16),
+ routed_order_id VARCHAR(64),
+ session VARCHAR(40),
+ route_rejected_flag BIT,
+ exch_origin_code VARCHAR(4),
+ multi_leg_ind BIT,
+ paired_order_id VARCHAR(64),
+ prior_routed_order_id VARCHAR(64),
+ dup_roid_cond BIT,
+ cancel_qty DECIMAL(38, 18),
+ receiver_imid VARCHAR(8),
+ sender_type VARCHAR(16),
+ parent_order_key_date DATETIME2(7),
+ parent_order_id VARCHAR(64),
+ receiving_desk_type VARCHAR(16),
+ desk_order_id VARCHAR(64),
+ prior_order_key_date DATETIME2(7),
+ prior_order_id VARCHAR(64),
+ initiator VARCHAR(16),
+ leaves_quantity DECIMAL(38, 18),
+ request_timestamp DATETIME2(7),
+ prior_desk_order_id VARCHAR(64),
+ trigger_price DECIMAL(38, 18),
+ aggregated_orders_json VARCHAR(MAX),
+ source_file VARCHAR(256) NOT NULL,
+ source_batch_id VARCHAR(64) NOT NULL,
+ dv2_source_hk VARCHAR(64) NOT NULL,
+ quality_outcome VARCHAR(16),
+ CONSTRAINT pk_fact_opoe PRIMARY KEY NONCLUSTERED (option_order_event_sk) NOT ENFORCED,
+ CONSTRAINT chk_fact_opoe_code CHECK (cat_event_code IN (
+ 'MONO','MONOS','MOOR','MOMR','MOCR','MOORS','MOMRS','MOCRS','MOOA','MOIR',
+ 'MOIM','MOIC','MOIMR','MOICR','MOCO','MOCOM','MOCOC','MOOM','MOOMS','MOOMR',
+ 'MOOJ','MOOC','MOOCR','MOOE'
+ )),
+ CONSTRAINT chk_fact_opoe_action_type CHECK (action_type IN ('NEW','COR','RPR')),
+ CONSTRAINT chk_fact_opoe_rpr_error_roe_id CHECK (action_type <> 'RPR' OR error_roe_id IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_new_error_roe_id CHECK (action_type <> 'NEW' OR error_roe_id IS NULL),
+ CONSTRAINT chk_fact_opoe_req_manual_flag CHECK (cat_event_code NOT IN ('MONO', 'MOOR', 'MOMR', 'MOCR', 'MOORS', 'MOMRS', 'MOCRS', 'MOOA', 'MOIR', 'MOIM', 'MOIC', 'MOIMR', 'MOICR', 'MOOM', 'MOOMR', 'MOOJ', 'MOOC', 'MOOCR') OR manual_flag IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_req_electronic_dup_flag CHECK (cat_event_code NOT IN ('MONO', 'MOOR', 'MOOA', 'MOOM') OR electronic_dup_flag IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_req_dept_type CHECK (cat_event_code NOT IN ('MONO', 'MOOA', 'MOIR', 'MOIM', 'MOIMR') OR dept_type IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_req_side CHECK (cat_event_code NOT IN ('MONO', 'MOOR', 'MOMR', 'MOOA', 'MOIR', 'MOIM', 'MOIMR', 'MOCO', 'MOCOM', 'MOCOC', 'MOOM', 'MOOMR') OR side IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_req_quantity CHECK (cat_event_code NOT IN ('MONO', 'MOOR', 'MOMR', 'MOOA', 'MOIR', 'MOIM', 'MOIMR', 'MOCO', 'MOCOM', 'MOOM', 'MOOMR') OR quantity IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_req_order_type CHECK (cat_event_code NOT IN ('MONO', 'MOOR', 'MOMR', 'MOOA', 'MOIR', 'MOIM', 'MOIMR', 'MOCO', 'MOCOM', 'MOOM', 'MOOMR', 'MOOE') OR order_type IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_req_time_in_force CHECK (cat_event_code NOT IN ('MONO', 'MOOR', 'MOMR', 'MOOA', 'MOIR', 'MOIM', 'MOIMR', 'MOCO', 'MOCOM', 'MOOM', 'MOOMR', 'MOOJ', 'MOOE') OR time_in_force IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_req_trading_session CHECK (cat_event_code NOT IN ('MONO', 'MOOR', 'MOMR', 'MOOA', 'MOIR', 'MOIM', 'MOIMR', 'MOCO', 'MOCOM', 'MOOM', 'MOOMR', 'MOOE') OR trading_session IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_req_firm_designated_id CHECK (cat_event_code NOT IN ('MONO') OR firm_designated_id IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_req_account_holder_type CHECK (cat_event_code NOT IN ('MONO') OR account_holder_type IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_req_affiliate_flag CHECK (cat_event_code NOT IN ('MONO', 'MOOR', 'MOMR', 'MOOA') OR affiliate_flag IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_req_solicitation_flag CHECK (cat_event_code NOT IN ('MONO', 'MOOA') OR solicitation_flag IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_req_open_close_indicator CHECK (cat_event_code NOT IN ('MOCO') OR open_close_indicator IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_req_representative_ind CHECK (cat_event_code NOT IN ('MONO', 'MOOM') OR representative_ind IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_req_sender_imid CHECK (cat_event_code NOT IN ('MOOA') OR sender_imid IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_req_destination_type CHECK (cat_event_code NOT IN ('MOOR', 'MOMR', 'MOCR', 'MOORS', 'MOMRS', 'MOCRS') OR destination_type IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_req_route_rejected_flag CHECK (cat_event_code NOT IN ('MOOR', 'MOMR', 'MOCR', 'MOORS', 'MOMRS', 'MOCRS') OR route_rejected_flag IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_req_multi_leg_ind CHECK (cat_event_code NOT IN ('MOOR', 'MOMR', 'MOCR', 'MOMRS', 'MOCRS', 'MOIR', 'MOCO') OR multi_leg_ind IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_req_dup_roid_cond CHECK (cat_event_code NOT IN ('MOMR') OR dup_roid_cond IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_req_cancel_qty CHECK (cat_event_code NOT IN ('MOCR', 'MOIC', 'MOICR', 'MOCOC', 'MOOC', 'MOOCR') OR cancel_qty IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_req_receiver_imid CHECK (cat_event_code NOT IN ('MOOA') OR receiver_imid IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_req_sender_type CHECK (cat_event_code NOT IN ('MOOA') OR sender_type IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_req_parent_order_key_date CHECK (cat_event_code NOT IN ('MOCO') OR parent_order_key_date IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_req_parent_order_id CHECK (cat_event_code NOT IN ('MOCO') OR parent_order_id IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_req_receiving_desk_type CHECK (cat_event_code NOT IN ('MOIR', 'MOIM', 'MOIMR') OR receiving_desk_type IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_req_initiator CHECK (cat_event_code NOT IN ('MOIM', 'MOIC', 'MOOM', 'MOOJ', 'MOOC') OR initiator IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_req_leaves_quantity CHECK (cat_event_code NOT IN ('MOIM', 'MOIC', 'MOCOM', 'MOCOC', 'MOOM', 'MOOC') OR leaves_quantity IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_req_aggregated_orders_json CHECK (cat_event_code NOT IN ('MOOMS') OR aggregated_orders_json IS NOT NULL)
 );
 
+CREATE TABLE gold.fact_option_trade_events (
+ option_trade_event_sk BIGINT NOT NULL,
+ event_date DATE NOT NULL,
+ event_timestamp DATETIME2(7) NOT NULL,
+ date_sk INT NOT NULL,
+ cat_reporter_sk BIGINT NOT NULL,
+ party_sk BIGINT NOT NULL,
+ instrument_sk BIGINT,
+ venue_sk BIGINT,
+ account_sk BIGINT,
+ desk_sk BIGINT,
+ trader_sk BIGINT,
+ event_type_sk INT NOT NULL,
+ firm_roe_id VARCHAR(64) NOT NULL,
+ action_type VARCHAR(16) NOT NULL,
+ error_roe_id VARCHAR(40),
+ cat_event_code VARCHAR(8) NOT NULL,
+ cat_reporter_imid VARCHAR(8) NOT NULL,
+ trade_key_date DATETIME2(7) NOT NULL,
+ trade_id VARCHAR(64) NOT NULL,
+ option_id VARCHAR(22) NOT NULL,
+ manual_flag BIT NOT NULL,
+ electronic_timestamp DATETIME2(7),
+ cancel_flag BIT NOT NULL,
+ cancel_timestamp DATETIME2(7),
+ quantity DECIMAL(38, 18) NOT NULL,
+ price DECIMAL(38, 18) NOT NULL,
+ capacity VARCHAR(16) NOT NULL,
+ tape_trade_id VARCHAR(40) NOT NULL,
+ side_details_ind VARCHAR(16) NOT NULL,
+ market_center_id VARCHAR(16) NOT NULL,
+ multi_leg_ind BIT NOT NULL,
+ clearing_firm BIGINT NOT NULL,
+ source_file VARCHAR(256) NOT NULL,
+ source_batch_id VARCHAR(64) NOT NULL,
+ dv2_source_hk VARCHAR(64) NOT NULL,
+ quality_outcome VARCHAR(16),
+ CONSTRAINT pk_fact_opte PRIMARY KEY NONCLUSTERED (option_trade_event_sk) NOT ENFORCED,
+ CONSTRAINT chk_fact_opte_code CHECK (cat_event_code IN (
+ 'MOOT'
+ )),
+ CONSTRAINT chk_fact_opte_action_type CHECK (action_type IN ('NEW','COR','RPR')),
+ CONSTRAINT chk_fact_opte_rpr_error_roe_id CHECK (action_type <> 'RPR' OR error_roe_id IS NOT NULL),
+ CONSTRAINT chk_fact_opte_new_error_roe_id CHECK (action_type <> 'NEW' OR error_roe_id IS NULL)
+);
+
+CREATE TABLE gold.fact_option_trade_sides (
+ option_trade_side_sk BIGINT NOT NULL,
+ option_trade_event_sk BIGINT NOT NULL,
+ cat_event_code VARCHAR(8) NOT NULL,
+ detail_field VARCHAR(16) NOT NULL,
+ order_key_date DATETIME2(7),
+ order_id VARCHAR(64),
+ side VARCHAR(16) NOT NULL,
+ originating_imid VARCHAR(8),
+ firm_designated_id VARCHAR(40),
+ account_holder_type VARCHAR(16),
+ source_file VARCHAR(256) NOT NULL,
+ source_batch_id VARCHAR(64) NOT NULL,
+ CONSTRAINT pk_fact_opts PRIMARY KEY NONCLUSTERED (option_trade_side_sk) NOT ENFORCED,
+ CONSTRAINT chk_fact_opts_code CHECK (cat_event_code IN ('MOOT'))
+);
+
+CREATE TABLE gold.fact_option_fulfillment_events (
+ option_fulfillment_event_sk BIGINT NOT NULL,
+ event_date DATE NOT NULL,
+ event_timestamp DATETIME2(7) NOT NULL,
+ date_sk INT NOT NULL,
+ cat_reporter_sk BIGINT NOT NULL,
+ party_sk BIGINT NOT NULL,
+ instrument_sk BIGINT,
+ venue_sk BIGINT,
+ account_sk BIGINT,
+ desk_sk BIGINT,
+ trader_sk BIGINT,
+ event_type_sk INT NOT NULL,
+ firm_roe_id VARCHAR(64) NOT NULL,
+ action_type VARCHAR(16) NOT NULL,
+ error_roe_id VARCHAR(40),
+ cat_event_code VARCHAR(8) NOT NULL,
+ cat_reporter_imid VARCHAR(8) NOT NULL,
+ fill_key_date DATETIME2(7) NOT NULL,
+ fulfillment_id VARCHAR(64) NOT NULL,
+ option_id VARCHAR(22) NOT NULL,
+ manual_flag BIT,
+ electronic_timestamp DATETIME2(7),
+ quantity DECIMAL(38, 18),
+ price DECIMAL(38, 18),
+ fulfillment_link_type VARCHAR(16),
+ cancel_flag BIT,
+ cancel_timestamp DATETIME2(7),
+ prior_fill_key_date DATETIME2(7),
+ prior_fulfillment_id VARCHAR(64),
+ originating_imid VARCHAR(8),
+ source_file VARCHAR(256) NOT NULL,
+ source_batch_id VARCHAR(64) NOT NULL,
+ dv2_source_hk VARCHAR(64) NOT NULL,
+ quality_outcome VARCHAR(16),
+ CONSTRAINT pk_fact_opfe PRIMARY KEY NONCLUSTERED (option_fulfillment_event_sk) NOT ENFORCED,
+ CONSTRAINT chk_fact_opfe_code CHECK (cat_event_code IN (
+ 'MOOF','MOOFS','MOFA'
+ )),
+ CONSTRAINT chk_fact_opfe_action_type CHECK (action_type IN ('NEW','COR','RPR')),
+ CONSTRAINT chk_fact_opfe_rpr_error_roe_id CHECK (action_type <> 'RPR' OR error_roe_id IS NOT NULL),
+ CONSTRAINT chk_fact_opfe_new_error_roe_id CHECK (action_type <> 'NEW' OR error_roe_id IS NULL),
+ CONSTRAINT chk_fact_opfe_req_manual_flag CHECK (cat_event_code NOT IN ('MOOF', 'MOFA') OR manual_flag IS NOT NULL),
+ CONSTRAINT chk_fact_opfe_req_quantity CHECK (cat_event_code NOT IN ('MOOF', 'MOFA') OR quantity IS NOT NULL),
+ CONSTRAINT chk_fact_opfe_req_price CHECK (cat_event_code NOT IN ('MOOF', 'MOFA') OR price IS NOT NULL),
+ CONSTRAINT chk_fact_opfe_req_fulfillment_link_type CHECK (cat_event_code NOT IN ('MOOF', 'MOFA') OR fulfillment_link_type IS NOT NULL),
+ CONSTRAINT chk_fact_opfe_req_cancel_flag CHECK (cat_event_code NOT IN ('MOOF') OR cancel_flag IS NOT NULL)
+);
+
+CREATE TABLE gold.fact_option_fulfillment_sides (
+ option_fulfillment_side_sk BIGINT NOT NULL,
+ option_fulfillment_event_sk BIGINT NOT NULL,
+ cat_event_code VARCHAR(8) NOT NULL,
+ detail_field VARCHAR(16) NOT NULL,
+ order_key_date DATETIME2(7),
+ order_id VARCHAR(64),
+ side VARCHAR(16) NOT NULL,
+ originating_imid VARCHAR(8),
+ firm_designated_id VARCHAR(40),
+ account_holder_type VARCHAR(16),
+ quantity DECIMAL(38, 18),
+ source_file VARCHAR(256) NOT NULL,
+ source_batch_id VARCHAR(64) NOT NULL,
+ CONSTRAINT pk_fact_opfs PRIMARY KEY NONCLUSTERED (option_fulfillment_side_sk) NOT ENFORCED,
+ CONSTRAINT chk_fact_opfs_code CHECK (cat_event_code IN ('MOOF','MOOFS','MOFA')),
+ CONSTRAINT chk_fact_opfs_req_order_key_date CHECK (cat_event_code NOT IN ('MOOFS') OR order_key_date IS NOT NULL),
+ CONSTRAINT chk_fact_opfs_req_order_id CHECK (cat_event_code NOT IN ('MOOFS') OR order_id IS NOT NULL),
+ CONSTRAINT chk_fact_opfs_req_quantity CHECK (cat_event_code NOT IN ('MOOFS') OR quantity IS NOT NULL)
+);
+
+CREATE TABLE gold.fact_option_allocation_events (
+ option_allocation_event_sk BIGINT NOT NULL,
+ event_date DATE NOT NULL,
+ event_timestamp DATETIME2(7) NOT NULL,
+ date_sk INT NOT NULL,
+ cat_reporter_sk BIGINT NOT NULL,
+ party_sk BIGINT NOT NULL,
+ instrument_sk BIGINT,
+ venue_sk BIGINT,
+ account_sk BIGINT,
+ desk_sk BIGINT,
+ trader_sk BIGINT,
+ event_type_sk INT NOT NULL,
+ firm_roe_id VARCHAR(64) NOT NULL,
+ action_type VARCHAR(16) NOT NULL,
+ error_roe_id VARCHAR(40),
+ cat_event_code VARCHAR(8) NOT NULL,
+ cat_reporter_imid VARCHAR(8) NOT NULL,
+ allocation_key_date DATETIME2(7) NOT NULL,
+ allocation_id VARCHAR(64) NOT NULL,
+ option_id VARCHAR(22) NOT NULL,
+ cancel_flag BIT NOT NULL,
+ cancel_timestamp DATETIME2(7),
+ quantity DECIMAL(38, 18) NOT NULL,
+ price DECIMAL(38, 18) NOT NULL,
+ side VARCHAR(16) NOT NULL,
+ firm_designated_id VARCHAR(40) NOT NULL,
+ institution_flag BIT NOT NULL,
+ trade_date DATE NOT NULL,
+ settlement_date DATE,
+ allocation_type VARCHAR(16) NOT NULL,
+ correspondent_crd BIGINT,
+ new_order_fdid VARCHAR(40),
+ allocation_instruction_time DATETIME2(7),
+ occ_clearing_member_id VARCHAR(40),
+ account_holder_type VARCHAR(16) NOT NULL,
+ prior_allocation_key_date DATETIME2(7),
+ prior_allocation_id VARCHAR(64),
+ source_file VARCHAR(256) NOT NULL,
+ source_batch_id VARCHAR(64) NOT NULL,
+ dv2_source_hk VARCHAR(64) NOT NULL,
+ quality_outcome VARCHAR(16),
+ CONSTRAINT pk_fact_opae PRIMARY KEY NONCLUSTERED (option_allocation_event_sk) NOT ENFORCED,
+ CONSTRAINT chk_fact_opae_code CHECK (cat_event_code IN (
+ 'MOPA','MOAA'
+ )),
+ CONSTRAINT chk_fact_opae_action_type CHECK (action_type IN ('NEW','COR','RPR')),
+ CONSTRAINT chk_fact_opae_rpr_error_roe_id CHECK (action_type <> 'RPR' OR error_roe_id IS NOT NULL),
+ CONSTRAINT chk_fact_opae_new_error_roe_id CHECK (action_type <> 'NEW' OR error_roe_id IS NULL)
+);
+
+-- SUPERSEDED 2026-12-26 by fact_option_trade_events, fact_option_fulfillment_events and their side tables.
+-- Kept, unchanged, until the notebook that loads it is moved. Do not build on it.
 CREATE TABLE gold.fact_option_executions (
     option_execution_sk         BIGINT IDENTITY(1,1) NOT NULL,
     event_dts                   DATETIME2(7) NOT NULL,
@@ -246,6 +486,8 @@ CREATE TABLE gold.fact_option_executions (
     CONSTRAINT chk_fact_oex_code CHECK (cat_event_code IN ('MOOT','MOOF','MOOFS','MOFA'))
 );
 
+-- SUPERSEDED 2026-12-26 by fact_option_allocation_events.
+-- Kept, unchanged, until the notebook that loads it is moved. Do not build on it.
 CREATE TABLE gold.fact_option_allocations (
     option_allocation_sk        BIGINT IDENTITY(1,1) NOT NULL,
     event_dts                   DATETIME2(7) NOT NULL,

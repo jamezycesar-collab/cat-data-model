@@ -7,8 +7,12 @@ RFQ reporting requirements. The release was deployed to production on
 7 December 2026 (CAT newsletter of 17 December 2026, p.4; the revision history
 of v4.2.0 r4, PDF p.37, had planned 14 December). Eleven events have no table in that version:
 five simple-option quote events and six multi-leg quote events. The event
-list keeps them with the date, dim_event_type carries it, and the facts that
-admit them refuse a record of that or a later Event Date.
+list keeps them with the date and dim_event_type carries it. The multi-leg
+quote fact admits its six and refuses a record of that or a later Event Date.
+The option order fact admitted the five option quote events until 2026-12-26;
+rebuilt for the option order events, it admits none of them. The option
+notebook is still the one written for the table before, and keeps its
+retirement rule until the notebooks are moved.
 
 The multi-leg quote fact is tested in test_multileg_pipeline.py and the
 retired equity quote fields in test_equity_gold.py.
@@ -27,8 +31,9 @@ from pyspark.sql import SparkSession
 REPO = pathlib.Path(__file__).resolve().parents[2]
 EVENT_LIST = REPO / "primary-sources" / "cat_im_event_types.csv"
 OPTION_NOTEBOOK = REPO / "dlt-pipelines" / "fact_pipelines" / "dlt_fact_option_order_events.py"
-OPTION_GOLD = REPO / "ddl" / "option" / "02_option_gold_delta.sql"
-OPTION_WAREHOUSE = REPO / "ddl" / "option" / "06_option_fabric_warehouse.sql"
+OPTION_DDL = [REPO / "ddl" / "option" / name for name in (
+ "02_option_gold_delta.sql", "04_option_gold_hive.sql", "05_option_silver_fabric_lakehouse.sql", "06_option_fabric_warehouse.sql")]
+UNCOVERED = REPO / "guardrails" / "known_uncovered_events.csv"
 DIM_EVENT_TYPE_NOTEBOOK = REPO / "dlt-pipelines" / "dim_pipelines" / "dlt_dim_event_type.py"
 RETIRED_FROM = "2026-12-07"
 
@@ -74,24 +79,37 @@ def test_the_option_notebook_retires_the_option_quote_events_of_the_event_list()
  source = OPTION_NOTEBOOK.read_text(encoding="utf-8")
  loaded_under = source[source.index("@dlt.expect_all_or_fail", source.index("RETIRED_RULE =")):source.index('name="fact_option_order_events"')]
  assert '"quote_events_retired": RETIRED_RULE' in loaded_under
- # The codes are still routed to the fact: history loads.
+ # The notebook still routes the codes, as the table before 2026-12-26 took them. The rebuilt fact does not
+ # admit them (the next test); the notebook is moved to the event facts in a later step.
  assert set(listed) <= set(constants["ORDER_EVENT_CODES"])
 
 
-def test_the_option_fact_has_the_rule_in_both_dialects_that_enforce_checks():
- rule = _constants(OPTION_NOTEBOOK)["RETIRED_RULE"]
- delta = " ".join(OPTION_GOLD.read_text(encoding="utf-8").split())
- assert delta.count(f"CONSTRAINT chk_fact_option_event_retired CHECK ( {rule} )") == 1
- warehouse = " ".join(OPTION_WAREHOUSE.read_text(encoding="utf-8").split())
- tsql = rule.replace(f"DATE '{RETIRED_FROM}'", f"CAST('{RETIRED_FROM}' AS DATE)")
- assert warehouse.count(f"CONSTRAINT chk_fact_oe_retired CHECK ( {tsql})") == 1
- # The codes stay in the list of codes the fact admits, in both.
- for text in (delta, warehouse):
-  assert re.search(r"cat_event_code IN \([^)]*'MONQ','MORQ','MOQR','MOQC','MOQM'", text)
+def test_no_option_fact_admits_a_retired_option_quote_event_in_any_dialect():
+ listed = [e["message_type"] for e in _events() if e["retired_from"] and e["message_type"].startswith("MO")]
+ assert len(listed) == 5
+ for path in OPTION_DDL:
+  text = path.read_text(encoding="utf-8")
+  gold = text[text.index("gold.fact_option_order_events ("):]
+  assert not [code for code in listed if re.search(rf"\b{code}\b", gold)], path.name
+  # The rule that refused them from the date went with the codes: a code no fact admits needs no date.
+  assert "chk_fact_option_event_retired" not in text and "chk_fact_oe_retired" not in text, path.name
+  # The fact still admits the 24 option order events.
+  # (Hive lists the codes in a column comment, not in a CHECK.)
+  admitted = re.findall(r"\b(MO[A-Z]{2,3})\b", gold[:gold.index("fact_option_trade_events")])
+  assert {"MONO", "MOOE"} <= set(admitted) and len(set(admitted)) == 24, path.name
+
+
+def test_the_retired_option_quote_events_are_recorded_without_a_target_table():
+ with UNCOVERED.open(newline="", encoding="utf-8") as handle:
+  rows = list(csv.DictReader(handle))
+ assert [r["message_type"] for r in rows] == ["MONQ", "MORQ", "MOQR", "MOQC", "MOQM"]
+ assert all(r["target_gold_table"] == "" for r in rows)
+ assert all(f"from {RETIRED_FROM}" in r["reason"] and "No Gold table is its target" in r["reason"] for r in rows)
 
 
 @pytest.mark.parametrize("code", ["MONQ", "MORQ", "MOQR", "MOQC", "MOQM"])
-def test_a_retired_option_event_is_refused_from_the_date_and_history_still_loads(spark, code):
+def test_the_option_notebooks_rule_refuses_a_retired_event_from_the_date(spark, code):
+ # The notebook's rule, as it stands until the notebook is moved to the event facts.
  rule = _constants(OPTION_NOTEBOOK)["RETIRED_RULE"]
  def ok(event, date):
   return spark.sql(f"SELECT '{event}' AS cat_event_code, DATE '{date}' AS event_date").selectExpr(f"({rule}) AS ok").first()["ok"]

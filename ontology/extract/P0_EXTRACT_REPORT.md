@@ -160,7 +160,7 @@ Commented-out `CONSTRAINT` lines whose column is not in the table above them:
 
 ## 5. Enumerations
 
-`CHECK (column IN (...))` constraints enforce 332 values on 50 columns
+`CHECK (column IN (...))` constraints enforce 349 values on 59 columns
 across all DDL files; 0 of those columns are on transactional entities.
 Most enumerations of the transactional model are held in its reference entities, whose rows are
 loaded by `ref-data-pipelines/` and are not part of the DDL:
@@ -186,16 +186,16 @@ loaded by `ref-data-pipelines/` and are not part of the DDL:
 - `primary-sources/cat_im_event_types.csv`: 99 rows, 99 distinct event codes; `guardrails/spec_pins.json` expects
   88 for CAT IM v4.2.0r4. Codes not in upper case: 0.
 - `primary-sources/cais_enumerations.csv`: 53 rows over 11 enumerated fields (CAIS v2.2.0r4).
-- `ddl/gold/06_cat_field_mapping.csv`: 390 rows.
+- `ddl/gold/06_cat_field_mapping.csv`: 451 rows.
 
 ## 6. Silver and Gold structures
 
-1414 `CREATE TABLE` statements define 354 distinct tables across all dialects.
+1434 `CREATE TABLE` statements define 359 distinct tables across all dialects.
 
 | Layer / structure | Distinct tables |
 |---|---:|
 | gold/dimension | 13 |
-| gold/fact | 20 |
+| gold/fact | 25 |
 | gold/operational | 2 |
 | silver_dv2/bridge | 12 |
 | silver_dv2/hub | 42 |

@@ -1,5 +1,5 @@
 %% gold_star_schema_er.mmd - Gold layer star schema for FINRA CAT submissions + BI
-%% Post-v4.1.0r15: 19 fact tables (equity 7, option 3, multi-leg 4, CAIS 5)
+%% 24 fact tables (equity 7, option 8 of which 2 are superseded, multi-leg 4, CAIS 5)
 %% Sources: CAT IM Tech Specs v4.1.0r15 + CAIS Tech Specs v2.2.0r4
 
 classDiagram
@@ -32,6 +32,12 @@ classDiagram
 
  namespace Facts_SimpleOption {
  class fact_option_order_events
+ class fact_option_trade_events
+ class fact_option_trade_sides
+ class fact_option_fulfillment_events
+ class fact_option_fulfillment_sides
+ class fact_option_allocation_events
+ %% superseded 2026-12-26, kept until the notebooks are moved
  class fact_option_executions
  class fact_option_allocations
  }

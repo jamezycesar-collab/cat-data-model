@@ -248,8 +248,8 @@ def test_the_clearing_firm_and_the_correspondent_crd_are_numbers_in_the_mapping_
     assert sorted((r["gold_table"], r["cat_json_field"], r["data_type"], r["max_length"]) for r in rows) == [
         ("fact_equity_allocation_events", "correspondentCRD", "BIGINT", ""),
         ("fact_equity_trade_events", "clearingFirm", "BIGINT", ""),
-        ("fact_option_allocations", "correspondentCRD", "BIGINT", ""),
-        ("fact_option_executions", "clearingFirm", "BIGINT", ""),
+        ("fact_option_allocation_events", "correspondentCRD", "BIGINT", ""),
+        ("fact_option_trade_events", "clearingFirm", "BIGINT", ""),
     ]
     import re
     for folder in ("option", "equity"):

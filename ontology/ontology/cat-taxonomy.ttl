@@ -28648,6 +28648,21 @@ cat:valuesHeldIn
         <https://w3id.org/cat-tlc/code/cat_event_type/MLQS> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MLRQ> .
 
+<https://w3id.org/cat-tlc/collection/allowed_values/fact_option_allocation_events.action_type>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in fact_option_allocation_events.action_type"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_option_allocation_events.action_type allows, read from ddl/option/02_option_gold_delta.sql, ddl/option/05_option_silver_fabric_lakehouse.sql, ddl/option/06_option_fabric_warehouse.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_action_type/COR> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/NEW> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/RPR> .
+
+<https://w3id.org/cat-tlc/collection/allowed_values/fact_option_allocation_events.cat_event_code>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in fact_option_allocation_events.cat_event_code"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_option_allocation_events.cat_event_code allows, read from ddl/option/02_option_gold_delta.sql, ddl/option/05_option_silver_fabric_lakehouse.sql, ddl/option/06_option_fabric_warehouse.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_event_type/MOAA> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOPA> .
+
 <https://w3id.org/cat-tlc/collection/allowed_values/fact_option_allocations.cat_event_code>
     a owl:NamedIndividual , skos:Collection ;
     skos:prefLabel "Values allowed in fact_option_allocations.cat_event_code"@en ;
@@ -28664,10 +28679,42 @@ cat:valuesHeldIn
         <https://w3id.org/cat-tlc/code/cat_event_type/MOOFS> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MOOT> .
 
+<https://w3id.org/cat-tlc/collection/allowed_values/fact_option_fulfillment_events.action_type>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in fact_option_fulfillment_events.action_type"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_option_fulfillment_events.action_type allows, read from ddl/option/02_option_gold_delta.sql, ddl/option/05_option_silver_fabric_lakehouse.sql, ddl/option/06_option_fabric_warehouse.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_action_type/COR> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/NEW> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/RPR> .
+
+<https://w3id.org/cat-tlc/collection/allowed_values/fact_option_fulfillment_events.cat_event_code>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in fact_option_fulfillment_events.cat_event_code"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_option_fulfillment_events.cat_event_code allows, read from ddl/option/02_option_gold_delta.sql, ddl/option/05_option_silver_fabric_lakehouse.sql, ddl/option/06_option_fabric_warehouse.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_event_type/MOFA> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOOF> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOOFS> .
+
+<https://w3id.org/cat-tlc/collection/allowed_values/fact_option_fulfillment_sides.cat_event_code>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in fact_option_fulfillment_sides.cat_event_code"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_option_fulfillment_sides.cat_event_code allows, read from ddl/option/02_option_gold_delta.sql, ddl/option/05_option_silver_fabric_lakehouse.sql, ddl/option/06_option_fabric_warehouse.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_event_type/MOFA> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOOF> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOOFS> .
+
+<https://w3id.org/cat-tlc/collection/allowed_values/fact_option_order_events.action_type>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in fact_option_order_events.action_type"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_option_order_events.action_type allows, read from ddl/option/02_option_gold_delta.sql, ddl/option/05_option_silver_fabric_lakehouse.sql, ddl/option/06_option_fabric_warehouse.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_action_type/COR> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/NEW> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/RPR> .
+
 <https://w3id.org/cat-tlc/collection/allowed_values/fact_option_order_events.cat_event_code>
     a owl:NamedIndividual , skos:Collection ;
     skos:prefLabel "Values allowed in fact_option_order_events.cat_event_code"@en ;
-    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_option_order_events.cat_event_code allows, read from ddl/option/02_option_gold_delta.sql, ddl/option/06_option_fabric_warehouse.sql."@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_option_order_events.cat_event_code allows, read from ddl/option/02_option_gold_delta.sql, ddl/option/05_option_silver_fabric_lakehouse.sql, ddl/option/06_option_fabric_warehouse.sql."@en ;
     skos:member <https://w3id.org/cat-tlc/code/cat_event_type/MOCO> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MOCOC> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MOCOM> ,
@@ -28682,7 +28729,6 @@ cat:valuesHeldIn
         <https://w3id.org/cat-tlc/code/cat_event_type/MOMRS> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MONO> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MONOS> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MONQ> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MOOA> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MOOC> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MOOCR> ,
@@ -28692,11 +28738,27 @@ cat:valuesHeldIn
         <https://w3id.org/cat-tlc/code/cat_event_type/MOOMR> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MOOMS> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MOOR> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MOORS> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MOQC> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MOQM> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MOQR> ,
-        <https://w3id.org/cat-tlc/code/cat_event_type/MORQ> .
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOORS> .
+
+<https://w3id.org/cat-tlc/collection/allowed_values/fact_option_trade_events.action_type>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in fact_option_trade_events.action_type"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_option_trade_events.action_type allows, read from ddl/option/02_option_gold_delta.sql, ddl/option/05_option_silver_fabric_lakehouse.sql, ddl/option/06_option_fabric_warehouse.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_action_type/COR> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/NEW> ,
+        <https://w3id.org/cat-tlc/code/cat_action_type/RPR> .
+
+<https://w3id.org/cat-tlc/collection/allowed_values/fact_option_trade_events.cat_event_code>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in fact_option_trade_events.cat_event_code"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_option_trade_events.cat_event_code allows, read from ddl/option/02_option_gold_delta.sql, ddl/option/05_option_silver_fabric_lakehouse.sql, ddl/option/06_option_fabric_warehouse.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_event_type/MOOT> .
+
+<https://w3id.org/cat-tlc/collection/allowed_values/fact_option_trade_sides.cat_event_code>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in fact_option_trade_sides.cat_event_code"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on fact_option_trade_sides.cat_event_code allows, read from ddl/option/02_option_gold_delta.sql, ddl/option/05_option_silver_fabric_lakehouse.sql, ddl/option/06_option_fabric_warehouse.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_event_type/MOOT> .
 
 <https://w3id.org/cat-tlc/collection/allowed_values/hub_cais_customer.customer_type>
     a owl:NamedIndividual , skos:Collection ;
