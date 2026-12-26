@@ -198,9 +198,9 @@ CREATE TABLE IF NOT EXISTS silver.sat_multileg_event_state (
  quantity DECIMAL(38, 18) COMMENT 'CAT quantity',
  min_qty DECIMAL(38, 18) COMMENT 'CAT minQty',
  order_type STRING COMMENT 'CAT orderType',
- time_in_force STRING COMMENT 'CAT timeInForce',
+ time_in_force STRING COMMENT 'CAT timeInForce, held as the CSV text of the Name/Value Pairs (CAT IM 2.5.1): IOC or DAY=20190528',
  trading_session STRING COMMENT 'CAT tradingSession',
- handling_instructions STRING COMMENT 'CAT handlingInstructions',
+ handling_instructions STRING COMMENT 'CAT handlingInstructions, held as the CSV text of the Name/Value Pairs (CAT IM 2.5.1): AOK|DISP=10.00|DLVT=MM1@MM2',
  firm_designated_id STRING COMMENT 'CAT firmDesignatedID',
  account_holder_type STRING COMMENT 'CAT accountHolderType',
  affiliate_flag BOOLEAN COMMENT 'CAT affiliateFlag',
@@ -234,7 +234,7 @@ CREATE TABLE IF NOT EXISTS silver.sat_multileg_event_state (
  request_timestamp TIMESTAMP COMMENT 'CAT requestTimestamp',
  prior_desk_order_id STRING COMMENT 'CAT priorDeskOrderID',
  trigger_price DECIMAL(38, 18) COMMENT 'CAT triggerPrice',
- aggregated_orders_json STRING COMMENT 'CAT aggregatedOrders, as reported',
+ aggregated_orders_json STRING COMMENT 'CAT aggregatedOrders, held as the JSON text of the array of orders, as reported',
  raw_payload_json STRING,
  record_source STRING
 )

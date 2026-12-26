@@ -372,6 +372,97 @@ def check_number_fields(cat_pdf_text: str, mappings: list[dict[str, str]], gener
     return errors
 
 
+# ----- Check 6: Name/Value Pairs attributes and order types -----
+#
+# The submission generator writes timeInForce and handlingInstructions as JSON
+# objects, and gives the Value of each Non-Boolean attribute the JSON form of
+# its data type. Those types are in Appendix G: Data Dictionary of the pinned
+# CAT IM specification, under "Allowed Values (Non-Boolean)", each entry ending
+# "Data Type: <type>". The generator also refuses every order type but the
+# ones the Data Dictionary allows for orderType. Both tables are read here
+# from the PDF and compared with the generator's.
+ATTRIBUTE_TYPE = (r"Price|Real Quantity|Whole Quantity|Unsigned|Date|Timestamp|Array|"
+                  r"Alphanumeric \(\d+\)|Text \(?\d+\)?")
+
+
+def name_value_types_in_spec(cat_pdf_text: str, field: str) -> dict[str, str]:
+    """{Non-Boolean attribute: data type} of a Name/Value Pairs field, from its Data Dictionary entry."""
+    import re
+    flat = " ".join(cat_pdf_text.split())
+    entry = flat.rfind(f"{field} Name/Value Pairs ")        # the Data Dictionary follows the event tables
+    if entry < 0:
+        return {}
+    heading = re.compile(r"Allowed Values \(Non- ?Boolean\) ").search(flat, entry)
+    if not heading:
+        return {}
+    found: dict[str, str] = {}
+    position = heading.end()
+    # Each entry is a Name, its description, and "Data Type: <type>". A page break puts the page's
+    # heading inside a description; that heading says "Data Type Description", without the colon.
+    one = re.compile(r"(\w+) (?:(?!Data Type:).){0,900}?Data Type: (" + ATTRIBUTE_TYPE + r")(?= |$)")
+    while True:
+        match = one.match(flat, position)
+        if not match:
+            return found
+        found[match.group(1)] = match.group(2)
+        position = match.end() + 1
+
+
+def order_types_in_spec(cat_pdf_text: str) -> list[str]:
+    """The Allowed Values of orderType, from its Data Dictionary entry."""
+    flat = " ".join(cat_pdf_text.split())
+    marker = "orderType Choice The type of order being submitted. Allowed Values "
+    entry = flat.rfind(marker)
+    if entry < 0:
+        return []
+    codes = []
+    for token in flat[entry + len(marker):].split(" "):
+        if token[:1].islower():                 # the next field of the Data Dictionary
+            break
+        if token.isupper() and token.isalnum():
+            codes.append(token)
+    return codes
+
+
+def check_structured_fields(cat_pdf_text: str, generator_source: str) -> list[str]:
+    """The generator's Name/Value attribute types and order types against the pinned specification."""
+    errors: list[str] = []
+    declared = _literal(generator_source, "CAT_NAME_VALUE_FIELDS")
+    if not isinstance(declared, dict) or not declared:
+        return ["07_submission_generator.py no longer defines CAT_NAME_VALUE_FIELDS as a literal"]
+    for field, attributes in sorted(declared.items()):
+        in_spec = name_value_types_in_spec(cat_pdf_text, field)
+        if not in_spec:
+            errors.append(f"{field}: the pinned specification's Data Dictionary has no Non-Boolean attributes for it")
+            continue
+        # "Text 16" in the Data Dictionary is Text (16).
+        def same(a: str, b: str) -> bool:
+            return a.replace("(", "").replace(")", "") == b.replace("(", "").replace(")", "")
+        for name in sorted(set(attributes) | set(in_spec)):
+            if name not in attributes:
+                errors.append(
+                    f"{field}: the specification gives the attribute {name} a value of type {in_spec[name]}; "
+                    f"07_submission_generator.py would write it as a Boolean attribute")
+            elif name not in in_spec:
+                errors.append(f"{field}: 07_submission_generator.py gives {name} a value; the specification does not")
+            elif not same(attributes[name], in_spec[name]):
+                errors.append(
+                    f"{field}: 07_submission_generator.py gives {name} the type {attributes[name]!r}; "
+                    f"the specification gives it {in_spec[name]!r}")
+    single = _literal(generator_source, "CAT_SINGLE_ATTRIBUTE_FIELDS") or set()
+    for field in sorted(single - set(declared)):
+        errors.append(f"07_submission_generator.py limits {field} to one attribute, and does not write it as Name/Value Pairs")
+    types = _literal(generator_source, "CAT_ORDER_TYPES")
+    in_spec = order_types_in_spec(cat_pdf_text)
+    if not in_spec:
+        errors.append("The pinned specification's Data Dictionary entry for orderType was not found")
+    elif list(types or ()) != in_spec:
+        errors.append(
+            f"07_submission_generator.py allows the order types {list(types or ())}; "
+            f"the specification's Allowed Values for orderType are {in_spec}")
+    return errors
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--strict", action="store_true",
@@ -536,6 +627,10 @@ def main() -> int:
             errors.append(str(e))
             previous_text = ""
         errors.extend(check_number_fields(cat_pdf_text, mappings, SUBMISSION_GENERATOR.read_text(encoding="utf-8"), previous_text))
+
+    # ----- Check 6: Name/Value Pairs attributes and order types match the pinned specification -----
+    if cat_pdf_text:
+        errors.extend(check_structured_fields(cat_pdf_text, SUBMISSION_GENERATOR.read_text(encoding="utf-8")))
 
     # ----- Also count unverified candidates (informational only) -----
     candidates = load_unverified_candidates()

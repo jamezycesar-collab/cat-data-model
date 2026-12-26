@@ -51,7 +51,7 @@ Split-by-subject-area DDL (easier to review) lives under:
 - `04_consumption_views.sql` - BI and regulator views
 - `05_etl_silver_to_gold.md` - DV2 -> Gold transformation logic
 - `06_cat_field_mapping.csv` - Gold column to CAT JSON field mapping
-- `07_submission_generator.py` - JSON + BZip2 + SFTP submission generator
+- `07_submission_generator.py` - writes the CAT submission files (JSON, BZip2): Industry Member events as one file per CAT Reporter IMID, and CAIS. It does not send them
 - `08_fabric_warehouse_variant.sql` - T-SQL Fabric Warehouse variant
 
 ## dlt-pipelines/ - Delta Live Tables
