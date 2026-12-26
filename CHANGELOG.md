@@ -18,16 +18,21 @@ Step 4 of the CAT missing-events plan, on the owner's ask (2026-12-26: "stop the
 - **Two sources:** `equity_trade_events` and `equity_fulfillment_events`, written in the same combined file as the others.
 - **Nested details,** each an array of objects (PDF p.58), from the Gold tables that hold them: the sides of a trade from `fact_equity_trade_sides`, the sides of a fulfillment from `fact_equity_fulfillment_sides`, each an array of one object; the legs of a multi-leg order event from `fact_multileg_order_legs`, in `leg_seq` order. `collect_details_from_gold` reads the rows that belong to the events of one Event Date.
 - **Required fields.** What an event requires is read at the start of a run from `primary-sources/cat_im_equity_field_requirements.csv` and `cat_im_multileg_field_requirements.csv` (Include Key R, at the top and inside the details). A record that lacks one stops the run: no file is written, and `IncompleteRecordsError` lists every such record once, with all its missing fields. A column that is not in the row, a NULL and an empty text all count as missing.
-- **Side rules** (PDF pp.168-182), each a refusal: `sideDetailsInd` BUY with `sellDetails`, or SELL with `buyDetails`; `fulfillmentLinkType` YS with `firmDetails` on an MEOF or MEFA (they go in MEOFS events); a side with both `firmDesignatedID` and `orderID`; an `orderID` without its `orderKeyDate`; a `firmDesignatedID` without its `accountHolderType`; two sets of details for one side; a detail field that is not a field of the event; a Trade Supplement with neither side.
+- **Side rules** (PDF pp.168-182, 375-376, 390-391), each a refusal:
+  - `sideDetailsInd` BUY without `buyDetails` or with `sellDetails`, and SELL the other way round (errors 2108 and 2115);
+  - `fulfillmentLinkType` on an MEOF or MEFA (Table 150): YS or FOR with `firmDetails`; Y without the `orderID` of the firm side. An MEFA may leave the firm details out, since its details are "Required if changed" (p.182);
+  - `clientDetails` without `orderID` or `orderKeyDate`, or with `firmDesignatedID` or `accountHolderType` (errors 2121 to 2125);
+  - a trade side or firm side with both `firmDesignatedID` and `orderID`; an `orderID` without its `orderKeyDate`; a `firmDesignatedID` without its `accountHolderType`;
+  - two sets of details for one side; a detail field that is not a field of the event; a Trade Supplement with neither side.
 - **One list.** A record with several faults is listed once with all of them, and faults of other kinds (a value that cannot be written, a reporter that is not an IMID) are in the same list, so one run shows everything that has to be put right. Order types are still listed first and on their own.
 
 ### The multi-leg supplement (MLOS)
 
 A supplement holds additions only: "additional legs must be represented in a Multi-Leg Order Supplement event" (PDF p.313). Gold gives a supplement all the legs of its order, and Silver does not tie a leg to an event, so the additional legs cannot be told from the rest. **A supplement's legs are never written.**
 
-- A supplement that carries aggregated orders, an FDID, or a route (a `routedOrderID`, or `routeRejectedFlag` true) is written, without legs.
-- A supplement that carries none of those can only be adding legs. It is refused and listed.
-- [INFERRED] That reading rests on the four uses of a supplement the specification names (PDF pp.313-314). A supplement that adds legs and something else is written without its legs; nothing in Gold tells it from one that adds no legs.
+- The supplement's own table says when it must have legs (Table 122, row 19, PDF p.316): legDetails "Must be populated when the aggregatedOrders and firmDesignatedID fields are blank and when the routeRejectedFlag is 'false'." Such a supplement is refused and listed: its legs are required and cannot be written. The Route Linkage Key fields do not change that.
+- A supplement with aggregated orders or an FDID, or whose `routeRejectedFlag` is true, is written, without legs.
+- A supplement that adds legs and something else is written without its legs; nothing in Gold tells it from one that adds no legs.
 
 ### MEMR
 
@@ -35,9 +40,9 @@ The Route Modified table of v4.2.0r4 writes `AffiliateFlag`, `IsoInd` and `DupRO
 
 ### Decisions made here that the specification does not settle
 
-- **sideDetailsInd NA does not require both sides on the Trade event.** A side with more than one order has its details in MEOTS events, so its absence from the MEOT is not a fault. Only "BUY with sell details" and "SELL with buy details" are refused.
+- **sideDetailsInd NA does not require both sides on the Trade event.** A side with more than one order has its details in MEOTS events, so its absence from the MEOT is not a fault. BUY and SELL are held to the side they name.
 - **An empty text is no value.** It is left out, and so counts as missing where the field is required.
-- **The YS rule is applied to MEFA as well as MEOF,** from "When the fulfillmentLinkType value 'YS' is used, Side Details must be restated using an MEOFS event if changed" (PDF p.180).
+- **Link types YP, YE and OME are not held to an order or an FDID on the firm side.** The specification says what they "must be used" for, and that YE fills "are required to contain the FDID"; which of the two a given record needs is not checked.
 
 ### Not done
 

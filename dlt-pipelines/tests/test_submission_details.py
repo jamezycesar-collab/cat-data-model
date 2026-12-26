@@ -203,15 +203,16 @@ def test_a_fulfillment_supplement_is_written_with_its_firm_details(generator, ma
 
 
 def test_a_fulfillment_amendment_is_written_with_the_details_that_changed(generator, mappings, tmp_path):
-    row = fulfillment("MEFA")
+    # YE: the fill came from a firm account through an unlinked system, so the firm side has the FDID (PDF p.375).
+    row = fulfillment("MEFA", fulfillment_link_type="YE")
     record = one_record(generator, mappings, tmp_path, "equity_fulfillment_events", row,
                         [with_order(row, "clientDetails", "B"), with_account(row, "firmDetails", "SL")])
     # Its sides have the fields of Table 52, the sub-table of MEOF, which its own table refers to (PDF p.182).
-    assert record == expected_record(FULFILLMENTS, "MEFA", clientDetails=[{**ORDER_SIDE, "side": "B"}],
-                                     firmDetails=[{**ACCOUNT_SIDE, "side": "SL"}])
-    # "Side Details are only required to be restated if changed": an amendment with none is written.
-    alone = one_record(generator, mappings, tmp_path / "alone", "equity_fulfillment_events", row)
-    assert alone == expected_record(FULFILLMENTS, "MEFA")
+    assert record == {**expected_record(FULFILLMENTS, "MEFA", clientDetails=[{**ORDER_SIDE, "side": "B"}],
+                                        firmDetails=[{**ACCOUNT_SIDE, "side": "SL"}]), "fulfillmentLinkType": "YE"}
+    # "Side Details are only required to be restated if changed": an amendment with none is written, with link type Y too.
+    alone = one_record(generator, mappings, tmp_path / "alone", "equity_fulfillment_events", fulfillment("MEFA"))
+    assert alone == expected_record(FULFILLMENTS, "MEFA") and alone["fulfillmentLinkType"] == "Y"
 
 
 @pytest.mark.parametrize("event", LEG_EVENTS)
@@ -247,9 +248,12 @@ def test_orders_and_allocations_have_no_details(generator, mappings, tmp_path):
     ("NA", ["buyDetails", "sellDetails"], None),
     ("NA", ["buyDetails"], None),                      # the other side has several orders, which go in supplements
     ("BUY", ["buyDetails", "sellDetails"], "sideDetailsInd is BUY, and sellDetails are given"),
-    ("BUY", ["sellDetails"], "sideDetailsInd is BUY, and sellDetails are given"),
     ("SELL", ["buyDetails", "sellDetails"], "sideDetailsInd is SELL, and buyDetails are given"),
-    ("SELL", ["buyDetails"], "sideDetailsInd is SELL, and buyDetails are given"),
+    # Error 2108 (PDF p.390): "If sideDetailsInd = BUY, buyDetails must be populated." Error 2115 (PDF p.391), the same of SELL.
+    ("BUY", [], "sideDetailsInd is BUY, and buyDetails are not given"),
+    ("SELL", [], "sideDetailsInd is SELL, and sellDetails are not given"),
+    ("BUY", ["sellDetails"], "sideDetailsInd is BUY, and buyDetails are not given; sideDetailsInd is BUY, and sellDetails are given"),
+    ("SELL", ["buyDetails"], "sideDetailsInd is SELL, and sellDetails are not given; sideDetailsInd is SELL, and buyDetails are given"),
 ])
 def test_the_details_of_a_trade_agree_with_side_details_ind(generator, mappings, tmp_path, indicator, given, wrong):
     # "When sideDetailsInd is 'BUY', only the buyDetails are populated. When sideDetailsInd is 'SELL', only the sellDetails are populated."
@@ -263,22 +267,37 @@ def test_the_details_of_a_trade_agree_with_side_details_ind(generator, mappings,
 
 
 @pytest.mark.parametrize("event, link, firm, wrong", [
-    ("MEOF", "YS", False, None),                       # the firm side is in MEOFS events
-    ("MEOF", "Y", True, None),
-    ("MEOF", "YP", True, None),
-    ("MEFA", "YS", False, None),
-    ("MEFA", "Y", True, None),
-    ("MEOF", "YS", True, "fulfillmentLinkType is YS, and firmDetails are given: with YS they go in MEOFS events"),
-    ("MEFA", "YS", True, "fulfillmentLinkType is YS, and firmDetails are given: with YS they go in MEOFS events"),
+    # Table 150 (PDF pp.375-376). YS: "firmDetails in the MEOF and MEFA events must be blank".
+    ("MEOF", "YS", None, None),                        # the firm side is in MEOFS events
+    ("MEFA", "YS", None, None),
+    ("MEOF", "YS", "order", "fulfillmentLinkType is YS, and firmDetails are given: with YS they go in MEOFS events"),
+    ("MEFA", "YS", "order", "fulfillmentLinkType is YS, and firmDetails are given: with YS they go in MEOFS events"),
+    # Y: "the orderID field in the firm side details is required to be populated."
+    ("MEOF", "Y", "order", None),
+    ("MEFA", "Y", "order", None),
+    ("MEFA", "Y", None, None),                         # an amendment restates the details only "if changed" (PDF p.182)
+    ("MEOF", "Y", None, "fulfillmentLinkType is Y, and firmDetails are not given: their orderID is required"),
+    ("MEOF", "Y", "account", "fulfillmentLinkType is Y, and firmDetails.orderID is not given"),
+    ("MEFA", "Y", "account", "fulfillmentLinkType is Y, and firmDetails.orderID is not given"),
+    # FOR: "When a value of FOR is populated on MEOF and MEFA events, the firmDetails must be blank."
+    ("MEOF", "FOR", None, None),
+    ("MEFA", "FOR", None, None),
+    ("MEOF", "FOR", "order", "fulfillmentLinkType is FOR, and firmDetails are given: an order routed to a foreign destination has none"),
+    ("MEFA", "FOR", "account", "fulfillmentLinkType is FOR, and firmDetails are given: an order routed to a foreign destination has none"),
+    # YP and YE: the firm side may be an order or a firm account.
+    ("MEOF", "YP", "order", None),
+    ("MEOF", "YE", "account", None),
+    ("MEOF", "YE", None, None),
 ])
-def test_with_link_type_ys_the_firm_details_go_in_supplements(generator, mappings, tmp_path, event, link, firm, wrong):
+def test_the_firm_details_follow_the_fulfillment_link_type(generator, mappings, tmp_path, event, link, firm, wrong):
     row = fulfillment(event, fulfillment_link_type=link)
-    sides = [with_order(row, "clientDetails", "B")] + ([with_order(row, "firmDetails", "SL", "REP1")] if firm else [])
+    firm_side = {"order": lambda: with_order(row, "firmDetails", "SL", "REP1"), "account": lambda: with_account(row, "firmDetails", "SL")}
+    sides = [with_order(row, "clientDetails", "B")] + ([firm_side[firm]()] if firm else [])
     if wrong:
         assert problems(generator, mappings, tmp_path, "equity_fulfillment_events", row, sides) == wrong
     else:
         record = one_record(generator, mappings, tmp_path, "equity_fulfillment_events", row, sides)
-        assert ("firmDetails" in record) is firm and record["fulfillmentLinkType"] == link
+        assert ("firmDetails" in record) is bool(firm) and record["fulfillmentLinkType"] == link
 
 
 def test_the_firm_details_of_a_ys_fulfillment_are_written_in_its_supplements(generator, mappings, tmp_path):
@@ -298,16 +317,16 @@ def test_the_firm_details_of_a_ys_fulfillment_are_written_in_its_supplements(gen
     ("equity_trade_events", lambda: trade("MEOT"), "buyDetails"),
     ("equity_trade_events", lambda: trade("MEOT"), "sellDetails"),
     ("equity_trade_events", lambda: trade("MEOTS"), "buyDetails"),
-    ("equity_fulfillment_events", lambda: fulfillment("MEOF"), "clientDetails"),
-    ("equity_fulfillment_events", lambda: fulfillment("MEOF"), "firmDetails"),
-    ("equity_fulfillment_events", lambda: fulfillment("MEFA"), "firmDetails"),
+    # YE: a link type under which the firm side may be an order or a firm account.
+    ("equity_fulfillment_events", lambda: fulfillment("MEOF", fulfillment_link_type="YE"), "firmDetails"),
+    ("equity_fulfillment_events", lambda: fulfillment("MEFA", fulfillment_link_type="YE"), "firmDetails"),
 ])
 def test_a_side_never_has_both_an_fdid_and_an_order_id(generator, mappings, tmp_path, source, make, field):
     # "When firmDesignatedID is populated, orderID must be blank. When orderID is populated, firmDesignatedID must be blank."
     row = make()
-    code = "B" if field in ("buyDetails", "clientDetails") else "SL"
+    code = "B" if field == "buyDetails" else "SL"
     quantity = {"quantity": D("10.000000000000000000")} if row["cat_event_code"] == "MEOTS" else {}
-    client = [] if field == "clientDetails" or source == "equity_trade_events" else [with_order(row, "clientDetails", "B")]
+    client = [] if source == "equity_trade_events" else [with_order(row, "clientDetails", "B")]
     # One or the other is written.
     for n, sound in enumerate((with_order(row, field, code, **quantity), with_account(row, field, code, **quantity))):
         record = one_record(generator, mappings, tmp_path / f"ok{n}", source, row, client + [sound])
@@ -315,6 +334,31 @@ def test_a_side_never_has_both_an_fdid_and_an_order_id(generator, mappings, tmp_
     # Both together are refused.
     both = with_order(row, field, code, firm_designated_id="PROP1", account_holder_type="P", **quantity)
     assert problems(generator, mappings, tmp_path / "both", source, row, client + [both]) == f"{field} has both firmDesignatedID and orderID"
+
+
+@pytest.mark.parametrize("event", ["MEOF", "MEFA"])
+def test_client_details_name_the_clients_order_and_no_firm_account(generator, mappings, tmp_path, event):
+    # Errors 2121 to 2125 (PDF p.391): in clientDetails "orderID must be populated", "orderKeyDate must be populated",
+    # "firmDesignatedID must be blank", "accountHolderType must be blank".
+    row = fulfillment(event)
+    firm = [with_order(row, "firmDetails", "SL", "REP1")]
+
+    def wrong(client, name):
+        return problems(generator, mappings, tmp_path / name, "equity_fulfillment_events", row, [client] + firm)
+
+    record = one_record(generator, mappings, tmp_path / "ok", "equity_fulfillment_events", row, [with_order(row, "clientDetails", "B")] + firm)
+    assert record["clientDetails"] == [{**ORDER_SIDE, "side": "B"}]
+    assert wrong(side(row, "clientDetails", order_key_date=TIMESTAMP, side="B"), "a") == "missing clientDetails.orderID"
+    assert wrong(side(row, "clientDetails", order_id="ORD1", side="B"), "b") == "missing clientDetails.orderKeyDate"
+    assert wrong(side(row, "clientDetails", side="B"), "c") == "missing clientDetails.orderID, clientDetails.orderKeyDate"
+    assert wrong(with_order(row, "clientDetails", "B", firm_designated_id="PROP1"), "d") == (
+        "clientDetails has firmDesignatedID, which must be blank on the client side")
+    assert wrong(with_order(row, "clientDetails", "B", account_holder_type="P"), "e") == (
+        "clientDetails has accountHolderType, which must be blank on the client side")
+    # A firm account in place of the client's order: everything that is wrong with it, once.
+    assert wrong(with_account(row, "clientDetails", "B"), "f") == (
+        "missing clientDetails.orderID, clientDetails.orderKeyDate; "
+        "clientDetails has firmDesignatedID and accountHolderType, which must be blank on the client side")
 
 
 def test_an_order_id_needs_its_key_date_and_an_fdid_its_account_holder_type(generator, mappings, tmp_path):
@@ -374,7 +418,8 @@ def test_a_run_with_several_incomplete_records_lists_every_one_with_all_its_miss
     assert listed == [
         ("equity_order_events", "ABCD", f"{EVENT_DAY}_MENO1", "missing symbol, deptType, side"),
         ("equity_trade_events", "ABCD", f"{EVENT_DAY}_MEOT3", "missing capacity, buyDetails.side"),
-        ("equity_fulfillment_events", "ABCD", f"{EVENT_DAY}_MEOF4", "missing clientDetails"),
+        ("equity_fulfillment_events", "ABCD", f"{EVENT_DAY}_MEOF4",
+         "missing clientDetails; fulfillmentLinkType is Y, and firmDetails are not given: their orderID is required"),
         ("equity_fulfillment_events", "ABCD", f"{EVENT_DAY}_MEOFS5", "missing firmDetails.orderID, firmDetails.quantity"),
         ("equity_allocation_events", "ABCD", f"{EVENT_DAY}_MEPA9", "missing quantity, tradeDate"),
         ("multileg_order_events", "ABCD", f"{EVENT_DAY}_MLNO6", "missing orderType, legDetails"),
@@ -387,7 +432,8 @@ def test_a_run_with_several_incomplete_records_lists_every_one_with_all_its_miss
     no_legs["order_type"] = "LMT"
     details = {
         "equity_trade_events": [with_order(t, "buyDetails", "B"), with_account(t, "sellDetails", "SL")],
-        "equity_fulfillment_events": [with_order(f, "clientDetails", "B"), with_order(fs, "firmDetails", "SL", quantity=D("1.000000000000000000"))],
+        "equity_fulfillment_events": [with_order(f, "clientDetails", "B"), with_order(f, "firmDetails", "SL", "REP1"),
+                                      with_order(fs, "firmDetails", "SL", quantity=D("1.000000000000000000"))],
         "multileg_order_events": legs(no_legs) + legs(bad_leg) + legs(other),
     }
     files = run(generator, mappings, tmp_path, {
@@ -492,6 +538,8 @@ def supplement(n=1, **values):
     return row
 
 
+NEEDS_LEGS = ("a supplement with no aggregated orders and no FDID, whose routeRejectedFlag is false, must have legDetails, "
+              "and its legs cannot be written: Gold gives it all the legs of its order, not the additional ones")
 AGGREGATED = '[{"orderID":"AGG1","orderKeyDate":"20260306T000000"},{"orderID":"AGG2","orderKeyDate":"20260306T000000","quantity":25}]'
 
 
@@ -510,10 +558,14 @@ def test_a_supplement_that_adds_aggregated_orders_is_written_and_never_with_the_
     assert one_record(generator, mappings, tmp_path / "whole", "multileg_order_events", whole, legs(whole)) == expected_record(MULTILEG, "MLOS")
 
 
+ROUTE_LINK = dict(routed_order_id="RO1", sender_imid="123:ABCD", destination="XNYS", destination_type="E", session="S1")
+
+
 @pytest.mark.parametrize("carries", [
     dict(firm_designated_id="FDID1"),                    # the FDID that was not available when the order came
-    dict(routed_order_id="RO1", sender_imid="123:ABCD", destination="XNYS", destination_type="E", session="S1"),
-    dict(route_rejected_flag=True),
+    dict(route_rejected_flag=True),                      # a route the venue rejected
+    dict(route_rejected_flag=True, **ROUTE_LINK),        # the same, naming the route it is of
+    dict(firm_designated_id="FDID1", **ROUTE_LINK),
 ])
 def test_a_supplement_that_carries_something_else_is_written_without_legs(generator, mappings, tmp_path, carries):
     row = supplement(**carries)
@@ -521,13 +573,26 @@ def test_a_supplement_that_carries_something_else_is_written_without_legs(genera
     assert "legDetails" not in record and "aggregatedOrders" not in record
 
 
+def test_a_route_link_does_not_take_the_place_of_legs(generator, mappings, tmp_path):
+    # Table 122, row 19 (PDF p.316): legDetails "Must be populated when the aggregatedOrders and firmDesignatedID fields
+    # are blank and when the routeRejectedFlag is 'false'." The Route Linkage Key fields say which route the supplement
+    # is of. A supplement with them and nothing else still needs legs, which cannot be written: it is refused.
+    row = supplement(**ROUTE_LINK)
+    assert row["route_rejected_flag"] is False and row["aggregated_orders_json"] is None and row["firm_designated_id"] is None
+    assert problems(generator, mappings, tmp_path / "no", "multileg_order_events", row, legs(row)) == NEEDS_LEGS
+    # The same supplement of a route that was rejected is written.
+    rejected = supplement(route_rejected_flag=True, **ROUTE_LINK)
+    record = one_record(generator, mappings, tmp_path / "ok", "multileg_order_events", rejected, legs(rejected))
+    assert record["routedOrderID"] == "RO1" and record["routeRejectedFlag"] is True and "legDetails" not in record
+    assert generator.SUPPLEMENT_CARRIES == ("aggregatedOrders", "firmDesignatedID")
+
+
 def test_a_supplement_that_can_only_be_adding_legs_is_refused_and_listed(generator, mappings, tmp_path):
     needs, also_needs, sound, order = supplement(1), supplement(2), supplement(3, aggregated_orders_json=AGGREGATED), multileg("MLNO", 4)
     listed = refused(generator, mappings, tmp_path, {"multileg_order_events": [needs, sound, also_needs, order]},
                      {"multileg_order_events": legs(needs) + legs(sound) + legs(also_needs) + legs(order)})
-    why = ("a supplement with no aggregated orders, FDID or route can only be adding legs, and its legs cannot be written: "
-           "Gold gives it all the legs of its order, not the additional ones")
-    assert listed == [("multileg_order_events", "ABCD", f"{EVENT_DAY}_MLOS1", why), ("multileg_order_events", "ABCD", f"{EVENT_DAY}_MLOS2", why)]
+    assert listed == [("multileg_order_events", "ABCD", f"{EVENT_DAY}_MLOS1", NEEDS_LEGS),
+                      ("multileg_order_events", "ABCD", f"{EVENT_DAY}_MLOS2", NEEDS_LEGS)]
     # Without the two, the run writes the supplement that adds aggregated orders and the order with its legs.
     [written] = run(generator, mappings, tmp_path, {"multileg_order_events": [sound, order]},
                     {"multileg_order_events": legs(sound) + legs(order)})

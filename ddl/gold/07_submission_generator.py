@@ -386,15 +386,24 @@ SIDE_DETAILS_BY_REFERENCE = {"MEFA": "MEOF"}
 # record to (Section 4.11, PDF pp.168-175; Section 4.12, PDF pp.176-182):
 #   sideDetailsInd (Table 47, row 21; Appendix G, PDF p.436): "When
 #     sideDetailsInd is 'BUY', only the buyDetails are populated. When
-#     sideDetailsInd is 'SELL', only the sellDetails are populated."
-#   fulfillmentLinkType 'YS' (Table 51, row 19): "If more than one
-#     representative order was used to fill the customer/client order, this
-#     field must be blank and the firmDetails for each related representative
-#     order must be populated in separate MEOFS events. If firmDetails are
-#     captured in an MEOFS event, the fulfillmentLinkType field must be
-#     populated with a value of 'YS'." On an amendment: "When the
-#     fulfillmentLinkType value 'YS' is used, Side Details must be restated
-#     using an MEOFS event if changed" (PDF p.180).
+#     sideDetailsInd is 'SELL', only the sellDetails are populated." And the
+#     side it names is there: "If sideDetailsInd = BUY, buyDetails must be
+#     populated. If sideDetailsInd = SELL, buyDetails must not be populated"
+#     (error 2108, PDF p.390), and the same of sellDetails (error 2115, PDF
+#     p.391).
+#   fulfillmentLinkType (Table 150, PDF pp.375-376), on MEOF and MEFA:
+#     'Y'   "the orderID field in the firm side details is required to be
+#           populated."
+#     'YS'  "firmDetails in the MEOF and MEFA events must be blank, and the
+#           details of each representative order used to fill the
+#           customer/client order must be provided in a MEOFS event."
+#     'FOR' "the firmDetails must be blank."
+#     On an amendment the side details are "Required if changed" (Table 55,
+#     PDF p.182), so an MEFA with 'Y' and no firmDetails is not at fault; one
+#     that gives firmDetails must give their orderID.
+#   clientDetails (errors 2121 to 2125, PDF p.391): "orderID must be
+#     populated", "orderKeyDate must be populated", "firmDesignatedID must be
+#     blank", "accountHolderType must be blank".
 #   One or the other (Tables 48, 50, 52): "When firmDesignatedID is populated,
 #     orderID must be blank. When orderID is populated, firmDesignatedID must
 #     be blank."
@@ -404,9 +413,19 @@ SIDE_DETAILS_BY_REFERENCE = {"MEFA": "MEOF"}
 #   A Trade Supplement (Table 49): buyDetails "Required if the subject order
 #     was a buy order", sellDetails "Required if the subject order was a sell
 #     order": it has one or the other.
-ONE_SIDED = {"BUY": "sellDetails", "SELL": "buyDetails"}       # sideDetailsInd: the details that must not be given
-SUPPLEMENT_LINK_TYPE = "YS"
+# sideDetailsInd: (the details that must be given, the details that must not be)
+ONE_SIDED = {"BUY": ("buyDetails", "sellDetails"), "SELL": ("sellDetails", "buyDetails")}
 LINK_TYPE_EVENTS = frozenset({"MEOF", "MEFA"})
+LINK_TYPES_WITHOUT_FIRM_DETAILS = {
+    "YS": "with YS they go in MEOFS events",
+    "FOR": "an order routed to a foreign destination has none",
+}
+LINK_TYPE_WITH_FIRM_ORDER = "Y"
+# The event whose side details are "Required if changed": it may leave the firm details out.
+RESTATES_DETAILS_IF_CHANGED = "MEFA"
+CLIENT_DETAILS = "clientDetails"
+CLIENT_DETAILS_REQUIRED = ("orderID", "orderKeyDate")
+CLIENT_DETAILS_BLANK = ("firmDesignatedID", "accountHolderType")
 TRADE_SUPPLEMENT = "MEOTS"
 
 # The Multi-Leg Order Supplement (MLOS, Section 5.2.8, PDF p.313). "Multi-Leg
@@ -417,14 +436,17 @@ TRADE_SUPPLEMENT = "MEOTS"
 # are the additional ones only. Gold gives a supplement all the legs of its
 # order, and Silver does not tie a leg to an event, so which legs are the
 # supplement's own cannot be told. They are never written.
-# A supplement is used for four things (PDF pp.313-314): more legs, more
-# aggregated orders, an FDID that was not available, and a route that was
-# rejected. [INFERRED] One that carries none of the last three can only be
-# adding legs, and is refused; one that carries any of them is written without
-# legs. A supplement that adds both legs and something else is written without
-# its legs: nothing in Gold tells it from one that adds no legs.
+# When a supplement must have legs is in its own table (Table 122, row 19, PDF
+# p.316): legDetails "Must be populated when the aggregatedOrders and
+# firmDesignatedID fields are blank and when the routeRejectedFlag is 'false'."
+# Such a supplement is refused: its legs are required and cannot be written.
+# The Route Linkage Key fields (routedOrderID and the rest) say which route a
+# supplement is of; they do not take the place of legs.
+# A supplement that has aggregated orders or an FDID, or whose
+# routeRejectedFlag is 'true', is written without legs. If it adds legs as
+# well, they are lost: nothing in Gold tells it from one that adds no legs.
 MULTILEG_SUPPLEMENT = "MLOS"
-SUPPLEMENT_CARRIES = ("aggregatedOrders", "firmDesignatedID", "routedOrderID")
+SUPPLEMENT_CARRIES = ("aggregatedOrders", "firmDesignatedID")
 SUPPLEMENT_FLAG = "routeRejectedFlag"
 
 # A CAT Timestamp STRING (PDF pp.55-56): YYYYMMDD, then a space or the letter T,
@@ -947,15 +969,32 @@ def side_detail_problems(event_code: str, record: dict) -> list[str]:
     """What breaks a rule of the specification on side details (see ONE_SIDED and the notes above it)."""
     problems: list[str] = []
     indicator = record.get("sideDetailsInd")
-    barred = ONE_SIDED.get(indicator)
-    if barred and barred in record:
-        problems.append(f"sideDetailsInd is {indicator}, and {barred} are given")
-    if event_code in LINK_TYPE_EVENTS and record.get("fulfillmentLinkType") == SUPPLEMENT_LINK_TYPE and "firmDetails" in record:
-        problems.append(
-            f"fulfillmentLinkType is {SUPPLEMENT_LINK_TYPE}, and firmDetails are given: with {SUPPLEMENT_LINK_TYPE} they go in MEOFS events")
+    if indicator in ONE_SIDED:
+        wanted, barred = ONE_SIDED[indicator]
+        if wanted not in record:
+            problems.append(f"sideDetailsInd is {indicator}, and {wanted} are not given")
+        if barred in record:
+            problems.append(f"sideDetailsInd is {indicator}, and {barred} are given")
+    if event_code in LINK_TYPE_EVENTS:
+        link = record.get("fulfillmentLinkType")
+        firm = record.get("firmDetails")
+        if link in LINK_TYPES_WITHOUT_FIRM_DETAILS and firm is not None:
+            problems.append(f"fulfillmentLinkType is {link}, and firmDetails are given: {LINK_TYPES_WITHOUT_FIRM_DETAILS[link]}")
+        if link == LINK_TYPE_WITH_FIRM_ORDER:
+            if firm is None and event_code != RESTATES_DETAILS_IF_CHANGED:
+                problems.append(f"fulfillmentLinkType is {link}, and firmDetails are not given: their orderID is required")
+            elif firm is not None and any("orderID" not in details for details in firm):
+                problems.append(f"fulfillmentLinkType is {link}, and firmDetails.orderID is not given")
     if event_code == TRADE_SUPPLEMENT and "buyDetails" not in record and "sellDetails" not in record:
         problems.append("a Trade Supplement has neither buyDetails nor sellDetails")
-    for name in sorted(SIDE_DETAIL_FIELDS & set(record)):
+    for details in record.get(CLIENT_DETAILS, ()):
+        lacking = [f"{CLIENT_DETAILS}.{name}" for name in CLIENT_DETAILS_REQUIRED if name not in details]
+        if lacking:
+            problems.append(f"missing {', '.join(lacking)}")
+        given = [name for name in CLIENT_DETAILS_BLANK if name in details]
+        if given:
+            problems.append(f"{CLIENT_DETAILS} has {' and '.join(given)}, which must be blank on the client side")
+    for name in sorted((SIDE_DETAIL_FIELDS - {CLIENT_DETAILS}) & set(record)):
         for details in record[name]:
             if "firmDesignatedID" in details and "orderID" in details:
                 problems.append(f"{name} has both firmDesignatedID and orderID")
@@ -985,8 +1024,8 @@ def record_problems(event_code: str, record: dict, requirements: dict[str, Event
         carries = any(name in record for name in SUPPLEMENT_CARRIES) or record.get(SUPPLEMENT_FLAG) is True
         if not carries:
             problems.append(
-                "a supplement with no aggregated orders, FDID or route can only be adding legs, and its legs cannot be "
-                "written: Gold gives it all the legs of its order, not the additional ones")
+                "a supplement with no aggregated orders and no FDID, whose routeRejectedFlag is false, must have legDetails, "
+                "and its legs cannot be written: Gold gives it all the legs of its order, not the additional ones")
     return problems
 
 
