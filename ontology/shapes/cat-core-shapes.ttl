@@ -14890,7 +14890,7 @@ cat-sh:OptionInstrument.optionIdBk
     sh:datatype xsd:string ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "hub_option_instrument.option_id_bk: STRING, NOT NULL (ddl/option/01_option_silver_delta.sql, line 34)."@en .
+    sh:description "hub_option_instrument.option_id_bk: STRING, NOT NULL (ddl/option/01_option_silver_delta.sql, line 46)."@en .
 
 cat-sh:OptionInstrument.isFlex
     a sh:PropertyShape ;
@@ -14898,7 +14898,7 @@ cat-sh:OptionInstrument.isFlex
     sh:datatype xsd:boolean ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "hub_option_instrument.is_flex: BOOLEAN, NOT NULL (ddl/option/01_option_silver_delta.sql, line 35)."@en .
+    sh:description "hub_option_instrument.is_flex: BOOLEAN, NOT NULL (ddl/option/01_option_silver_delta.sql, line 47)."@en .
 
 cat-sh:OptionInstrumentKeyShape
     a sh:NodeShape ;
@@ -14921,6 +14921,7 @@ cat-sh:OptionOrderShape
     sh:targetClass cat:OptionOrder ;
     sh:property cat-sh:OptionOrder.optionOrderBkOrderid ,
         cat-sh:OptionOrder.optionOrderBkKeydate ,
+        cat-sh:OptionOrder.optionOrderBkOptionid ,
         cat-sh:OptionOrder.optionOrderBkImid ,
         cat-sh:OptionOrder.side ,
         cat-sh:OptionOrder.orderStatus ,
@@ -14943,15 +14944,23 @@ cat-sh:OptionOrder.optionOrderBkOrderid
     sh:datatype xsd:string ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "hub_option_order.option_order_bk_orderid: STRING, NOT NULL (ddl/option/01_option_silver_delta.sql, line 19)."@en .
+    sh:description "hub_option_order.option_order_bk_orderid: STRING, NOT NULL (ddl/option/01_option_silver_delta.sql, line 31)."@en .
 
 cat-sh:OptionOrder.optionOrderBkKeydate
     a sh:PropertyShape ;
     sh:path cat:OptionOrder.optionOrderBkKeydate ;
-    sh:datatype xsd:date ;
+    sh:datatype xsd:dateTime ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "hub_option_order.option_order_bk_keydate: DATE, NOT NULL (ddl/option/01_option_silver_delta.sql, line 20)."@en .
+    sh:description "hub_option_order.option_order_bk_keydate: TIMESTAMP, NOT NULL (ddl/option/01_option_silver_delta.sql, line 32)."@en .
+
+cat-sh:OptionOrder.optionOrderBkOptionid
+    a sh:PropertyShape ;
+    sh:path cat:OptionOrder.optionOrderBkOptionid ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:description "hub_option_order.option_order_bk_optionid: STRING, NOT NULL (ddl/option/01_option_silver_delta.sql, line 33)."@en .
 
 cat-sh:OptionOrder.optionOrderBkImid
     a sh:PropertyShape ;
@@ -14959,19 +14968,19 @@ cat-sh:OptionOrder.optionOrderBkImid
     sh:datatype xsd:string ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "hub_option_order.option_order_bk_imid: STRING, NOT NULL (ddl/option/01_option_silver_delta.sql, line 21)."@en .
+    sh:description "hub_option_order.option_order_bk_imid: STRING, NOT NULL (ddl/option/01_option_silver_delta.sql, line 34)."@en .
 
 cat-sh:OptionOrder.side
     a sh:PropertyShape ;
     sh:path cat:OptionOrder.side ;
     sh:datatype xsd:string ;
-    sh:description "sat_option_order_state.side: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 101). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_order_state.side: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 122). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:OptionOrder.orderStatus
     a sh:PropertyShape ;
     sh:path cat:OptionOrder.orderStatus ;
     sh:datatype xsd:string ;
-    sh:description "sat_option_order_state.order_status: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 102). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_order_state.order_status: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 123). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:OptionOrder.orderQuantity
     a sh:PropertyShape ;
@@ -14979,7 +14988,7 @@ cat-sh:OptionOrder.orderQuantity
     sh:datatype xsd:decimal ;
     sh:minExclusive "-100000000000000000000.0"^^xsd:decimal ;
     sh:maxExclusive "100000000000000000000.0"^^xsd:decimal ;
-    sh:description "sat_option_order_state.order_quantity: DECIMAL(38, 18), nullable (ddl/option/01_option_silver_delta.sql, line 103). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_order_state.order_quantity: DECIMAL(38, 18), nullable (ddl/option/01_option_silver_delta.sql, line 124). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:OptionOrder.leavesQuantity
     a sh:PropertyShape ;
@@ -14987,7 +14996,7 @@ cat-sh:OptionOrder.leavesQuantity
     sh:datatype xsd:decimal ;
     sh:minExclusive "-100000000000000000000.0"^^xsd:decimal ;
     sh:maxExclusive "100000000000000000000.0"^^xsd:decimal ;
-    sh:description "sat_option_order_state.leaves_quantity: DECIMAL(38, 18), nullable (ddl/option/01_option_silver_delta.sql, line 104). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_order_state.leaves_quantity: DECIMAL(38, 18), nullable (ddl/option/01_option_silver_delta.sql, line 125). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:OptionOrder.limitPrice
     a sh:PropertyShape ;
@@ -14995,7 +15004,7 @@ cat-sh:OptionOrder.limitPrice
     sh:datatype xsd:decimal ;
     sh:minExclusive "-100000000000000000000.0"^^xsd:decimal ;
     sh:maxExclusive "100000000000000000000.0"^^xsd:decimal ;
-    sh:description "sat_option_order_state.limit_price: DECIMAL(38, 18), nullable (ddl/option/01_option_silver_delta.sql, line 105). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_order_state.limit_price: DECIMAL(38, 18), nullable (ddl/option/01_option_silver_delta.sql, line 126). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:OptionOrder.netPrice
     a sh:PropertyShape ;
@@ -15003,73 +15012,75 @@ cat-sh:OptionOrder.netPrice
     sh:datatype xsd:decimal ;
     sh:minExclusive "-100000000000000000000.0"^^xsd:decimal ;
     sh:maxExclusive "100000000000000000000.0"^^xsd:decimal ;
-    sh:description "sat_option_order_state.net_price: DECIMAL(38, 18), nullable (ddl/option/01_option_silver_delta.sql, line 106). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_order_state.net_price: DECIMAL(38, 18), nullable (ddl/option/01_option_silver_delta.sql, line 127). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:OptionOrder.timeInForce
     a sh:PropertyShape ;
     sh:path cat:OptionOrder.timeInForce ;
     sh:datatype xsd:string ;
-    sh:description "sat_option_order_state.time_in_force: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 107). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_order_state.time_in_force: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 128). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:OptionOrder.tradingSession
     a sh:PropertyShape ;
     sh:path cat:OptionOrder.tradingSession ;
     sh:datatype xsd:string ;
-    sh:description "sat_option_order_state.trading_session: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 108). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_order_state.trading_session: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 129). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:OptionOrder.handlingInstructions
     a sh:PropertyShape ;
     sh:path cat:OptionOrder.handlingInstructions ;
     sh:datatype xsd:string ;
-    sh:description "sat_option_order_state.handling_instructions: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 109). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_order_state.handling_instructions: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 130). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:OptionOrder.openCloseIndicator
     a sh:PropertyShape ;
     sh:path cat:OptionOrder.openCloseIndicator ;
     sh:datatype xsd:string ;
-    sh:description "sat_option_order_state.open_close_indicator: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 110). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_order_state.open_close_indicator: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 131). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:OptionOrder.representativeInd
     a sh:PropertyShape ;
     sh:path cat:OptionOrder.representativeInd ;
     sh:datatype xsd:string ;
-    sh:description "sat_option_order_state.representative_ind: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 111). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_order_state.representative_ind: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 132). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:OptionOrder.solicitationFlag
     a sh:PropertyShape ;
     sh:path cat:OptionOrder.solicitationFlag ;
     sh:datatype xsd:boolean ;
-    sh:description "sat_option_order_state.solicitation_flag: BOOLEAN, nullable (ddl/option/01_option_silver_delta.sql, line 112). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_order_state.solicitation_flag: BOOLEAN, nullable (ddl/option/01_option_silver_delta.sql, line 133). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:OptionOrder.affiliateFlag
     a sh:PropertyShape ;
     sh:path cat:OptionOrder.affiliateFlag ;
     sh:datatype xsd:boolean ;
-    sh:description "sat_option_order_state.affiliate_flag: BOOLEAN, nullable (ddl/option/01_option_silver_delta.sql, line 113). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_order_state.affiliate_flag: BOOLEAN, nullable (ddl/option/01_option_silver_delta.sql, line 134). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:OptionOrder.rfqId
     a sh:PropertyShape ;
     sh:path cat:OptionOrder.rfqId ;
     sh:datatype xsd:string ;
-    sh:description "sat_option_order_state.rfq_id: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 114). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_order_state.rfq_id: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 135). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:OptionOrderKeyShape
     a sh:NodeShape ;
     sh:targetClass cat:OptionOrder ;
     sh:severity sh:Warning ;
-    rdfs:comment "[VERIFIED] the hub's DDL comment says: 'BK = (orderID, orderKeyDate, CATReporterIMID)'. [INFERRED] the columns that hold it are option_order_bk_orderid, option_order_bk_keydate, option_order_bk_imid."@en ;
+    rdfs:comment "[VERIFIED] the hub's DDL comment says: 'Business key is (orderKeyDate, CATReporterIMID, optionID, orderID)'. [INFERRED] the columns that hold it are option_order_bk_orderid, option_order_bk_keydate, option_order_bk_optionid, option_order_bk_imid."@en ;
     sh:sparql cat-sh:OptionOrder-key .
 
 cat-sh:OptionOrder-key
     a sh:SPARQLConstraint ;
-    sh:message "Another record of OptionOrder has the same key (option_order_bk_orderid, option_order_bk_keydate, option_order_bk_imid)."@en ;
+    sh:message "Another record of OptionOrder has the same key (option_order_bk_orderid, option_order_bk_keydate, option_order_bk_optionid, option_order_bk_imid)."@en ;
     sh:select """SELECT $this WHERE {
     $this <https://w3id.org/cat-tlc/OptionOrder.optionOrderBkOrderid> ?k1 .
     ?other <https://w3id.org/cat-tlc/OptionOrder.optionOrderBkOrderid> ?k1 .
     $this <https://w3id.org/cat-tlc/OptionOrder.optionOrderBkKeydate> ?k2 .
     ?other <https://w3id.org/cat-tlc/OptionOrder.optionOrderBkKeydate> ?k2 .
-    $this <https://w3id.org/cat-tlc/OptionOrder.optionOrderBkImid> ?k3 .
-    ?other <https://w3id.org/cat-tlc/OptionOrder.optionOrderBkImid> ?k3 .
+    $this <https://w3id.org/cat-tlc/OptionOrder.optionOrderBkOptionid> ?k3 .
+    ?other <https://w3id.org/cat-tlc/OptionOrder.optionOrderBkOptionid> ?k3 .
+    $this <https://w3id.org/cat-tlc/OptionOrder.optionOrderBkImid> ?k4 .
+    ?other <https://w3id.org/cat-tlc/OptionOrder.optionOrderBkImid> ?k4 .
     FILTER (?other != $this)
 }""" .
 
@@ -16296,7 +16307,7 @@ cat-sh:LinkOptionChildOrder.parentOptionOrderHk
     sh:nodeKind sh:IRI ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "link_option_child_order.parent_option_order_hk: STRING, NOT NULL (ddl/option/01_option_silver_delta.sql, line 81)."@en .
+    sh:description "link_option_child_order.parent_option_order_hk: STRING, NOT NULL (ddl/option/01_option_silver_delta.sql, line 99)."@en .
 
 cat-sh:LinkOptionChildOrder.childOptionOrderHk
     a sh:PropertyShape ;
@@ -16305,7 +16316,7 @@ cat-sh:LinkOptionChildOrder.childOptionOrderHk
     sh:nodeKind sh:IRI ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "link_option_child_order.child_option_order_hk: STRING, NOT NULL (ddl/option/01_option_silver_delta.sql, line 82)."@en .
+    sh:description "link_option_child_order.child_option_order_hk: STRING, NOT NULL (ddl/option/01_option_silver_delta.sql, line 100)."@en .
 
 cat-sh:LinkOptionEventShape
     a sh:NodeShape ;
@@ -16341,7 +16352,7 @@ cat-sh:LinkOptionEvent.optionOrderHk
     sh:nodeKind sh:IRI ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "link_option_event.option_order_hk: STRING, NOT NULL (ddl/option/01_option_silver_delta.sql, line 47)."@en .
+    sh:description "link_option_event.option_order_hk: STRING, NOT NULL (ddl/option/01_option_silver_delta.sql, line 62)."@en .
 
 cat-sh:LinkOptionEvent.optionInstrumentHk
     a sh:PropertyShape ;
@@ -16350,7 +16361,7 @@ cat-sh:LinkOptionEvent.optionInstrumentHk
     sh:nodeKind sh:IRI ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "link_option_event.option_instrument_hk: STRING, NOT NULL (ddl/option/01_option_silver_delta.sql, line 48)."@en .
+    sh:description "link_option_event.option_instrument_hk: STRING, NOT NULL (ddl/option/01_option_silver_delta.sql, line 63)."@en .
 
 cat-sh:LinkOptionEvent.venueHk
     a sh:PropertyShape ;
@@ -16359,7 +16370,7 @@ cat-sh:LinkOptionEvent.venueHk
     sh:nodeKind sh:IRI ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "link_option_event.venue_hk: STRING, NOT NULL (ddl/option/01_option_silver_delta.sql, line 52)."@en .
+    sh:description "link_option_event.venue_hk: STRING, NOT NULL (ddl/option/01_option_silver_delta.sql, line 67)."@en .
 
 cat-sh:LinkOptionEvent.senderPartyHk
     a sh:PropertyShape ;
@@ -16368,7 +16379,7 @@ cat-sh:LinkOptionEvent.senderPartyHk
     sh:nodeKind sh:IRI ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "link_option_event.sender_party_hk: STRING, NOT NULL (ddl/option/01_option_silver_delta.sql, line 53)."@en .
+    sh:description "link_option_event.sender_party_hk: STRING, NOT NULL (ddl/option/01_option_silver_delta.sql, line 68)."@en .
 
 cat-sh:LinkOptionEvent.receiverPartyHk
     a sh:PropertyShape ;
@@ -16377,7 +16388,7 @@ cat-sh:LinkOptionEvent.receiverPartyHk
     sh:nodeKind sh:IRI ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "link_option_event.receiver_party_hk: STRING, NOT NULL (ddl/option/01_option_silver_delta.sql, line 54)."@en .
+    sh:description "link_option_event.receiver_party_hk: STRING, NOT NULL (ddl/option/01_option_silver_delta.sql, line 69)."@en .
 
 cat-sh:LinkOptionEvent.eventCode
     a sh:PropertyShape ;
@@ -16385,7 +16396,7 @@ cat-sh:LinkOptionEvent.eventCode
     sh:datatype xsd:string ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "link_option_event.event_code: STRING, NOT NULL (ddl/option/01_option_silver_delta.sql, line 49)."@en .
+    sh:description "link_option_event.event_code: STRING, NOT NULL (ddl/option/01_option_silver_delta.sql, line 64)."@en .
 
 cat-sh:LinkOptionEvent.eventCode-codes
     a sh:PropertyShape ;
@@ -16401,7 +16412,7 @@ cat-sh:LinkOptionEvent.eventTimestamp
     sh:datatype xsd:dateTime ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:description "link_option_event.event_timestamp: TIMESTAMP, NOT NULL (ddl/option/01_option_silver_delta.sql, line 50)."@en .
+    sh:description "link_option_event.event_timestamp: TIMESTAMP, NOT NULL (ddl/option/01_option_silver_delta.sql, line 65)."@en .
 
 cat-sh:LinkOptionEvent.eventQty
     a sh:PropertyShape ;
@@ -16409,7 +16420,7 @@ cat-sh:LinkOptionEvent.eventQty
     sh:datatype xsd:decimal ;
     sh:minExclusive "-100000000000000000000.0"^^xsd:decimal ;
     sh:maxExclusive "100000000000000000000.0"^^xsd:decimal ;
-    sh:description "sat_option_event_state.event_qty: DECIMAL(38, 18), nullable (ddl/option/01_option_silver_delta.sql, line 129). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_event_state.event_qty: DECIMAL(38, 18), nullable (ddl/option/01_option_silver_delta.sql, line 153). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:LinkOptionEvent.eventPrice
     a sh:PropertyShape ;
@@ -16417,7 +16428,7 @@ cat-sh:LinkOptionEvent.eventPrice
     sh:datatype xsd:decimal ;
     sh:minExclusive "-100000000000000000000.0"^^xsd:decimal ;
     sh:maxExclusive "100000000000000000000.0"^^xsd:decimal ;
-    sh:description "sat_option_event_state.event_price: DECIMAL(38, 18), nullable (ddl/option/01_option_silver_delta.sql, line 130). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_event_state.event_price: DECIMAL(38, 18), nullable (ddl/option/01_option_silver_delta.sql, line 154). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:LinkOptionEvent.cancelQty
     a sh:PropertyShape ;
@@ -16425,49 +16436,49 @@ cat-sh:LinkOptionEvent.cancelQty
     sh:datatype xsd:decimal ;
     sh:minExclusive "-100000000000000000000.0"^^xsd:decimal ;
     sh:maxExclusive "100000000000000000000.0"^^xsd:decimal ;
-    sh:description "sat_option_event_state.cancel_qty: DECIMAL(38, 18), nullable (ddl/option/01_option_silver_delta.sql, line 131). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_event_state.cancel_qty: DECIMAL(38, 18), nullable (ddl/option/01_option_silver_delta.sql, line 155). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:LinkOptionEvent.cancelFlag
     a sh:PropertyShape ;
     sh:path cat:LinkOptionEvent.cancelFlag ;
     sh:datatype xsd:boolean ;
-    sh:description "sat_option_event_state.cancel_flag: BOOLEAN, nullable (ddl/option/01_option_silver_delta.sql, line 132). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_event_state.cancel_flag: BOOLEAN, nullable (ddl/option/01_option_silver_delta.sql, line 156). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:LinkOptionEvent.cancelTimestamp
     a sh:PropertyShape ;
     sh:path cat:LinkOptionEvent.cancelTimestamp ;
     sh:datatype xsd:dateTime ;
-    sh:description "sat_option_event_state.cancel_timestamp: TIMESTAMP, nullable (ddl/option/01_option_silver_delta.sql, line 133). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_event_state.cancel_timestamp: TIMESTAMP, nullable (ddl/option/01_option_silver_delta.sql, line 157). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:LinkOptionEvent.rejectedFlag
     a sh:PropertyShape ;
     sh:path cat:LinkOptionEvent.rejectedFlag ;
     sh:datatype xsd:boolean ;
-    sh:description "sat_option_event_state.rejected_flag: BOOLEAN, nullable (ddl/option/01_option_silver_delta.sql, line 134). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_event_state.rejected_flag: BOOLEAN, nullable (ddl/option/01_option_silver_delta.sql, line 158). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:LinkOptionEvent.initiator
     a sh:PropertyShape ;
     sh:path cat:LinkOptionEvent.initiator ;
     sh:datatype xsd:string ;
-    sh:description "sat_option_event_state.initiator: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 135). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_event_state.initiator: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 159). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:LinkOptionEvent.capacity
     a sh:PropertyShape ;
     sh:path cat:LinkOptionEvent.capacity ;
     sh:datatype xsd:string ;
-    sh:description "sat_option_event_state.capacity: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 136). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_event_state.capacity: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 160). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:LinkOptionEvent.marketCenterId
     a sh:PropertyShape ;
     sh:path cat:LinkOptionEvent.marketCenterId ;
     sh:datatype xsd:string ;
-    sh:description "sat_option_event_state.market_center_id: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 137). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_event_state.market_center_id: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 161). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:LinkOptionEvent.sideDetailsInd
     a sh:PropertyShape ;
     sh:path cat:LinkOptionEvent.sideDetailsInd ;
     sh:datatype xsd:string ;
-    sh:description "sat_option_event_state.side_details_ind: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 138). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_event_state.side_details_ind: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 162). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:LinkOptionEvent.clearingFirm
     a sh:PropertyShape ;
@@ -16475,28 +16486,28 @@ cat-sh:LinkOptionEvent.clearingFirm
     sh:datatype xsd:integer ;
     sh:minInclusive -9223372036854775808 ;
     sh:maxInclusive 9223372036854775807 ;
-    sh:description "sat_option_event_state.clearing_firm: BIGINT, nullable (ddl/option/01_option_silver_delta.sql, line 139). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_event_state.clearing_firm: BIGINT, nullable (ddl/option/01_option_silver_delta.sql, line 163). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:LinkOptionEvent.fulfillmentId
     a sh:PropertyShape ;
     sh:path cat:LinkOptionEvent.fulfillmentId ;
     sh:datatype xsd:string ;
-    sh:description "sat_option_event_state.fulfillment_id: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 140). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_event_state.fulfillment_id: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 164). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:LinkOptionEvent.fulfillmentLinkType
     a sh:PropertyShape ;
     sh:path cat:LinkOptionEvent.fulfillmentLinkType ;
     sh:datatype xsd:string ;
-    sh:description "sat_option_event_state.fulfillment_link_type: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 141). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_event_state.fulfillment_link_type: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 165). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:LinkOptionEvent.occClearingMemberId
     a sh:PropertyShape ;
     sh:path cat:LinkOptionEvent.occClearingMemberId ;
     sh:datatype xsd:string ;
-    sh:description "sat_option_event_state.occ_clearing_member_id: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 142). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_event_state.occ_clearing_member_id: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 166). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
 
 cat-sh:LinkOptionEvent.rawPayloadJson
     a sh:PropertyShape ;
     sh:path cat:LinkOptionEvent.rawPayloadJson ;
     sh:datatype xsd:string ;
-    sh:description "sat_option_event_state.raw_payload_json: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 143). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .
+    sh:description "sat_option_event_state.raw_payload_json: STRING, nullable (ddl/option/01_option_silver_delta.sql, line 167). A satellite column: a record may have no row of the satellite, or several, so no count is stated."@en .

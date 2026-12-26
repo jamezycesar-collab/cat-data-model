@@ -39,7 +39,7 @@ Concepts taken from hubs:
 - `option_order`
 - `rfq`
 
-Their hubs and satellites carry 91 business attributes (load metadata and hash keys
+Their hubs and satellites carry 92 business attributes (load metadata and hash keys
 excluded). The same files define 11 links; 10 of them reference at least one of these concepts.
 Foreign keys a hub declares to another hub (`hub_concept_references.csv`): 1.
 
@@ -160,7 +160,7 @@ Commented-out `CONSTRAINT` lines whose column is not in the table above them:
 
 ## 5. Enumerations
 
-`CHECK (column IN (...))` constraints enforce 302 values on 46 columns
+`CHECK (column IN (...))` constraints enforce 332 values on 50 columns
 across all DDL files; 0 of those columns are on transactional entities.
 Most enumerations of the transactional model are held in its reference entities, whose rows are
 loaded by `ref-data-pipelines/` and are not part of the DDL:
@@ -190,7 +190,7 @@ loaded by `ref-data-pipelines/` and are not part of the DDL:
 
 ## 6. Silver and Gold structures
 
-1358 `CREATE TABLE` statements define 340 distinct tables across all dialects.
+1414 `CREATE TABLE` statements define 354 distinct tables across all dialects.
 
 | Layer / structure | Distinct tables |
 |---|---:|
@@ -198,11 +198,11 @@ loaded by `ref-data-pipelines/` and are not part of the DDL:
 | gold/fact | 20 |
 | gold/operational | 2 |
 | silver_dv2/bridge | 12 |
-| silver_dv2/hub | 39 |
-| silver_dv2/link | 54 |
+| silver_dv2/hub | 42 |
+| silver_dv2/link | 59 |
 | silver_dv2/point_in_time | 19 |
 | silver_dv2/reference | 16 |
-| silver_dv2/satellite | 82 |
+| silver_dv2/satellite | 88 |
 | transactional/entity | 67 |
 | transactional/reference_entity | 16 |
 
@@ -218,8 +218,11 @@ Hubs defined outside `ddl/dv2/` (business concepts that have no transactional en
 - `hub_multileg_leg`
 - `hub_multileg_order`
 - `hub_multileg_quote`
+- `hub_option_allocation`
+- `hub_option_fulfillment`
 - `hub_option_instrument`
 - `hub_option_order`
+- `hub_option_trade`
 - `hub_rfq`
 
 Position check (Position must not be in Silver):

@@ -123,7 +123,9 @@ def test_core_hubs_and_declared_names_are_extracted():
     # The name as the DDL writes it is kept beside the lower-case name the rest of the extract uses.
     attributes = load("hub_concept_attributes.csv")
     mixed = {a["attribute"]: a["declared_name"] for a in attributes if a["attribute"] != a["declared_name"]}
-    assert len(mixed) == 11 and mixed["cais_customer_bk_recordid"] == "cais_customer_bk_recordID"
+    # Twelve since 2026-12-26: hub_option_order gained option_order_bk_optionID, the optionID of its Order Key.
+    assert len(mixed) == 12 and mixed["cais_customer_bk_recordid"] == "cais_customer_bk_recordID"
+    assert mixed["option_order_bk_optionid"] == "option_order_bk_optionID"
     assert all(a["declared_name"].lower() == a["attribute"] for a in attributes)
 
 
@@ -259,3 +261,24 @@ if __name__ == "__main__":
     print()
     print(f"{len(tests) - failed}/{len(tests)} tests passed")
     sys.exit(1 if failed else 0)
+
+
+def test_the_option_event_hubs_are_listed_as_the_equity_hubs_are_and_are_not_concepts():
+    rendered, summary = em.render()
+    outside = summary["data_vault"]["hubs_outside_the_core_files"]
+    new = ["hub_option_allocation", "hub_option_fulfillment", "hub_option_trade"]
+    equity = ["hub_equity_allocation", "hub_equity_fulfillment", "hub_equity_order", "hub_equity_quote", "hub_equity_trade"]
+    assert set(new) <= set(outside) and set(equity) <= set(outside)
+    # Neither the equity hubs nor the option event hubs are concepts: they are the keys of event families.
+    concepts = set(summary["scope"]["hub_concepts"])
+    assert not concepts & {h[len("hub_"):] for h in new + equity}
+    scope = list(csv.DictReader(io.StringIO(rendered["scope.csv"])))
+    assert not [r for r in scope if r["source_table"] in new + equity]
+    # hub_option_order was a concept before the event model, and still is, with the optionID of its key.
+    assert "option_order" in concepts
+    attributes = [a["attribute"] for a in csv.DictReader(io.StringIO(rendered["hub_concept_attributes.csv"])) if a["source_table"] == "hub_option_order"]
+    assert "option_order_bk_optionid" in attributes
+    # The tables of the option event model are in the table list, in all four dialects.
+    tables = list(csv.DictReader(io.StringIO(rendered["tables.csv"])))
+    for name in new + ["link_option_order_event", "sat_option_order_event_state", "sat_option_trade_side"]:
+        assert len([t for t in tables if t["table"] == name]) == 4, name

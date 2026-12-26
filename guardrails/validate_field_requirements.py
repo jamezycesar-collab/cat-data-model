@@ -110,7 +110,22 @@ EQUITY = Scope(
     # Section 4 adds two sub-table types: "Trade Side Details" and "Fulfillment Side Details".
     data_type_starts=frozenset(DATA_TYPE_STARTS | {"Trade", "Fulfillment"}),
 )
-SCOPES = [MULTILEG, EQUITY]
+# Simple option events: Section 5.1. A caption is "Table N: <event name> ... (<code>)", as in
+# Section 4, and the sub-tables (Aggregated Orders, Trade Side Details, Options Fulfillment Side
+# Details) are numbered inside the event table that uses them.
+# The field mapping of the option facts is not held to this extract yet: the option Gold tables
+# are older than it. check_scope says so.
+OPTION = Scope(
+    name="option", prefix="MO", where="Section 5.1",
+    csv_path=REPO / "primary-sources" / "cat_im_option_field_requirements.csv",
+    section_re=re.compile(r"^5\.1(?:\.\d+){1,3}\.?$"),
+    title_re=re.compile(r"Table (\d+): (?=[^\u0000]{0,150}?\(MO[A-Z]+\) 1 actionType )"),
+    heading_follows=None,
+    data_type_starts=frozenset(DATA_TYPE_STARTS | {"Trade", "Fulfillment"}),
+)
+SCOPES = [MULTILEG, EQUITY, OPTION]
+# Families whose field mapping is checked against their extract.
+MAPPING_CHECKED = [MULTILEG, EQUITY]
 
 # ---------------------------------------------------------------------------
 # What a new version of the specification takes away
@@ -809,6 +824,10 @@ def check_scope(scope: Scope, pdf_path: Path, version: str, write: bool, superse
                 print(f"{tag}[FAIL] {k[0]} {k[1]}: PDF {from_pdf.get(k)} / CSV {from_csv.get(k)}")
         print(f"{tag}[FAIL] {relative} does not match the pinned specification")
         return 1
+    if scope not in MAPPING_CHECKED:
+        print(f"{tag} PASS: {len(rows)} rows for {events} {scope.name} events match CAT IM {version}, {scope.where} "
+              f"(the {scope.name} field mapping is not checked against them yet)")
+        return 0
     carried = model_rows(rows, superseded or [])
     mapping_problems = check_field_mapping(carried) if scope is MULTILEG else check_equity_field_mapping(carried)
     for problem in mapping_problems:

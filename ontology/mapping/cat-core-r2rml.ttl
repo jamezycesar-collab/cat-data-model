@@ -1942,7 +1942,8 @@ map:OptionOrder
     rr:logicalTable [ rr:tableName "hub_option_order" ] ;
     rr:subjectMap [ rr:template "OptionOrder/{option_order_hk}" ; rr:class cat:OptionOrder ] ;
     rr:predicateObjectMap [ rr:predicate cat:OptionOrder.optionOrderBkOrderid ; rr:objectMap [ rr:column "option_order_bk_orderID" ] ] ;
-    rr:predicateObjectMap [ rr:predicate cat:OptionOrder.optionOrderBkKeydate ; rr:objectMap [ rr:column "option_order_bk_keyDate" ; rr:datatype xsd:date ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OptionOrder.optionOrderBkKeydate ; rr:objectMap [ rr:column "option_order_bk_keyDate" ; rr:datatype xsd:dateTime ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OptionOrder.optionOrderBkOptionid ; rr:objectMap [ rr:column "option_order_bk_optionID" ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:OptionOrder.optionOrderBkImid ; rr:objectMap [ rr:column "option_order_bk_imid" ] ] .
 
 map:OptionOrder.sat_option_order_state

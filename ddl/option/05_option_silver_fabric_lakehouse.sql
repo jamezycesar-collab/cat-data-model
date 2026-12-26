@@ -1,18 +1,29 @@
 -- Simple-option Silver-layer DDL (Microsoft Fabric Lakehouse).
+--
+-- THE OPTION EVENT MODEL IS IN 09_option_events_silver_fabric_lakehouse.sql (2026-12-26). Of the Silver tables here, hub_option_order and
+-- hub_option_instrument are part of it; the other four are superseded by it and are marked so below.
 -- Same Spark-SQL-on-Delta as the Databricks variant.
 
+-- hub_option_order: the hub of the option order family of the event model in 09_option_events_silver_fabric_lakehouse.sql.
+-- Changed 2026-12-26: its business key is the Order Key of CAT IM Tech Specs v4.2.0r4, Section 5.1
+-- (orderKeyDate, CATReporterIMID, optionID, orderID). Until then it had no optionID, and held the key date
+-- as a DATE; orderKeyDate is a Timestamp. It is no longer partitioned by the key date.
+-- MIGRATION NEEDED: this statement creates the table, it does not change one. A hub_option_order that is
+-- already deployed keeps its old columns and its old hash keys. It needs a migration, which is not
+-- written here: the new column, the new type, and new keys in the hub and in every table that holds
+-- option_order_hk.
 CREATE TABLE IF NOT EXISTS silver.hub_option_order (
-    option_order_hk             STRING NOT NULL,
-    option_order_bk_orderID     STRING NOT NULL,
-    option_order_bk_keyDate     DATE   NOT NULL,
-    option_order_bk_imid        STRING NOT NULL,
-    load_dts                    TIMESTAMP NOT NULL,
-    record_source               STRING NOT NULL,
-    dv2_source_hk               STRING NOT NULL
+    option_order_hk            STRING NOT NULL,
+    option_order_bk_orderID    STRING NOT NULL,
+    option_order_bk_keyDate    TIMESTAMP NOT NULL,
+    option_order_bk_optionID   STRING NOT NULL,
+    option_order_bk_imid       STRING NOT NULL,
+    load_dts                   TIMESTAMP NOT NULL,
+    record_source              STRING NOT NULL,
+    dv2_source_hk              STRING NOT NULL
 )
 USING DELTA
-PARTITIONED BY (option_order_bk_keyDate)
-COMMENT 'DV2 Hub: Simple option orders (Fabric Lakehouse).';
+COMMENT 'DV2 Hub: Simple option orders. Business key is (orderKeyDate, CATReporterIMID, optionID, orderID), the Order Key of CAT IM Section 5.1.';
 
 CREATE TABLE IF NOT EXISTS silver.hub_option_instrument (
     option_instrument_hk        STRING NOT NULL,
@@ -24,6 +35,9 @@ CREATE TABLE IF NOT EXISTS silver.hub_option_instrument (
 )
 USING DELTA;
 
+-- SUPERSEDED 2026-12-26 by link_option_order_event, link_option_trade_event, link_option_fulfillment_event and link_option_allocation_event in 09_option_events_silver_fabric_lakehouse.sql.
+-- Kept, unchanged, until the notebooks that read it are moved. Do not build on it. It still lists the five
+-- simple option quote events that CAT IM v4.2.0 retired.
 CREATE TABLE IF NOT EXISTS silver.link_option_event (
     option_event_hk             STRING NOT NULL,
     option_order_hk             STRING NOT NULL,
@@ -50,6 +64,9 @@ CREATE TABLE IF NOT EXISTS silver.link_option_event (
 USING DELTA
 PARTITIONED BY (event_date);
 
+-- SUPERSEDED 2026-12-26 by the parent order key columns of sat_option_order_event_state in 09_option_events_silver_fabric_lakehouse.sql.
+-- Kept, unchanged, until the notebooks that read it are moved. Do not build on it. It still lists the five
+-- simple option quote events that CAT IM v4.2.0 retired.
 CREATE TABLE IF NOT EXISTS silver.link_option_child_order (
     option_child_order_hk       STRING NOT NULL,
     parent_option_order_hk      STRING NOT NULL,
@@ -60,6 +77,9 @@ CREATE TABLE IF NOT EXISTS silver.link_option_child_order (
 )
 USING DELTA;
 
+-- SUPERSEDED 2026-12-26 by sat_option_order_event_state in 09_option_events_silver_fabric_lakehouse.sql.
+-- Kept, unchanged, until the notebooks that read it are moved. Do not build on it. It still lists the five
+-- simple option quote events that CAT IM v4.2.0 retired.
 CREATE TABLE IF NOT EXISTS silver.sat_option_order_state (
     option_order_hk             STRING NOT NULL,
     load_dts                    TIMESTAMP NOT NULL,
@@ -83,6 +103,9 @@ CREATE TABLE IF NOT EXISTS silver.sat_option_order_state (
 )
 USING DELTA;
 
+-- SUPERSEDED 2026-12-26 by the four sat_option_<family>_event_state tables and the two sat_option_<family>_side tables in 09_option_events_silver_fabric_lakehouse.sql.
+-- Kept, unchanged, until the notebooks that read it are moved. Do not build on it. It still lists the five
+-- simple option quote events that CAT IM v4.2.0 retired.
 CREATE TABLE IF NOT EXISTS silver.sat_option_event_state (
     option_event_hk             STRING NOT NULL,
     load_dts                    TIMESTAMP NOT NULL,

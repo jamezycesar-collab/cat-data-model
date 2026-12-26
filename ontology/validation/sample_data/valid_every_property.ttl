@@ -1791,7 +1791,8 @@ ex:OptionInstrument-1
 ex:OptionOrder-1
     a cat:OptionOrder ;
     cat:OptionOrder.optionOrderBkOrderid "OptionOrder-1 option_order_bk_orderid" ;
-    cat:OptionOrder.optionOrderBkKeydate "2026-01-02"^^xsd:date ;
+    cat:OptionOrder.optionOrderBkKeydate "2026-01-02T03:04:05Z"^^xsd:dateTime ;
+    cat:OptionOrder.optionOrderBkOptionid "OptionOrder-1 option_order_bk_optionid" ;
     cat:OptionOrder.optionOrderBkImid "OptionOrder-1 option_order_bk_imid" ;
     cat:OptionOrder.side "OptionOrder-1 side" ;
     cat:OptionOrder.orderStatus "OptionOrder-1 order_status" ;

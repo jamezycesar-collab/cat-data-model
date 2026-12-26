@@ -897,15 +897,15 @@ cat:OptionInstrument
     cat:cdmBroadMatch "cdm.base.staticdata.asset.common.ListedDerivative" ;
     cat:iso20022BroadMatch "Option" ;
     skos:editorialNote "[VERIFIED] https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/Option ('option') is a class defined in ontology/imports/fibo/2026Q3/FBC/FinancialInstruments/FinancialInstruments.ttl (version https://spec.edmcouncil.org/fibo/ontology/master/2026Q3/FBC/FinancialInstruments/FinancialInstruments/). [INFERRED] subclass match: Option instruments keyed on the OSI symbol; the target is a derivative instrument that grants the privilege to purchase or sell at a predetermined price."@en ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: table hub_option_instrument (line 32)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: table hub_option_instrument (line 44)" .
 
 cat:OptionOrder
     a owl:Class ;
     rdfs:label "option order"@en ;
-    skos:definition "DV2 Hub: Simple option orders. BK = (orderID, orderKeyDate, CATReporterIMID)."@en ;
+    skos:definition "DV2 Hub: Simple option orders. Business key is (orderKeyDate, CATReporterIMID, optionID, orderID), the Order Key of CAT IM Section 5.1."@en ;
     cat:iso20022BroadMatch "Order" ;
     skos:editorialNote "[INFERRED] No FIBO or OMG Commons class was matched. Simple option orders. FIBO has no class for an order."@en ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: table hub_option_order (line 17)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: table hub_option_order (line 29)" .
 
 cat:Rfq
     a owl:Class ;
@@ -983,14 +983,14 @@ cat:LinkOptionChildOrder
     rdfs:label "link option child order"@en ;
     skos:definition "DV2 Link: Parent/child for option Child Order family (MOCO, MOCOM, MOCOC)."@en ;
     skos:editorialNote "Relationship class for a Data Vault link: it connects the classes its object properties point at and carries the link's own columns. It is not one of the concepts aligned in P1."@en ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: table link_option_child_order (line 79)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: table link_option_child_order (line 97)" .
 
 cat:LinkOptionEvent
     a owl:Class ;
     rdfs:label "link option event"@en ;
     skos:definition "DV2 Link: First-class event for every Section 5.1 simple-option CAT event."@en ;
     skos:editorialNote "Relationship class for a Data Vault link: it connects the classes its object properties point at and carries the link's own columns. It is not one of the concepts aligned in P1."@en ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: table link_option_event (line 45)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: table link_option_event (line 60)" .
 
 # --- shared parent properties for validity and lineage columns ---
 
@@ -13831,7 +13831,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "option id bk"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: hub_option_instrument.option_id_bk (line 34)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: hub_option_instrument.option_id_bk (line 46)" .
 
 <https://w3id.org/cat-tlc/OptionInstrument.isFlex>
     a owl:DatatypeProperty ;
@@ -13839,7 +13839,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:boolean ;
     rdfs:label "is flex"@en ;
     cat:sqlType "BOOLEAN" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: hub_option_instrument.is_flex (line 35)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: hub_option_instrument.is_flex (line 47)" .
 
 <https://w3id.org/cat-tlc/OptionOrder.optionOrderBkOrderid>
     a owl:DatatypeProperty ;
@@ -13847,14 +13847,23 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "option order bk orderid"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: hub_option_order.option_order_bk_orderid (line 19)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: hub_option_order.option_order_bk_orderid (line 31)" .
 
 <https://w3id.org/cat-tlc/OptionOrder.optionOrderBkKeydate>
     a owl:DatatypeProperty ;
     rdfs:domain cat:OptionOrder ;
+    rdfs:range xsd:dateTime ;
     rdfs:label "option order bk keydate"@en ;
-    cat:sqlType "DATE" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: hub_option_order.option_order_bk_keydate (line 20)" .
+    cat:sqlType "TIMESTAMP" ;
+    dcterms:source "ddl/option/01_option_silver_delta.sql: hub_option_order.option_order_bk_keydate (line 32)" .
+
+<https://w3id.org/cat-tlc/OptionOrder.optionOrderBkOptionid>
+    a owl:DatatypeProperty ;
+    rdfs:domain cat:OptionOrder ;
+    rdfs:range xsd:string ;
+    rdfs:label "option order bk optionid"@en ;
+    cat:sqlType "STRING" ;
+    dcterms:source "ddl/option/01_option_silver_delta.sql: hub_option_order.option_order_bk_optionid (line 33)" .
 
 <https://w3id.org/cat-tlc/OptionOrder.optionOrderBkImid>
     a owl:DatatypeProperty ;
@@ -13862,7 +13871,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "option order bk imid"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: hub_option_order.option_order_bk_imid (line 21)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: hub_option_order.option_order_bk_imid (line 34)" .
 
 <https://w3id.org/cat-tlc/OptionOrder.side>
     a owl:DatatypeProperty ;
@@ -13870,7 +13879,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "side"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.side (line 101)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.side (line 122)" .
 
 <https://w3id.org/cat-tlc/OptionOrder.orderStatus>
     a owl:DatatypeProperty ;
@@ -13878,7 +13887,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "order status"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.order_status (line 102)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.order_status (line 123)" .
 
 <https://w3id.org/cat-tlc/OptionOrder.orderQuantity>
     a owl:DatatypeProperty ;
@@ -13886,7 +13895,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:decimal ;
     rdfs:label "order quantity"@en ;
     cat:sqlType "DECIMAL(38, 18)" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.order_quantity (line 103)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.order_quantity (line 124)" .
 
 <https://w3id.org/cat-tlc/OptionOrder.leavesQuantity>
     a owl:DatatypeProperty ;
@@ -13894,7 +13903,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:decimal ;
     rdfs:label "leaves quantity"@en ;
     cat:sqlType "DECIMAL(38, 18)" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.leaves_quantity (line 104)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.leaves_quantity (line 125)" .
 
 <https://w3id.org/cat-tlc/OptionOrder.limitPrice>
     a owl:DatatypeProperty ;
@@ -13902,7 +13911,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:decimal ;
     rdfs:label "limit price"@en ;
     cat:sqlType "DECIMAL(38, 18)" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.limit_price (line 105)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.limit_price (line 126)" .
 
 <https://w3id.org/cat-tlc/OptionOrder.netPrice>
     a owl:DatatypeProperty ;
@@ -13910,7 +13919,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:decimal ;
     rdfs:label "net price"@en ;
     cat:sqlType "DECIMAL(38, 18)" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.net_price (line 106)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.net_price (line 127)" .
 
 <https://w3id.org/cat-tlc/OptionOrder.timeInForce>
     a owl:DatatypeProperty ;
@@ -13918,7 +13927,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "time in force"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.time_in_force (line 107)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.time_in_force (line 128)" .
 
 <https://w3id.org/cat-tlc/OptionOrder.tradingSession>
     a owl:DatatypeProperty ;
@@ -13926,7 +13935,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "trading session"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.trading_session (line 108)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.trading_session (line 129)" .
 
 <https://w3id.org/cat-tlc/OptionOrder.handlingInstructions>
     a owl:DatatypeProperty ;
@@ -13934,7 +13943,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "handling instructions"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.handling_instructions (line 109)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.handling_instructions (line 130)" .
 
 <https://w3id.org/cat-tlc/OptionOrder.openCloseIndicator>
     a owl:DatatypeProperty ;
@@ -13942,7 +13951,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "open close indicator"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.open_close_indicator (line 110)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.open_close_indicator (line 131)" .
 
 <https://w3id.org/cat-tlc/OptionOrder.representativeInd>
     a owl:DatatypeProperty ;
@@ -13950,7 +13959,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "representative ind"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.representative_ind (line 111)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.representative_ind (line 132)" .
 
 <https://w3id.org/cat-tlc/OptionOrder.solicitationFlag>
     a owl:DatatypeProperty ;
@@ -13958,7 +13967,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:boolean ;
     rdfs:label "solicitation flag"@en ;
     cat:sqlType "BOOLEAN" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.solicitation_flag (line 112)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.solicitation_flag (line 133)" .
 
 <https://w3id.org/cat-tlc/OptionOrder.affiliateFlag>
     a owl:DatatypeProperty ;
@@ -13966,7 +13975,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:boolean ;
     rdfs:label "affiliate flag"@en ;
     cat:sqlType "BOOLEAN" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.affiliate_flag (line 113)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.affiliate_flag (line 134)" .
 
 <https://w3id.org/cat-tlc/OptionOrder.rfqId>
     a owl:DatatypeProperty ;
@@ -13974,7 +13983,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "rfq id"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.rfq_id (line 114)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_order_state.rfq_id (line 135)" .
 
 <https://w3id.org/cat-tlc/Rfq.rfqBk>
     a owl:DatatypeProperty ;
@@ -14189,7 +14198,7 @@ cat:lastUpdatedDate
     rdfs:label "parent option order hk"@en ;
     skos:definition "The option order this link refers to, through the hash key of hub_option_order."@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: link_option_child_order.parent_option_order_hk (line 81)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: link_option_child_order.parent_option_order_hk (line 99)" .
 
 <https://w3id.org/cat-tlc/LinkOptionChildOrder.childOptionOrderHk>
     a owl:ObjectProperty ;
@@ -14198,7 +14207,7 @@ cat:lastUpdatedDate
     rdfs:label "child option order hk"@en ;
     skos:definition "The option order this link refers to, through the hash key of hub_option_order."@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: link_option_child_order.child_option_order_hk (line 82)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: link_option_child_order.child_option_order_hk (line 100)" .
 
 <https://w3id.org/cat-tlc/LinkOptionEvent.optionOrderHk>
     a owl:ObjectProperty ;
@@ -14207,7 +14216,7 @@ cat:lastUpdatedDate
     rdfs:label "option order hk"@en ;
     skos:definition "The option order this link refers to, through the hash key of hub_option_order."@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: link_option_event.option_order_hk (line 47)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: link_option_event.option_order_hk (line 62)" .
 
 <https://w3id.org/cat-tlc/LinkOptionEvent.optionInstrumentHk>
     a owl:ObjectProperty ;
@@ -14216,7 +14225,7 @@ cat:lastUpdatedDate
     rdfs:label "option instrument hk"@en ;
     skos:definition "The option instrument this link refers to, through the hash key of hub_option_instrument."@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: link_option_event.option_instrument_hk (line 48)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: link_option_event.option_instrument_hk (line 63)" .
 
 <https://w3id.org/cat-tlc/LinkOptionEvent.venueHk>
     a owl:ObjectProperty ;
@@ -14225,7 +14234,7 @@ cat:lastUpdatedDate
     rdfs:label "venue hk"@en ;
     skos:definition "The venue this link refers to, through the hash key of hub_venue."@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: link_option_event.venue_hk (line 52)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: link_option_event.venue_hk (line 67)" .
 
 <https://w3id.org/cat-tlc/LinkOptionEvent.senderPartyHk>
     a owl:ObjectProperty ;
@@ -14234,7 +14243,7 @@ cat:lastUpdatedDate
     rdfs:label "sender party hk"@en ;
     skos:definition "The party this link refers to, through the hash key of hub_party."@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: link_option_event.sender_party_hk (line 53)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: link_option_event.sender_party_hk (line 68)" .
 
 <https://w3id.org/cat-tlc/LinkOptionEvent.receiverPartyHk>
     a owl:ObjectProperty ;
@@ -14243,7 +14252,7 @@ cat:lastUpdatedDate
     rdfs:label "receiver party hk"@en ;
     skos:definition "The party this link refers to, through the hash key of hub_party."@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: link_option_event.receiver_party_hk (line 54)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: link_option_event.receiver_party_hk (line 69)" .
 
 <https://w3id.org/cat-tlc/LinkCaisFdidCustomer.customerRole>
     a owl:DatatypeProperty ;
@@ -15183,7 +15192,7 @@ cat:lastUpdatedDate
     cat:allowedValues <https://w3id.org/cat-tlc/collection/allowed_values/link_option_event.event_code> ;
     skos:editorialNote "[VERIFIED] A CHECK constraint on link_option_event.event_code allows 35 values of this code list."@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: link_option_event.event_code (line 49)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: link_option_event.event_code (line 64)" .
 
 <https://w3id.org/cat-tlc/LinkOptionEvent.eventTimestamp>
     a owl:DatatypeProperty ;
@@ -15191,7 +15200,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:dateTime ;
     rdfs:label "event timestamp"@en ;
     cat:sqlType "TIMESTAMP" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: link_option_event.event_timestamp (line 50)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: link_option_event.event_timestamp (line 65)" .
 
 <https://w3id.org/cat-tlc/LinkOptionEvent.eventQty>
     a owl:DatatypeProperty ;
@@ -15199,7 +15208,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:decimal ;
     rdfs:label "event qty"@en ;
     cat:sqlType "DECIMAL(38, 18)" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.event_qty (line 129)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.event_qty (line 153)" .
 
 <https://w3id.org/cat-tlc/LinkOptionEvent.eventPrice>
     a owl:DatatypeProperty ;
@@ -15207,7 +15216,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:decimal ;
     rdfs:label "event price"@en ;
     cat:sqlType "DECIMAL(38, 18)" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.event_price (line 130)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.event_price (line 154)" .
 
 <https://w3id.org/cat-tlc/LinkOptionEvent.cancelQty>
     a owl:DatatypeProperty ;
@@ -15215,7 +15224,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:decimal ;
     rdfs:label "cancel qty"@en ;
     cat:sqlType "DECIMAL(38, 18)" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.cancel_qty (line 131)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.cancel_qty (line 155)" .
 
 <https://w3id.org/cat-tlc/LinkOptionEvent.cancelFlag>
     a owl:DatatypeProperty ;
@@ -15223,7 +15232,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:boolean ;
     rdfs:label "cancel flag"@en ;
     cat:sqlType "BOOLEAN" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.cancel_flag (line 132)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.cancel_flag (line 156)" .
 
 <https://w3id.org/cat-tlc/LinkOptionEvent.cancelTimestamp>
     a owl:DatatypeProperty ;
@@ -15231,7 +15240,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:dateTime ;
     rdfs:label "cancel timestamp"@en ;
     cat:sqlType "TIMESTAMP" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.cancel_timestamp (line 133)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.cancel_timestamp (line 157)" .
 
 <https://w3id.org/cat-tlc/LinkOptionEvent.rejectedFlag>
     a owl:DatatypeProperty ;
@@ -15239,7 +15248,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:boolean ;
     rdfs:label "rejected flag"@en ;
     cat:sqlType "BOOLEAN" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.rejected_flag (line 134)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.rejected_flag (line 158)" .
 
 <https://w3id.org/cat-tlc/LinkOptionEvent.initiator>
     a owl:DatatypeProperty ;
@@ -15247,7 +15256,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "initiator"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.initiator (line 135)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.initiator (line 159)" .
 
 <https://w3id.org/cat-tlc/LinkOptionEvent.capacity>
     a owl:DatatypeProperty ;
@@ -15255,7 +15264,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "capacity"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.capacity (line 136)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.capacity (line 160)" .
 
 <https://w3id.org/cat-tlc/LinkOptionEvent.marketCenterId>
     a owl:DatatypeProperty ;
@@ -15263,7 +15272,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "market center id"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.market_center_id (line 137)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.market_center_id (line 161)" .
 
 <https://w3id.org/cat-tlc/LinkOptionEvent.sideDetailsInd>
     a owl:DatatypeProperty ;
@@ -15271,7 +15280,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "side details ind"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.side_details_ind (line 138)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.side_details_ind (line 162)" .
 
 <https://w3id.org/cat-tlc/LinkOptionEvent.clearingFirm>
     a owl:DatatypeProperty ;
@@ -15279,7 +15288,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:integer ;
     rdfs:label "clearing firm"@en ;
     cat:sqlType "BIGINT" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.clearing_firm (line 139)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.clearing_firm (line 163)" .
 
 <https://w3id.org/cat-tlc/LinkOptionEvent.fulfillmentId>
     a owl:DatatypeProperty ;
@@ -15287,7 +15296,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "fulfillment id"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.fulfillment_id (line 140)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.fulfillment_id (line 164)" .
 
 <https://w3id.org/cat-tlc/LinkOptionEvent.fulfillmentLinkType>
     a owl:DatatypeProperty ;
@@ -15295,7 +15304,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "fulfillment link type"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.fulfillment_link_type (line 141)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.fulfillment_link_type (line 165)" .
 
 <https://w3id.org/cat-tlc/LinkOptionEvent.occClearingMemberId>
     a owl:DatatypeProperty ;
@@ -15303,7 +15312,7 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "occ clearing member id"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.occ_clearing_member_id (line 142)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.occ_clearing_member_id (line 166)" .
 
 <https://w3id.org/cat-tlc/LinkOptionEvent.rawPayloadJson>
     a owl:DatatypeProperty ;
@@ -15311,4 +15320,4 @@ cat:lastUpdatedDate
     rdfs:range xsd:string ;
     rdfs:label "raw payload json"@en ;
     cat:sqlType "STRING" ;
-    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.raw_payload_json (line 143)" .
+    dcterms:source "ddl/option/01_option_silver_delta.sql: sat_option_event_state.raw_payload_json (line 167)" .
