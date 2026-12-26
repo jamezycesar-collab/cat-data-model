@@ -212,82 +212,143 @@ fact_equity_allocation_events,allocation_instruction_time,allocationInstructionT
 fact_equity_allocation_events,account_holder_type,accountHolderType,OrderEvents,"MEPA,MEAA",STRING,Y,16,Section 4.13.1 row 26: CAT accountHolderType,VERIFIED
 fact_equity_allocation_events,prior_allocation_key_date,priorAllocationKeyDate,OrderEvents,MEAA,TIMESTAMP,N,,Section 4.13.2 row 8: CAT priorAllocationKeyDate,VERIFIED
 fact_equity_allocation_events,prior_allocation_id,priorAllocationID,OrderEvents,MEAA,STRING,N,64,Section 4.13.2 row 9: CAT priorAllocationID,VERIFIED
-fact_option_order_events,option_id,optionID,OrderEvents,"MONO,MONOS,MOOR,MOMR,MOCR,MOORS,MOMRS,MOCRS,MOOA,MOIR,MOIM,MOIC,MOIMR,MOICR,MOCO,MOCOM,MOCOC,MOOM,MOOMS,MOOMR,MOOJ,MOOC,MOOCR,MOOE",STRING,Y,22,Section 5.1.1 row 8: 21-character OSI Symbol of the option (FLEX uses % prefix),VERIFIED
-fact_option_order_events,order_key_date,orderKeyDate,OrderEvents,"MONO,MONOS,MOOR,MOMR,MOCR,MOORS,MOMRS,MOCRS,MOOA,MOIR,MOIM,MOIC,MOIMR,MOICR,MOCO,MOCOM,MOCOC,MOOM,MOOMS,MOOMR,MOOJ,MOOC,MOOCR,MOOE",DATETIME,Y,30,Section 5.1.1 row 6: Date and time the orderID was assigned,VERIFIED
-fact_option_order_events,cat_order_id,orderID,OrderEvents,"MONO,MONOS,MOOR,MOMR,MOCR,MOORS,MOMRS,MOCRS,MOOA,MOIR,MOIM,MOIC,MOIMR,MOICR,MOCO,MOCOM,MOCOC,MOOM,MOOMS,MOOMR,MOOJ,MOOC,MOOCR,MOOE",STRING,Y,64,Section 5.1.1 row 7: Internal order ID assigned by the IM,VERIFIED
-fact_option_order_events,event_timestamp,eventTimestamp,OrderEvents,"MONO,MOOR,MOMR,MOCR,MOOA,MOIR,MOIM,MOIC,MOIMR,MOICR,MOCO,MOCOM,MOCOC,MOOM,MOOMS,MOOMR,MOOJ,MOOC,MOOCR,MOOE",DATETIME,Y,30,Section 5.1.1 row 9: Date/time of the event,VERIFIED
-fact_option_order_events,manual_flag,manualFlag,OrderEvents,"MONO,MOOR,MOMR,MOCR,MOOA,MOIR,MOOM,MOOJ,MOOC,MOOT",BOOLEAN,Y,1,Section 5.1.1 row 10: True if the order was handled manually,VERIFIED
-fact_option_order_events,manual_order_key_date,manualOrderKeyDate,OrderEvents,"MONO,MOOR,MOOA,MOOM",DATETIME,N,30,Section 5.1.1 row 11: orderKeyDate of the related manual order,VERIFIED
-fact_option_order_events,manual_order_id,manualOrderID,OrderEvents,"MONO,MOOR,MOOA,MOOM",STRING,N,64,Section 5.1.1 row 12: orderID of the related manual order,VERIFIED
-fact_option_order_events,electronic_dup_flag,electronicDupFlag,OrderEvents,"MONO,MOOR,MOMR,MOCR,MOOA,MOIR,MOOM,MOOJ,MOOC",BOOLEAN,Y,1,Section 5.1.1 row 13: True if this is a duplicative electronic message of a manual event,VERIFIED
-fact_option_order_events,electronic_timestamp,electronicTimestamp,OrderEvents,"MONO,MOOR,MOMR,MOCR,MOOA,MOIR,MOOM,MOOJ,MOOC,MOOT,MOOF,MOFA,MOPA,MOAA",DATETIME,N,30,Section 5.1.1 row 14: Time at which the manual event was systematized,VERIFIED
-fact_option_order_events,dept_type,deptType,OrderEvents,"MONO,MOOA",STRING,Y,16,Section 5.1.1 row 15 / 5.1.4 row 19: Internal department / unit / desk,VERIFIED
-fact_option_order_events,side,side,OrderEvents,"MONO,MOOR,MOMR,MOOA,MOOM,MOCO,MOOE,MOPA,MOAA",STRING,Y,8,Section 5.1.1 row 16: Side of the order,VERIFIED
-fact_option_order_events,price,price,OrderEvents,"MONO,MOOR,MOMR,MOOA,MOOM,MOOJ,MOCO,MOOT,MOOF,MOFA,MOPA,MOAA,MOOE",DECIMAL,N,18,Section 5.1.1 row 17: Limit price of the order per contract,VERIFIED
-fact_option_order_events,quantity,quantity,OrderEvents,"MONO,MOOR,MOMR,MOOA,MOOM,MOOJ,MOCO,MOOT,MOOF,MOFA,MOPA,MOAA,MOOE",DECIMAL,Y,15,Section 5.1.1 row 18: Quantity of contracts,VERIFIED
-fact_option_order_events,min_qty,minQty,OrderEvents,"MONO,MOOR,MOOA,MOOM,MOOJ,MOCO,MOOE",DECIMAL,N,15,Section 5.1.1 row 19: Minimum quantity to be executed,VERIFIED
-fact_option_order_events,order_type,orderType,OrderEvents,"MONO,MOOR,MOOA,MOOM,MOCO,MOOE",STRING,Y,12,Section 5.1.1 row 20: Type of order being submitted,VERIFIED
-fact_option_order_events,time_in_force,timeInForce,OrderEvents,"MONO,MOOR,MOOA,MOOM,MOOJ,MOCO,MOOE",STRING,Y,3,Section 5.1.1 row 21: Time in Force,VERIFIED
-fact_option_order_events,trading_session,tradingSession,OrderEvents,"MONO,MOOR,MOOA,MOOM,MOCO,MOOE",STRING,Y,12,Section 5.1.1 row 22: Trading session(s),VERIFIED
-fact_option_order_events,handling_instructions,handlingInstructions,OrderEvents,"MONO,MOOR,MOOA,MOOM,MOCO",STRING,N,40,Section 5.1.1 row 23: Order handling instructions,VERIFIED
-fact_option_order_events,firm_designated_id,firmDesignatedID,OrderEvents,MONO,STRING,N,40,Section 5.1.1 row 24: FDID of the account,VERIFIED
-fact_option_order_events,account_holder_type,accountHolderType,OrderEvents,MONO,STRING,N,2,Section 5.1.1 row 25: Beneficial owner type,VERIFIED
-fact_option_order_events,affiliate_flag,affiliateFlag,OrderEvents,"MONO,MOOR,MOMR,MOOA",BOOLEAN,N,1,Section 5.1.1 row 26: Routing party is an affiliate of the IM,VERIFIED
-fact_option_order_events,solicitation_flag,solicitationFlag,OrderEvents,"MONO,MOOA",BOOLEAN,Y,1,Section 5.1.1 row 28: True if the order was originated in response to an RFQ or other solicitation,VERIFIED
-fact_option_order_events,open_close_indicator,openCloseIndicator,OrderEvents,"MONO,MOOR,MOOA,MOOM,MOCO,MOOE",STRING,N,4,Section 5.1.1 row 29: Whether the buy/sell will open or close a position,VERIFIED
-fact_option_order_events,representative_ind,representativeInd,OrderEvents,MONO,STRING,N,4,Section 5.1.1 row 30: Indicates if the order is a combined order,VERIFIED
-fact_option_order_events,rfq_id,RFQID,OrderEvents,"MONO,MOOR,MOOA,MOOM,MOOC",STRING,N,64,Section 5.1.1 row 32: For quote events responding to an RFQ,VERIFIED
-fact_option_order_events,net_price,netPrice,OrderEvents,"MONO,MOOR,MOOA,MOOM,MOOJ,MOCO,MOOE",DECIMAL,N,18,Section 5.1.1 row 33: Net price when tied to stock or fixed,VERIFIED
-fact_option_order_events,exch_origin_code,exchOriginCode,OrderEvents,MOOR,STRING,N,4,Section 5.1.3 row 28: Code signifying the origin of the account as sent to the exchange,VERIFIED
-fact_option_order_events,sender_imid,senderIMID,OrderEvents,"MOOR,MOMR,MOCR,MOOA,MOOM",STRING,N,8,Section 5.1.3 row 14: IMID of the IM sending the route,VERIFIED
-fact_option_order_events,destination,destination,OrderEvents,"MOOR,MOMR,MOCR",STRING,Y,8,Section 5.1.3 row 15: Destination IMID,VERIFIED
-fact_option_order_events,destination_type,destinationType,OrderEvents,"MOOR,MOMR,MOCR",STRING,Y,4,Section 5.1.3 row 16: Whether destination is exchange / affiliated firm / other,VERIFIED
-fact_option_order_events,routed_order_id,routedOrderID,OrderEvents,"MOOR,MOOA,MOOM",STRING,N,64,Section 5.1.3 row 17 / 5.1.4 row 18: ID assigned to the routed order,VERIFIED
-fact_option_order_events,session,session,OrderEvents,"MOOR,MOMR",STRING,N,40,Section 5.1.3 row 18: Session ID used when routing the order,VERIFIED
-fact_option_order_events,route_rejected_flag,routeRejectedFlag,OrderEvents,"MOOR,MOORS,MOMR,MOMRS,MOCR,MOCRS",BOOLEAN,N,1,Section 5.1.3 row 27: True if the routed order was not accepted by destination,VERIFIED
-fact_option_order_events,multi_leg_ind,multiLegInd,OrderEvents,"MOOR,MOCO,MOOT",BOOLEAN,N,1,Section 5.1.3 row 30: Order is related to a multi-leg order,VERIFIED
-fact_option_order_events,paired_order_id,pairedOrderID,OrderEvents,"MOOR,MOOA",STRING,N,64,Section 5.1.3 row 34 / 5.1.4 row 30: Paired order identifier,VERIFIED
-fact_option_order_events,receiver_imid,receiverIMID,OrderEvents,"MOOA,MOOM",STRING,N,8,Section 5.1.4 row 15 / 5.1.7 row 18: IMID of the IM receiving the order,VERIFIED
-fact_option_order_events,sender_type,senderType,OrderEvents,"MOOA,MOOM",STRING,Y,4,Section 5.1.4 row 17 / 5.1.7 row 20: Type of origin from which the order is routed,VERIFIED
-fact_option_order_events,originating_imid,originatingIMID,OrderEvents,"MOOR,MOOM,MOOJ,MOOC,MOOCR,MOOE,MOFA",STRING,N,8,Section 5.1.3 row 9: Used in mergers/acquisitions where prior firm orders are still open,VERIFIED
-fact_option_order_events,prior_order_key_date,priorOrderKeyDate,OrderEvents,"MOOM,MOOJ,MOOE",DATETIME,N,30,Section 5.1.7 row 9: Prior orderKeyDate when a new orderID is assigned,VERIFIED
-fact_option_order_events,prior_order_id,priorOrderID,OrderEvents,"MOOM,MOOJ,MOOE",STRING,N,64,Section 5.1.7 row 10: Prior orderID,VERIFIED
-fact_option_order_events,parent_order_key_date,parentOrderKeyDate,OrderEvents,MOCO,DATETIME,Y,30,Section 5.1.6.1 row 9: orderKeyDate of the parent event from which the Child Order was sliced,VERIFIED
-fact_option_order_events,parent_order_id,parentOrderID,OrderEvents,MOCO,STRING,Y,64,Section 5.1.6.1 row 10: orderID of the parent event,VERIFIED
-fact_option_order_events,initiator,initiator,OrderEvents,"MOOM,MOOJ,MOOC,MOOCR",STRING,Y,4,Section 5.1.7 row 22: Indicates who initiated the order modification/cancellation/adjustment,VERIFIED
-fact_option_order_events,leaves_qty,leavesQty,OrderEvents,"MOOM,MOOJ,MOOC",DECIMAL,N,15,Section 5.1.7 row 27 / 5.1.9 row 14: Number of contracts left open after the modification or cancel,VERIFIED
-fact_option_order_events,cancel_qty,cancelQty,OrderEvents,"MOOC,MOOCR",DECIMAL,N,15,Section 5.1.9 row 13: Quantity being cancelled,VERIFIED
-fact_option_order_events,request_timestamp,requestTimestamp,OrderEvents,"MOOM,MOOC",DATETIME,N,30,Section 5.1.7 row 33 / 5.1.9 row 17: Date/time the modification or cancellation was requested,VERIFIED
-fact_option_order_events,trigger_price,triggerPrice,OrderEvents,MOOE,DECIMAL,N,18,Section 5.1.16 row 22: Price at which the order became effective,VERIFIED
-fact_option_executions,trade_key_date,tradeKeyDate,OrderEvents,MOOT,DATETIME,Y,30,Section 5.1.11 row 6: Date and time the tradeID was assigned,VERIFIED
-fact_option_executions,trade_id,tradeID,OrderEvents,MOOT,STRING,Y,64,Section 5.1.11 row 7: Unique trade ID assigned by the IM,VERIFIED
-fact_option_executions,option_id,optionID,OrderEvents,MOOT,STRING,Y,22,Section 5.1.11 row 8: OSI Symbol of the option,VERIFIED
-fact_option_executions,cancel_flag,cancelFlag,OrderEvents,"MOOT,MOOF,MOFA",BOOLEAN,N,1,Section 5.1.11 row 12: True if the execution was cancelled,VERIFIED
-fact_option_executions,cancel_timestamp,cancelTimestamp,OrderEvents,"MOOT,MOOF,MOFA",DATETIME,N,30,Section 5.1.11 row 13: Time at which the cancellation occurred,VERIFIED
-fact_option_executions,capacity,capacity,OrderEvents,MOOT,STRING,Y,12,Section 5.1.11 row 16: Capacity in which the IM acted,VERIFIED
-fact_option_executions,tape_trade_id,tapeTradeID,OrderEvents,MOOT,STRING,N,40,Section 5.1.11 row 17: Unique tape identifier,VERIFIED
-fact_option_executions,side_details_ind,sideDetailsInd,OrderEvents,MOOT,STRING,Y,4,Section 5.1.11 row 18: Identifies which side the IM is on,VERIFIED
-fact_option_executions,market_center_id,marketCenterID,OrderEvents,MOOT,STRING,Y,4,Section 5.1.11 row 21: National securities exchange where the trade occurred,VERIFIED
-fact_option_executions,clearing_firm,clearingFirm,OrderEvents,MOOT,BIGINT,Y,,Section 5.1.11 row 23: Clearing number of the IM's clearing firm,VERIFIED
-fact_option_executions,fill_key_date,fillKeyDate,OrderEvents,"MOOF,MOOFS,MOFA",DATETIME,Y,30,Section 5.1.12.1 row 6: Date and time the fulfillmentID was assigned,VERIFIED
-fact_option_executions,fulfillment_id,fulfillmentID,OrderEvents,"MOOF,MOOFS,MOFA",STRING,Y,64,Section 5.1.13.1 row 7: Unique fulfillment ID,VERIFIED
-fact_option_executions,fulfillment_link_type,fulfillmentLinkType,OrderEvents,"MOOF,MOFA",STRING,N,4,Section 5.1.13.1 row 14 / 5.1.14 row 15: Combined order linkage type (Appendix C),VERIFIED
-fact_option_executions,prior_fill_key_date,priorFillKeyDate,OrderEvents,MOFA,DATETIME,N,30,Section 5.1.12.3 row 9: Prior fillKeyDate when a new fulfillmentID is assigned,VERIFIED
-fact_option_executions,prior_fulfillment_id,priorFulfillmentID,OrderEvents,MOFA,STRING,N,64,Section 5.1.14 row 10: Prior fulfillmentID,VERIFIED
-fact_option_allocations,allocation_key_date,allocationKeyDate,OrderEvents,"MOPA,MOAA",DATETIME,Y,30,Section 5.1.13.1 row 6: Date and time the allocationID was assigned,VERIFIED
-fact_option_allocations,allocation_id,allocationID,OrderEvents,"MOPA,MOAA",STRING,Y,64,Section 5.1.13.1 row 7: Internal allocation ID,VERIFIED
-fact_option_allocations,prior_allocation_key_date,priorAllocationKeyDate,OrderEvents,MOAA,DATETIME,N,30,Section 5.1.13.2 row 8: Prior allocationKeyDate,VERIFIED
-fact_option_allocations,prior_allocation_id,priorAllocationID,OrderEvents,MOAA,STRING,N,64,Section 5.1.13.2 row 9: Prior allocationID,VERIFIED
-fact_option_allocations,option_id,optionID,OrderEvents,"MOPA,MOAA",STRING,Y,22,Section 5.1.13.1 row 8: OSI Symbol of the option,VERIFIED
-fact_option_allocations,occ_clearing_member_id,occClearingMemberID,OrderEvents,"MOPA,MOAA",STRING,N,40,Section 5.1.13.1 row 26: OCC Clearing Member ID,VERIFIED
-fact_option_allocations,trade_date,tradeDate,OrderEvents,"MOPA,MOAA",DATE,N,10,Section 5.1.13.1 row 18: Trade date of the allocated contracts,VERIFIED
-fact_option_allocations,settlement_date,settlementDate,OrderEvents,"MOPA,MOAA",DATE,N,10,Section 5.1.13.1 row 19: Settlement date,VERIFIED
-fact_option_allocations,allocation_type,allocationType,OrderEvents,"MOPA,MOAA",STRING,N,8,Section 5.1.13.1 row 20: Type of allocation,VERIFIED
-fact_option_allocations,correspondent_crd,correspondentCRD,OrderEvents,"MOPA,MOAA",BIGINT,N,,Section 5.1.13.1 row 22: CRD of related Introducing Broker,VERIFIED
-fact_option_allocations,new_order_fdid,newOrderFDID,OrderEvents,"MOPA,MOAA",STRING,N,40,Section 5.1.13.1 row 23: FDID of related Option New Order event,VERIFIED
-fact_option_allocations,allocation_instruction_time,allocationInstructionTime,OrderEvents,"MOPA,MOAA",DATETIME,N,30,Section 5.1.13.1 row 24: Date/time the allocation instruction was received,VERIFIED
-fact_option_allocations,institution_flag,institutionFlag,OrderEvents,"MOPA,MOAA",BOOLEAN,N,1,Section 5.1.13.1 row 17: True if the account meets the institutional definition,VERIFIED
-fact_option_allocations,account_holder_type,accountHolderType,OrderEvents,"MOPA,MOAA",STRING,N,2,Section 5.1.13.1 row 27: Beneficial owner type,VERIFIED
+fact_option_order_events,event_timestamp,eventTimestamp,OrderEvents,"MONO,MONOS,MOOR,MOMR,MOCR,MOORS,MOMRS,MOCRS,MOOA,MOIR,MOIM,MOIC,MOIMR,MOICR,MOCO,MOCOM,MOCOC,MOOM,MOOMS,MOOMR,MOOJ,MOOC,MOOCR,MOOE",TIMESTAMP,Y,,Section 5.1.1 row 9: CAT eventTimestamp,VERIFIED
+fact_option_order_events,firm_roe_id,firmROEID,OrderEvents,"MONO,MONOS,MOOR,MOMR,MOCR,MOORS,MOMRS,MOCRS,MOOA,MOIR,MOIM,MOIC,MOIMR,MOICR,MOCO,MOCOM,MOCOC,MOOM,MOOMS,MOOMR,MOOJ,MOOC,MOOCR,MOOE",STRING,Y,64,Section 5.1.1 row 3: CAT firmROEID,VERIFIED
+fact_option_order_events,action_type,actionType,OrderEvents,"MONO,MONOS,MOOR,MOMR,MOCR,MOORS,MOMRS,MOCRS,MOOA,MOIR,MOIM,MOIC,MOIMR,MOICR,MOCO,MOCOM,MOCOC,MOOM,MOOMS,MOOMR,MOOJ,MOOC,MOOCR,MOOE",STRING,Y,16,Section 5.1.1 row 1: CAT actionType,VERIFIED
+fact_option_order_events,error_roe_id,errorROEID,OrderEvents,"MONO,MONOS,MOOR,MOMR,MOCR,MOORS,MOMRS,MOCRS,MOOA,MOIR,MOIM,MOIC,MOIMR,MOICR,MOCO,MOCOM,MOCOC,MOOM,MOOMS,MOOMR,MOOJ,MOOC,MOOCR,MOOE",STRING,N,40,Section 5.1.1 row 2: CAT errorROEID,VERIFIED
+fact_option_order_events,cat_event_code,type,OrderEvents,"MONO,MONOS,MOOR,MOMR,MOCR,MOORS,MOMRS,MOCRS,MOOA,MOIR,MOIM,MOIC,MOIMR,MOICR,MOCO,MOCOM,MOCOC,MOOM,MOOMS,MOOMR,MOOJ,MOOC,MOOCR,MOOE",STRING,Y,8,Section 5.1.1 row 4: CAT type,VERIFIED
+fact_option_order_events,cat_reporter_imid,CATReporterIMID,OrderEvents,"MONO,MONOS,MOOR,MOMR,MOCR,MOORS,MOMRS,MOCRS,MOOA,MOIR,MOIM,MOIC,MOIMR,MOICR,MOCO,MOCOM,MOCOC,MOOM,MOOMS,MOOMR,MOOJ,MOOC,MOOCR,MOOE",STRING,N,8,Section 5.1.1 row 5: CAT CATReporterIMID,VERIFIED
+fact_option_order_events,order_key_date,orderKeyDate,OrderEvents,"MONO,MONOS,MOOR,MOMR,MOCR,MOORS,MOMRS,MOCRS,MOOA,MOIR,MOIM,MOIC,MOIMR,MOICR,MOCO,MOCOM,MOCOC,MOOM,MOOMS,MOOMR,MOOJ,MOOC,MOOCR,MOOE",TIMESTAMP,Y,,Section 5.1.1 row 6: CAT orderKeyDate,VERIFIED
+fact_option_order_events,cat_order_id,orderID,OrderEvents,"MONO,MONOS,MOOR,MOMR,MOCR,MOORS,MOMRS,MOCRS,MOOA,MOIR,MOIM,MOIC,MOIMR,MOICR,MOCO,MOCOM,MOCOC,MOOM,MOOMS,MOOMR,MOOJ,MOOC,MOOCR,MOOE",STRING,Y,64,Section 5.1.1 row 7: CAT orderID,VERIFIED
+fact_option_order_events,option_id,optionID,OrderEvents,"MONO,MONOS,MOOR,MOMR,MOCR,MOORS,MOMRS,MOCRS,MOOA,MOIR,MOIM,MOIC,MOIMR,MOICR,MOCO,MOCOM,MOCOC,MOOM,MOOMS,MOOMR,MOOJ,MOOC,MOOCR,MOOE",STRING,Y,22,Section 5.1.1 row 8: CAT optionID,VERIFIED
+fact_option_order_events,manual_flag,manualFlag,OrderEvents,"MONO,MOOR,MOMR,MOCR,MOORS,MOMRS,MOCRS,MOOA,MOIR,MOIM,MOIC,MOIMR,MOICR,MOCO,MOCOM,MOCOC,MOOM,MOOMR,MOOJ,MOOC,MOOCR",BOOLEAN,N,,Section 5.1.1 row 10: CAT manualFlag,VERIFIED
+fact_option_order_events,manual_order_key_date,manualOrderKeyDate,OrderEvents,"MONO,MOOA,MOOM",TIMESTAMP,N,,Section 5.1.1 row 11: CAT manualOrderKeyDate,VERIFIED
+fact_option_order_events,manual_order_id,manualOrderID,OrderEvents,"MONO,MOOA,MOOM",STRING,N,64,Section 5.1.1 row 12: CAT manualOrderID,VERIFIED
+fact_option_order_events,electronic_dup_flag,electronicDupFlag,OrderEvents,"MONO,MOOR,MOOA,MOOM",BOOLEAN,Y,,Section 5.1.1 row 13: CAT electronicDupFlag,VERIFIED
+fact_option_order_events,electronic_timestamp,electronicTimestamp,OrderEvents,"MONO,MOOR,MOMR,MOCR,MOOA,MOIR,MOIM,MOIC,MOIMR,MOICR,MOCO,MOCOM,MOCOC,MOOM,MOOMR,MOOJ,MOOC,MOOCR",TIMESTAMP,N,,Section 5.1.1 row 14: CAT electronicTimestamp,VERIFIED
+fact_option_order_events,dept_type,deptType,OrderEvents,"MONO,MOOA,MOIR,MOIM,MOIMR",STRING,Y,16,Section 5.1.1 row 15: CAT deptType,VERIFIED
+fact_option_order_events,side,side,OrderEvents,"MONO,MOOR,MOMR,MOOA,MOIR,MOIM,MOIMR,MOCO,MOCOM,MOCOC,MOOM,MOOMR,MOOE",STRING,N,16,Section 5.1.1 row 16: CAT side,VERIFIED
+fact_option_order_events,price,price,OrderEvents,"MONO,MOOR,MOMR,MOOA,MOIR,MOIM,MOIMR,MOCO,MOCOM,MOOM,MOOMR,MOOJ,MOOE",DECIMAL,N,,Section 5.1.1 row 17: CAT price,VERIFIED
+fact_option_order_events,quantity,quantity,OrderEvents,"MONO,MOOR,MOMR,MOOA,MOIR,MOIM,MOIMR,MOCO,MOCOM,MOOM,MOOMR,MOOJ,MOOE",DECIMAL,N,,Section 5.1.1 row 18: CAT quantity,VERIFIED
+fact_option_order_events,min_qty,minQty,OrderEvents,"MONO,MOOR,MOMR,MOOA,MOIR,MOIM,MOIMR,MOCO,MOCOM,MOOM,MOOMR,MOOJ,MOOE",DECIMAL,N,,Section 5.1.1 row 19: CAT minQty,VERIFIED
+fact_option_order_events,order_type,orderType,OrderEvents,"MONO,MOOR,MOMR,MOOA,MOIR,MOIM,MOIMR,MOCO,MOCOM,MOOM,MOOMR,MOOE",STRING,Y,16,Section 5.1.1 row 20: CAT orderType,VERIFIED
+fact_option_order_events,time_in_force,timeInForce,OrderEvents,"MONO,MOOR,MOMR,MOOA,MOIR,MOIM,MOIMR,MOCO,MOCOM,MOOM,MOOMR,MOOJ,MOOE",STRING,Y,256,Section 5.1.1 row 21: CAT timeInForce,VERIFIED
+fact_option_order_events,trading_session,tradingSession,OrderEvents,"MONO,MOOR,MOMR,MOOA,MOIR,MOIM,MOIMR,MOCO,MOCOM,MOOM,MOOMR,MOOE",STRING,Y,16,Section 5.1.1 row 22: CAT tradingSession,VERIFIED
+fact_option_order_events,handling_instructions,handlingInstructions,OrderEvents,"MONO,MOOR,MOMR,MOOA,MOIR,MOIM,MOIMR,MOCO,MOCOM,MOOM,MOOMR",STRING,N,256,Section 5.1.1 row 23: CAT handlingInstructions,VERIFIED
+fact_option_order_events,firm_designated_id,firmDesignatedID,OrderEvents,"MONO,MONOS",STRING,N,40,Section 5.1.1 row 24: CAT firmDesignatedID,VERIFIED
+fact_option_order_events,account_holder_type,accountHolderType,OrderEvents,MONO,STRING,Y,16,Section 5.1.1 row 25: CAT accountHolderType,VERIFIED
+fact_option_order_events,affiliate_flag,affiliateFlag,OrderEvents,"MONO,MOOR,MOMR,MOOA",BOOLEAN,Y,,Section 5.1.1 row 26: CAT affiliateFlag,VERIFIED
+fact_option_order_events,solicitation_flag,solicitationFlag,OrderEvents,"MONO,MOOA",BOOLEAN,Y,,Section 5.1.1 row 28: CAT solicitationFlag,VERIFIED
+fact_option_order_events,open_close_indicator,openCloseIndicator,OrderEvents,"MONO,MOOR,MOMR,MOOA,MOIR,MOIM,MOCO,MOCOM,MOOM,MOOMR,MOOE",STRING,N,16,Section 5.1.1 row 29: CAT openCloseIndicator,VERIFIED
+fact_option_order_events,representative_ind,representativeInd,OrderEvents,"MONO,MOOM",STRING,Y,16,Section 5.1.1 row 30: CAT representativeInd,VERIFIED
+fact_option_order_events,rfq_id,RFQID,OrderEvents,MONO,STRING,N,64,Section 5.1.1 row 32: CAT RFQID,VERIFIED
+fact_option_order_events,net_price,netPrice,OrderEvents,"MONO,MOOR,MOMR,MOOA,MOIR,MOIM,MOIMR,MOCO,MOCOM,MOOM,MOOMR,MOOJ,MOOE",DECIMAL,N,,Section 5.1.1 row 33: CAT netPrice,VERIFIED
+fact_option_order_events,originating_imid,originatingIMID,OrderEvents,"MONOS,MOOR,MOMR,MOCR,MOORS,MOMRS,MOCRS,MOIR,MOIM,MOIC,MOIMR,MOICR,MOCO,MOCOM,MOCOC,MOOM,MOOMS,MOOMR,MOOJ,MOOC,MOOCR,MOOE",STRING,N,8,Section 5.1.2 row 9: CAT originatingIMID,VERIFIED
+fact_option_order_events,sender_imid,senderIMID,OrderEvents,"MOOR,MOMR,MOCR,MOORS,MOMRS,MOCRS,MOOA,MOOM,MOOMR",STRING,N,8,Section 5.1.3 row 14: CAT senderIMID,VERIFIED
+fact_option_order_events,destination,destination,OrderEvents,"MOOR,MOMR,MOCR,MOORS,MOMRS,MOCRS",STRING,N,8,Section 5.1.3 row 15: CAT destination,VERIFIED
+fact_option_order_events,destination_type,destinationType,OrderEvents,"MOOR,MOMR,MOCR,MOORS,MOMRS,MOCRS",STRING,Y,16,Section 5.1.3 row 16: CAT destinationType,VERIFIED
+fact_option_order_events,routed_order_id,routedOrderID,OrderEvents,"MOOR,MOMR,MOCR,MOORS,MOMRS,MOCRS,MOOA,MOOM",STRING,N,64,Section 5.1.3 row 17: CAT routedOrderID,VERIFIED
+fact_option_order_events,session,session,OrderEvents,"MOOR,MOMR,MOCR,MOORS,MOMRS,MOCRS",STRING,N,40,Section 5.1.3 row 18: CAT session,VERIFIED
+fact_option_order_events,route_rejected_flag,routeRejectedFlag,OrderEvents,"MOOR,MOMR,MOCR,MOORS,MOMRS,MOCRS",BOOLEAN,Y,,Section 5.1.3 row 27: CAT routeRejectedFlag,VERIFIED
+fact_option_order_events,exch_origin_code,exchOriginCode,OrderEvents,"MOOR,MOMR",STRING,N,4,Section 5.1.3 row 28: CAT exchOriginCode,VERIFIED
+fact_option_order_events,multi_leg_ind,multiLegInd,OrderEvents,"MOOR,MOMR,MOCR,MOMRS,MOCRS,MOIR,MOCO",BOOLEAN,Y,,Section 5.1.3 row 30: CAT multiLegInd,VERIFIED
+fact_option_order_events,paired_order_id,pairedOrderID,OrderEvents,"MOOR,MOOA",STRING,N,64,Section 5.1.3 row 34: CAT pairedOrderID,VERIFIED
+fact_option_order_events,prior_routed_order_id,priorRoutedOrderID,OrderEvents,MOMR,STRING,N,64,Section 5.1.3.1 row 17: CAT priorRoutedOrderID,VERIFIED
+fact_option_order_events,dup_roid_cond,dupROIDCond,OrderEvents,MOMR,BOOLEAN,Y,,Section 5.1.3.1 row 30: CAT dupROIDCond,VERIFIED
+fact_option_order_events,cancel_qty,cancelQty,OrderEvents,"MOCR,MOIC,MOICR,MOCOC,MOOC,MOOCR",DECIMAL,Y,,Section 5.1.3.2 row 13: CAT cancelQty,VERIFIED
+fact_option_order_events,receiver_imid,receiverIMID,OrderEvents,"MOOA,MOOM,MOOMR",STRING,N,8,Section 5.1.4 row 15: CAT receiverIMID,VERIFIED
+fact_option_order_events,sender_type,senderType,OrderEvents,"MOOA,MOOM,MOOMR",STRING,N,16,Section 5.1.4 row 17: CAT senderType,VERIFIED
+fact_option_order_events,parent_order_key_date,parentOrderKeyDate,OrderEvents,"MOIR,MOCO",TIMESTAMP,N,,Section 5.1.5.1 row 9: CAT parentOrderKeyDate,VERIFIED
+fact_option_order_events,parent_order_id,parentOrderID,OrderEvents,"MOIR,MOCO",STRING,N,64,Section 5.1.5.1 row 10: CAT parentOrderID,VERIFIED
+fact_option_order_events,receiving_desk_type,receivingDeskType,OrderEvents,"MOIR,MOIM,MOIMR",STRING,Y,16,Section 5.1.5.1 row 16: CAT receivingDeskType,VERIFIED
+fact_option_order_events,desk_order_id,deskOrderID,OrderEvents,"MOIR,MOIM,MOIC,MOIMR,MOICR",STRING,N,64,Section 5.1.5.1 row 30: CAT deskOrderID,VERIFIED
+fact_option_order_events,prior_order_key_date,priorOrderKeyDate,OrderEvents,"MOIM,MOCOM,MOOM,MOOJ,MOOE",TIMESTAMP,N,,Section 5.1.5.2 row 9: CAT priorOrderKeyDate,VERIFIED
+fact_option_order_events,prior_order_id,priorOrderID,OrderEvents,"MOIM,MOCOM,MOOM,MOOJ,MOOE",STRING,N,64,Section 5.1.5.2 row 10: CAT priorOrderID,VERIFIED
+fact_option_order_events,initiator,initiator,OrderEvents,"MOIM,MOIC,MOOM,MOOJ,MOOC",STRING,Y,16,Section 5.1.5.2 row 17: CAT initiator,VERIFIED
+fact_option_order_events,leaves_quantity,leavesQty,OrderEvents,"MOIM,MOIC,MOCOM,MOCOC,MOOM,MOOJ,MOOC",DECIMAL,N,,Section 5.1.5.2 row 22: CAT leavesQty,VERIFIED
+fact_option_order_events,request_timestamp,requestTimestamp,OrderEvents,"MOIM,MOIC,MOOM,MOOC",TIMESTAMP,N,,Section 5.1.5.2 row 28: CAT requestTimestamp,VERIFIED
+fact_option_order_events,prior_desk_order_id,priorDeskOrderID,OrderEvents,MOIM,STRING,N,64,Section 5.1.5.2 row 31: CAT priorDeskOrderID,VERIFIED
+fact_option_order_events,trigger_price,triggerPrice,OrderEvents,MOOE,DECIMAL,N,,Section 5.1.13 row 22: CAT triggerPrice,VERIFIED
+fact_option_order_events,aggregated_orders_json,aggregatedOrders,OrderEvents,"MONO,MONOS,MOOM,MOOMS",STRING,N,,Section 5.1.1 row 27: CAT aggregatedOrders,VERIFIED
+fact_option_trade_events,event_timestamp,eventTimestamp,OrderEvents,MOOT,TIMESTAMP,Y,,Section 5.1.10 row 9: CAT eventTimestamp,VERIFIED
+fact_option_trade_events,firm_roe_id,firmROEID,OrderEvents,MOOT,STRING,Y,64,Section 5.1.10 row 3: CAT firmROEID,VERIFIED
+fact_option_trade_events,action_type,actionType,OrderEvents,MOOT,STRING,Y,16,Section 5.1.10 row 1: CAT actionType,VERIFIED
+fact_option_trade_events,error_roe_id,errorROEID,OrderEvents,MOOT,STRING,N,40,Section 5.1.10 row 2: CAT errorROEID,VERIFIED
+fact_option_trade_events,cat_event_code,type,OrderEvents,MOOT,STRING,Y,8,Section 5.1.10 row 4: CAT type,VERIFIED
+fact_option_trade_events,cat_reporter_imid,CATReporterIMID,OrderEvents,MOOT,STRING,N,8,Section 5.1.10 row 5: CAT CATReporterIMID,VERIFIED
+fact_option_trade_events,trade_key_date,tradeKeyDate,OrderEvents,MOOT,TIMESTAMP,Y,,Section 5.1.10 row 6: CAT tradeKeyDate,VERIFIED
+fact_option_trade_events,trade_id,tradeID,OrderEvents,MOOT,STRING,Y,64,Section 5.1.10 row 7: CAT tradeID,VERIFIED
+fact_option_trade_events,option_id,optionID,OrderEvents,MOOT,STRING,Y,22,Section 5.1.10 row 8: CAT optionID,VERIFIED
+fact_option_trade_events,manual_flag,manualFlag,OrderEvents,MOOT,BOOLEAN,Y,,Section 5.1.10 row 10: CAT manualFlag,VERIFIED
+fact_option_trade_events,electronic_timestamp,electronicTimestamp,OrderEvents,MOOT,TIMESTAMP,N,,Section 5.1.10 row 11: CAT electronicTimestamp,VERIFIED
+fact_option_trade_events,cancel_flag,cancelFlag,OrderEvents,MOOT,BOOLEAN,Y,,Section 5.1.10 row 12: CAT cancelFlag,VERIFIED
+fact_option_trade_events,cancel_timestamp,cancelTimestamp,OrderEvents,MOOT,TIMESTAMP,N,,Section 5.1.10 row 13: CAT cancelTimestamp,VERIFIED
+fact_option_trade_events,quantity,quantity,OrderEvents,MOOT,DECIMAL,Y,,Section 5.1.10 row 14: CAT quantity,VERIFIED
+fact_option_trade_events,price,price,OrderEvents,MOOT,DECIMAL,Y,,Section 5.1.10 row 15: CAT price,VERIFIED
+fact_option_trade_events,capacity,capacity,OrderEvents,MOOT,STRING,Y,16,Section 5.1.10 row 16: CAT capacity,VERIFIED
+fact_option_trade_events,tape_trade_id,tapeTradeID,OrderEvents,MOOT,STRING,Y,40,Section 5.1.10 row 17: CAT tapeTradeID,VERIFIED
+fact_option_trade_events,side_details_ind,sideDetailsInd,OrderEvents,MOOT,STRING,Y,16,Section 5.1.10 row 18: CAT sideDetailsInd,VERIFIED
+fact_option_trade_events,market_center_id,marketCenterID,OrderEvents,MOOT,STRING,Y,16,Section 5.1.10 row 21: CAT marketCenterID,VERIFIED
+fact_option_trade_events,multi_leg_ind,multiLegInd,OrderEvents,MOOT,BOOLEAN,Y,,Section 5.1.10 row 22: CAT multiLegInd,VERIFIED
+fact_option_trade_events,clearing_firm,clearingFirm,OrderEvents,MOOT,BIGINT,Y,,Section 5.1.10 row 23: CAT clearingFirm,VERIFIED
+fact_option_trade_sides,order_key_date,orderKeyDate,OrderEvents,MOOT,TIMESTAMP,N,,Section 5.1.10 row <seq>.1.1: CAT orderKeyDate,VERIFIED
+fact_option_trade_sides,order_id,orderID,OrderEvents,MOOT,STRING,N,64,Section 5.1.10 row <seq>.1.2: CAT orderID,VERIFIED
+fact_option_trade_sides,side,side,OrderEvents,MOOT,STRING,Y,16,Section 5.1.10 row <seq>.1.3: CAT side,VERIFIED
+fact_option_trade_sides,originating_imid,originatingIMID,OrderEvents,MOOT,STRING,N,8,Section 5.1.10 row <seq>.1.5: CAT originatingIMID,VERIFIED
+fact_option_trade_sides,firm_designated_id,firmDesignatedID,OrderEvents,MOOT,STRING,N,40,Section 5.1.10 row <seq>.1.6: CAT firmDesignatedID,VERIFIED
+fact_option_trade_sides,account_holder_type,accountHolderType,OrderEvents,MOOT,STRING,N,16,Section 5.1.10 row <seq>.1.7: CAT accountHolderType,VERIFIED
+fact_option_fulfillment_events,event_timestamp,eventTimestamp,OrderEvents,"MOOF,MOOFS,MOFA",TIMESTAMP,Y,,Section 5.1.11.1 row 9: CAT eventTimestamp,VERIFIED
+fact_option_fulfillment_events,firm_roe_id,firmROEID,OrderEvents,"MOOF,MOOFS,MOFA",STRING,Y,64,Section 5.1.11.1 row 3: CAT firmROEID,VERIFIED
+fact_option_fulfillment_events,action_type,actionType,OrderEvents,"MOOF,MOOFS,MOFA",STRING,Y,16,Section 5.1.11.1 row 1: CAT actionType,VERIFIED
+fact_option_fulfillment_events,error_roe_id,errorROEID,OrderEvents,"MOOF,MOOFS,MOFA",STRING,N,40,Section 5.1.11.1 row 2: CAT errorROEID,VERIFIED
+fact_option_fulfillment_events,cat_event_code,type,OrderEvents,"MOOF,MOOFS,MOFA",STRING,Y,8,Section 5.1.11.1 row 4: CAT type,VERIFIED
+fact_option_fulfillment_events,cat_reporter_imid,CATReporterIMID,OrderEvents,"MOOF,MOOFS,MOFA",STRING,N,8,Section 5.1.11.1 row 5: CAT CATReporterIMID,VERIFIED
+fact_option_fulfillment_events,fill_key_date,fillKeyDate,OrderEvents,"MOOF,MOOFS,MOFA",TIMESTAMP,Y,,Section 5.1.11.1 row 6: CAT fillKeyDate,VERIFIED
+fact_option_fulfillment_events,fulfillment_id,fulfillmentID,OrderEvents,"MOOF,MOOFS,MOFA",STRING,Y,64,Section 5.1.11.1 row 7: CAT fulfillmentID,VERIFIED
+fact_option_fulfillment_events,option_id,optionID,OrderEvents,"MOOF,MOOFS,MOFA",STRING,Y,22,Section 5.1.11.1 row 8: CAT optionID,VERIFIED
+fact_option_fulfillment_events,manual_flag,manualFlag,OrderEvents,"MOOF,MOFA",BOOLEAN,Y,,Section 5.1.11.1 row 10: CAT manualFlag,VERIFIED
+fact_option_fulfillment_events,electronic_timestamp,electronicTimestamp,OrderEvents,"MOOF,MOFA",TIMESTAMP,N,,Section 5.1.11.1 row 11: CAT electronicTimestamp,VERIFIED
+fact_option_fulfillment_events,quantity,quantity,OrderEvents,"MOOF,MOFA",DECIMAL,Y,,Section 5.1.11.1 row 12: CAT quantity,VERIFIED
+fact_option_fulfillment_events,price,price,OrderEvents,"MOOF,MOFA",DECIMAL,Y,,Section 5.1.11.1 row 13: CAT price,VERIFIED
+fact_option_fulfillment_events,fulfillment_link_type,fulfillmentLinkType,OrderEvents,"MOOF,MOFA",STRING,Y,16,Section 5.1.11.1 row 14: CAT fulfillmentLinkType,VERIFIED
+fact_option_fulfillment_events,cancel_flag,cancelFlag,OrderEvents,MOOF,BOOLEAN,Y,,Section 5.1.11.1 row 18: CAT cancelFlag,VERIFIED
+fact_option_fulfillment_events,cancel_timestamp,cancelTimestamp,OrderEvents,MOOF,TIMESTAMP,N,,Section 5.1.11.1 row 19: CAT cancelTimestamp,VERIFIED
+fact_option_fulfillment_events,prior_fill_key_date,priorFillKeyDate,OrderEvents,MOFA,TIMESTAMP,N,,Section 5.1.11.3 row 9: CAT priorFillKeyDate,VERIFIED
+fact_option_fulfillment_events,prior_fulfillment_id,priorFulfillmentID,OrderEvents,MOFA,STRING,N,64,Section 5.1.11.3 row 10: CAT priorFulfillmentID,VERIFIED
+fact_option_fulfillment_events,originating_imid,originatingIMID,OrderEvents,MOFA,STRING,N,8,Section 5.1.11.3 row 11: CAT originatingIMID,VERIFIED
+fact_option_fulfillment_sides,order_key_date,orderKeyDate,OrderEvents,"MOOF,MOOFS,MOFA",TIMESTAMP,N,,Section 5.1.11.1 row <seq>.1.1: CAT orderKeyDate,VERIFIED
+fact_option_fulfillment_sides,order_id,orderID,OrderEvents,"MOOF,MOOFS,MOFA",STRING,N,64,Section 5.1.11.1 row <seq>.1.2: CAT orderID,VERIFIED
+fact_option_fulfillment_sides,side,side,OrderEvents,"MOOF,MOOFS,MOFA",STRING,Y,16,Section 5.1.11.1 row <seq>.1.3: CAT side,VERIFIED
+fact_option_fulfillment_sides,originating_imid,originatingIMID,OrderEvents,"MOOF,MOOFS,MOFA",STRING,N,8,Section 5.1.11.1 row <seq>.1.5: CAT originatingIMID,VERIFIED
+fact_option_fulfillment_sides,firm_designated_id,firmDesignatedID,OrderEvents,"MOOF,MOFA",STRING,N,40,Section 5.1.11.1 row <seq>.1.6: CAT firmDesignatedID,VERIFIED
+fact_option_fulfillment_sides,account_holder_type,accountHolderType,OrderEvents,"MOOF,MOFA",STRING,N,16,Section 5.1.11.1 row <seq>.1.7: CAT accountHolderType,VERIFIED
+fact_option_fulfillment_sides,quantity,quantity,OrderEvents,MOOFS,DECIMAL,Y,,Section 5.1.11.2 row <seq>.1.4: CAT quantity,VERIFIED
+fact_option_allocation_events,event_timestamp,eventTimestamp,OrderEvents,"MOPA,MOAA",TIMESTAMP,Y,,Section 5.1.12.1 row 9: CAT eventTimestamp,VERIFIED
+fact_option_allocation_events,firm_roe_id,firmROEID,OrderEvents,"MOPA,MOAA",STRING,Y,64,Section 5.1.12.1 row 3: CAT firmROEID,VERIFIED
+fact_option_allocation_events,action_type,actionType,OrderEvents,"MOPA,MOAA",STRING,Y,16,Section 5.1.12.1 row 1: CAT actionType,VERIFIED
+fact_option_allocation_events,error_roe_id,errorROEID,OrderEvents,"MOPA,MOAA",STRING,N,40,Section 5.1.12.1 row 2: CAT errorROEID,VERIFIED
+fact_option_allocation_events,cat_event_code,type,OrderEvents,"MOPA,MOAA",STRING,Y,8,Section 5.1.12.1 row 4: CAT type,VERIFIED
+fact_option_allocation_events,cat_reporter_imid,CATReporterIMID,OrderEvents,"MOPA,MOAA",STRING,N,8,Section 5.1.12.1 row 5: CAT CATReporterIMID,VERIFIED
+fact_option_allocation_events,allocation_key_date,allocationKeyDate,OrderEvents,"MOPA,MOAA",TIMESTAMP,Y,,Section 5.1.12.1 row 6: CAT allocationKeyDate,VERIFIED
+fact_option_allocation_events,allocation_id,allocationID,OrderEvents,"MOPA,MOAA",STRING,Y,64,Section 5.1.12.1 row 7: CAT allocationID,VERIFIED
+fact_option_allocation_events,option_id,optionID,OrderEvents,"MOPA,MOAA",STRING,Y,22,Section 5.1.12.1 row 8: CAT optionID,VERIFIED
+fact_option_allocation_events,cancel_flag,cancelFlag,OrderEvents,"MOPA,MOAA",BOOLEAN,Y,,Section 5.1.12.1 row 10: CAT cancelFlag,VERIFIED
+fact_option_allocation_events,cancel_timestamp,cancelTimestamp,OrderEvents,"MOPA,MOAA",TIMESTAMP,N,,Section 5.1.12.1 row 11: CAT cancelTimestamp,VERIFIED
+fact_option_allocation_events,quantity,quantity,OrderEvents,"MOPA,MOAA",DECIMAL,Y,,Section 5.1.12.1 row 12: CAT quantity,VERIFIED
+fact_option_allocation_events,price,price,OrderEvents,"MOPA,MOAA",DECIMAL,Y,,Section 5.1.12.1 row 13: CAT price,VERIFIED
+fact_option_allocation_events,side,side,OrderEvents,"MOPA,MOAA",STRING,Y,16,Section 5.1.12.1 row 14: CAT side,VERIFIED
+fact_option_allocation_events,firm_designated_id,firmDesignatedID,OrderEvents,"MOPA,MOAA",STRING,Y,40,Section 5.1.12.1 row 15: CAT firmDesignatedID,VERIFIED
+fact_option_allocation_events,institution_flag,institutionFlag,OrderEvents,"MOPA,MOAA",BOOLEAN,Y,,Section 5.1.12.1 row 17: CAT institutionFlag,VERIFIED
+fact_option_allocation_events,trade_date,tradeDate,OrderEvents,"MOPA,MOAA",DATE,Y,,Section 5.1.12.1 row 18: CAT tradeDate,VERIFIED
+fact_option_allocation_events,settlement_date,settlementDate,OrderEvents,"MOPA,MOAA",DATE,N,,Section 5.1.12.1 row 19: CAT settlementDate,VERIFIED
+fact_option_allocation_events,allocation_type,allocationType,OrderEvents,"MOPA,MOAA",STRING,Y,16,Section 5.1.12.1 row 20: CAT allocationType,VERIFIED
+fact_option_allocation_events,correspondent_crd,correspondentCRD,OrderEvents,"MOPA,MOAA",BIGINT,N,,Section 5.1.12.1 row 22: CAT correspondentCRD,VERIFIED
+fact_option_allocation_events,new_order_fdid,newOrderFDID,OrderEvents,"MOPA,MOAA",STRING,N,40,Section 5.1.12.1 row 23: CAT newOrderFDID,VERIFIED
+fact_option_allocation_events,allocation_instruction_time,allocationInstructionTime,OrderEvents,"MOPA,MOAA",TIMESTAMP,N,,Section 5.1.12.1 row 24: CAT allocationInstructionTime,VERIFIED
+fact_option_allocation_events,occ_clearing_member_id,occClearingMemberID,OrderEvents,"MOPA,MOAA",STRING,N,40,Section 5.1.12.1 row 26: CAT occClearingMemberID,VERIFIED
+fact_option_allocation_events,account_holder_type,accountHolderType,OrderEvents,"MOPA,MOAA",STRING,Y,16,Section 5.1.12.1 row 27: CAT accountHolderType,VERIFIED
+fact_option_allocation_events,prior_allocation_key_date,priorAllocationKeyDate,OrderEvents,MOAA,TIMESTAMP,N,,Section 5.1.12.2 row 8: CAT priorAllocationKeyDate,VERIFIED
+fact_option_allocation_events,prior_allocation_id,priorAllocationID,OrderEvents,MOAA,STRING,N,64,Section 5.1.12.2 row 9: CAT priorAllocationID,VERIFIED
 fact_multileg_order_events,event_timestamp,eventTimestamp,OrderEvents,"MLNO,MLOR,MLMR,MLCR,MLOA,MLIR,MLIM,MLIC,MLIMR,MLICR,MLCO,MLCOM,MLCOC,MLOM,MLOMR,MLOC,MLOCR,MLOS,MLOE",DATETIME,Y,30,Section 5.2.1 row 9: Date/time of the event,VERIFIED
 fact_multileg_order_events,firm_roe_id,firmROEID,OrderEvents,"MLNO,MLOR,MLMR,MLCR,MLOA,MLIR,MLIM,MLIC,MLIMR,MLICR,MLCO,MLCOM,MLCOC,MLOM,MLOMR,MLOC,MLOCR,MLOS,MLOE",STRING,Y,64,Section 5.2.1 row 3: CAT firmROEID,VERIFIED
 fact_multileg_order_events,action_type,actionType,OrderEvents,"MLNO,MLOR,MLMR,MLCR,MLOA,MLIR,MLIM,MLIC,MLIMR,MLICR,MLCO,MLCOM,MLCOC,MLOM,MLOMR,MLOC,MLOCR,MLOS,MLOE",STRING,Y,16,Section 5.2.1 row 1: CAT actionType,VERIFIED

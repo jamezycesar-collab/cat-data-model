@@ -640,10 +640,99 @@ def test_the_model_carries_the_retired_option_quote_events_with_their_date():
     assert {r["retired_from"] for r in retired} == {"2026-12-07"}
 
 
-def test_the_option_field_mapping_is_not_checked_yet(capsys):
+def test_the_option_field_mapping_is_checked_against_the_option_extract(capsys):
     import json
     pins = json.loads(v.PINS_FILE.read_text(encoding="utf-8"))["cat_im_spec"]
-    assert v.OPTION in v.SCOPES and v.OPTION not in v.MAPPING_CHECKED and v.MAPPING_CHECKED == [v.MULTILEG, v.EQUITY]
+    assert v.MAPPING_CHECKED == [v.MULTILEG, v.EQUITY, v.OPTION] == v.SCOPES
     assert v.check_scope(v.OPTION, v.REPO / "primary-sources" / pins["filename"], pins["version"], False, v.read_superseded()) == 0
     said = capsys.readouterr().out
-    assert "726 rows for 30 option events" in said and "the option field mapping is not checked against them yet" in said
+    assert "726 rows for 30 option events" in said and "not checked" not in said
+
+
+def test_committed_option_field_mapping_agrees_with_the_csv():
+    carried = v.model_rows(v.read_csv(v.OPTION.csv_path), v.read_superseded())
+    assert v.check_option_field_mapping(carried) == []
+    # Every option row of the mapping is a row of one of the six event facts: 137 of them, and none of the older facts.
+    import csv
+    with v.FIELD_MAPPING_CSV.open(newline="", encoding="utf-8") as handle:
+        option = [r for r in csv.DictReader(handle) if r["gold_table"].startswith("fact_option_")]
+    assert len(option) == 137 and all(v.OPTION_TABLE_RE.match(r["gold_table"]) for r in option)
+    assert sorted({r["gold_table"] for r in option}) == [
+        "fact_option_allocation_events", "fact_option_fulfillment_events", "fact_option_fulfillment_sides",
+        "fact_option_order_events", "fact_option_trade_events", "fact_option_trade_sides"]
+    # No row lists a retired quote event.
+    assert not {"MONQ", "MORQ", "MOQR", "MOQC", "MOQM"} & {c for r in option for c in r["cat_event_codes"].split(",")}
+
+
+def test_option_mapping_check_catches_a_wrong_row():
+    rows = [dict(r) for r in v.read_csv(v.OPTION.csv_path)]
+    # Make optionID optional on MONO: the mapping calls it required, and must now be reported.
+    for row in rows:
+        if row["event_code"] == "MONO" and row["field_name"] == "optionID":
+            row["include_key"] = "O"
+    problems = v.check_option_field_mapping(rows)
+    assert any("fact_option_order_events.option_id" in p and "required should be N" in p for p in problems), problems
+    # Take quantity off MOFA: the mapping lists MOFA for it, and must now be reported.
+    rows = [r for r in v.read_csv(v.OPTION.csv_path) if not (r["event_code"] == "MOFA" and r["field_name"] == "quantity" and r["seq"].isdigit())]
+    problems = v.check_option_field_mapping(rows)
+    assert any("fact_option_fulfillment_events.quantity" in p and "the row lists" in p for p in problems), problems
+
+
+def test_option_mapping_check_catches_an_unmapped_field_and_a_side_detail_row():
+    rows = [dict(r) for r in v.read_csv(v.OPTION.csv_path)]
+    extra = dict(next(r for r in rows if r["event_code"] == "MOPA" and r["field_name"] == "optionID"), field_name="newField", seq="99", include_key="C")
+    problems = v.check_option_field_mapping(rows + [extra])
+    assert any("no row maps newField for fact_option_allocation_events" in p for p in problems), problems
+    # A field added to the side details of the trade event has no row on the side table.
+    side = next(r for r in rows if r["event_code"] == "MOOT" and r["seq"].startswith("<seq>"))
+    problems = v.check_option_field_mapping(rows + [dict(side, field_name="newSideField", seq="<seq>.1.9", include_key="C")])
+    assert any("no row maps newSideField for fact_option_trade_sides" in p for p in problems), problems
+
+
+def test_option_mapping_check_reports_a_row_on_a_table_that_is_not_an_event_fact(tmp_path, monkeypatch):
+    # A row of one of the superseded facts that lists an option event is reported, and so is a row that lists a retired event.
+    text = v.FIELD_MAPPING_CSV.read_text(encoding="utf-8")
+    line = next(l for l in text.split("\n") if l.startswith("fact_option_trade_events,quantity,"))
+    changed = tmp_path / v.FIELD_MAPPING_CSV.name
+    changed.write_text(text.rstrip("\n") + "\n" + line.replace("fact_option_trade_events,", "fact_option_executions,") + "\n", encoding="utf-8")
+    monkeypatch.setattr(v, "FIELD_MAPPING_CSV", changed)
+    problems = v.check_option_field_mapping(v.read_csv(v.OPTION.csv_path))
+    assert any("fact_option_executions.quantity" in p and "is not an option event fact" in p for p in problems), problems
+    order = next(l for l in text.split("\n") if l.startswith("fact_option_order_events,quantity,"))
+    changed.write_text(text.replace(order, order.replace(",MONO,", ",MONQ,MONO,", 1) if ",MONO," in order else order.replace("MONO,", "MONQ,MONO,", 1)), encoding="utf-8")
+    problems = v.check_option_field_mapping(v.model_rows(v.read_csv(v.OPTION.csv_path), v.read_superseded()))
+    assert any("fact_option_order_events.quantity" in p and "MONQ" in p for p in problems), problems
+
+
+def test_option_side_details_by_reference_are_what_the_pdf_says():
+    # MOFA has clientDetails and firmDetails but no sub-table of its own. Its rows refer to a table by
+    # number, and that table is the sub-table that follows the Option Order Fulfillment event (MOOF).
+    import json
+    import re
+    pins = json.loads(v.PINS_FILE.read_text(encoding="utf-8"))["cat_im_spec"]
+    words = v.normalise(v.section_pages(v.REPO / "primary-sources" / pins["filename"], v.OPTION))
+    text = " ".join(word for word in words if word != v.HEADINGS)
+    starts = [(m.start(), m.group(1)) for m in re.finditer(r"Table \d+: [^\u0000]{0,150}?\((MO[A-Z]+)\) 1 actionType ", text)]
+    span = {code: text[position:(starts[i + 1][0] if i + 1 < len(starts) else len(text))] for i, (position, code) in enumerate(starts)}
+    assert v.OPTION_SIDE_DETAILS_BY_REFERENCE == {"MOFA": "MOOF"}
+    for event, source in v.OPTION_SIDE_DETAILS_BY_REFERENCE.items():
+        referred = set(re.findall(r"(?:clientDetails|firmDetails) Fulfillment Side Details Refer to Table (\d+): Options Fulfillment Side Details", span[event]))
+        assert len(referred) == 1, (event, referred)
+        table = referred.pop()
+        # The table of that number has its rows inside the source event's part of the text.
+        assert re.search(rf"Table {table}: Options Fulfillment Side Details [^\u0000]{{0,3000}}?<seq>\.1\.1 ", span[source]), (event, source, table)
+        assert "<seq>.1.1 " not in span[event], f"{event} has a sub-table of its own"
+    # The other option events with side details have a sub-table of their own.
+    for event in ("MOOT", "MOOF", "MOOFS"):
+        assert "<seq>.1.1 " in span[event], event
+
+
+def test_an_option_event_with_side_detail_fields_and_no_sub_table_is_reported():
+    rows = v.read_csv(v.OPTION.csv_path)
+    saved = dict(v.OPTION_SIDE_DETAILS_BY_REFERENCE)
+    v.OPTION_SIDE_DETAILS_BY_REFERENCE.clear()
+    try:
+        problems = v.check_option_field_mapping(rows)
+    finally:
+        v.OPTION_SIDE_DETAILS_BY_REFERENCE.update(saved)
+    assert any(p.startswith("MOFA: its table has a side-detail field but no side-detail sub-table") for p in problems), problems[:3]

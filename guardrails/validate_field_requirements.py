@@ -125,7 +125,7 @@ OPTION = Scope(
 )
 SCOPES = [MULTILEG, EQUITY, OPTION]
 # Families whose field mapping is checked against their extract.
-MAPPING_CHECKED = [MULTILEG, EQUITY]
+MAPPING_CHECKED = [MULTILEG, EQUITY, OPTION]
 
 # ---------------------------------------------------------------------------
 # What a new version of the specification takes away
@@ -699,10 +699,36 @@ EQUITY_SIDE_PARENTS = {"buyDetails", "sellDetails", "clientDetails", "firmDetail
 # the sub-table that follows the Order Fulfillment event. A test reads this from the PDF.
 EQUITY_SIDE_DETAILS_BY_REFERENCE = {"MEFA": "MEOF"}
 EQUITY_TABLE_RE = re.compile(r"^fact_equity_(order|quote|trade|fulfillment|allocation)_(events|sides)$")
+# The simple option events (Section 5.1) have the same families but the quote one: v4.2.0 retired the
+# option quote events. Their keys have optionID where the equity keys have symbol.
+OPTION_FAMILIES = {family: key for family, key in EQUITY_FAMILIES.items() if family != "quote"}
+# The Option Order Fulfillment Amendment table (Section 5.1.11.3, PDF p.257) says of clientDetails
+# and firmDetails: "Refer to Table 87: Options Fulfillment Side Details", the sub-table that follows
+# the Option Order Fulfillment event. A test reads this from the PDF.
+OPTION_SIDE_DETAILS_BY_REFERENCE = {"MOFA": "MOOF"}
+OPTION_TABLE_RE = re.compile(r"^fact_option_(order|trade|fulfillment|allocation)_(events|sides)$")
 
 
 def check_equity_field_mapping(rows: list[dict[str, str]]) -> list[str]:
-    """The equity rows of the Gold field mapping must agree with the specification, and be complete.
+    """The equity rows of the Gold field mapping must agree with the specification, and be complete."""
+    return check_family_field_mapping(rows, "equity", EQUITY_FAMILIES, EQUITY_TABLE_RE, EQUITY_SIDE_DETAILS_BY_REFERENCE)
+
+
+def check_option_field_mapping(rows: list[dict[str, str]]) -> list[str]:
+    """The option rows of the Gold field mapping must agree with the specification, and be complete.
+
+    The rows are those of the pinned version: an event it retired has no table,
+    no fact admits it, and a mapping row that lists one is reported.
+    """
+    current = [row for row in rows if not row.get("event_retired")]
+    return check_family_field_mapping(current, "option", OPTION_FAMILIES, OPTION_TABLE_RE, OPTION_SIDE_DETAILS_BY_REFERENCE)
+
+
+def check_family_field_mapping(rows: list[dict[str, str]], product: str, families: dict[str, tuple[str, str]],
+                               table_re: re.Pattern, by_reference: dict[str, str]) -> list[str]:
+    """The rows of the Gold field mapping for one product (equity or option) must agree with the specification, and be complete.
+
+    Written for the equity events, and the same for the simple option events:
 
     The equity events fall into five families, by the key their table
     requires, and each family has its own fact (fact_equity_<family>_events).
@@ -724,7 +750,7 @@ def check_equity_field_mapping(rows: list[dict[str, str]]) -> list[str]:
     family_of: dict[str, str] = {}
     problems: list[str] = []
     for code in order:
-        found = [f for f, (identifier, key_date) in EQUITY_FAMILIES.items()
+        found = [f for f, (identifier, key_date) in families.items()
                  if top[code].get(identifier) == "R" and top[code].get(key_date) == "R"]
         if len(found) != 1:
             problems.append(f"{code}: its table carries the key of {found or 'no family'}; expected exactly one")
@@ -744,7 +770,7 @@ def check_equity_field_mapping(rows: list[dict[str, str]]) -> list[str]:
         if kind == "sides" and family not in ("trade", "fulfillment"):
             continue  # the aggregated orders of a quote: kept as reported, under their parent fields
         carried.setdefault((family, kind), {}).setdefault(row["field_name"], {})[row["event_code"]] = row["include_key"]
-    for event, source in EQUITY_SIDE_DETAILS_BY_REFERENCE.items():
+    for event, source in by_reference.items():
         for fields in carried.get((family_of[event], "sides"), {}).values():
             if source in fields:
                 fields[event] = fields[source]
@@ -756,12 +782,12 @@ def check_equity_field_mapping(rows: list[dict[str, str]]) -> list[str]:
     mapped: dict[tuple[str, str], set[str]] = {}
     with FIELD_MAPPING_CSV.open(newline="", encoding="utf-8") as handle:
         for line, row in enumerate(csv.DictReader(handle), start=2):
-            table = EQUITY_TABLE_RE.match(row["gold_table"])
+            table = table_re.match(row["gold_table"])
             listed = [c for c in (row.get("cat_event_codes") or "").split(",") if c]
             where = f"{FIELD_MAPPING_CSV.name} line {line} ({row['gold_table']}.{row['gold_column']})"
             if not table:
                 if any(c in order for c in listed):
-                    problems.append(f"{where}: lists equity events, but {row['gold_table']} is not an equity fact")
+                    problems.append(f"{where}: lists {product} events, but {row['gold_table']} is not {'an' if product[0] in 'aeiou' else 'a'} {product} event fact")
                 continue
             key = (table.group(1), table.group(2))
             field = row["cat_json_field"]
@@ -778,7 +804,7 @@ def check_equity_field_mapping(rows: list[dict[str, str]]) -> list[str]:
     for key, fields in sorted(carried.items()):
         for field in fields:
             if field not in mapped.get(key, set()) and not (key[1] == "events" and field in EQUITY_SIDE_PARENTS):
-                problems.append(f"{FIELD_MAPPING_CSV.name}: no row maps {field} for fact_equity_{key[0]}_{key[1]}; "
+                problems.append(f"{FIELD_MAPPING_CSV.name}: no row maps {field} for fact_{product}_{key[0]}_{key[1]}; "
                                 f"it is carried by {','.join(c for c in order if c in fields[field])}")
     return problems
 
@@ -829,7 +855,7 @@ def check_scope(scope: Scope, pdf_path: Path, version: str, write: bool, superse
               f"(the {scope.name} field mapping is not checked against them yet)")
         return 0
     carried = model_rows(rows, superseded or [])
-    mapping_problems = check_field_mapping(carried) if scope is MULTILEG else check_equity_field_mapping(carried)
+    mapping_problems = {MULTILEG.name: check_field_mapping, EQUITY.name: check_equity_field_mapping, OPTION.name: check_option_field_mapping}[scope.name](carried)
     for problem in mapping_problems:
         print(f"{tag}[FAIL] {problem}")
     if mapping_problems:

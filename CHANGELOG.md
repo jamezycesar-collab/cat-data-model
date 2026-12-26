@@ -2,6 +2,55 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Option Gold: event facts on the equity pattern
+
+Step 7 of the CAT missing-events plan, on the owner's ask (2026-12-26). Against CAT IM Tech Specs v4.2.0r4, Section 5.1.
+
+### What was wrong (each confirmed in the files and the extract)
+
+- **No option event could be loaded into `fact_option_order_events` as the specification defines it.** The table listed 29 codes under eleven NOT NULL CAT columns. Checked against the extract, not one of the 29 requires all eleven: none of the 24 order events requires `destination`, which the table made NOT NULL, and the tables of the five quote events do not require `orderID`.
+- **The five quote codes were still in its CHECK**, with a rule refusing them from 2026-12-07. v4.2.0 retired the events; they have no table in the pinned version.
+- **The option rows of the field mapping (76) were older than the extract** and were not checked against it. They mapped 47, 15 and 14 fields of three tables; the 30 events have 726 table rows.
+
+### Added
+
+- **Six option Gold tables**, in four dialects, generated from `primary-sources/cat_im_option_field_requirements.csv` and the option Silver satellites:
+
+| Table | Events | Columns | NOT NULL | Per-event rules |
+|---|---|---|---|---|
+| `fact_option_order_events` (replaced under its name) | 24 | 74 | 17 | 27 |
+| `fact_option_trade_events` | MOOT | 36 | 27 | 0 |
+| `fact_option_trade_sides` | MOOT | 12 | 7 | 0 |
+| `fact_option_fulfillment_events` | MOOF, MOOFS, MOFA | 34 | 17 | 5 |
+| `fact_option_fulfillment_sides` | MOOF, MOOFS, MOFA | 13 | 7 | 3 |
+| `fact_option_allocation_events` | MOPA, MOAA | 41 | 26 | 0 |
+
+  Every field of the family's event tables is a column, under the name and type the Silver satellite gives it. `option_id` is part of the key where the equity facts have `symbol`. A field every event of the fact requires is NOT NULL; a field only some require has a CHECK naming exactly those events. Each event fact carries `cat_reporter_imid`, `cat_reporter_sk`, `party_sk`, `firm_roe_id`, `action_type` with the repair rules, and INT `date_sk` and `event_type_sk`. Row keys are set by the pipeline; none is an identity column.
+- **`dlt-pipelines/tests/test_option_gold.py`** (54 tests). A sample row of each of the 30 events, holding only what its table requires, passes every rule of its fact; for every rule (each CHECK and each NOT NULL column, 154 in all) a row made to break it is refused by that rule.
+
+### Changed
+
+- **`fact_option_order_events` is replaced under the same name**, in all four dialects. The quote codes are gone from its CHECK and the dated rule with them. **A deployed table needs a migration**, which is not written: the files create tables and do not change one. No DROP or ALTER.
+- **`fact_option_executions` and `fact_option_allocations` are kept and marked superseded** in each dialect file, until the notebooks that load them are moved.
+- **`vw_option_lifecycle` is rebuilt on the four event facts.** Its nine columns keep their names. `event_family` is now `order`, `trade`, `fulfillment` or `allocation`; trades and fulfillments were one family, `execution`. The side of a trade or fulfillment is NULL in the view: it is in the side tables.
+- **Field mapping: the 76 option rows are replaced by 137 generated rows** for the six tables, sides included. `validate_field_requirements.py` now holds them to the extract as it holds the equity rows (`check_family_field_mapping`, used for both): every field mapped, events exact, required exact. A row on another table that lists an option event, or a row that lists a retired event, is reported.
+- **`guardrails/known_uncovered_events.csv`**: the five retired quote events stay listed, with no target table. `docs/event_coverage_status.md` says the same.
+- **`test_retired_events.py`**: the option fact admits no retired quote code in any dialect. The notebook's own rule is still tested, as the notebook stands.
+- **Ontology and diagrams regenerated or updated** for the new tables.
+
+### Decisions made here
+
+- **MOFA's side details are those of MOOF's sub-table.** Its rows say "Refer to Table 87: Options Fulfillment Side Details" (PDF p.257), and Table 87 follows the MOOF table. `OPTION_SIDE_DETAILS_BY_REFERENCE` records it and a test reads it from the PDF.
+- **The view keeps its column names** (`event_dts`, `related_id`), so nothing that reads it by name breaks; only the values of `event_family` change.
+- **History of the retired option quote events is not modelled.** No fact admits them. Before this change the table listed them but could not hold one.
+
+### Not done
+
+- **The option notebooks still write the tables as they were.** `dlt_fact_option_order_events.py` builds the columns of the table before this change and still routes the five quote codes; it does not match the rebuilt fact. `dlt_fact_option_executions.py` and `dlt_fact_option_allocations.py` load the superseded facts. Moving them is the next step.
+- Nothing loads the new facts, the submission generator has no option source, and option order types are not translated.
+- No migration for a deployed `fact_option_order_events`.
+- Not run on Databricks, Hive or Fabric.
+
 ## [Unreleased] - Option Silver: an event model on the equity pattern
 
 Step 6 of the CAT missing-events plan, on the owner's ask (2026-12-26). Against CAT IM Tech Specs v4.2.0r4, Section 5.1 (PDF pp.194-264).
