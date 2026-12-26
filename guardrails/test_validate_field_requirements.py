@@ -545,8 +545,13 @@ def test_the_committed_record_of_what_v4_2_0_superseded():
     by_change = {}
     for r in rows:
         by_change.setdefault(r["change"], []).append(r)
-    assert {change: len(found) for change, found in by_change.items()} == {"event_retired": 152, "field_retired": 20, "include_key_changed": 2}
-    assert {r["event_code"] for r in by_change["event_retired"]} == {"MLNQ", "MLRQ", "MLQS", "MLQR", "MLQC", "MLQM"}
+    # 152 rows of the six retired multi-leg quote events, and 101 of the five retired simple option quote events.
+    assert {change: len(found) for change, found in by_change.items()} == {"event_retired": 253, "field_retired": 20, "include_key_changed": 2}
+    per_family = {prefix: [r for r in by_change["event_retired"] if r["event_code"].startswith(prefix)] for prefix in ("ML", "MO")}
+    assert {prefix: len(found) for prefix, found in per_family.items()} == {"ML": 152, "MO": 101}
+    assert {r["event_code"] for r in per_family["ML"]} == {"MLNQ", "MLRQ", "MLQS", "MLQR", "MLQC", "MLQM"}
+    assert {r["event_code"] for r in per_family["MO"]} == {"MONQ", "MORQ", "MOQR", "MOQC", "MOQM"}
+    assert len(by_change["event_retired"]) == len(rows) - 22
     retired = {}
     for r in by_change["field_retired"]:
         retired.setdefault(r["field_name"], set()).add(r["event_code"])
@@ -590,3 +595,55 @@ def test_retired_events_are_not_among_the_events_the_pinned_version_defines():
     retired = v.load_retired_events()
     assert len(retired) == 11 and set(retired.values()) == {"2026-12-07"}
     assert sorted(code for code in retired if code.startswith("MO")) == ["MONQ", "MOQC", "MOQM", "MOQR", "MORQ"]
+
+
+# ---------------------------------------------------------------- the simple option events (Section 5.1)
+
+def test_the_option_extract_has_every_table_of_section_5_1():
+    rows = v.read_csv(v.OPTION.csv_path)
+    events = list(dict.fromkeys(r["event_code"] for r in rows))
+    # 30 events, as the event list has them active, in the order of the specification.
+    assert len(rows) == 726 and len(events) == 30
+    assert set(events) == set(v.load_event_sections("MO"))
+    assert (events[0], events[-1]) == ("MONO", "MOOE")
+    assert (min(int(r["pdf_page"]) for r in rows), max(int(r["pdf_page"]) for r in rows)) == (194, 264)
+    # Each row's section is the event's own, from the event list.
+    sections = v.load_event_sections("MO")
+    assert all(r["section"] == sections[r["event_code"]] for r in rows)
+    # Every table was read to its last row: the second read of the PDF agrees.
+    assert v.check_last_rows(rows, v.last_rows_by_headings(_pinned_texts())) == []
+    # The retired quote events have no table in the pinned version, and are not in the extract.
+    assert not {"MONQ", "MORQ", "MOQR", "MOQC", "MOQM"} & set(events)
+
+
+def test_every_option_event_is_keyed_on_an_option_id():
+    rows = v.read_csv(v.OPTION.csv_path)
+    top = {}
+    for r in rows:
+        if r["seq"].isdigit():
+            top.setdefault(r["event_code"], {})[r["field_name"]] = r["include_key"]
+    assert all(fields.get("optionID") == "R" and "symbol" not in fields for fields in top.values())
+    # The sub-tables: aggregated orders on four order events, side details on the trade and two fulfillment events.
+    sub_tables = {}
+    for r in rows:
+        if not r["seq"].isdigit():
+            sub_tables.setdefault(r["event_code"], set()).add(r["seq"].split(".")[0])
+    assert sorted(sub_tables) == ["MONO", "MONOS", "MOOF", "MOOFS", "MOOM", "MOOMS", "MOOT"]
+    assert {e for e, seqs in sub_tables.items() if seqs == {"<seq>"}} == {"MOOT", "MOOF", "MOOFS"}
+
+
+def test_the_model_carries_the_retired_option_quote_events_with_their_date():
+    carried = v.model_rows(v.read_csv(v.OPTION.csv_path), v.read_superseded())
+    assert len(carried) == 726 + 101
+    retired = [r for r in carried if r.get("event_retired")]
+    assert {r["event_code"] for r in retired} == {"MONQ", "MORQ", "MOQR", "MOQC", "MOQM"} and len(retired) == 101
+    assert {r["retired_from"] for r in retired} == {"2026-12-07"}
+
+
+def test_the_option_field_mapping_is_not_checked_yet(capsys):
+    import json
+    pins = json.loads(v.PINS_FILE.read_text(encoding="utf-8"))["cat_im_spec"]
+    assert v.OPTION in v.SCOPES and v.OPTION not in v.MAPPING_CHECKED and v.MAPPING_CHECKED == [v.MULTILEG, v.EQUITY]
+    assert v.check_scope(v.OPTION, v.REPO / "primary-sources" / pins["filename"], pins["version"], False, v.read_superseded()) == 0
+    said = capsys.readouterr().out
+    assert "726 rows for 30 option events" in said and "the option field mapping is not checked against them yet" in said

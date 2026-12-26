@@ -5,6 +5,6 @@ cais_large_trader,large_trader_id,,Business key is large_trader_id,Decided by th
 multileg_order,multileg_order_bk_orderid multileg_order_bk_keydate multileg_order_bk_imid,,"Business key is (orderID, orderKeyDate, CATReporterIMID)",The three columns of the hub named after the parts of the key.
 multileg_leg,multileg_order_hk leg_seq,multileg_leg_hk,SHA-256(multileg_order_hk || leg_seq),The comment says what the hub's hash key is built from: the parent order and the leg's sequence number.
 multileg_quote,multileg_quote_bk_quoteid multileg_quote_bk_keydate multileg_quote_bk_imid multileg_quote_bk_rfqid,,"Business key is (quoteID, quoteKeyDate, CATReporterIMID, RFQID)",The four columns of the hub named after the parts of the key.
-option_order,option_order_bk_orderid option_order_bk_keydate option_order_bk_imid,,"BK = (orderID, orderKeyDate, CATReporterIMID)",The three columns of the hub named after the parts of the key.
+option_order,option_order_bk_orderid option_order_bk_keydate option_order_bk_optionid option_order_bk_imid,,"Business key is (orderKeyDate, CATReporterIMID, optionID, orderID)","The four columns of the hub named after the parts of the key. Until 2026-12-26 the hub had three: optionID was added, as the Order Key of CAT IM Section 5.1 has it."
 option_instrument,option_id_bk,,keyed on the OSI Symbol,The hub has one business column; an inline DDL comment calls it the OSI Symbol.
 rfq,rfq_bk,,Business key is (rfq_bk),The hub has one business column; the table comment names it.

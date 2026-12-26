@@ -13,7 +13,7 @@
       "option_order",
       "rfq"
     ],
-    "hub_concept_attributes": 91,
+    "hub_concept_attributes": 92,
     "hub_concept_references": 1,
     "core_hubs": 25,
     "hub_concept_links": 11,
@@ -94,8 +94,8 @@
     "constraint_comments_without_an_owner": []
   },
   "enumerations": {
-    "check_constrained_columns": 46,
-    "check_values": 302,
+    "check_constrained_columns": 50,
+    "check_values": 332,
     "check_constrained_columns_on_transactional_entities": 0,
     "reference_entities": [
       "ref_cat_event_type",
@@ -134,18 +134,18 @@
     }
   },
   "tables": {
-    "create_table_statements": 1358,
-    "distinct_tables": 340,
+    "create_table_statements": 1414,
+    "distinct_tables": 354,
     "distinct_by_layer_and_type": {
       "gold/dimension": 13,
       "gold/fact": 20,
       "gold/operational": 2,
       "silver_dv2/bridge": 12,
-      "silver_dv2/hub": 39,
-      "silver_dv2/link": 54,
+      "silver_dv2/hub": 42,
+      "silver_dv2/link": 59,
       "silver_dv2/point_in_time": 19,
       "silver_dv2/reference": 16,
-      "silver_dv2/satellite": 82,
+      "silver_dv2/satellite": 88,
       "transactional/entity": 67,
       "transactional/reference_entity": 16
     }
@@ -171,8 +171,11 @@
       "hub_multileg_leg",
       "hub_multileg_order",
       "hub_multileg_quote",
+      "hub_option_allocation",
+      "hub_option_fulfillment",
       "hub_option_instrument",
       "hub_option_order",
+      "hub_option_trade",
       "hub_rfq"
     ],
     "tables_named_position_in_silver_or_gold": [],

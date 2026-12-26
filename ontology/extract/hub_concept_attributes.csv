@@ -125,38 +125,39 @@ multileg_quote,hub_multileg_quote,hub,5,multileg_quote_bk_rfqid,STRING,no,no,ddl
 multileg_quote,hub_multileg_quote,hub,6,load_dts,TIMESTAMP,no,yes,ddl/multileg/01_multileg_silver_delta.sql,76,,,load_dts
 multileg_quote,hub_multileg_quote,hub,7,record_source,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,77,,,record_source
 multileg_quote,hub_multileg_quote,hub,8,dv2_source_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,78,,,dv2_source_hk
-option_instrument,hub_option_instrument,hub,1,option_instrument_hk,STRING,no,yes,ddl/option/01_option_silver_delta.sql,33,,,option_instrument_hk
-option_instrument,hub_option_instrument,hub,2,option_id_bk,STRING,no,no,ddl/option/01_option_silver_delta.sql,34,,21-char OSI Symbol; 22-char with FLEX prefix,option_id_bk
-option_instrument,hub_option_instrument,hub,3,is_flex,BOOLEAN,no,no,ddl/option/01_option_silver_delta.sql,35,,,is_flex
-option_instrument,hub_option_instrument,hub,4,load_dts,TIMESTAMP,no,yes,ddl/option/01_option_silver_delta.sql,36,,,load_dts
-option_instrument,hub_option_instrument,hub,5,record_source,STRING,no,yes,ddl/option/01_option_silver_delta.sql,37,,,record_source
-option_instrument,hub_option_instrument,hub,6,dv2_source_hk,STRING,no,yes,ddl/option/01_option_silver_delta.sql,38,,,dv2_source_hk
-option_order,hub_option_order,hub,1,option_order_hk,STRING,no,yes,ddl/option/01_option_silver_delta.sql,18,,,option_order_hk
-option_order,hub_option_order,hub,2,option_order_bk_orderid,STRING,no,no,ddl/option/01_option_silver_delta.sql,19,,,option_order_bk_orderID
-option_order,hub_option_order,hub,3,option_order_bk_keydate,DATE,no,no,ddl/option/01_option_silver_delta.sql,20,,,option_order_bk_keyDate
-option_order,hub_option_order,hub,4,option_order_bk_imid,STRING,no,no,ddl/option/01_option_silver_delta.sql,21,,,option_order_bk_imid
-option_order,hub_option_order,hub,5,load_dts,TIMESTAMP,no,yes,ddl/option/01_option_silver_delta.sql,22,,,load_dts
-option_order,hub_option_order,hub,6,record_source,STRING,no,yes,ddl/option/01_option_silver_delta.sql,23,,,record_source
-option_order,hub_option_order,hub,7,dv2_source_hk,STRING,no,yes,ddl/option/01_option_silver_delta.sql,24,,,dv2_source_hk
-option_order,sat_option_order_state,satellite,1,option_order_hk,STRING,no,yes,ddl/option/01_option_silver_delta.sql,97,,,option_order_hk
-option_order,sat_option_order_state,satellite,2,load_dts,TIMESTAMP,no,yes,ddl/option/01_option_silver_delta.sql,98,,,load_dts
-option_order,sat_option_order_state,satellite,3,load_end_dts,TIMESTAMP,yes,yes,ddl/option/01_option_silver_delta.sql,99,,,load_end_dts
-option_order,sat_option_order_state,satellite,4,hash_diff,STRING,no,yes,ddl/option/01_option_silver_delta.sql,100,,,hash_diff
-option_order,sat_option_order_state,satellite,5,side,STRING,yes,no,ddl/option/01_option_silver_delta.sql,101,,,side
-option_order,sat_option_order_state,satellite,6,order_status,STRING,yes,no,ddl/option/01_option_silver_delta.sql,102,,,order_status
-option_order,sat_option_order_state,satellite,7,order_quantity,"DECIMAL(38, 18)",yes,no,ddl/option/01_option_silver_delta.sql,103,,,order_quantity
-option_order,sat_option_order_state,satellite,8,leaves_quantity,"DECIMAL(38, 18)",yes,no,ddl/option/01_option_silver_delta.sql,104,,,leaves_quantity
-option_order,sat_option_order_state,satellite,9,limit_price,"DECIMAL(38, 18)",yes,no,ddl/option/01_option_silver_delta.sql,105,,,limit_price
-option_order,sat_option_order_state,satellite,10,net_price,"DECIMAL(38, 18)",yes,no,ddl/option/01_option_silver_delta.sql,106,,,net_price
-option_order,sat_option_order_state,satellite,11,time_in_force,STRING,yes,no,ddl/option/01_option_silver_delta.sql,107,,,time_in_force
-option_order,sat_option_order_state,satellite,12,trading_session,STRING,yes,no,ddl/option/01_option_silver_delta.sql,108,,,trading_session
-option_order,sat_option_order_state,satellite,13,handling_instructions,STRING,yes,no,ddl/option/01_option_silver_delta.sql,109,,,handling_instructions
-option_order,sat_option_order_state,satellite,14,open_close_indicator,STRING,yes,no,ddl/option/01_option_silver_delta.sql,110,,,open_close_indicator
-option_order,sat_option_order_state,satellite,15,representative_ind,STRING,yes,no,ddl/option/01_option_silver_delta.sql,111,,,representative_ind
-option_order,sat_option_order_state,satellite,16,solicitation_flag,BOOLEAN,yes,no,ddl/option/01_option_silver_delta.sql,112,,,solicitation_flag
-option_order,sat_option_order_state,satellite,17,affiliate_flag,BOOLEAN,yes,no,ddl/option/01_option_silver_delta.sql,113,,,affiliate_flag
-option_order,sat_option_order_state,satellite,18,rfq_id,STRING,yes,no,ddl/option/01_option_silver_delta.sql,114,,,rfq_id
-option_order,sat_option_order_state,satellite,19,record_source,STRING,no,yes,ddl/option/01_option_silver_delta.sql,115,,,record_source
+option_instrument,hub_option_instrument,hub,1,option_instrument_hk,STRING,no,yes,ddl/option/01_option_silver_delta.sql,45,,,option_instrument_hk
+option_instrument,hub_option_instrument,hub,2,option_id_bk,STRING,no,no,ddl/option/01_option_silver_delta.sql,46,,21-char OSI Symbol; 22-char with FLEX prefix,option_id_bk
+option_instrument,hub_option_instrument,hub,3,is_flex,BOOLEAN,no,no,ddl/option/01_option_silver_delta.sql,47,,,is_flex
+option_instrument,hub_option_instrument,hub,4,load_dts,TIMESTAMP,no,yes,ddl/option/01_option_silver_delta.sql,48,,,load_dts
+option_instrument,hub_option_instrument,hub,5,record_source,STRING,no,yes,ddl/option/01_option_silver_delta.sql,49,,,record_source
+option_instrument,hub_option_instrument,hub,6,dv2_source_hk,STRING,no,yes,ddl/option/01_option_silver_delta.sql,50,,,dv2_source_hk
+option_order,hub_option_order,hub,1,option_order_hk,STRING,no,yes,ddl/option/01_option_silver_delta.sql,30,,SHA-256(orderKeyDate || CATReporterIMID || optionID || orderID),option_order_hk
+option_order,hub_option_order,hub,2,option_order_bk_orderid,STRING,no,no,ddl/option/01_option_silver_delta.sql,31,,,option_order_bk_orderID
+option_order,hub_option_order,hub,3,option_order_bk_keydate,TIMESTAMP,no,no,ddl/option/01_option_silver_delta.sql,32,,"CAT orderKeyDate, a timestamp",option_order_bk_keyDate
+option_order,hub_option_order,hub,4,option_order_bk_optionid,STRING,no,no,ddl/option/01_option_silver_delta.sql,33,,"CAT optionID, the OSI symbol of the option",option_order_bk_optionID
+option_order,hub_option_order,hub,5,option_order_bk_imid,STRING,no,no,ddl/option/01_option_silver_delta.sql,34,,CAT Reporter IMID the record was reported under,option_order_bk_imid
+option_order,hub_option_order,hub,6,load_dts,TIMESTAMP,no,yes,ddl/option/01_option_silver_delta.sql,35,,,load_dts
+option_order,hub_option_order,hub,7,record_source,STRING,no,yes,ddl/option/01_option_silver_delta.sql,36,,,record_source
+option_order,hub_option_order,hub,8,dv2_source_hk,STRING,no,yes,ddl/option/01_option_silver_delta.sql,37,,,dv2_source_hk
+option_order,sat_option_order_state,satellite,1,option_order_hk,STRING,no,yes,ddl/option/01_option_silver_delta.sql,118,,,option_order_hk
+option_order,sat_option_order_state,satellite,2,load_dts,TIMESTAMP,no,yes,ddl/option/01_option_silver_delta.sql,119,,,load_dts
+option_order,sat_option_order_state,satellite,3,load_end_dts,TIMESTAMP,yes,yes,ddl/option/01_option_silver_delta.sql,120,,,load_end_dts
+option_order,sat_option_order_state,satellite,4,hash_diff,STRING,no,yes,ddl/option/01_option_silver_delta.sql,121,,,hash_diff
+option_order,sat_option_order_state,satellite,5,side,STRING,yes,no,ddl/option/01_option_silver_delta.sql,122,,,side
+option_order,sat_option_order_state,satellite,6,order_status,STRING,yes,no,ddl/option/01_option_silver_delta.sql,123,,,order_status
+option_order,sat_option_order_state,satellite,7,order_quantity,"DECIMAL(38, 18)",yes,no,ddl/option/01_option_silver_delta.sql,124,,,order_quantity
+option_order,sat_option_order_state,satellite,8,leaves_quantity,"DECIMAL(38, 18)",yes,no,ddl/option/01_option_silver_delta.sql,125,,,leaves_quantity
+option_order,sat_option_order_state,satellite,9,limit_price,"DECIMAL(38, 18)",yes,no,ddl/option/01_option_silver_delta.sql,126,,,limit_price
+option_order,sat_option_order_state,satellite,10,net_price,"DECIMAL(38, 18)",yes,no,ddl/option/01_option_silver_delta.sql,127,,,net_price
+option_order,sat_option_order_state,satellite,11,time_in_force,STRING,yes,no,ddl/option/01_option_silver_delta.sql,128,,,time_in_force
+option_order,sat_option_order_state,satellite,12,trading_session,STRING,yes,no,ddl/option/01_option_silver_delta.sql,129,,,trading_session
+option_order,sat_option_order_state,satellite,13,handling_instructions,STRING,yes,no,ddl/option/01_option_silver_delta.sql,130,,,handling_instructions
+option_order,sat_option_order_state,satellite,14,open_close_indicator,STRING,yes,no,ddl/option/01_option_silver_delta.sql,131,,,open_close_indicator
+option_order,sat_option_order_state,satellite,15,representative_ind,STRING,yes,no,ddl/option/01_option_silver_delta.sql,132,,,representative_ind
+option_order,sat_option_order_state,satellite,16,solicitation_flag,BOOLEAN,yes,no,ddl/option/01_option_silver_delta.sql,133,,,solicitation_flag
+option_order,sat_option_order_state,satellite,17,affiliate_flag,BOOLEAN,yes,no,ddl/option/01_option_silver_delta.sql,134,,,affiliate_flag
+option_order,sat_option_order_state,satellite,18,rfq_id,STRING,yes,no,ddl/option/01_option_silver_delta.sql,135,,,rfq_id
+option_order,sat_option_order_state,satellite,19,record_source,STRING,no,yes,ddl/option/01_option_silver_delta.sql,136,,,record_source
 rfq,hub_rfq,hub,1,rfq_hk,STRING,no,yes,ddl/multileg/01_multileg_silver_delta.sql,87,,SHA-256(RFQID),rfq_hk
 rfq,hub_rfq,hub,2,rfq_bk,STRING,no,no,ddl/multileg/01_multileg_silver_delta.sql,88,,"CAT RFQID, as reported",rfq_bk
 rfq,hub_rfq,hub,3,load_dts,TIMESTAMP,no,yes,ddl/multileg/01_multileg_silver_delta.sql,89,,,load_dts

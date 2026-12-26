@@ -84,6 +84,9 @@ _PREFIX_TYPES = [("hub_", "hub"), ("link_", "link"), ("sat_", "satellite"), ("pi
                  ("bridge_", "bridge"), ("dim_", "dimension"), ("fact_", "fact"), ("ref_", "reference")]
 
 
+EVENT_MODEL_SUFFIX = "_events_silver_delta.sql"
+
+
 def read(rel):
     with open(os.path.join(REPO, rel), encoding="utf-8") as fh:
         return fh.read()
@@ -432,7 +435,12 @@ def extract():
     # prefix, as in parent_option_order_hk).
     core_dv2 = {t["name"]: t for rel in files if rel.startswith("ddl/dv2/dv2_") and "fabric" not in rel
                 for t in parsed[rel]}
-    product = {t["name"]: t for rel in files if re.search(r"/(cais|multileg|option)/\d\d_\w+_silver_delta\.sql$", rel)
+    # The equity Silver model is not among these files, and neither is the option event model
+    # (ddl/option/NN_option_events_silver_delta.sql), which is built on its pattern: their hubs are the
+    # keys of event families, not business concepts. They are listed with the hubs outside the core
+    # files, and no concept is made of them.
+    product = {t["name"]: t for rel in files
+               if re.search(r"/(cais|multileg|option)/\d\d_\w+_silver_delta\.sql$", rel) and not rel.endswith(EVENT_MODEL_SUFFIX)
                for t in parsed[rel]}
     all_hubs = {n: t for n, t in {**core_dv2, **product}.items() if n.startswith("hub_")}
     hub_key = {n: t["columns"][0]["name"] for n, t in all_hubs.items() if t["columns"]}

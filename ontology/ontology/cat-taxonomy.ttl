@@ -28838,6 +28838,13 @@ cat:valuesHeldIn
         <https://w3id.org/cat-tlc/code/cat_event_type/MLQS> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MLRQ> .
 
+<https://w3id.org/cat-tlc/collection/allowed_values/link_option_allocation_event.event_code>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in link_option_allocation_event.event_code"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on link_option_allocation_event.event_code allows, read from ddl/option/07_option_events_silver_delta.sql, ddl/option/09_option_events_silver_fabric_lakehouse.sql, ddl/option/10_option_events_silver_fabric_warehouse.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_event_type/MOAA> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOPA> .
+
 <https://w3id.org/cat-tlc/collection/allowed_values/link_option_event.event_code>
     a owl:NamedIndividual , skos:Collection ;
     skos:prefLabel "Values allowed in link_option_event.event_code"@en ;
@@ -28877,6 +28884,49 @@ cat:valuesHeldIn
         <https://w3id.org/cat-tlc/code/cat_event_type/MOQM> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MOQR> ,
         <https://w3id.org/cat-tlc/code/cat_event_type/MORQ> .
+
+<https://w3id.org/cat-tlc/collection/allowed_values/link_option_fulfillment_event.event_code>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in link_option_fulfillment_event.event_code"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on link_option_fulfillment_event.event_code allows, read from ddl/option/07_option_events_silver_delta.sql, ddl/option/09_option_events_silver_fabric_lakehouse.sql, ddl/option/10_option_events_silver_fabric_warehouse.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_event_type/MOFA> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOOF> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOOFS> .
+
+<https://w3id.org/cat-tlc/collection/allowed_values/link_option_order_event.event_code>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in link_option_order_event.event_code"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on link_option_order_event.event_code allows, read from ddl/option/07_option_events_silver_delta.sql, ddl/option/09_option_events_silver_fabric_lakehouse.sql, ddl/option/10_option_events_silver_fabric_warehouse.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_event_type/MOCO> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOCOC> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOCOM> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOCR> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOCRS> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOIC> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOICR> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOIM> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOIMR> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOIR> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOMR> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOMRS> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MONO> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MONOS> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOOA> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOOC> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOOCR> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOOE> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOOJ> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOOM> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOOMR> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOOMS> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOOR> ,
+        <https://w3id.org/cat-tlc/code/cat_event_type/MOORS> .
+
+<https://w3id.org/cat-tlc/collection/allowed_values/link_option_trade_event.event_code>
+    a owl:NamedIndividual , skos:Collection ;
+    skos:prefLabel "Values allowed in link_option_trade_event.event_code"@en ;
+    skos:editorialNote "[VERIFIED] The values the CHECK constraint on link_option_trade_event.event_code allows, read from ddl/option/07_option_events_silver_delta.sql, ddl/option/09_option_events_silver_fabric_lakehouse.sql, ddl/option/10_option_events_silver_fabric_warehouse.sql."@en ;
+    skos:member <https://w3id.org/cat-tlc/code/cat_event_type/MOOT> .
 
 <https://w3id.org/cat-tlc/collection/allowed_values/sat_cais_customer_address.addr_type>
     a owl:NamedIndividual , skos:Collection ;

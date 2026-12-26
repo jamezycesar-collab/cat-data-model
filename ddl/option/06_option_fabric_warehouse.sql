@@ -1,16 +1,28 @@
 -- Simple-option Silver + Gold DDL (Microsoft Fabric Warehouse / T-SQL).
+--
+-- THE OPTION EVENT MODEL IS IN 10_option_events_silver_fabric_warehouse.sql (2026-12-26). Of the Silver tables here, hub_option_order and
+-- hub_option_instrument are part of it; the other four are superseded by it and are marked so below.
 
 -- ===== Silver =====
 
+-- hub_option_order: the hub of the option order family of the event model in 10_option_events_silver_fabric_warehouse.sql.
+-- Changed 2026-12-26: its business key is the Order Key of CAT IM Tech Specs v4.2.0r4, Section 5.1
+-- (orderKeyDate, CATReporterIMID, optionID, orderID). Until then it had no optionID, and held the key date
+-- as a DATE; orderKeyDate is a Timestamp. It is no longer partitioned by the key date.
+-- MIGRATION NEEDED: this statement creates the table, it does not change one. A hub_option_order that is
+-- already deployed keeps its old columns and its old hash keys. It needs a migration, which is not
+-- written here: the new column, the new type, and new keys in the hub and in every table that holds
+-- option_order_hk.
 CREATE TABLE silver.hub_option_order (
-    option_order_hk             VARCHAR(64) NOT NULL,
-    option_order_bk_orderID     VARCHAR(64) NOT NULL,
-    option_order_bk_keyDate     DATE NOT NULL,
-    option_order_bk_imid        VARCHAR(8)  NOT NULL,
-    load_dts                    DATETIME2(7) NOT NULL,
-    record_source               VARCHAR(64) NOT NULL,
-    dv2_source_hk               VARCHAR(64) NOT NULL,
-    CONSTRAINT pk_hub_option_order PRIMARY KEY NONCLUSTERED (option_order_hk) NOT ENFORCED
+ option_order_hk VARCHAR(64) NOT NULL,
+ option_order_bk_orderID VARCHAR(64) NOT NULL,
+ option_order_bk_keyDate DATETIME2(7) NOT NULL,
+ option_order_bk_optionID VARCHAR(22) NOT NULL,
+ option_order_bk_imid VARCHAR(8) NOT NULL,
+ load_dts DATETIME2(7) NOT NULL,
+ record_source VARCHAR(64) NOT NULL,
+ dv2_source_hk VARCHAR(64) NOT NULL,
+ CONSTRAINT pk_hub_option_order PRIMARY KEY NONCLUSTERED (option_order_hk) NOT ENFORCED
 );
 
 CREATE TABLE silver.hub_option_instrument (
@@ -23,6 +35,9 @@ CREATE TABLE silver.hub_option_instrument (
     CONSTRAINT pk_hub_option_instrument PRIMARY KEY NONCLUSTERED (option_instrument_hk) NOT ENFORCED
 );
 
+-- SUPERSEDED 2026-12-26 by link_option_order_event, link_option_trade_event, link_option_fulfillment_event and link_option_allocation_event in 10_option_events_silver_fabric_warehouse.sql.
+-- Kept, unchanged, until the notebooks that read it are moved. Do not build on it. It still lists the five
+-- simple option quote events that CAT IM v4.2.0 retired.
 CREATE TABLE silver.link_option_event (
     option_event_hk             VARCHAR(64) NOT NULL,
     option_order_hk             VARCHAR(64) NOT NULL,
@@ -47,6 +62,9 @@ CREATE TABLE silver.link_option_event (
         'MOOT','MOOF','MOOFS','MOFA','MOPA','MOAA','MOOE'))
 );
 
+-- SUPERSEDED 2026-12-26 by the parent order key columns of sat_option_order_event_state in 10_option_events_silver_fabric_warehouse.sql.
+-- Kept, unchanged, until the notebooks that read it are moved. Do not build on it. It still lists the five
+-- simple option quote events that CAT IM v4.2.0 retired.
 CREATE TABLE silver.link_option_child_order (
     option_child_order_hk       VARCHAR(64) NOT NULL,
     parent_option_order_hk      VARCHAR(64) NOT NULL,
@@ -57,6 +75,9 @@ CREATE TABLE silver.link_option_child_order (
     CONSTRAINT pk_link_oco PRIMARY KEY NONCLUSTERED (option_child_order_hk) NOT ENFORCED
 );
 
+-- SUPERSEDED 2026-12-26 by sat_option_order_event_state in 10_option_events_silver_fabric_warehouse.sql.
+-- Kept, unchanged, until the notebooks that read it are moved. Do not build on it. It still lists the five
+-- simple option quote events that CAT IM v4.2.0 retired.
 CREATE TABLE silver.sat_option_order_state (
     option_order_hk             VARCHAR(64) NOT NULL,
     load_dts                    DATETIME2(7) NOT NULL,
@@ -80,6 +101,9 @@ CREATE TABLE silver.sat_option_order_state (
     CONSTRAINT pk_sat_oo PRIMARY KEY NONCLUSTERED (option_order_hk, load_dts) NOT ENFORCED
 );
 
+-- SUPERSEDED 2026-12-26 by the four sat_option_<family>_event_state tables and the two sat_option_<family>_side tables in 10_option_events_silver_fabric_warehouse.sql.
+-- Kept, unchanged, until the notebooks that read it are moved. Do not build on it. It still lists the five
+-- simple option quote events that CAT IM v4.2.0 retired.
 CREATE TABLE silver.sat_option_event_state (
     option_event_hk             VARCHAR(64) NOT NULL,
     load_dts                    DATETIME2(7) NOT NULL,

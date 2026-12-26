@@ -2,6 +2,49 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Option Silver: an event model on the equity pattern
+
+Step 6 of the CAT missing-events plan, on the owner's ask (2026-12-26). Against CAT IM Tech Specs v4.2.0r4, Section 5.1 (PDF pp.194-264).
+
+### What was missing (each confirmed in the files and the PDF)
+
+- **No extract of the option event tables.** The equity and multi-leg models are generated from an extract the validator holds to the PDF; the option model had none.
+- **Option Silver could not hold an option event.** `link_option_event` and two satellites carried 18 event attributes and 14 order attributes for all 35 events of v4.1.0r15, five of which v4.2.0 retired. The 30 events of v4.2.0r4 have 726 table rows.
+- **`hub_option_order` did not have the specification's key.** Its key was (orderID, orderKeyDate as a DATE, CATReporterIMID). The Order Key of 23 option order events is "orderKeyDate, CATReporterIMID, optionID, orderID", and orderKeyDate is a Timestamp.
+- **A slip in the specification.** The Order Effective table (MOOE) gives its Order Key as "orderKeyDate, CATReporterIMID, symbol, orderID" (PDF p.264). Its field table has `optionID` and no `symbol`, like every other option event. [INFERRED] The key line is a slip; MOOE's orders are keyed on `optionID` with the rest.
+
+### Added
+
+- **`primary-sources/cat_im_option_field_requirements.csv`**: 726 rows for the 30 simple option events, read from the PDF by a new Section 5.1 scope of `guardrails/validate_field_requirements.py` and held to it row for row, last rows included. `cat_im_field_requirements_superseded.csv` grows from 174 to 275 rows: the 101 rows of the five retired option quote events, as v4.1.0r15 had them.
+- **The option event model**, in four dialects (`ddl/option/07_option_events_silver_delta.sql`, `08_..._hive.sql`, `09_..._fabric_lakehouse.sql`, `10_..._fabric_warehouse.sql`), 14 tables, generated from the extract and the data types the PDF gives each field:
+
+| Family | Events | Key | Tables |
+|---|---|---|---|
+| order | 24 | orderKeyDate, CATReporterIMID, optionID, orderID | `hub_option_order` (changed in place), `link_option_order_event`, `sat_option_order_event_state`, `link_option_order_rfq` |
+| trade | 1 (MOOT) | tradeKeyDate, CATReporterIMID, optionID, tradeID | `hub_option_trade`, `link_option_trade_event`, `sat_option_trade_event_state`, `sat_option_trade_side` |
+| fulfillment | 3 (MOOF, MOOFS, MOFA) | fillKeyDate, CATReporterIMID, optionID, fulfillmentID | `hub_option_fulfillment`, `link_option_fulfillment_event`, `sat_option_fulfillment_event_state`, `sat_option_fulfillment_side` |
+| allocation | 2 (MOPA, MOAA) | allocationKeyDate, CATReporterIMID, optionID, allocationID | `hub_option_allocation`, `link_option_allocation_event`, `sat_option_allocation_event_state` |
+
+  Each event link carries `firm_roe_id` and the reporter IMID with its key in `hub_cat_reporter`. Each event satellite has a column for every field of its family's event tables and no other CAT column, under the names the equity model gives the same fields, and points to `hub_option_instrument`. Aggregated orders are kept as reported, in a JSON column.
+
+### Changed
+
+- **`hub_option_order`, in place, in all four dialects.** `option_order_bk_optionID` is added, `option_order_bk_keyDate` is a timestamp, and the hub is no longer partitioned by the key date. **A deployed `hub_option_order` needs a migration**, which is not written here: the file creates the table and does not change one, and a new key means new hash keys in the hub and in every table that holds `option_order_hk`. No DROP or ALTER was written.
+- **The four older option Silver tables are kept and marked superseded** in each dialect file: `link_option_event`, `link_option_child_order`, `sat_option_order_state`, `sat_option_event_state`. The notebooks still read them. They still list the five retired quote codes.
+- **Ontology regenerated.** The three new hubs are listed with the hubs outside the core files, as the equity hubs are, and no concept is made of them (`EVENT_MODEL_SUFFIX` in `scripts/extract_model.py`). The `OptionOrder` concept gains the `optionID` key column; `ontology/constraints/hub_keys.csv` has the new key.
+
+### Decisions made here
+
+- **Column names follow the equity model**, not the older option tables: a CAT field has one name in Silver.
+- **The retired quote events are not in the new model.** Their rows are in the superseded-requirements file; the superseded tables still admit them.
+- **MOFA's side details use the sub-table of MOOF,** as MEFA's use MEOF's: its own table has `clientDetails` and `firmDetails` and no sub-table.
+
+### Not done
+
+- Nothing loads the new tables, and no Gold table, notebook or field-mapping row reads them: option Gold, the option field mapping, the notebooks and the generator's option source are later steps.
+- The `OptionOrder` concept of the ontology still takes its attributes from `sat_option_order_state`, which is superseded. It moves when the notebooks do.
+- No migration for a deployed `hub_option_order`.
+
 ## [Unreleased] - Submission generator: equity quotes
 
 Step 5 of the CAT missing-events plan, on the owner's ask (2026-12-26). `ddl/gold/07_submission_generator.py`, against CAT IM Tech Specs v4.2.0r4, Section 4.10 (PDF pp.148-166).
