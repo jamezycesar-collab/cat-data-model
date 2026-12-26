@@ -16,11 +16,13 @@ Two fixes, on the owner's ask (2026-12-26). Against CAT IM Tech Specs v4.2.0r4.
 - A record named in `link_cat_delete_instruction`, by its firmROEID or by the errorROEID CAT gave it, is left out. A version loaded after the instruction is a firmROEID used again, and stands. An instruction that names no record stops the run.
 - The legs of a record that is left out go with it: both leg facts are built from the events that stand.
 
-**What differs from the other two notebooks** is where the key of a record is read (`FAMILY_TABLES`, `_keyed_links`): the multi-leg links have no `cat_reporter_imid`, so the reporter is the IMID in the key of the order or the quote, in its hub; and `link_multileg_event` has no `event_date`, so the date is that of `event_timestamp`.
+**What differs from the other two notebooks** is where the key of a record is read (`FAMILY_TABLES`, `_keyed_links`): the multi-leg links have no `cat_reporter_imid`, so the reporter is the IMID in the key of the order or the quote, in its hub; and `link_multileg_event` has no `event_date`, so the date is that of `event_timestamp` in Eastern Time.
+
+**The Event Date of a multi-leg order event is now its Eastern date, whatever the session's time zone** (`eastern_date`). The notebook took the date of `event_timestamp` in the session's time zone. On a session in UTC an order of 8 PM Eastern got the next day's `event_date`, and with it another partition, another `date_sk` and another row key. CAT's feedback holds the Eastern date ("Event Date must represent the date portion of the eventTimestamp reported in the record", Section 2.3.3, PDF p.43; timestamps are reported in Eastern Time, Table 3, PDF p.55), so a repair of that order under another firmROEID did not find the record in error, and both stayed in Gold. The date is read in Eastern Time in both places it is derived: the key of a record (`_keyed_links`) and the event itself (`v_multileg_order_events`). On a session already in Eastern Time nothing changes. On any other, the `event_date`, `date_sk` and row key of an order event between midnight in that zone and midnight Eastern change to the right ones; a deployed table rebuilt by the pipeline takes them on its next run.
 
 **All other records come out unchanged.** The scenario of `test_multileg_pipeline.py` has no repair across keys and no delete instruction; its assertions were not touched and pass.
 
-**`dlt-pipelines/tests/test_multileg_repairs.py`** (16 tests): a repair under another firmROEID; under another Event Date; across families, both ways; kept firmROEID; no feedback; repaired then deleted; the same firmROEID under another IMID; deletes by firmROEID and by errorROEID alone, of an order and of a quote; a firmROEID used again; another reporter's instruction; an instruction that names no record; the legs of every removed record.
+**`dlt-pipelines/tests/test_multileg_repairs.py`** (23 tests). In sessions in UTC, Eastern Time and India time, an order of 8 PM Eastern repaired under another firmROEID is left out, and the repair has the Eastern `event_date` and the same row key; with the fix taken out, the UTC and India runs fail. Also: a repair under another firmROEID; under another Event Date; across families, both ways; kept firmROEID; no feedback; repaired then deleted; the same firmROEID under another IMID; deletes by firmROEID and by errorROEID alone, of an order and of a quote; a firmROEID used again; another reporter's instruction; an instruction that names no record; the legs of every removed record.
 
 ### 2. The equity order fact let an Order Modified Supplement through without its aggregated orders
 
@@ -31,7 +33,7 @@ Two fixes, on the owner's ask (2026-12-26). Against CAT IM Tech Specs v4.2.0r4.
 ### Not done
 
 - A deployed `fact_equity_order_events` does not gain the new constraint by itself: the file creates the table. No migration is written.
-- `link_multileg_event` still has no `event_date` or `cat_reporter_imid`; the notebook derives both. `to_date(event_timestamp)` reads the date in the session's time zone, as it did before this change.
+- `link_multileg_event` still has no `event_date` or `cat_reporter_imid`; the notebook derives both.
 - Nothing loads `link_cat_delete_instruction` or `cat_feedback_error`.
 - Legs are still not tied to an event in Silver: every event of an order that has legs is given all the legs of the order.
 

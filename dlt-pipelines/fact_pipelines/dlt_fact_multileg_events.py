@@ -325,10 +325,29 @@ def _lineage(events):
 # hold all three, as the equity and option links do:
 #   the CAT Reporter IMID is the one in the key of the order or the quote, in
 #     its hub (multileg_order_bk_imid, multileg_quote_bk_imid);
-#   link_multileg_event has no event_date: it is the date of event_timestamp.
-#     link_multileg_quote_event has the column.
+#   link_multileg_event has no event_date: it is the date of event_timestamp
+#     in Eastern Time (see eastern_date below). link_multileg_quote_event has
+#     the column.
 # ---------------------------------------------------------------------------
 REPLACED_KEY = ["event_date", "cat_reporter_imid", "firm_roe_id"]
+
+# The Event Date. "Event Date must represent the date portion of the
+# eventTimestamp reported in the record" (CAT IM Tech Specs v4.2.0r4, Section
+# 2.3.3, of the firmROEID, PDF p.43), and a timestamp is reported in Eastern
+# Time: "All timestamps submitted in STRING format must be in Eastern Time
+# (ET)" (Table 3, PDF p.55). A Silver TIMESTAMP is an instant, so
+# its date depends on the time zone it is read in. Read in the session's time
+# zone, as it was until 2026-12-26, an order of 8 PM Eastern got the next
+# day's date on a session in UTC: the date in its row key and its partition
+# was then not the date CAT's error feedback holds for the record, and a repair
+# of it under another firmROEID did not find it. The date is the same now
+# whatever the session's time zone.
+CAT_TIME_ZONE = "America/New_York"
+
+
+def eastern_date(timestamp_column):
+ """The date of a TIMESTAMP column in Eastern Time, whatever the session's time zone."""
+ return F.to_date(F.expr(f"convert_timezone('{CAT_TIME_ZONE}', {timestamp_column})"))
 # family: (event link, its hash key, hub, the hub's hash key, the hub column that holds the IMID, the event satellite)
 FAMILY_TABLES = {
  "order": ("link_multileg_event", "multileg_event_hk", "hub_multileg_order", "multileg_order_hk",
@@ -342,7 +361,7 @@ def _keyed_links(family):
  """Each event of a family with the key of its record: event_date, cat_reporter_imid, firm_roe_id."""
  link_table, event_hk, hub_table, hub_hk, imid, _satellite = FAMILY_TABLES[family]
  link = spark.table(f"{SILVER_DB}.{link_table}")
- event_date = F.col("event_date") if "event_date" in link.columns else F.to_date(F.col("event_timestamp"))
+ event_date = F.col("event_date") if "event_date" in link.columns else eastern_date("event_timestamp")
  hub = spark.table(f"{SILVER_DB}.{hub_table}").select(hub_hk, F.col(imid).alias("cat_reporter_imid"))
  return link.select(event_hk, hub_hk, "firm_roe_id", event_date.alias("event_date")).join(hub, hub_hk).select(event_hk, *REPLACED_KEY)
 
@@ -491,7 +510,7 @@ def v_multileg_order_events():
  link = spark.table(f"{SILVER_DB}.link_multileg_event").select(
   "multileg_event_hk", "multileg_order_hk", "firm_roe_id", "event_timestamp", "venue_hk",
   F.col("event_code").alias("cat_event_code"),
-  F.to_date(F.col("event_timestamp")).alias("event_date"),
+  eastern_date("event_timestamp").alias("event_date"),
   F.col("record_source").alias("_link_record_source"), F.col("dv2_source_hk").alias("_link_source_hk"))
  hub = spark.table(f"{SILVER_DB}.hub_multileg_order").select(
   "multileg_order_hk",

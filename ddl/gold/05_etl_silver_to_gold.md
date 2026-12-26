@@ -93,7 +93,7 @@ Which Silver column feeds each Gold column is listed in `dlt-pipelines/tests/tes
 - The version in force on a day is the one in force at the end of that day. Where several versions start on one day, only the last is published, and it keeps its own `__START_AT` for the surrogate key. The others stay in the `dim_*_scd2` history table.
 - A version closed on the day it started covers no day and is not published.
 
-The day is taken in the session time zone, as `event_date` is on the facts. The version the history is built on must be a date, a timestamp or an ISO date string; the notebooks refuse anything else.
+The day is taken in the session time zone. The Event Date of a fact is not: it is the Eastern date of the event (section 3.1). The version the history is built on must be a date, a timestamp or an ISO date string; the notebooks refuse anything else.
 
 ```sql
 MERGE INTO gold.dim_party AS tgt
@@ -194,7 +194,7 @@ An instruction removes only what was loaded before it, because a firmROEID may b
 - File deletion (Section 7.6.4) is not modelled as such. It has to arrive as one delete instruction per record.
 - Nothing in this repository loads the equity Silver tables or `link_cat_delete_instruction`.
 
-**The option and multi-leg notebooks do the same.** `dlt_fact_option_events.py` is the equity loader with `optionID` for `symbol`. `dlt_fact_multileg_events.py` applies the same repairs and delete instructions since 2026-12-26 (`v_multileg_replaced_records`, `v_multileg_delete_instructions`), across its two families, order and quote. It differs in where it reads the key of a record, because the multi-leg links do not hold all three parts: the CAT Reporter IMID is the one in the key of the order or the quote, in its hub (`multileg_order_bk_imid`, `multileg_quote_bk_imid`), and `link_multileg_event` has no `event_date`, so the Event Date of an order event is the date of its `event_timestamp`. The legs of a record that is left out go with it: the leg facts are built from the events that stand.
+**The option and multi-leg notebooks do the same.** `dlt_fact_option_events.py` is the equity loader with `optionID` for `symbol`. `dlt_fact_multileg_events.py` applies the same repairs and delete instructions since 2026-12-26 (`v_multileg_replaced_records`, `v_multileg_delete_instructions`), across its two families, order and quote. It differs in where it reads the key of a record, because the multi-leg links do not hold all three parts: the CAT Reporter IMID is the one in the key of the order or the quote, in its hub (`multileg_order_bk_imid`, `multileg_quote_bk_imid`), and `link_multileg_event` has no `event_date`, so the Event Date of an order event is the date of its `event_timestamp` in Eastern Time, whatever the session's time zone (`eastern_date`). Until 2026-12-26 it was read in the session's time zone, and an order of 8 PM Eastern got the next day's date on a session in UTC: its date was then not the one CAT's feedback holds, and a repair of it under another firmROEID did not find it. The legs of a record that is left out go with it: the leg facts are built from the events that stand.
 
 ### 3.2 Dimension lookup (point-in-time correct)
 

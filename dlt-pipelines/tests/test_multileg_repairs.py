@@ -9,7 +9,7 @@ rules (test_equity_pipeline.py, test_option_pipeline.py). What differs here
 is where the key of a record is: the multi-leg links have no
 cat_reporter_imid (it is the IMID in the key of the order or the quote, in
 its hub), and link_multileg_event has no event_date (it is the date of
-event_timestamp).
+event_timestamp in Eastern Time, whatever the session's time zone).
 
 The scenario of test_multileg_pipeline.py has no repair across keys and no
 delete instruction, and its assertions stand unchanged: those records come
@@ -45,6 +45,50 @@ def spark() -> SparkSession:
 
 def _q(text: str) -> str:
  return f"'{text}'"
+
+
+def _load(spark, silver_db, gold_db):
+ """Runs the notebook over the two databases with a stand-in for dlt, and returns its tables and their rules."""
+ datasets, rules, cache = {}, {}, {}
+ dlt = types.ModuleType("dlt")
+
+ def dataset(**options):
+  def wrap(function):
+   datasets[options["name"]] = function
+   rules.setdefault(options["name"], {})
+   return function
+  return wrap
+
+ def expectations(expected):
+  def wrap(function):
+   rules[next(n for n, f in datasets.items() if f is function)] = dict(expected)
+   return function
+  return wrap
+
+ def read(name):
+  if name not in cache:
+   cache[name] = datasets[name]().cache()
+  return cache[name]
+
+ dlt.table, dlt.view, dlt.expect_all_or_fail, dlt.read = dataset, dataset, expectations, read
+ before = (spark.conf.get("silver_database", None), spark.conf.get("gold_database", None))
+ spark.conf.set("silver_database", silver_db)
+ spark.conf.set("gold_database", gold_db)
+ real_dlt = sys.modules.get("dlt")
+ sys.modules["dlt"] = dlt
+ try:
+  exec(compile(NOTEBOOK.read_text(encoding="utf-8"), str(NOTEBOOK), "exec"), {"spark": spark, "__name__": "multileg_notebook"})
+  result = {name: read(name) for name in GOLD_TABLES + VIEWS}
+  for frame in result.values():
+   frame.count()
+ finally:
+  if real_dlt is None:
+   sys.modules.pop("dlt", None)
+  else:
+   sys.modules["dlt"] = real_dlt
+  for key, value in zip(("silver_database", "gold_database"), before):
+   spark.conf.set(key, value) if value is not None else spark.conf.unset(key)
+ return result, rules
 
 
 @pytest.fixture(scope="module")
@@ -161,45 +205,7 @@ def run(spark):
  delete(roe="d1", loaded=EARLIER)                                       # a second instruction for one record
  delete(error_roe_id="9999")                                            # an errorROEID the feedback does not have
 
- datasets, rules, cache = {}, {}, {}
- dlt = types.ModuleType("dlt")
-
- def dataset(**options):
-  def wrap(function):
-   datasets[options["name"]] = function
-   rules.setdefault(options["name"], {})
-   return function
-  return wrap
-
- def expectations(expected):
-  def wrap(function):
-   rules[next(n for n, f in datasets.items() if f is function)] = dict(expected)
-   return function
-  return wrap
-
- def read(name):
-  if name not in cache:
-   cache[name] = datasets[name]().cache()
-  return cache[name]
-
- dlt.table, dlt.view, dlt.expect_all_or_fail, dlt.read = dataset, dataset, expectations, read
- before = (spark.conf.get("silver_database", None), spark.conf.get("gold_database", None))
- spark.conf.set("silver_database", silver_db)
- spark.conf.set("gold_database", gold_db)
- real_dlt = sys.modules.get("dlt")
- sys.modules["dlt"] = dlt
- try:
-  exec(compile(NOTEBOOK.read_text(encoding="utf-8"), str(NOTEBOOK), "exec"), {"spark": spark, "__name__": "multileg_notebook"})
-  result = {name: read(name) for name in GOLD_TABLES + VIEWS}
-  for frame in result.values():
-   frame.count()
- finally:
-  if real_dlt is None:
-   sys.modules.pop("dlt", None)
-  else:
-   sys.modules["dlt"] = real_dlt
-  for key, value in zip(("silver_database", "gold_database"), before):
-   spark.conf.set(key, value) if value is not None else spark.conf.unset(key)
+ result, rules = _load(spark, silver_db, gold_db)
  yield result, rules
  spark.sql(f"DROP DATABASE {silver_db} CASCADE")
  spark.sql(f"DROP DATABASE {gold_db} CASCADE")
@@ -381,7 +387,7 @@ def test_the_key_of_a_multileg_record_is_read_from_where_silver_holds_it():
   assert {hub_hk, imid} <= columns[hub]
   assert {event_hk, "action_type", "error_roe_id", "load_dts", "load_end_dts"} <= columns[satellite]
  source = NOTEBOOK.read_text(encoding="utf-8")
- assert 'F.col("event_date") if "event_date" in link.columns else F.to_date(F.col("event_timestamp"))' in source
+ assert 'F.col("event_date") if "event_date" in link.columns else eastern_date("event_timestamp")' in source
  assert _notebook_constants()["REPLACED_KEY"] == ["event_date", "cat_reporter_imid", "firm_roe_id"]
 
 
@@ -405,3 +411,107 @@ def test_the_repair_and_delete_logic_is_the_equity_notebooks():
  assert source.count("events = _standing(") == 2
  assert 'dlt.read("v_multileg_order_events").filter(F.col("cat_event_code").isin(ORDER_EVENT_CODES_WITH_LEGS))' in source
  assert re.search(r'def fact_multileg_quote_legs\(\):\n events = dlt\.read\("v_multileg_quote_events"\)', source)
+
+
+# ---------------------------------------------------------------- the Event Date is the Eastern date, whatever the session
+#
+# Until 2026-12-26 the notebook took the date of event_timestamp in the session's time zone. An order of 8 PM
+# Eastern is at 01:00 UTC the next day, so a session in UTC gave it the next day's date. CAT's feedback holds
+# the Eastern date, so a repair of that order under another firmROEID did not find it, and both stayed in Gold.
+
+EVENING = "TIMESTAMP'2026-03-07 01:00:00+00:00'"       # 8 PM Eastern on 6 March 2026
+NOON = "TIMESTAMP'2026-03-06 17:00:00+00:00'"          # noon Eastern on 6 March 2026
+
+
+@pytest.fixture(scope="module", params=["UTC", "America/New_York", "Asia/Kolkata"])
+def evening(spark, request):
+ """The notebook run, in one session time zone, over an order of 8 PM Eastern that was repaired under another firmROEID."""
+ zone = request.param
+ before = spark.conf.get("spark.sql.session.timeZone")
+ spark.conf.set("spark.sql.session.timeZone", zone)
+ suffix = uuid.uuid4().hex[:8]
+ silver_db, gold_db = f"mle_silver_{suffix}", f"mle_gold_{suffix}"
+ try:
+  spark.sql(f"CREATE DATABASE {silver_db}")
+  spark.sql(f"CREATE DATABASE {gold_db}")
+  silver = _tables(SILVER_DDL)
+  _create(spark, silver_db, silver)
+  _create(spark, gold_db, _tables(DIM_DDL), only={"dim_party", "dim_cat_reporter", "dim_event_type", "dim_venue", "dim_instrument"})
+  _create(spark, gold_db, _tables(OPERATIONAL_DDL), only={"cat_feedback_error"})
+  _create(spark, silver_db, _tables(CORE_LINKS_DDL), only={"link_cat_delete_instruction"})
+  types_of = dict(silver["sat_multileg_event_state"][0])
+  required = [name[: -len("_required")] for name, rule in _notebook_constants()["ORDER_REQUIRED"].items() if "'MLNO'" in rule.split(" OR ")[0]]
+
+  def insert(database, table, **values):
+   spark.sql(f"INSERT INTO {database}.{table} ({', '.join(values)}) VALUES ({', '.join(str(v) for v in values.values())})")
+
+  forever = dict(effective_start_date="DATE'2020-01-01'", effective_end_date="DATE'9999-12-31'")
+  insert(gold_db, "dim_party", dim_party_sk=7, party_id_bk="'P7'", **forever)
+  insert(gold_db, "dim_cat_reporter", dim_cat_reporter_sk=71, cat_reporter_imid="'ABCD'", party_id_bk="'P7'", **forever)
+  insert(gold_db, "dim_event_type", dim_event_type_sk=1, cat_event_code="'MLNO'")
+  insert(gold_db, "dim_instrument", dim_instrument_sk=11, dv2_source_hk="'IHK1'", **forever)
+  insert(silver_db, "hub_multileg_order", multileg_order_hk="'OHK1'", multileg_order_bk_orderID="'ORD1'", multileg_order_bk_keyDate=DAY,
+         multileg_order_bk_imid="'ABCD'", load_dts=T, record_source="'t'", dv2_source_hk="'s'")
+  insert(silver_db, "hub_multileg_leg", multileg_leg_hk="'LHK1'", multileg_order_hk="'OHK1'", leg_seq=1, load_dts=T, record_source="'t'", dv2_source_hk="'s'")
+  insert(silver_db, "link_multileg_order_leg", multileg_order_leg_hk="'OL1'", multileg_order_hk="'OHK1'", multileg_leg_hk="'LHK1'",
+         instrument_hk="'IHK1'", leg_side="'B'", leg_ratio=1, load_dts=T, record_source="'t'", dv2_source_hk="'s'")
+
+  def order(hk, roe, at, action="NEW", **extra):
+   insert(silver_db, "link_multileg_event", multileg_event_hk=_q(hk), multileg_order_hk="'OHK1'", firm_roe_id=_q(ROE + roe), event_code="'MLNO'",
+          event_timestamp=at, event_type_hk="'e'", load_dts=T, record_source="'src-file'", dv2_source_hk="'batch-1'")
+   values = {c: _literal(types_of[c]) for c in required}
+   values.update(extra)
+   insert(silver_db, "sat_multileg_event_state", multileg_event_hk=_q(hk), load_dts=T, hash_diff="'h'", record_source="'t'",
+          action_type=_q(action), **values)
+
+  order("E1", "e1", EVENING)                                              # an order of 8 PM Eastern that CAT returned an error for
+  order("E2", "e2", EVENING, action="RPR", error_roe_id="'9100'")          # its repair, under another firmROEID
+  # CAT's feedback names the record in error by its Event Date, which is the Eastern date, and its firmROEID.
+  insert(gold_db, "cat_feedback_error", error_roe_id="'9100'", event_date=DAY, firm_roe_id=_q(ROE + "e1"))
+  order("N1", "n1", NOON)                                                 # an order of noon, whose date is the same in every zone
+  result, rules = _load(spark, silver_db, gold_db)
+  collected = {name: frame.collect() for name, frame in result.items()}
+  expected_key = {roe: spark.range(1).select(F.xxhash64(F.concat_ws("\u001f", F.lit("2026-03-06"), F.lit("ABCD"), F.lit(ROE + roe)))).first()[0]
+                  for roe in ("e2", "n1")}
+  yield zone, collected, expected_key
+ finally:
+  spark.sql(f"DROP DATABASE IF EXISTS {silver_db} CASCADE")
+  spark.sql(f"DROP DATABASE IF EXISTS {gold_db} CASCADE")
+  spark.conf.set("spark.sql.session.timeZone", before)
+
+
+def test_an_evening_order_repaired_under_another_firm_roe_id_is_left_out_in_every_session_time_zone(evening):
+ zone, collected, _ = evening
+ orders = {r["firm_roe_id"][len(ROE):]: r for r in collected["fact_multileg_order_events"]}
+ # The record in error is gone and its repair is held, whatever the session's time zone.
+ assert sorted(orders) == ["e2", "n1"], zone
+ assert orders["e2"]["action_type"] == "RPR"
+ replaced = {(str(r["event_date"]), r["cat_reporter_imid"], r["firm_roe_id"]) for r in collected["v_multileg_replaced_records"]}
+ assert replaced == {("2026-03-06", "ABCD", ROE + "e1")}, zone
+
+
+def test_the_event_date_of_an_evening_order_is_its_eastern_date_in_every_session_time_zone(evening):
+ zone, collected, expected_key = evening
+ orders = {r["firm_roe_id"][len(ROE):]: r for r in collected["fact_multileg_order_events"]}
+ for roe in ("e2", "n1"):
+  row = orders[roe]
+  # 8 PM Eastern on 6 March is 7 March in UTC and in India. The Event Date is 6 March.
+  assert (str(row["event_date"]), row["date_sk"]) == ("2026-03-06", 20260306), (zone, roe)
+  # The row key is built on that date, so it is the same key in every session.
+  assert row["multileg_order_event_sk"] == expected_key[roe], (zone, roe)
+  assert (row["cat_reporter_sk"], row["party_sk"], row["event_type_sk"]) == (71, 7, 1), (zone, roe)
+ # The legs carry the key of their event, and none belongs to the record that was replaced.
+ legs = collected["fact_multileg_order_legs"]
+ assert sorted(l["multileg_order_event_sk"] for l in legs) == sorted(expected_key.values()), zone
+
+
+def test_the_notebook_reads_the_date_in_eastern_time_in_both_places():
+ source = NOTEBOOK.read_text(encoding="utf-8")
+ assert _notebook_constants()["CAT_TIME_ZONE"] == "America/New_York"
+ assert """return F.to_date(F.expr(f"convert_timezone('{CAT_TIME_ZONE}', {timestamp_column})"))""" in source
+ # The key of a record, for repairs, and the event itself: the same date in both.
+ assert 'else eastern_date("event_timestamp")' in source
+ assert 'eastern_date("event_timestamp").alias("event_date"),' in source
+ # No date is taken in the session's time zone any more.
+ code = "\n".join(line for line in source.splitlines() if not line.lstrip().startswith("#"))
+ assert code.count("F.to_date(") == 1 and "to_date(F.col(" not in code
