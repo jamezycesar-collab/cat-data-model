@@ -36,6 +36,9 @@ from zoneinfo import ZoneInfo
 import pytest
 from pyspark.sql import SparkSession
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from cat_rows import full_row  # noqa: E402
+
 REPO = pathlib.Path(__file__).resolve().parents[2]
 GENERATOR = REPO / "ddl" / "gold" / "07_submission_generator.py"
 UTC = datetime.timezone.utc
@@ -321,7 +324,9 @@ def test_why_the_conversion_is_done_in_spark(spark, generator):
 def test_a_file_holds_the_timestamp_in_the_specifications_form(spark, generator, tmp_path):
     import bz2
     row = next(r for r in generator.collect_cat_rows(spark, _gold_rows(spark)) if r["firm_roe_id"] == "late on the Eastern day")
-    row.update(cat_event_code="MENO", firm_roe_id="20260306_1", cat_reporter_imid="MYID")
+    # A whole New Order event, with the timestamp Spark read: an event must carry every field it requires.
+    row = full_row("fact_equity_order_events", "MENO", firm_roe_id="20260306_1", cat_reporter_imid="MYID",
+                   action_type="NEW", error_roe_id=None, event_timestamp=row["event_timestamp"])
     mappings = generator.load_field_mappings(REPO / "ddl" / "gold" / "06_cat_field_mapping.csv")
     [meta] = generator.generate_order_event_files({"equity_order_events": [row]}, "SUBID", datetime.datetime(2026, 3, 9, 18, 0, tzinfo=ZoneInfo("America/New_York")), mappings, tmp_path)
     written = json.loads(bz2.open(meta.path, "rt", encoding="utf-8").read())
@@ -340,10 +345,39 @@ def test_a_file_holds_numbers_and_dates_as_json_numbers(spark, generator, tmp_pa
     row = generator.collect_cat_rows(spark, gold)[0]
     assert (row["price"], row["trade_date"]) == (D("101.250000000000000000"), datetime.date(2026, 3, 6))
     mappings = generator.load_field_mappings(REPO / "ddl" / "gold" / "06_cat_field_mapping.csv")
-    row.update(cat_reporter_imid="MYID")
+    row = full_row("fact_equity_allocation_events", "MEPA", **row, cat_reporter_imid="MYID", action_type="NEW", error_roe_id=None)
     [meta] = generator.generate_order_event_files({"equity_allocation_events": [row]}, "SUBID", datetime.datetime(2026, 3, 9, 18, 0, tzinfo=ZoneInfo("America/New_York")), mappings, tmp_path)
     line = bz2.open(meta.path, "rt", encoding="utf-8").read().strip()
     # The text of the file, not a parsed value: a number has no quotes and no padding.
     for part in ('"price":101.25', '"quantity":300', '"tradeDate":20260306', '"settlementDate":20260309', '"cancelFlag":false'):
         assert part in line, (part, line)
     assert json.loads(line)["eventTimestamp"] == "20260306T060000.000000000"
+
+
+def test_the_sides_and_legs_of_a_days_events_are_read_and_no_other_days(spark, generator, monkeypatch):
+    import uuid
+    database = f"details_{uuid.uuid4().hex[:8]}"
+    spark.sql(f"CREATE DATABASE {database}")
+    try:
+        spark.sql("SELECT * FROM VALUES (1L, DATE'2026-03-06'), (2L, DATE'2026-03-07'), (3L, DATE'2026-03-06') "
+                  "AS t(equity_trade_event_sk, event_date)").write.saveAsTable(f"{database}.fact_equity_trade_events")
+        spark.sql("SELECT * FROM VALUES (1L, 'buyDetails', 'ORD1', timestamp_micros(1772794800000000)), "
+                  "(1L, 'sellDetails', 'ORD2', timestamp_micros(1772794800000000)), "
+                  "(2L, 'buyDetails', 'ORD3', timestamp_micros(1772794800000000)) "
+                  "AS t(equity_trade_event_sk, detail_field, order_id, order_key_date)").write.saveAsTable(f"{database}.fact_equity_trade_sides")
+        spark.sql("SELECT * FROM VALUES (7L, DATE'2026-03-06'), (8L, DATE'2026-03-05') AS t(multileg_order_event_sk, event_date)"
+                  ).write.saveAsTable(f"{database}.fact_multileg_order_events")
+        spark.sql("SELECT * FROM VALUES (7L, 2, 'SL'), (7L, 1, 'B'), (8L, 1, 'B') AS t(multileg_order_event_sk, leg_seq, leg_side)"
+                  ).write.saveAsTable(f"{database}.fact_multileg_order_legs")
+        monkeypatch.setattr(generator, "GOLD_SCHEMA", database)
+        day = datetime.date(2026, 3, 6)
+        sides = generator.collect_details_from_gold(spark, "equity_trade_events", day)
+        # The two sides of the trade of 6 March. Not the side of the 7 March trade; trade 3 has none.
+        assert sorted((s["equity_trade_event_sk"], s["detail_field"], s["order_id"]) for s in sides) == [
+            (1, "buyDetails", "ORD1"), (1, "sellDetails", "ORD2")]
+        # A timestamp inside the details is the CAT string, in Eastern Time, like one of the event.
+        assert {s["order_key_date"] for s in sides} == {"20260306T060000.000000000"}
+        legs = generator.collect_details_from_gold(spark, "multileg_order_events", day)
+        assert sorted((leg["multileg_order_event_sk"], leg["leg_seq"], leg["leg_side"]) for leg in legs) == [(7, 1, "B"), (7, 2, "SL")]
+    finally:
+        spark.sql(f"DROP DATABASE {database} CASCADE")
