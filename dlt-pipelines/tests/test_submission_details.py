@@ -144,8 +144,9 @@ def problems(generator, mappings, tmp_path, source, row, detail_rows=()):
 # ---------------------------------------------------------------- 1. the new sources
 
 def test_trades_and_fulfillments_are_sources_and_go_in_the_combined_file(generator, mappings, tmp_path):
-    assert generator.IM_SOURCES == ("equity_order_events", "equity_quote_events", "equity_trade_events", "equity_fulfillment_events",
-                                    "equity_allocation_events", "multileg_order_events")
+    # The four option sources came after these on 2026-12-26 (test_submission_options.py); the earlier six keep their order.
+    assert generator.IM_SOURCES[:6] == ("equity_order_events", "equity_quote_events", "equity_trade_events", "equity_fulfillment_events",
+                                        "equity_allocation_events", "multileg_order_events")
     assert generator.source_table("equity_trade_events") == TRADES and generator.source_table("equity_fulfillment_events") == FULFILLMENTS
     t, f, m = trade(), fulfillment(), multileg()
     order = full_row("fact_equity_order_events", "MENO")
@@ -158,7 +159,7 @@ def test_trades_and_fulfillments_are_sources_and_go_in_the_combined_file(generat
                  "multileg_order_events": legs(m)})
     # One file for the reporter, of the one File Kind, with the five sources' records.
     assert len(files) == 1 and files[0].filename() == "SUBID_ABCD_20260309_R180507123456_OrderEvents_000001.json.bz2"
-    assert files[0].sources == tuple(s for s in generator.IM_SOURCES if s != "equity_quote_events")
+    assert files[0].sources == tuple(s for s in generator.IM_SOURCES[:6] if s != "equity_quote_events")
     assert [r["type"] for r in records(files[0].path)] == ["MENO", "MEOT", "MEOF", "MEPA", "MLNO"]
 
 
@@ -495,7 +496,7 @@ def test_the_requirements_are_read_from_primary_sources(generator, mappings, tmp
         for event in {r["event_code"] for r in rows}:
             required = [r["field_name"] for r in rows if r["event_code"] == event and r["seq"].isdigit() and r["include_key"] == "R"]
             assert list(requirements[event].required) == required, event
-    assert len(requirements) == 39 + 19
+    assert len(requirements) == 39 + 19 + 30          # equity, multi-leg, simple option
     assert requirements["MEOTS"].nested_required == {"buyDetails": ("side", "quantity"), "sellDetails": ("side", "quantity")}
     assert requirements["MEOFS"].nested_required == {"firmDetails": ("orderKeyDate", "orderID", "side", "quantity")}
     assert requirements["MLNO"].nested_required["legDetails"] == ("side", "legRatioQuantity")
@@ -525,7 +526,10 @@ def test_the_requirements_are_read_from_primary_sources(generator, mappings, tmp
 def test_the_generator_and_the_validator_agree_on_whose_side_details_refer_to_whose(generator):
     sys.path.insert(0, str(REPO / "guardrails"))
     import validate_field_requirements
-    assert generator.SIDE_DETAILS_BY_REFERENCE == validate_field_requirements.EQUITY_SIDE_DETAILS_BY_REFERENCE == {"MEFA": "MEOF"}
+    assert validate_field_requirements.EQUITY_SIDE_DETAILS_BY_REFERENCE == {"MEFA": "MEOF"}
+    assert validate_field_requirements.OPTION_SIDE_DETAILS_BY_REFERENCE == {"MOFA": "MOOF"}
+    assert generator.SIDE_DETAILS_BY_REFERENCE == {**validate_field_requirements.EQUITY_SIDE_DETAILS_BY_REFERENCE,
+                                                   **validate_field_requirements.OPTION_SIDE_DETAILS_BY_REFERENCE}
 
 
 # ---------------------------------------------------------------- 5. the multi-leg supplement
