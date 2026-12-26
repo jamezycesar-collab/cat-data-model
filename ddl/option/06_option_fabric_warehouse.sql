@@ -260,7 +260,8 @@ CREATE TABLE gold.fact_option_order_events (
  CONSTRAINT chk_fact_opoe_req_parent_order_id CHECK (cat_event_code NOT IN ('MOCO') OR parent_order_id IS NOT NULL),
  CONSTRAINT chk_fact_opoe_req_receiving_desk_type CHECK (cat_event_code NOT IN ('MOIR', 'MOIM', 'MOIMR') OR receiving_desk_type IS NOT NULL),
  CONSTRAINT chk_fact_opoe_req_initiator CHECK (cat_event_code NOT IN ('MOIM', 'MOIC', 'MOOM', 'MOOJ', 'MOOC') OR initiator IS NOT NULL),
- CONSTRAINT chk_fact_opoe_req_leaves_quantity CHECK (cat_event_code NOT IN ('MOIM', 'MOIC', 'MOCOM', 'MOCOC', 'MOOM', 'MOOC') OR leaves_quantity IS NOT NULL)
+ CONSTRAINT chk_fact_opoe_req_leaves_quantity CHECK (cat_event_code NOT IN ('MOIM', 'MOIC', 'MOCOM', 'MOCOC', 'MOOM', 'MOOC') OR leaves_quantity IS NOT NULL),
+ CONSTRAINT chk_fact_opoe_req_aggregated_orders_json CHECK (cat_event_code NOT IN ('MOOMS') OR aggregated_orders_json IS NOT NULL)
 );
 
 CREATE TABLE gold.fact_option_trade_events (

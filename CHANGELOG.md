@@ -18,15 +18,15 @@ Step 7 of the CAT missing-events plan, on the owner's ask (2026-12-26). Against 
 
 | Table | Events | Columns | NOT NULL | Per-event rules |
 |---|---|---|---|---|
-| `fact_option_order_events` (replaced under its name) | 24 | 74 | 17 | 27 |
+| `fact_option_order_events` (replaced under its name) | 24 | 74 | 17 | 28 |
 | `fact_option_trade_events` | MOOT | 36 | 27 | 0 |
 | `fact_option_trade_sides` | MOOT | 12 | 7 | 0 |
 | `fact_option_fulfillment_events` | MOOF, MOOFS, MOFA | 34 | 17 | 5 |
 | `fact_option_fulfillment_sides` | MOOF, MOOFS, MOFA | 13 | 7 | 3 |
 | `fact_option_allocation_events` | MOPA, MOAA | 41 | 26 | 0 |
 
-  Every field of the family's event tables is a column, under the name and type the Silver satellite gives it. `option_id` is part of the key where the equity facts have `symbol`. A field every event of the fact requires is NOT NULL; a field only some require has a CHECK naming exactly those events. Each event fact carries `cat_reporter_imid`, `cat_reporter_sk`, `party_sk`, `firm_roe_id`, `action_type` with the repair rules, and INT `date_sk` and `event_type_sk`. Row keys are set by the pipeline; none is an identity column.
-- **`dlt-pipelines/tests/test_option_gold.py`** (54 tests). A sample row of each of the 30 events, holding only what its table requires, passes every rule of its fact; for every rule (each CHECK and each NOT NULL column, 154 in all) a row made to break it is refused by that rule.
+  Every field of the family's event tables is a column, under the name and type the Silver satellite gives it. `option_id` is part of the key where the equity facts have `symbol`. A field every event of the fact requires is NOT NULL; a field only some require has a CHECK naming exactly those events. That holds for a sub-table held as reported too: `aggregated_orders_json` must be present on MOOMS, whose table requires `aggregatedOrders` (Table 79 row 11, PDF p.239). Each event fact carries `cat_reporter_imid`, `cat_reporter_sk`, `party_sk`, `firm_roe_id`, `action_type` with the repair rules, and INT `date_sk` and `event_type_sk`. Row keys are set by the pipeline; none is an identity column.
+- **`dlt-pipelines/tests/test_option_gold.py`** (55 tests). A sample row of each of the 30 events, holding only what its table requires, passes every rule of its fact; for every rule (each CHECK and each NOT NULL column, 155 in all) a row made to break it is refused by that rule.
 
 ### Changed
 

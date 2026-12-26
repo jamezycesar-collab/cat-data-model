@@ -231,8 +231,9 @@ def test_required_fields_follow_the_specification(gold, spec, family):
  rules = _per_event(table)
  seen = 0
  for field, (column, _type, not_null) in _cat(table).items():
-  if column.endswith("_json") or field in ("CATReporterIMID", "errorROEID"):
-   continue  # a parent of a sub-table; the resolved reporter; the repair rule has its own CHECK
+  if field in ("CATReporterIMID", "errorROEID"):
+   continue  # the resolved reporter; the repair rule has its own CHECK
+  # A column that holds a sub-table as reported (aggregated_orders_json) is held to the extract like any other.
   required = [e for e in events[family] if carried[family][field].get(e) == "R"]
   seen += 1
   if len(required) == len(events[family]):
@@ -446,6 +447,25 @@ def test_for_every_rule_a_row_that_breaks_it_is_refused_by_that_rule_alone(spark
   assert others == [] or rule in ("not_null_cat_event_code", "not_null_action_type"), (table_name, rule, others)
 
 
+def test_the_order_supplement_must_carry_its_aggregated_orders(spark, gold, spec):
+ # aggregatedOrders is Include Key R on MOOMS (Table 79 row 11, PDF p.239) and C on MONO, MONOS and MOOM.
+ events, carried, _ = spec
+ assert carried["order"]["aggregatedOrders"] == {"MONO": "C", "MONOS": "C", "MOOM": "C", "MOOMS": "R"}
+ table = gold["fact_option_order_events"]
+ assert _per_event(table)["aggregated_orders_json"] == ["MOOMS"]
+ assert table["checks"]["chk_fact_opoe_req_aggregated_orders_json"] == "cat_event_code NOT IN ('MOOMS') OR aggregated_orders_json IS NOT NULL"
+ samples = _event_samples(gold, spec, "order")
+ assert samples["MOOMS"]["aggregated_orders_json"] == "'x'" and samples["MOOM"]["aggregated_orders_json"] == "NULL"
+ rows = {"passes": samples["MOOMS"], "refused": dict(samples["MOOMS"], aggregated_orders_json="NULL"), "other_event": samples["MOOM"]}
+ verdicts = _verdicts(spark, table, rows)
+ assert all(verdicts["passes"].values()) and all(verdicts["other_event"].values())
+ assert [rule for rule, ok in verdicts["refused"].items() if not ok] == ["chk_fact_opoe_req_aggregated_orders_json"]
+ # The rule is in every dialect that carries the other rules (Hive carries none).
+ for name in ("05_option_silver_fabric_lakehouse.sql", "06_option_fabric_warehouse.sql"):
+  text = " ".join((OPTION / name).read_text(encoding="utf-8").split())
+  assert "CONSTRAINT chk_fact_opoe_req_aggregated_orders_json CHECK (cat_event_code NOT IN ('MOOMS') OR aggregated_orders_json IS NOT NULL)" in text, name
+
+
 def test_a_per_event_rule_rejects_the_event_it_names_and_no_other(spark, gold, spec):
  events, _, _ = spec
  table = gold["fact_option_order_events"]
@@ -496,7 +516,7 @@ def test_the_field_mapping_names_every_cat_column_of_the_six_tables(gold, spec):
  # required is Y where every event the row lists must carry the field: the column is NOT NULL, or its rule names exactly
  # those events. The resolved reporter and the repair field aside, which have rules of their own.
  for r in rows:
-  if r["cat_json_field"] in ("CATReporterIMID", "errorROEID") or r["gold_column"].endswith("_json"):
+  if r["cat_json_field"] in ("CATReporterIMID", "errorROEID"):
    continue
   table = gold[r["gold_table"]]
   not_null = next(nn for name, _ty, nn, _c in table["columns"] if name == r["gold_column"])
