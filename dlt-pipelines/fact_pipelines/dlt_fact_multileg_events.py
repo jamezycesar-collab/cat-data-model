@@ -348,6 +348,21 @@ CAT_TIME_ZONE = "America/New_York"
 def eastern_date(timestamp_column):
  """The date of a TIMESTAMP column in Eastern Time, whatever the session's time zone."""
  return F.to_date(F.expr(f"convert_timezone('{CAT_TIME_ZONE}', {timestamp_column})"))
+
+
+# The key dates. orderKeyDate and quoteKeyDate are Timestamps, and Gold holds
+# them as TIMESTAMP; the Silver hubs hold a DATE (multileg_order_bk_keyDate,
+# multileg_quote_bk_keyDate). The instant written is midnight in Eastern Time
+# on that date. Cast to a timestamp, as it was until 2026-12-26, a date became
+# midnight in the session's time zone: on a session in UTC the key date of 16
+# November was the instant 20261115T190000 Eastern, and the submission
+# generator, which writes Eastern Time, sent the day before.
+# OPEN: the time of day. Silver keeps the date of the key only, so the time is
+# always midnight, where CAT's orderKeyDate carries the time the order was
+# assigned its ID. Keeping it would be a change to the Silver hubs.
+def eastern_midnight(date_column):
+ """Midnight in Eastern Time on the date of a DATE column, as an instant, whatever the session's time zone."""
+ return F.expr(f"make_timestamp(year({date_column}), month({date_column}), day({date_column}), 0, 0, 0, '{CAT_TIME_ZONE}')")
 # family: (event link, its hash key, hub, the hub's hash key, the hub column that holds the IMID, the event satellite)
 FAMILY_TABLES = {
  "order": ("link_multileg_event", "multileg_event_hk", "hub_multileg_order", "multileg_order_hk",
@@ -515,7 +530,7 @@ def v_multileg_order_events():
  hub = spark.table(f"{SILVER_DB}.hub_multileg_order").select(
   "multileg_order_hk",
   F.col("multileg_order_bk_imid").alias("cat_reporter_imid"),
-  F.col("multileg_order_bk_keyDate").cast("timestamp").alias("order_key_date"),
+  eastern_midnight("multileg_order_bk_keyDate").alias("order_key_date"),
   F.col("multileg_order_bk_orderID").alias("cat_order_id"))
  sat = _current("sat_multileg_event_state").select(
   "multileg_event_hk", F.col("load_dts").alias("_version_loaded"), *ORDER_CAT_COLUMNS, "aggregated_orders_json")
@@ -588,7 +603,7 @@ def v_multileg_quote_events():
  hub = spark.table(f"{SILVER_DB}.hub_multileg_quote").select(
   "multileg_quote_hk",
   F.col("multileg_quote_bk_imid").alias("cat_reporter_imid"),
-  F.col("multileg_quote_bk_keyDate").cast("timestamp").alias("quote_key_date"),
+  eastern_midnight("multileg_quote_bk_keyDate").alias("quote_key_date"),
   F.col("multileg_quote_bk_quoteID").alias("quote_id"))
  sat = _current("sat_multileg_quote_event_state").select(
   "multileg_quote_event_hk", F.col("load_dts").alias("_version_loaded"), *QUOTE_CAT_COLUMNS)

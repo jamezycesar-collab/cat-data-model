@@ -2,6 +2,25 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Multi-leg key dates are midnight Eastern
+
+On the owner's ask (2026-12-26).
+
+### What was wrong
+
+`dlt_fact_multileg_events.py` made `order_key_date` and `quote_key_date` by casting the hub's key date, a DATE, to a timestamp. That is midnight in the session's time zone. On a session in UTC the key date of 16 November 2026 became the instant 7 PM Eastern on 15 November, and the submission generator, which writes Eastern Time, wrote `orderKeyDate` as `20261115T190000`: the day before. In summer it wrote `20260714T200000` for 15 July. On a session in India time it was `20261115T133000`. Only a session in Eastern Time was right.
+
+### Fixed
+
+- Both columns are midnight in Eastern Time on the key date, whatever the session's time zone (`eastern_midnight`, built with `make_timestamp` and the zone `America/New_York`, so the day's own offset is used, winter or summer).
+- **`dlt-pipelines/tests/test_multileg_key_dates.py`** (25 tests). The notebook is run in sessions in UTC, Eastern Time and India time, over an order and a quote of a winter key date (16 November) and a summer one (15 July). The instant Gold holds is midnight Eastern in every session. The value is then followed through the submission generator: as collected from Gold and as the `orderKeyDate` or `quoteKeyDate` of the record it is `20261116T000000.000000000` and `20260715T000000.000000000`. With the fix taken out, the UTC and India runs fail.
+
+### Not done
+
+- **The time of day.** The Silver hubs hold the date of the key only (`multileg_order_bk_keyDate`, `multileg_quote_bk_keyDate` are DATE), so the time is always midnight, where CAT's `orderKeyDate` carries the time the order was assigned its ID. Keeping it would be a change to the Silver hubs.
+- No other notebook is touched: the equity and option hubs hold their key dates as timestamps.
+- On a session not in Eastern Time, `order_key_date` and `quote_key_date` of rows already loaded change to the right instant when the pipeline next rebuilds the facts. The row keys do not change: a key date is not part of one.
+
 ## [Unreleased] - Multi-leg repairs and deletes; MEOMS must carry its aggregated orders
 
 Two fixes, on the owner's ask (2026-12-26). Against CAT IM Tech Specs v4.2.0r4.
