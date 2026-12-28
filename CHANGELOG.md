@@ -2,6 +2,27 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Order-system fit-gap
+
+On the owner's ask (2026-12-28). The owner's direction: the source of the CAT records is an order management system, as at an investment firm; the build runs on local Spark first and Databricks after; a record that fails a rule is quarantined and reported. This is the first step, analysis only: no DDL, pipeline or reference data changed.
+
+### Added
+
+- **`docs/OMS_FIT_GAP.md`** and **`docs/oms_fit_gap/fit_gap_fields.csv`** (656 rows). For every field of each of the 88 active events, whether the transactional model (`ddl/CAT_PreTrade_DDL_DeltaLake.sql`) has a column that would supply it, and how: direct, translate, join, derive, partial or none. The fields and their requirements are read from the spec extracts; the answer for each field is this model's design reading, not the regulator's.
+- **`scripts/build_oms_fit_gap.py`** generates both and, with `--check`, fails when they are out of date. It refuses an answer that names a column the DDL does not have. **`scripts/test_build_oms_fit_gap.py`** (8 tests) holds it to every field of every event.
+
+### What it found
+
+- Of 656 fields to supply, 357 (54%) have some source and 299 have none. Of the 344 that are required on at least one event, 123 have none.
+- No event table has a `firmROEID` or the time of a key date, and `actionType` has no column: all 88 events need them.
+- `execution` names one order, where a trade between two of the firm's orders and a fulfillment need two sides. `order_modification` holds one changed field a row as text, where a CAT modification restates the order. `quote_event` has nothing for a routed, received, modified or cancelled quote.
+- Ten codes in the tables' `cat_event_type` comments are wrong for their table, two of them (`EOA`, `EOC`) not CAT IM codes at all. The comment on `allocation` also calls MEAA "Allocation Accepted"; the spec's name is Amended Allocation. Not corrected here.
+
+### Not done
+
+- The transactional model is not changed. Extending it, the staging layer of CAT-shaped records, the Silver loaders, synthetic data and the data quality rules are later steps.
+- The three migrations recorded as open (`hub_option_order`, `fact_option_order_events`, the MEOMS rule on `fact_equity_order_events`) are not needed: the owner confirmed on 2026-12-27 that no table is deployed.
+
 ## [Unreleased] - Multi-leg key dates are midnight Eastern
 
 On the owner's ask (2026-12-26).
