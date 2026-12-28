@@ -97,6 +97,8 @@ Split-by-subject-area DDL (easier to review) lives under:
 - `state_machines.md` - lifecycle state machines
 - `source_inventory.md` - source-file inventory
 - `fix_tag_mappings.csv` - FIX tag -> column mapping
+- `OMS_FIT_GAP.md` - generated: whether the transactional model can supply each field of each active CAT event
+- `oms_fit_gap/fit_gap_fields.csv` - generated: the field-by-field list behind it
 
 ## reference/
 
@@ -131,6 +133,7 @@ Split-by-subject-area DDL (easier to review) lives under:
 
 ## scripts/ - ontology tooling
 
+- `build_oms_fit_gap.py` - order-system fit-gap: holds the source of each CAT field in the transactional model and writes `docs/OMS_FIT_GAP.md` and its CSV; not ontology tooling
 - `validate_ontology.py` - validator run by the push gate and CI: syntax, imports, OWL 2 DL profile, reasoners, SHACL
 - `align_concepts.py` - P1 checker: verifies every alignment target against the vendored files and probes the subclass matches with the reasoner
 - `extract_code_lists.py` - extracts the pinned published code lists (ISO 20275, FpML day count, FIX 4.2, 4.4 and Latest code sets and field names) into CSVs under `primary-sources/`, and checks them

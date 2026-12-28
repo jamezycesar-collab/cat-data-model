@@ -122,6 +122,12 @@ jobs:
       - name: Fail if the P1 alignment files are stale, or a target is not in a vendored file
         run: python scripts/align_concepts.py --check
 
+      - name: Order-system fit-gap self-tests (every field of every event has an answer; every column named is in the DDL)
+        run: python scripts/test_build_oms_fit_gap.py
+
+      - name: Fail if the order-system fit-gap report is stale
+        run: python scripts/build_oms_fit_gap.py --check
+
       # The core module names its FIBO and Commons parents without importing them. This step
       # validates it together with all of them imported in full. HermiT does not finish on that
       # closure, so it gets 60 seconds before the validator falls back to HermiT on the schema
