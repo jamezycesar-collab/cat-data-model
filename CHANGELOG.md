@@ -2,6 +2,12 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Allocation deadline: the specification's own definition is cited
+
+### Changed
+
+- `ddl/gold/07_submission_generator.py`, comment only. The 08:00 ET deadline for allocations was recorded on 2026-12-24 as resting partly on a reading of "All Reportable Events" in Section 6.4.1. The specification settles it: Appendix F, the Glossary (CAT IM v4.2.0r4, PDF p.410), defines a Reportable Event as one that "Includes, but is not limited to, the original receipt or origination, modification, cancellation, routing, execution (in whole or in part) and allocation of an order, and receipt of a routed order". The comment now quotes it.
+- The comment's page references were those of v4.1.0r15 (pp.369-370 and p.191). They are now those of the pinned v4.2.0r4: Section 6.4.1 on p.331 and the Amended Allocation sentence on p.184. No value changes.
 ## [Unreleased] - Order-system model: the equity facts an order system knows
 
 On the owner's ask (2026-12-31, "Build as proposed"). The transactional model gains the order-system facts that the fit-gap found missing for equity. Reporting facts, reference data and the ATS only fields are not added, by the owner's decisions of the same day.
