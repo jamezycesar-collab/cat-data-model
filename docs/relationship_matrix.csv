@@ -159,3 +159,19 @@ regulatory_hold,released_by_party_role_id,party_role,party_role_id,N:1,regulator
 error_correction,reporter_party_role_id,party_role,party_role_id,N:1,operations,FK to party_role.party_role_id - firm making correction
 reporting_submission,reporter_party_role_id,party_role,party_role_id,N:1,operations,FK to party_role.party_role_id - submitting firm
 clock_sync_audit,party_role_id,party_role,party_role_id,N:1,operations,FK to party_role.party_role_id
+quote_route,quote_event_id,quote_event,quote_event_id,N:1,pretrade,Quote routed or received
+quote_route,sender_party_role_id,party_role,party_role_id,N:1,pretrade,Sending firm
+quote_route,receiver_party_role_id,party_role,party_role_id,N:1,pretrade,Receiving firm
+quote_route,destination_venue_id,venue,venue_id,N:1,pretrade,Destination quotation system or venue
+order_aggregation,representative_order_event_id,order_event,order_event_id,N:1,order,Order that stands for others
+order_aggregation,represented_order_event_id,order_event,order_event_id,N:1,order,Order represented
+order_aggregation,order_modification_id,order_modification,modification_id,N:1,order,List as restated by a modification
+order_aggregation,quote_event_id,quote_event,quote_event_id,N:1,order,Quote that stands for orders
+order_event,prior_order_event_id,order_event,order_event_id,N:1,order,Order replaced when a new order ID was assigned
+order_event,manual_order_event_id,order_event,order_event_id,N:1,order,Manual order an electronic message repeats
+order_modification,manual_order_event_id,order_event,order_event_id,N:1,order,Manual order an electronic message repeats
+execution_side,execution_id,execution,execution_id,N:1,execution,Parent trade or fulfillment
+execution_side,order_event_id,order_event,order_event_id,N:1,execution,Order on this side
+execution_side,account_id,account,account_id,N:1,execution,Account on this side
+execution,prior_execution_id,execution,execution_id,N:1,execution,Fulfillment amended
+allocation,prior_allocation_id,allocation,allocation_id,N:1,allocation,Allocation amended

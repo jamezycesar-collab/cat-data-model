@@ -1987,6 +1987,16 @@ CREATE TABLE IF NOT EXISTS quote_event (
  currency NVARCHAR(MAX) /* ISO 4217 currency code of bid/ask prices */,
  event_date DATE NOT NULL /* Partition date - typically published_timestamp::DATE */,
  record_source NVARCHAR(MAX) NOT NULL /* Source system lineage identifier */,
+ quote_key_date DATETIME2(7) /* Date and time the quote ID (quote_id) was assigned - CAT quoteKeyDate */,
+ sequence_number NVARCHAR(MAX) /* CAT seqNum - orders events that share a timestamp */,
+ only_one_quote_flag BIT /* CAT onlyOneQuoteFlag - TRUE when the quoting system allows one active quote at a time for the market maker */,
+ unsolicited_ind NVARCHAR(MAX) /* CAT unsolicitedInd - which side of the quote is unsolicited, as the order system holds it */,
+ unpriced_flag BIT /* CAT unpricedInd - TRUE when the quote is unpriced */,
+ manual_flag BIT /* CAT manualFlag - TRUE when the quote event was handled manually */,
+ electronic_timestamp DATETIME2(7) /* CAT electronicTimestamp - when a manual quote was entered into an electronic system */,
+ quote_wanted_ind NVARCHAR(MAX) /* CAT quoteWantedInd - whether a quote message received is a request for a bid or for an ask */,
+ initiator NVARCHAR(MAX) /* CAT initiator - who initiated the cancel of the quote, as the order system holds it */,
+ mp_status_code NVARCHAR(MAX) /* CAT mpStatusCode - whether the market maker quote was open or closed */,
  _created_at DATETIME2(7) DEFAULT SYSUTCDATETIME /* CDF audit */,
  _updated_at DATETIME2(7) DEFAULT SYSUTCDATETIME /* CDF audit */
 )
@@ -2041,6 +2051,45 @@ WITH (
 --);
 
 -- Z-ORDER BY (quote_request_id, quote_event_id, selected_flag)
+
+
+-- ----------------------------------------------------------------------------
+-- Entity: quote_route (added 2026-12-31)
+-- Routes of a quote between firms
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS quote_route (
+ quote_route_id NVARCHAR(MAX) NOT NULL /* UUID v4 - Primary key */,
+ quote_event_id NVARCHAR(MAX) NOT NULL /* FK to quote_event.quote_event_id - the quote routed or received */,
+ route_direction NVARCHAR(MAX) NOT NULL /* SENT or RECEIVED, from the firm point of view */,
+ sender_party_role_id NVARCHAR(MAX) /* FK to party_role.party_role_id - the firm that sent the quote; gives CAT senderIMID */,
+ receiver_party_role_id NVARCHAR(MAX) /* FK to party_role.party_role_id - the firm that received the quote; gives CAT receiverIMID or destination */,
+ destination_venue_id NVARCHAR(MAX) /* FK to venue.venue_id - the quotation system or venue the quote was sent to */,
+ destination_type NVARCHAR(MAX) /* CAT destinationType of the quote route, as the order system holds it */,
+ routed_quote_id NVARCHAR(MAX) /* CAT routedQuoteID - the ID the quote was sent under */,
+ received_quote_id NVARCHAR(MAX) /* CAT receivedQuoteID - the ID the quote was received under */,
+ quote_rejected_flag BIT /* CAT quoteRejectedFlag - TRUE when the destination did not accept the quote */,
+ dup_roid_cond BIT /* CAT dupROIDCond on a quote route */,
+ session_id NVARCHAR(MAX) /* CAT session - the session used when routing the quote */,
+ route_timestamp DATETIME2(7) NOT NULL /* When the quote was sent or received */,
+ event_date DATE NOT NULL /* Partition key - derived from route_timestamp */,
+ record_source NVARCHAR(MAX) NOT NULL /* Source system lineage identifier */,
+ _created_at DATETIME2(7) DEFAULT SYSUTCDATETIME /* CDF audit */,
+ _updated_at DATETIME2(7) DEFAULT SYSUTCDATETIME /* CDF audit */
+)
+WITH (
+ DISTRIBUTION = HASH(event_date)
+);
+-- TBLPROPERTIES (T-SQL noop): (
+-- 'delta.autoOptimize.optimizeWrite' = 'true',
+-- 'delta.autoOptimize.autoCompact' = 'true',
+-- 'delta.columnMapping.mode' = 'name',
+-- 'delta.enableChangeDataFeed' = 'true',
+-- 'description' = 'Routes of a quote between firms',
+-- 'compression.codec' = 'zstd',
+-- 'subject_area' = 'pretrade',
+-- 'source_lineage' = ' section Pre-Trade Stage - quote_route'
+--);
+
 
 -- ----------------------------------------------------------------------------
 -- Entity 4 of 5: request_for_execution (NEW)
@@ -2131,7 +2180,7 @@ WITH (
 -- Z-ORDER BY (originator_party_role_id, instrument_id, ioi_status)
 
 -- ============================================================================
--- END OF FILE - 5 CREATE TABLE statements
+-- END OF FILE - 6 CREATE TABLE statements
 -- ============================================================================
 
 -- @@@ End: 05_pretrade_model_delta.sql @@@
@@ -2318,6 +2367,20 @@ CREATE TABLE IF NOT EXISTS order_event (
  source_system NVARCHAR(MAX) NOT NULL /* Originating system identifier (e.g., OMS-PROD-01, FIX-GATEWAY-NYSE) */,
  batch_id NVARCHAR(MAX) /* FK to reporting_submission.submission_id - links to CAT batch submission */,
  data_quality_score DECIMAL(5,2) /* DQ validation score 0-100 from platform validation pipeline */,
+ order_key_date DATETIME2(7) /* Date and time the order ID (cat_order_id) was assigned - CAT orderKeyDate; with the reporter, the symbol and the order ID it makes the Order Key */,
+ prior_order_event_id NVARCHAR(MAX) /* FK to order_event.order_event_id - the order this one replaces when a new order ID was assigned; gives CAT priorOrderID and priorOrderKeyDate */,
+ manual_order_event_id NVARCHAR(MAX) /* FK to order_event.order_event_id - the manual order that this electronic message repeats; gives CAT manualOrderID and manualOrderKeyDate */,
+ electronic_dup_flag BIT /* CAT electronicDupFlag - TRUE when the event is a duplicative electronic message of a manual event */,
+ trading_session NVARCHAR(MAX) /* CAT tradingSession - the trading session(s) during which the order is eligible to trade, as the order system holds it */,
+ cust_dsp_intr_flag BIT /* CAT custDspIntrFlag - TRUE when the customer instructed that a limit order not be displayed, or that a block size order be displayed */,
+ negotiated_trade_flag BIT /* CAT negotiatedTradeFlag - TRUE when the order is the result of a negotiated trade between two parties */,
+ net_price DECIMAL(18,8) /* CAT netPrice - the net price of the order when it is traded at a net price as part of a strategy */,
+ bfmm_flag BIT /* CAT BFMMFlag - TRUE when a short sale relies on the bona fide market making exception of Regulation SHO */,
+ paired_order_id NVARCHAR(MAX) /* CAT pairedOrderID - internal identifier shared by the orders of a paired route */,
+ cancel_quantity DECIMAL(18,4) /* CAT cancelQty - the quantity cancelled, on a cancel event; zero means the full remaining quantity */,
+ initiator NVARCHAR(MAX) /* CAT initiator - who initiated the cancel, as the order system holds it */,
+ request_timestamp DATETIME2(7) /* CAT requestTimestamp - when the cancel request was received, where no separate request event is kept */,
+ trigger_price DECIMAL(18,8) /* CAT triggerPrice - the price at which the order became effective; differs from stop_price for a trailing stop or a stop formula */,
  _created_at DATETIME2(7) DEFAULT SYSUTCDATETIME /* CDF audit */,
  _updated_at DATETIME2(7) DEFAULT SYSUTCDATETIME /* CDF audit */
 )
@@ -2371,6 +2434,18 @@ CREATE TABLE IF NOT EXISTS order_route (
 
  -- === Audit ===
  event_date DATE NOT NULL /* Partition key - derived from route_timestamp */,
+ electronic_timestamp DATETIME2(7) /* CAT electronicTimestamp - when a manual route was entered into an electronic system */,
+ electronic_dup_flag BIT /* CAT electronicDupFlag - TRUE when the event is a duplicative electronic message of a manual event */,
+ trading_session NVARCHAR(MAX) /* CAT tradingSession - the trading session(s) the routed order is eligible for */,
+ net_price DECIMAL(18,8) /* CAT netPrice of the routed order */,
+ dup_roid_cond BIT /* CAT dupROIDCond - TRUE when a change to an order already routed to an exchange has to reuse the original routed order ID */,
+ paired_order_id NVARCHAR(MAX) /* CAT pairedOrderID - internal identifier shared by the orders of a paired route */,
+ cancel_quantity DECIMAL(18,4) /* CAT cancelQty - the quantity cancelled, on a route cancel; zero means the full remaining quantity */,
+ initiator NVARCHAR(MAX) /* CAT initiator - who initiated the cancel or modification of the route, as the order system holds it */,
+ request_timestamp DATETIME2(7) /* CAT requestTimestamp - when the request to cancel or modify was received */,
+ receiving_desk_type NVARCHAR(MAX) /* CAT receivingDeskType - the kind of desk that received an internal route, as the order system holds it */,
+ desk_order_id NVARCHAR(MAX) /* CAT deskOrderID - identifier the desk assigned to an internal route */,
+ prior_desk_order_id NVARCHAR(MAX) /* CAT priorDeskOrderID - the desk order ID before an internal route was modified */,
  _created_at DATETIME2(7) DEFAULT SYSUTCDATETIME /* CDF audit */,
  _updated_at DATETIME2(7) DEFAULT SYSUTCDATETIME /* CDF audit */
 )
@@ -2417,6 +2492,17 @@ CREATE TABLE IF NOT EXISTS order_modification (
 
  -- === Audit ===
  event_date DATE /* Partition key - derived from modification_timestamp */,
+ price DECIMAL(18,8) /* The order price as it stands after this modification - CAT price on the modification event */,
+ quantity DECIMAL(18,4) /* The order quantity as it stands after this modification - CAT quantity */,
+ min_quantity DECIMAL(18,4) /* The minimum quantity as it stands after this modification - CAT minQty */,
+ leaves_qty DECIMAL(18,4) /* The open quantity at the time of this modification - CAT leavesQty */,
+ trading_session NVARCHAR(MAX) /* CAT tradingSession as it stands after this modification */,
+ net_price DECIMAL(18,8) /* CAT netPrice as it stands after this modification */,
+ cust_dsp_intr_flag BIT /* CAT custDspIntrFlag as it stands after this modification */,
+ bfmm_flag BIT /* CAT BFMMFlag as it stands after this modification */,
+ electronic_timestamp DATETIME2(7) /* CAT electronicTimestamp - when a manual modification was entered into an electronic system */,
+ electronic_dup_flag BIT /* CAT electronicDupFlag - TRUE when the event is a duplicative electronic message of a manual event */,
+ manual_order_event_id NVARCHAR(MAX) /* FK to order_event.order_event_id - the manual order that this electronic message repeats; gives CAT manualOrderKeyDate */,
  _created_at DATETIME2(7) DEFAULT SYSUTCDATETIME /* CDF audit */,
  _updated_at DATETIME2(7) DEFAULT SYSUTCDATETIME /* CDF audit */
 )
@@ -2476,8 +2562,41 @@ WITH (
 
 -- Z-ORDER BY (order_event_id, leg_number)
 
+
+-- ----------------------------------------------------------------------------
+-- Entity: order_aggregation (added 2026-12-31)
+-- Orders represented by an order or a quote
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS order_aggregation (
+ order_aggregation_id NVARCHAR(MAX) NOT NULL /* UUID v4 - Primary key */,
+ representative_order_event_id NVARCHAR(MAX) /* FK to order_event.order_event_id - the order that stands for others; empty on a row that belongs to a quote */,
+ order_modification_id NVARCHAR(MAX) /* FK to order_modification.modification_id - set when the row is the list as restated by a modification */,
+ quote_event_id NVARCHAR(MAX) /* FK to quote_event.quote_event_id - the quote that stands for orders; empty on a row that belongs to an order */,
+ quote_side NVARCHAR(MAX) /* ASK or BID - which side of the quote the represented order is on; empty on a row that belongs to an order */,
+ represented_order_event_id NVARCHAR(MAX) NOT NULL /* FK to order_event.order_event_id - the order represented; gives CAT orderID and orderKeyDate of the entry */,
+ represented_quantity DECIMAL(18,4) /* Quantity of the represented order that is included - CAT quantity of the entry */,
+ event_date DATE NOT NULL /* Partition key - the event date of the order or quote */,
+ record_source NVARCHAR(MAX) NOT NULL /* Source system lineage identifier */,
+ _created_at DATETIME2(7) DEFAULT SYSUTCDATETIME /* CDF audit */,
+ _updated_at DATETIME2(7) DEFAULT SYSUTCDATETIME /* CDF audit */
+)
+WITH (
+ DISTRIBUTION = HASH(event_date)
+);
+-- TBLPROPERTIES (T-SQL noop): (
+-- 'delta.autoOptimize.optimizeWrite' = 'true',
+-- 'delta.autoOptimize.autoCompact' = 'true',
+-- 'delta.columnMapping.mode' = 'name',
+-- 'delta.enableChangeDataFeed' = 'true',
+-- 'description' = 'Orders represented by an order or a quote',
+-- 'compression.codec' = 'zstd',
+-- 'subject_area' = 'order',
+-- 'source_lineage' = ' section Order Stage - order_aggregation'
+--);
+
+
 -- ============================================================================
--- END OF FILE - 4 CREATE TABLE statements
+-- END OF FILE - 5 CREATE TABLE statements
 -- ============================================================================
 
 -- @@@ End: 07_order_stage_model_delta.sql @@@
@@ -2525,6 +2644,10 @@ CREATE TABLE IF NOT EXISTS execution (
  settlement_currency NVARCHAR(MAX) /* ISO 4217 settlement currency */,
  event_date DATE NOT NULL /* Partition key - derived from execution_timestamp */,
  record_source NVARCHAR(MAX) NOT NULL /* Source system lineage identifier */,
+ key_date DATETIME2(7) /* Date and time the trade or fulfillment ID (cat_execution_id) was assigned - CAT tradeKeyDate on a trade, fillKeyDate on a fulfillment */,
+ electronic_timestamp DATETIME2(7) /* CAT electronicTimestamp - when a manual trade or fulfillment was entered into an electronic system */,
+ tape_trade_id NVARCHAR(MAX) /* CAT tapeTradeID - the identifier the firm gave the trade reporting facility for this trade */,
+ prior_execution_id NVARCHAR(MAX) /* FK to execution.execution_id - the fulfillment this one amends; gives CAT priorFulfillmentID and priorFillKeyDate */,
  _created_at DATETIME2(7) DEFAULT SYSUTCDATETIME /* CDF audit */,
  _updated_at DATETIME2(7) DEFAULT SYSUTCDATETIME /* CDF audit */
 )
@@ -2585,8 +2708,42 @@ WITH (
 
 -- Z-ORDER BY (execution_id, leg_number)
 
+
+-- ----------------------------------------------------------------------------
+-- Entity: execution_side (added 2026-12-31)
+-- Sides of a trade or fulfillment
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS execution_side (
+ execution_side_id NVARCHAR(MAX) NOT NULL /* UUID v4 - Primary key */,
+ execution_id NVARCHAR(MAX) NOT NULL /* FK to execution.execution_id */,
+ side_role NVARCHAR(MAX) NOT NULL /* BUY or SELL for a trade side; CLIENT or FIRM for a fulfillment side */,
+ order_event_id NVARCHAR(MAX) /* FK to order_event.order_event_id - the order on this side; gives CAT orderID and orderKeyDate of the side */,
+ side NVARCHAR(MAX) NOT NULL /* Side of the order on this side of the trade, in the words of order_event.side */,
+ quantity DECIMAL(18,4) /* Quantity of this order in the trade or fulfillment - CAT quantity of the side */,
+ account_id NVARCHAR(MAX) /* FK to account.account_id - the account on this side; gives CAT firmDesignatedID */,
+ bfmm_flag BIT /* CAT BFMMFlag of the side - TRUE when a short sale relies on the bona fide market making exception */,
+ event_date DATE NOT NULL /* Partition key - the event date of the execution */,
+ record_source NVARCHAR(MAX) NOT NULL /* Source system lineage identifier */,
+ _created_at DATETIME2(7) DEFAULT SYSUTCDATETIME /* CDF audit */,
+ _updated_at DATETIME2(7) DEFAULT SYSUTCDATETIME /* CDF audit */
+)
+WITH (
+ DISTRIBUTION = HASH(event_date)
+);
+-- TBLPROPERTIES (T-SQL noop): (
+-- 'delta.autoOptimize.optimizeWrite' = 'true',
+-- 'delta.autoOptimize.autoCompact' = 'true',
+-- 'delta.columnMapping.mode' = 'name',
+-- 'delta.enableChangeDataFeed' = 'true',
+-- 'description' = 'Sides of a trade or fulfillment',
+-- 'compression.codec' = 'zstd',
+-- 'subject_area' = 'execution',
+-- 'source_lineage' = ' section Execution Stage - execution_side'
+--);
+
+
 -- ============================================================================
--- END OF FILE - 2 CREATE TABLE statements
+-- END OF FILE - 3 CREATE TABLE statements
 -- ============================================================================
 
 -- @@@ End: 08_execution_model_delta.sql @@@
@@ -2631,6 +2788,12 @@ CREATE TABLE IF NOT EXISTS allocation (
  affiliate_flag BIT /* CAT affiliateFlag - TRUE if allocated account is an affiliate */,
  event_date DATE NOT NULL /* Partition key - derived from allocation_timestamp */,
  record_source NVARCHAR(MAX) NOT NULL /* Source system lineage identifier */,
+ allocation_key_date DATETIME2(7) /* Date and time the allocation ID was assigned - CAT allocationKeyDate */,
+ trade_date DATE /* CAT tradeDate - the Trade Date of the orders being allocated (CAT IM Appendix D) */,
+ allocation_type NVARCHAR(MAX) /* CAT allocationType - the kind of account allocated to, as the order system holds it; allocation_method is how the split was worked out */,
+ allocation_instruction_time DATETIME2(7) /* CAT allocationInstructionTime - when the allocation instruction was received */,
+ cancel_timestamp DATETIME2(7) /* CAT cancelTimestamp - when the allocation was cancelled */,
+ prior_allocation_id NVARCHAR(MAX) /* FK to allocation.allocation_id - the allocation this one amends; gives CAT priorAllocationID and priorAllocationKeyDate */,
  _created_at DATETIME2(7) DEFAULT SYSUTCDATETIME /* CDF audit */,
  _updated_at DATETIME2(7) DEFAULT SYSUTCDATETIME /* CDF audit */
 )

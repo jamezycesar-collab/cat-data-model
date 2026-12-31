@@ -1,7 +1,7 @@
 {
   "scope": {
-    "concepts": 92,
-    "transactional_entities": 83,
+    "concepts": 95,
+    "transactional_entities": 86,
     "hub_concepts": [
       "cais_customer",
       "cais_fdid",
@@ -25,30 +25,30 @@
     "concept_names_that_are_also_entities": []
   },
   "entities": {
-    "in_canonical_delta_ddl": 83,
+    "in_canonical_delta_ddl": 86,
     "per_dialect": {
-      "delta": 83,
-      "hive": 83,
-      "fabric_lakehouse": 83,
-      "fabric_warehouse": 83
+      "delta": 86,
+      "hive": 86,
+      "fabric_lakehouse": 86,
+      "fabric_warehouse": 86
     },
-    "in_split_files": 83,
-    "in_entity_catalog": 83,
-    "entity_catalog_stated_total": 83,
-    "readme_stated_total": 83,
+    "in_split_files": 86,
+    "in_entity_catalog": 86,
+    "entity_catalog_stated_total": 86,
+    "readme_stated_total": 86,
     "in_ddl_not_in_catalog": [],
     "in_catalog_not_in_ddl": [],
     "by_subject_area": {
       "agreement": 9,
       "allocation": 2,
-      "execution": 2,
+      "execution": 3,
       "instrument": 14,
       "operations": 3,
-      "order": 5,
+      "order": 6,
       "party": 14,
       "position": 2,
       "posttrade": 4,
-      "pretrade": 5,
+      "pretrade": 6,
       "reference": 16,
       "regulatory": 3,
       "venue": 4
@@ -56,23 +56,23 @@
     "split_files_with_different_columns": []
   },
   "attributes": {
-    "total": 1518,
-    "audit_columns": 165,
-    "not_nullable": 703,
+    "total": 1615,
+    "audit_columns": 171,
+    "not_nullable": 719,
     "without_comment": 0,
     "data_types": {
       "BIGINT": 3,
-      "BOOLEAN": 92,
-      "DATE": 202,
-      "DECIMAL": 141,
+      "BOOLEAN": 107,
+      "DATE": 206,
+      "DECIMAL": 153,
       "INT": 23,
-      "STRING": 832,
-      "TIMESTAMP": 225
+      "STRING": 879,
+      "TIMESTAMP": 244
     }
   },
   "primary_keys": {
     "status": {
-      "agree": 66,
+      "agree": 69,
       "catalog_only": 17
     },
     "differ": [],
@@ -81,13 +81,13 @@
     "catalog_keys_naming_missing_attributes": []
   },
   "relationships": {
-    "total": 170,
+    "total": 186,
     "by_evidence": {
       "column_comment": 10,
       "column_comment+constraint_comment+relationship_matrix": 17,
-      "column_comment+relationship_matrix": 143
+      "column_comment+relationship_matrix": 159
     },
-    "relationship_matrix_rows": 160,
+    "relationship_matrix_rows": 176,
     "unresolved": [
       "venue_trading_session.holiday_schedule_id -> holiday. (column_comment; source yes, target no_such_entity)"
     ],
@@ -134,8 +134,8 @@
     }
   },
   "tables": {
-    "create_table_statements": 1434,
-    "distinct_tables": 359,
+    "create_table_statements": 1452,
+    "distinct_tables": 362,
     "distinct_by_layer_and_type": {
       "gold/dimension": 13,
       "gold/fact": 25,
@@ -146,7 +146,7 @@
       "silver_dv2/point_in_time": 19,
       "silver_dv2/reference": 16,
       "silver_dv2/satellite": 88,
-      "transactional/entity": 67,
+      "transactional/entity": 70,
       "transactional/reference_entity": 16
     }
   },

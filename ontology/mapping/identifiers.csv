@@ -20,6 +20,7 @@ EquityAttributes,transactional_entity,equity_attributes,instrument_id,Instrument
 ErrorCorrection,transactional_entity,error_correction,correction_id,ErrorCorrection/{correction_id},[VERIFIED] primary key stated in the DDL column comments
 Execution,transactional_entity,execution,execution_id,Execution/{execution_id},[VERIFIED] primary key stated in the DDL column comments
 ExecutionLeg,transactional_entity,execution_leg,execution_leg_id,ExecutionLeg/{execution_leg_id},[VERIFIED] primary key stated in the DDL column comments
+ExecutionSide,transactional_entity,execution_side,execution_side_id,ExecutionSide/{execution_side_id},[VERIFIED] primary key stated in the DDL column comments
 FixedIncomeAttributes,transactional_entity,fixed_income_attributes,instrument_id,Instrument/{instrument_id},"the subtype's foreign key fixed_income_attributes.instrument_id, which is also its primary key: a row is the same record as its instrument row"
 IndicationOfInterest,transactional_entity,indication_of_interest,ioi_id,IndicationOfInterest/{ioi_id},[VERIFIED] primary key stated in the DDL column comments
 Instrument,transactional_entity,instrument,instrument_id,Instrument/{instrument_id},[VERIFIED] primary key stated in the DDL column comments
@@ -33,6 +34,7 @@ LegalEntity,transactional_entity,legal_entity,party_id,Party/{party_id},"the sub
 MarginCall,transactional_entity,margin_call,margin_call_id,MarginCall/{margin_call_id},[VERIFIED] primary key stated in the DDL column comments
 NaturalPerson,transactional_entity,natural_person,party_id,Party/{party_id},"the subtype's foreign key natural_person.party_id, which is also its primary key: a row is the same record as its party row"
 OptionAttributes,transactional_entity,option_attributes,instrument_id,Instrument/{instrument_id},"the subtype's foreign key option_attributes.instrument_id, which is also its primary key: a row is the same record as its instrument row"
+OrderAggregation,transactional_entity,order_aggregation,order_aggregation_id,OrderAggregation/{order_aggregation_id},[VERIFIED] primary key stated in the DDL column comments
 OrderEvent,transactional_entity,order_event,order_event_id,OrderEvent/{order_event_id},[VERIFIED] primary key stated in the DDL column comments
 OrderLeg,transactional_entity,order_leg,order_leg_id,OrderLeg/{order_leg_id},[VERIFIED] primary key stated in the DDL column comments
 OrderModification,transactional_entity,order_modification,modification_id,OrderModification/{modification_id},[VERIFIED] primary key stated in the DDL column comments
@@ -52,6 +54,7 @@ PositionBreak,transactional_entity,position_break,break_id,PositionBreak/{break_
 QuoteEvent,transactional_entity,quote_event,quote_event_id,QuoteEvent/{quote_event_id},[VERIFIED] primary key stated in the DDL column comments
 QuoteRequest,transactional_entity,quote_request,quote_request_id,QuoteRequest/{quote_request_id},[VERIFIED] primary key stated in the DDL column comments
 QuoteResponse,transactional_entity,quote_response,quote_response_id,QuoteResponse/{quote_response_id},[VERIFIED] primary key stated in the DDL column comments
+QuoteRoute,transactional_entity,quote_route,quote_route_id,QuoteRoute/{quote_route_id},[VERIFIED] primary key stated in the DDL column comments
 RefCatEventType,transactional_entity,ref_cat_event_type,cat_event_type_code effective_start_date,RefCatEventType/{cat_event_type_code}/{effective_start_date},[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one
 RefCfiCategory,transactional_entity,ref_cfi_category,cfi_code effective_start_date,RefCfiCategory/{cfi_code}/{effective_start_date},[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one
 RefCountry,transactional_entity,ref_country,country_code effective_start_date,RefCountry/{country_code}/{effective_start_date},[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one

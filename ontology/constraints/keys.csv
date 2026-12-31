@@ -20,6 +20,7 @@ EquityAttributes,,,,"The primary key (instrument_id) is the link to Instrument. 
 ErrorCorrection,ErrorCorrection.correctionId,Violation,[VERIFIED] primary key stated in the DDL column comments,
 Execution,Execution.executionId,Violation,[VERIFIED] primary key stated in the DDL column comments,
 ExecutionLeg,ExecutionLeg.executionLegId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+ExecutionSide,ExecutionSide.executionSideId,Violation,[VERIFIED] primary key stated in the DDL column comments,
 FixedIncomeAttributes,,,,"The primary key (instrument_id) is the link to Instrument. A record of this class is also a record of Instrument, and that class's key covers it."
 IndicationOfInterest,IndicationOfInterest.ioiId,Violation,[VERIFIED] primary key stated in the DDL column comments,
 Instrument,Instrument.instrumentId,Violation,[VERIFIED] primary key stated in the DDL column comments,
@@ -33,6 +34,7 @@ LegalEntity,,,,"The primary key (party_id) is the link to Party. A record of thi
 MarginCall,MarginCall.marginCallId,Violation,[VERIFIED] primary key stated in the DDL column comments,
 NaturalPerson,,,,"The primary key (party_id) is the link to Party. A record of this class is also a record of Party, and that class's key covers it."
 OptionAttributes,,,,"The primary key (instrument_id) is the link to Instrument. A record of this class is also a record of Instrument, and that class's key covers it."
+OrderAggregation,OrderAggregation.orderAggregationId,Violation,[VERIFIED] primary key stated in the DDL column comments,
 OrderEvent,OrderEvent.orderEventId,Violation,[VERIFIED] primary key stated in the DDL column comments,
 OrderLeg,OrderLeg.orderLegId,Violation,[VERIFIED] primary key stated in the DDL column comments,
 OrderModification,OrderModification.modificationId,Violation,[VERIFIED] primary key stated in the DDL column comments,
@@ -52,6 +54,7 @@ PositionBreak,PositionBreak.breakId,Violation,[VERIFIED] primary key stated in t
 QuoteEvent,QuoteEvent.quoteEventId,Violation,[VERIFIED] primary key stated in the DDL column comments,
 QuoteRequest,QuoteRequest.quoteRequestId,Violation,[VERIFIED] primary key stated in the DDL column comments,
 QuoteResponse,QuoteResponse.quoteResponseId,Violation,[VERIFIED] primary key stated in the DDL column comments,
+QuoteRoute,QuoteRoute.quoteRouteId,Violation,[VERIFIED] primary key stated in the DDL column comments,
 RefCatEventType,RefCatEventType.catEventTypeCode RefCatEventType.effectiveStartDate,Violation,[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one,
 RefCfiCategory,RefCfiCategory.cfiCode RefCfiCategory.effectiveStartDate,Violation,[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one,
 RefCountry,RefCountry.countryCode RefCountry.effectiveStartDate,Violation,[VERIFIED] primary key stated in docs/entity_catalog_expanded.md; the DDL column comments do not state one,

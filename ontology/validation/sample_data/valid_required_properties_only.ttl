@@ -269,6 +269,15 @@ ex:ExecutionLeg-1
     cat:ExecutionLeg.eventDate "2026-01-02"^^xsd:date ;
     cat:ExecutionLeg.recordSource "ExecutionLeg-1 record_source" .
 
+ex:ExecutionSide-1
+    a cat:ExecutionSide ;
+    cat:ExecutionSide.executionSideId "ExecutionSide-1 execution_side_id" ;
+    cat:ExecutionSide.executionId ex:Execution-1 ;
+    cat:ExecutionSide.sideRole "ExecutionSide-1 side_role" ;
+    cat:ExecutionSide.side "ExecutionSide-1 side" ;
+    cat:ExecutionSide.eventDate "2026-01-02"^^xsd:date ;
+    cat:ExecutionSide.recordSource "ExecutionSide-1 record_source" .
+
 ex:FixedIncomeAttributes-1
     a cat:FixedIncomeAttributes ;
     cat:FixedIncomeAttributes.effectiveDate "2026-01-02"^^xsd:date ;
@@ -429,6 +438,13 @@ ex:OptionAttributes-1
     cat:Instrument.createdDate "2026-01-02"^^xsd:date ;
     cat:Instrument.effectiveDate "2026-01-02"^^xsd:date ;
     cat:Instrument.endDate "2026-01-02"^^xsd:date .
+
+ex:OrderAggregation-1
+    a cat:OrderAggregation ;
+    cat:OrderAggregation.orderAggregationId "OrderAggregation-1 order_aggregation_id" ;
+    cat:OrderAggregation.representedOrderEventId ex:OrderEvent-1 ;
+    cat:OrderAggregation.eventDate "2026-01-02"^^xsd:date ;
+    cat:OrderAggregation.recordSource "OrderAggregation-1 record_source" .
 
 ex:OrderEvent-1
     a cat:OrderEvent ;
@@ -653,6 +669,15 @@ ex:QuoteResponse-1
     cat:QuoteResponse.selectedFlag true ;
     cat:QuoteResponse.eventDate "2026-01-02"^^xsd:date ;
     cat:QuoteResponse.recordSource "QuoteResponse-1 record_source" .
+
+ex:QuoteRoute-1
+    a cat:QuoteRoute ;
+    cat:QuoteRoute.quoteRouteId "QuoteRoute-1 quote_route_id" ;
+    cat:QuoteRoute.quoteEventId ex:QuoteEvent-1 ;
+    cat:QuoteRoute.routeDirection "QuoteRoute-1 route_direction" ;
+    cat:QuoteRoute.routeTimestamp "2026-01-02T03:04:05Z"^^xsd:dateTime ;
+    cat:QuoteRoute.eventDate "2026-01-02"^^xsd:date ;
+    cat:QuoteRoute.recordSource "QuoteRoute-1 record_source" .
 
 ex:RefCatEventType-1
     a cat:RefCatEventType ;

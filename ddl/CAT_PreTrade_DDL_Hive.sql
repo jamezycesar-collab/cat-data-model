@@ -1786,6 +1786,16 @@ CREATE TABLE IF NOT EXISTS quote_event (
  currency STRING COMMENT 'ISO 4217 currency code of bid/ask prices',
  event_date DATE NOT NULL COMMENT 'Partition date - typically published_timestamp::DATE',
  record_source STRING NOT NULL COMMENT 'Source system lineage identifier',
+ quote_key_date TIMESTAMP COMMENT 'Date and time the quote ID (quote_id) was assigned - CAT quoteKeyDate',
+ sequence_number STRING COMMENT 'CAT seqNum - orders events that share a timestamp',
+ only_one_quote_flag BOOLEAN COMMENT 'CAT onlyOneQuoteFlag - TRUE when the quoting system allows one active quote at a time for the market maker',
+ unsolicited_ind STRING COMMENT 'CAT unsolicitedInd - which side of the quote is unsolicited, as the order system holds it',
+ unpriced_flag BOOLEAN COMMENT 'CAT unpricedInd - TRUE when the quote is unpriced',
+ manual_flag BOOLEAN COMMENT 'CAT manualFlag - TRUE when the quote event was handled manually',
+ electronic_timestamp TIMESTAMP COMMENT 'CAT electronicTimestamp - when a manual quote was entered into an electronic system',
+ quote_wanted_ind STRING COMMENT 'CAT quoteWantedInd - whether a quote message received is a request for a bid or for an ask',
+ initiator STRING COMMENT 'CAT initiator - who initiated the cancel of the quote, as the order system holds it',
+ mp_status_code STRING COMMENT 'CAT mpStatusCode - whether the market maker quote was open or closed',
  _created_at TIMESTAMP COMMENT 'CDF audit',
  _updated_at TIMESTAMP COMMENT 'CDF audit'
 )
@@ -1831,6 +1841,41 @@ TBLPROPERTIES (
 );
 
 -- Z-ORDER BY (quote_request_id, quote_event_id, selected_flag)
+
+
+-- ----------------------------------------------------------------------------
+-- Entity: quote_route (added 2026-12-31)
+-- Routes of a quote between firms
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS quote_route (
+ quote_route_id STRING NOT NULL COMMENT 'UUID v4 - Primary key',
+ quote_event_id STRING NOT NULL COMMENT 'FK to quote_event.quote_event_id - the quote routed or received',
+ route_direction STRING NOT NULL COMMENT 'SENT or RECEIVED, from the firm point of view',
+ sender_party_role_id STRING COMMENT 'FK to party_role.party_role_id - the firm that sent the quote; gives CAT senderIMID',
+ receiver_party_role_id STRING COMMENT 'FK to party_role.party_role_id - the firm that received the quote; gives CAT receiverIMID or destination',
+ destination_venue_id STRING COMMENT 'FK to venue.venue_id - the quotation system or venue the quote was sent to',
+ destination_type STRING COMMENT 'CAT destinationType of the quote route, as the order system holds it',
+ routed_quote_id STRING COMMENT 'CAT routedQuoteID - the ID the quote was sent under',
+ received_quote_id STRING COMMENT 'CAT receivedQuoteID - the ID the quote was received under',
+ quote_rejected_flag BOOLEAN COMMENT 'CAT quoteRejectedFlag - TRUE when the destination did not accept the quote',
+ dup_roid_cond BOOLEAN COMMENT 'CAT dupROIDCond on a quote route',
+ session_id STRING COMMENT 'CAT session - the session used when routing the quote',
+ route_timestamp TIMESTAMP NOT NULL COMMENT 'When the quote was sent or received',
+ event_date DATE NOT NULL COMMENT 'Partition key - derived from route_timestamp',
+ record_source STRING NOT NULL COMMENT 'Source system lineage identifier',
+ _created_at TIMESTAMP COMMENT 'CDF audit',
+ _updated_at TIMESTAMP COMMENT 'CDF audit'
+)
+STORED AS PARQUET
+COMMENT 'One row each time a quote is sent to, or received from, another firm or a quotation system - the sender, receiver, destination and routed IDs of the CAT quote events that travel'
+PARTITIONED BY (event_date)
+TBLPROPERTIES (
+ 'description' = 'Routes of a quote between firms',
+ 'parquet.compression' = 'ZSTD',
+ 'subject_area' = 'pretrade',
+ 'source_lineage' = ' section Pre-Trade Stage - quote_route'
+);
+
 
 -- ----------------------------------------------------------------------------
 -- Entity 4 of 5: request_for_execution (NEW)
@@ -1911,7 +1956,7 @@ TBLPROPERTIES (
 -- Z-ORDER BY (originator_party_role_id, instrument_id, ioi_status)
 
 -- ============================================================================
--- END OF FILE - 5 CREATE TABLE statements
+-- END OF FILE - 6 CREATE TABLE statements
 -- ============================================================================
 -- @@@ End: 05_pretrade_model_hive.sql
 
@@ -2112,6 +2157,20 @@ CREATE TABLE IF NOT EXISTS order_event (
  source_system STRING NOT NULL COMMENT 'Originating system identifier (e.g., OMS-PROD-01, FIX-GATEWAY-NYSE)',
  batch_id STRING COMMENT 'FK to reporting_submission.submission_id - links to CAT batch submission',
  data_quality_score DECIMAL(5,2) COMMENT 'DQ validation score 0-100 from platform validation pipeline',
+ order_key_date TIMESTAMP COMMENT 'Date and time the order ID (cat_order_id) was assigned - CAT orderKeyDate; with the reporter, the symbol and the order ID it makes the Order Key',
+ prior_order_event_id STRING COMMENT 'FK to order_event.order_event_id - the order this one replaces when a new order ID was assigned; gives CAT priorOrderID and priorOrderKeyDate',
+ manual_order_event_id STRING COMMENT 'FK to order_event.order_event_id - the manual order that this electronic message repeats; gives CAT manualOrderID and manualOrderKeyDate',
+ electronic_dup_flag BOOLEAN COMMENT 'CAT electronicDupFlag - TRUE when the event is a duplicative electronic message of a manual event',
+ trading_session STRING COMMENT 'CAT tradingSession - the trading session(s) during which the order is eligible to trade, as the order system holds it',
+ cust_dsp_intr_flag BOOLEAN COMMENT 'CAT custDspIntrFlag - TRUE when the customer instructed that a limit order not be displayed, or that a block size order be displayed',
+ negotiated_trade_flag BOOLEAN COMMENT 'CAT negotiatedTradeFlag - TRUE when the order is the result of a negotiated trade between two parties',
+ net_price DECIMAL(18,8) COMMENT 'CAT netPrice - the net price of the order when it is traded at a net price as part of a strategy',
+ bfmm_flag BOOLEAN COMMENT 'CAT BFMMFlag - TRUE when a short sale relies on the bona fide market making exception of Regulation SHO',
+ paired_order_id STRING COMMENT 'CAT pairedOrderID - internal identifier shared by the orders of a paired route',
+ cancel_quantity DECIMAL(18,4) COMMENT 'CAT cancelQty - the quantity cancelled, on a cancel event; zero means the full remaining quantity',
+ initiator STRING COMMENT 'CAT initiator - who initiated the cancel, as the order system holds it',
+ request_timestamp TIMESTAMP COMMENT 'CAT requestTimestamp - when the cancel request was received, where no separate request event is kept',
+ trigger_price DECIMAL(18,8) COMMENT 'CAT triggerPrice - the price at which the order became effective; differs from stop_price for a trailing stop or a stop formula',
  _created_at TIMESTAMP COMMENT 'CDF audit',
  _updated_at TIMESTAMP COMMENT 'CDF audit'
 )
@@ -2160,6 +2219,18 @@ CREATE TABLE IF NOT EXISTS order_route (
 
  -- === Audit ===
  event_date DATE NOT NULL COMMENT 'Partition key - derived from route_timestamp',
+ electronic_timestamp TIMESTAMP COMMENT 'CAT electronicTimestamp - when a manual route was entered into an electronic system',
+ electronic_dup_flag BOOLEAN COMMENT 'CAT electronicDupFlag - TRUE when the event is a duplicative electronic message of a manual event',
+ trading_session STRING COMMENT 'CAT tradingSession - the trading session(s) the routed order is eligible for',
+ net_price DECIMAL(18,8) COMMENT 'CAT netPrice of the routed order',
+ dup_roid_cond BOOLEAN COMMENT 'CAT dupROIDCond - TRUE when a change to an order already routed to an exchange has to reuse the original routed order ID',
+ paired_order_id STRING COMMENT 'CAT pairedOrderID - internal identifier shared by the orders of a paired route',
+ cancel_quantity DECIMAL(18,4) COMMENT 'CAT cancelQty - the quantity cancelled, on a route cancel; zero means the full remaining quantity',
+ initiator STRING COMMENT 'CAT initiator - who initiated the cancel or modification of the route, as the order system holds it',
+ request_timestamp TIMESTAMP COMMENT 'CAT requestTimestamp - when the request to cancel or modify was received',
+ receiving_desk_type STRING COMMENT 'CAT receivingDeskType - the kind of desk that received an internal route, as the order system holds it',
+ desk_order_id STRING COMMENT 'CAT deskOrderID - identifier the desk assigned to an internal route',
+ prior_desk_order_id STRING COMMENT 'CAT priorDeskOrderID - the desk order ID before an internal route was modified',
  _created_at TIMESTAMP COMMENT 'CDF audit',
  _updated_at TIMESTAMP COMMENT 'CDF audit'
 )
@@ -2201,6 +2272,17 @@ CREATE TABLE IF NOT EXISTS order_modification (
 
  -- === Audit ===
  event_date DATE COMMENT 'Partition key - derived from modification_timestamp',
+ price DECIMAL(18,8) COMMENT 'The order price as it stands after this modification - CAT price on the modification event',
+ quantity DECIMAL(18,4) COMMENT 'The order quantity as it stands after this modification - CAT quantity',
+ min_quantity DECIMAL(18,4) COMMENT 'The minimum quantity as it stands after this modification - CAT minQty',
+ leaves_qty DECIMAL(18,4) COMMENT 'The open quantity at the time of this modification - CAT leavesQty',
+ trading_session STRING COMMENT 'CAT tradingSession as it stands after this modification',
+ net_price DECIMAL(18,8) COMMENT 'CAT netPrice as it stands after this modification',
+ cust_dsp_intr_flag BOOLEAN COMMENT 'CAT custDspIntrFlag as it stands after this modification',
+ bfmm_flag BOOLEAN COMMENT 'CAT BFMMFlag as it stands after this modification',
+ electronic_timestamp TIMESTAMP COMMENT 'CAT electronicTimestamp - when a manual modification was entered into an electronic system',
+ electronic_dup_flag BOOLEAN COMMENT 'CAT electronicDupFlag - TRUE when the event is a duplicative electronic message of a manual event',
+ manual_order_event_id STRING COMMENT 'FK to order_event.order_event_id - the manual order that this electronic message repeats; gives CAT manualOrderKeyDate',
  _created_at TIMESTAMP COMMENT 'CDF audit',
  _updated_at TIMESTAMP COMMENT 'CDF audit'
 )
@@ -2251,8 +2333,37 @@ TBLPROPERTIES (
 
 -- Z-ORDER BY (order_event_id, leg_number)
 
+
+-- ----------------------------------------------------------------------------
+-- Entity: order_aggregation (added 2026-12-31)
+-- Orders represented by an order or a quote
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS order_aggregation (
+ order_aggregation_id STRING NOT NULL COMMENT 'UUID v4 - Primary key',
+ representative_order_event_id STRING COMMENT 'FK to order_event.order_event_id - the order that stands for others; empty on a row that belongs to a quote',
+ order_modification_id STRING COMMENT 'FK to order_modification.modification_id - set when the row is the list as restated by a modification',
+ quote_event_id STRING COMMENT 'FK to quote_event.quote_event_id - the quote that stands for orders; empty on a row that belongs to an order',
+ quote_side STRING COMMENT 'ASK or BID - which side of the quote the represented order is on; empty on a row that belongs to an order',
+ represented_order_event_id STRING NOT NULL COMMENT 'FK to order_event.order_event_id - the order represented; gives CAT orderID and orderKeyDate of the entry',
+ represented_quantity DECIMAL(18,4) COMMENT 'Quantity of the represented order that is included - CAT quantity of the entry',
+ event_date DATE NOT NULL COMMENT 'Partition key - the event date of the order or quote',
+ record_source STRING NOT NULL COMMENT 'Source system lineage identifier',
+ _created_at TIMESTAMP COMMENT 'CDF audit',
+ _updated_at TIMESTAMP COMMENT 'CDF audit'
+)
+STORED AS PARQUET
+COMMENT 'One row for each order that a representative order, a modification of one, or a quote stands for - CAT aggregatedOrders, askAggregatedOrders and bidAggregatedOrders; replaces the list of IDs in order_event.aggregated_orders'
+PARTITIONED BY (event_date)
+TBLPROPERTIES (
+ 'description' = 'Orders represented by an order or a quote',
+ 'parquet.compression' = 'ZSTD',
+ 'subject_area' = 'order',
+ 'source_lineage' = ' section Order Stage - order_aggregation'
+);
+
+
 -- ============================================================================
--- END OF FILE - 4 CREATE TABLE statements
+-- END OF FILE - 5 CREATE TABLE statements
 -- ============================================================================
 -- @@@ End: 07_order_stage_model_hive.sql
 
@@ -2309,6 +2420,10 @@ CREATE TABLE IF NOT EXISTS execution (
  settlement_currency STRING COMMENT 'ISO 4217 settlement currency',
  event_date DATE NOT NULL COMMENT 'Partition key - derived from execution_timestamp',
  record_source STRING NOT NULL COMMENT 'Source system lineage identifier',
+ key_date TIMESTAMP COMMENT 'Date and time the trade or fulfillment ID (cat_execution_id) was assigned - CAT tradeKeyDate on a trade, fillKeyDate on a fulfillment',
+ electronic_timestamp TIMESTAMP COMMENT 'CAT electronicTimestamp - when a manual trade or fulfillment was entered into an electronic system',
+ tape_trade_id STRING COMMENT 'CAT tapeTradeID - the identifier the firm gave the trade reporting facility for this trade',
+ prior_execution_id STRING COMMENT 'FK to execution.execution_id - the fulfillment this one amends; gives CAT priorFulfillmentID and priorFillKeyDate',
  _created_at TIMESTAMP COMMENT 'CDF audit',
  _updated_at TIMESTAMP COMMENT 'CDF audit'
 )
@@ -2360,8 +2475,38 @@ TBLPROPERTIES (
 
 -- Z-ORDER BY (execution_id, leg_number)
 
+
+-- ----------------------------------------------------------------------------
+-- Entity: execution_side (added 2026-12-31)
+-- Sides of a trade or fulfillment
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS execution_side (
+ execution_side_id STRING NOT NULL COMMENT 'UUID v4 - Primary key',
+ execution_id STRING NOT NULL COMMENT 'FK to execution.execution_id',
+ side_role STRING NOT NULL COMMENT 'BUY or SELL for a trade side; CLIENT or FIRM for a fulfillment side',
+ order_event_id STRING COMMENT 'FK to order_event.order_event_id - the order on this side; gives CAT orderID and orderKeyDate of the side',
+ side STRING NOT NULL COMMENT 'Side of the order on this side of the trade, in the words of order_event.side',
+ quantity DECIMAL(18,4) COMMENT 'Quantity of this order in the trade or fulfillment - CAT quantity of the side',
+ account_id STRING COMMENT 'FK to account.account_id - the account on this side; gives CAT firmDesignatedID',
+ bfmm_flag BOOLEAN COMMENT 'CAT BFMMFlag of the side - TRUE when a short sale relies on the bona fide market making exception',
+ event_date DATE NOT NULL COMMENT 'Partition key - the event date of the execution',
+ record_source STRING NOT NULL COMMENT 'Source system lineage identifier',
+ _created_at TIMESTAMP COMMENT 'CDF audit',
+ _updated_at TIMESTAMP COMMENT 'CDF audit'
+)
+STORED AS PARQUET
+COMMENT 'One row for each side of a trade or fulfillment that the firm holds - CAT buyDetails and sellDetails on a trade, clientDetails and firmDetails on a fulfillment; a trade between two of the firm orders has two rows'
+PARTITIONED BY (event_date)
+TBLPROPERTIES (
+ 'description' = 'Sides of a trade or fulfillment',
+ 'parquet.compression' = 'ZSTD',
+ 'subject_area' = 'execution',
+ 'source_lineage' = ' section Execution Stage - execution_side'
+);
+
+
 -- ============================================================================
--- END OF FILE - 2 CREATE TABLE statements
+-- END OF FILE - 3 CREATE TABLE statements
 -- ============================================================================
 -- @@@ End: 08_execution_model_hive.sql
 
@@ -2415,6 +2560,12 @@ CREATE TABLE IF NOT EXISTS allocation (
  affiliate_flag BOOLEAN COMMENT 'CAT affiliateFlag - TRUE if allocated account is an affiliate',
  event_date DATE NOT NULL COMMENT 'Partition key - derived from allocation_timestamp',
  record_source STRING NOT NULL COMMENT 'Source system lineage identifier',
+ allocation_key_date TIMESTAMP COMMENT 'Date and time the allocation ID was assigned - CAT allocationKeyDate',
+ trade_date DATE COMMENT 'CAT tradeDate - the Trade Date of the orders being allocated (CAT IM Appendix D)',
+ allocation_type STRING COMMENT 'CAT allocationType - the kind of account allocated to, as the order system holds it; allocation_method is how the split was worked out',
+ allocation_instruction_time TIMESTAMP COMMENT 'CAT allocationInstructionTime - when the allocation instruction was received',
+ cancel_timestamp TIMESTAMP COMMENT 'CAT cancelTimestamp - when the allocation was cancelled',
+ prior_allocation_id STRING COMMENT 'FK to allocation.allocation_id - the allocation this one amends; gives CAT priorAllocationID and priorAllocationKeyDate',
  _created_at TIMESTAMP COMMENT 'CDF audit',
  _updated_at TIMESTAMP COMMENT 'CDF audit'
 )
