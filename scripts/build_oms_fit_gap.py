@@ -908,7 +908,7 @@ def to_markdown(rows: list[dict[str, str]], tables: dict[str, set[str]]) -> str:
               "| A list of represented orders was a JSON list of IDs | `order_aggregation`: one row for each order that an order, a modification or a quote stands for |",
               "| No event table has `firmROEID` or `actionType` | Left out on purpose: the reporting step assigns them when the CAT record is derived |",
               "",
-              "The change of 2027-01-01 closed the rest of what the model can hold: the option and multi-leg order facts "
+              "The change of 2026-12-31 closed the rest of what the model can hold: the option and multi-leg order facts "
               "(`open_close_indicator`, `multi_leg_price_type`, `underlying_symbol`, `exch_origin_code`) and the reference data "
               "(`account.account_holder_type` and `institution_flag`, `venue.cat_exchange_id` and `cat_market_center_id`, the originating firm, "
               "the reporter and the account of a quote, where a trade was reported, and the identifier types CLEARING_NUMBER and OCC_CLEARING_MEMBER).",

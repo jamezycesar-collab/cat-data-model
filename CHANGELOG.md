@@ -4,7 +4,7 @@ All notable changes to the data model are documented here. The format is based o
 
 ## [Unreleased] - Order-system model: option, multi-leg and reference-data facts
 
-On the owner's ask (2027-01-01, "close the gaps 1st before proceeding"). The transactional model gains the last facts the fit-gap found missing that the model can hold. No table is added.
+On the owner's ask (2026-12-31, "close the gaps 1st before proceeding"). The transactional model gains the last facts the fit-gap found missing that the model can hold. No table is added.
 
 ### Changed (DDL, in every copy that holds each table: four dialects and the split-by-subject folders)
 

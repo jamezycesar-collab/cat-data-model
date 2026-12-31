@@ -66,7 +66,7 @@ def test_every_gap_has_an_owner_and_nothing_else_does():
     owners = {r["cat_field"]: r["owner"] for r in rows if r["owner"]}
     assert owners["firmROEID"] == "reporting"
     assert owners["nbbPrice"] == "market_data"
-    # since 2027-01-01 only what the reporting step supplies is left in scope
+    # since 2026-12-31 only what the reporting step supplies is left in scope
     assert {r["owner"] for r in rows if r["owner"] and r["in_scope"] == "Y"} == {"reporting"}
     assert set(fit_gap.OWNER_NOTES) <= set(fit_gap.OWNER_OF)
 
