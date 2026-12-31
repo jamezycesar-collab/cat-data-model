@@ -89,6 +89,16 @@ CREATE TABLE IF NOT EXISTS quote_event (
  currency STRING COMMENT 'ISO 4217 currency code of bid/ask prices',
  event_date DATE NOT NULL COMMENT 'Partition date - typically published_timestamp::DATE',
  record_source STRING NOT NULL COMMENT 'Source system lineage identifier',
+ quote_key_date TIMESTAMP COMMENT 'Date and time the quote ID (quote_id) was assigned - CAT quoteKeyDate',
+ sequence_number STRING COMMENT 'CAT seqNum - orders events that share a timestamp',
+ only_one_quote_flag BOOLEAN COMMENT 'CAT onlyOneQuoteFlag - TRUE when the quoting system allows one active quote at a time for the market maker',
+ unsolicited_ind STRING COMMENT 'CAT unsolicitedInd - which side of the quote is unsolicited, as the order system holds it',
+ unpriced_flag BOOLEAN COMMENT 'CAT unpricedInd - TRUE when the quote is unpriced',
+ manual_flag BOOLEAN COMMENT 'CAT manualFlag - TRUE when the quote event was handled manually',
+ electronic_timestamp TIMESTAMP COMMENT 'CAT electronicTimestamp - when a manual quote was entered into an electronic system',
+ quote_wanted_ind STRING COMMENT 'CAT quoteWantedInd - whether a quote message received is a request for a bid or for an ask',
+ initiator STRING COMMENT 'CAT initiator - who initiated the cancel of the quote, as the order system holds it',
+ mp_status_code STRING COMMENT 'CAT mpStatusCode - whether the market maker quote was open or closed',
  _created_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit',
  _updated_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit'
 )
@@ -142,6 +152,45 @@ TBLPROPERTIES (
 );
 
 -- Z-ORDER BY (quote_request_id, quote_event_id, selected_flag)
+
+
+-- ----------------------------------------------------------------------------
+-- Entity: quote_route (added 2026-12-31)
+-- Routes of a quote between firms
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS quote_route (
+ quote_route_id STRING NOT NULL COMMENT 'UUID v4 - Primary key',
+ quote_event_id STRING NOT NULL COMMENT 'FK to quote_event.quote_event_id - the quote routed or received',
+ route_direction STRING NOT NULL COMMENT 'SENT or RECEIVED, from the firm point of view',
+ sender_party_role_id STRING COMMENT 'FK to party_role.party_role_id - the firm that sent the quote; gives CAT senderIMID',
+ receiver_party_role_id STRING COMMENT 'FK to party_role.party_role_id - the firm that received the quote; gives CAT receiverIMID or destination',
+ destination_venue_id STRING COMMENT 'FK to venue.venue_id - the quotation system or venue the quote was sent to',
+ destination_type STRING COMMENT 'CAT destinationType of the quote route, as the order system holds it',
+ routed_quote_id STRING COMMENT 'CAT routedQuoteID - the ID the quote was sent under',
+ received_quote_id STRING COMMENT 'CAT receivedQuoteID - the ID the quote was received under',
+ quote_rejected_flag BOOLEAN COMMENT 'CAT quoteRejectedFlag - TRUE when the destination did not accept the quote',
+ dup_roid_cond BOOLEAN COMMENT 'CAT dupROIDCond on a quote route',
+ session_id STRING COMMENT 'CAT session - the session used when routing the quote',
+ route_timestamp TIMESTAMP NOT NULL COMMENT 'When the quote was sent or received',
+ event_date DATE NOT NULL COMMENT 'Partition key - derived from route_timestamp',
+ record_source STRING NOT NULL COMMENT 'Source system lineage identifier',
+ _created_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit',
+ _updated_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit'
+)
+USING DELTA
+COMMENT 'One row each time a quote is sent to, or received from, another firm or a quotation system - the sender, receiver, destination and routed IDs of the CAT quote events that travel'
+PARTITIONED BY (event_date)
+TBLPROPERTIES (
+ 'delta.autoOptimize.optimizeWrite' = 'true',
+ 'delta.autoOptimize.autoCompact' = 'true',
+ 'delta.columnMapping.mode' = 'name',
+ 'delta.enableChangeDataFeed' = 'true',
+ 'description' = 'Routes of a quote between firms',
+ 'compression.codec' = 'zstd',
+ 'subject_area' = 'pretrade',
+ 'source_lineage' = ' section Pre-Trade Stage - quote_route'
+);
+
 
 -- ----------------------------------------------------------------------------
 -- Entity 4 of 5: request_for_execution (NEW)
@@ -230,5 +279,5 @@ TBLPROPERTIES (
 -- Z-ORDER BY (originator_party_role_id, instrument_id, ioi_status)
 
 -- ============================================================================
--- END OF FILE - 5 CREATE TABLE statements
+-- END OF FILE - 6 CREATE TABLE statements
 -- ============================================================================

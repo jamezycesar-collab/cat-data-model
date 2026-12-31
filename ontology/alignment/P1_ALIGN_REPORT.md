@@ -13,12 +13,12 @@ ontologies. Do not edit by hand; edit the table and re-run the script.
 
 ## Summary
 
-92 concepts: **35 subclass**, **36 close match**, **21 no match**. They use 56 distinct target classes.
+95 concepts: **36 subclass**, **36 close match**, **23 no match**. They use 56 distinct target classes.
 
 | Concept kind | Subclass | Close match | No match |
 |---|---:|---:|---:|
 | hub_concept | 1 | 4 | 4 |
-| transactional_entity | 34 | 32 | 17 |
+| transactional_entity | 35 | 32 | 19 |
 
 | Match kind | Meaning |
 |---|---|
@@ -118,6 +118,7 @@ ontologies. Do not edit by hand; edit the table and re-run the script.
 |---|---|---|---|---|
 | `execution` | close | `fibo:FBC/ProductsAndServices/FinancialProductsAndServices/Trade` | trade | Rows are individual fills; one order can have many. The target is the situation that realizes an agreement to buy and sell; a fill is part of a trade, or a trade, depending on the case. |
 | `execution_leg` | none | - | - | Legs of multi-leg executions. No class for an execution leg was found. |
+| `execution_side` | none | - | - | One side of a trade or fulfillment: the order, quantity and account on that side. It is a part of an execution row and a link to an order, not a concept FIBO models. |
 
 ### pretrade
 
@@ -127,12 +128,14 @@ ontologies. Do not edit by hand; edit the table and re-run the script.
 | `quote_event` | close | `fibo:IND/Indicators/Indicators/QuotedPrice` | quoted price | Rows are two-way quotes with a bid, an ask and a validity window. The target is a single monetary price quoted by a publisher on a date. |
 | `quote_request` | subclass | `fibo:FND/Arrangements/Reporting/Request` | request | A request for quote; the target is an event in which some party asks another party for something at some point in time. |
 | `quote_response` | none | - | - | A junction recording which quotes answered which request for quote. It is a link between two concepts, not a concept FIBO models. |
+| `quote_route` | subclass | `fibo:FND/DatesAndTimes/Occurrences/Occurrence` | occurrence | Each row is one happening: a quote sent to, or received from, another firm or a quotation system at a time; the target is the happening of a kind of event, as for order_route. |
 | `request_for_execution` | subclass | `fibo:FND/Arrangements/Reporting/Request` | request | A client's request that a broker execute a trade; the target is an event in which some party asks another party for something at some point in time. |
 
 ### order
 
 | Concept | Match | Target | Target label | Reason |
 |---|---|---|---|---|
+| `order_aggregation` | none | - | - | A junction recording which orders a representative order, a modification or a quote stands for. It is a link between concepts, not a concept FIBO models. |
 | `order_event` | subclass | `fibo:FND/DatesAndTimes/Occurrences/Occurrence` | occurrence | Each row is one CAT reportable order event (new order, accepted, cancelled and so on) with its timestamp; the target is the happening of a kind of event. FIBO has no class for an order. |
 | `order_leg` | none | - | - | Legs of multi-leg orders. FIBO has no class for an order or its legs; OptionTradingStrategy describes the strategy, not an order leg. |
 | `order_modification` | subclass | `fibo:FND/DatesAndTimes/Occurrences/Occurrence` | occurrence | Each row is one CAT order modification event with its timestamp; the target is the happening of a kind of event. |
@@ -209,8 +212,10 @@ These need a class of their own in P3, with no parent from FIBO or Commons:
 - `collateral_haircut`
 - `error_correction`
 - `execution_leg`
+- `execution_side`
 - `indication_of_interest`
 - `margin_call`
+- `order_aggregation`
 - `order_leg`
 - `position_break`
 - `quote_response`
@@ -254,7 +259,7 @@ These need a class of their own in P3, with no parent from FIBO or Commons:
 | `fibo:FND/Agreements/Contracts/` | 4 |
 | `fibo:FND/Arrangements/Ratings/` | 2 |
 | `fibo:FND/Arrangements/Reporting/` | 4 |
-| `fibo:FND/DatesAndTimes/Occurrences/` | 4 |
+| `fibo:FND/DatesAndTimes/Occurrences/` | 5 |
 | `fibo:FND/Law/LegalCapacity/` | 2 |
 | `fibo:FND/OwnershipAndControl/Ownership/` | 1 |
 | `fibo:FND/Places/Addresses/` | 2 |
@@ -267,7 +272,7 @@ These need a class of their own in P3, with no parent from FIBO or Commons:
 
 ## What the subclass matches would import
 
-The 35 subclass matches point into 21 ontologies. Importing those brings in **94 of the 187 vendored ontologies** through `owl:imports`.
+The 36 subclass matches point into 21 ontologies. Importing those brings in **94 of the 187 vendored ontologies** through `owl:imports`.
 
 Classes listed in `ontology/imports/known_issues.json` that this import closure contains:
 - none

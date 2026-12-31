@@ -183,3 +183,9 @@ option_order,cdm,none,,CDM begins at execution. No CDM type describes an order.
 option_order,iso20022,broader,Order,An order placed by an investor to buy or sell an asset.
 rfq,cdm,none,,No CDM type describes a quote or a request for one.
 rfq,iso20022,none,,QuoteRequestor is a party role. No business component describes a request for a quote.
+execution_side,cdm,none,,TradeState and its parties describe a trade as a whole. No CDM type describes one side of a trade with the order behind it; CDM begins at execution and has no order.
+execution_side,iso20022,none,,SideCode and MarketClientSideCode are codes for a side. No business component describes one side of a trade with the order behind it.
+order_aggregation,cdm,none,,CDM begins at execution. No CDM type describes an order or the orders it represents; its Aggregation types concern positions and legal documents.
+order_aggregation,iso20022,none,,No business component links an order to the orders it represents.
+quote_route,cdm,none,,No CDM type describes a quote or its routing.
+quote_route,iso20022,none,,"Quote, QuoteOriginator and QuotingInstitution describe a quote and who made it. No business component describes the routing of a quote between firms."

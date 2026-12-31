@@ -104,14 +104,17 @@ SOURCES: dict[str, dict[str, tuple[str, str, str]]] = {
         "Reachable leg by leg. The model has no rule for the one underlying of a multi-leg order.")},
     "manualFlag": {
         "*": ("direct", "{table}.manual_flag", ""),
-        "quote_event": ("none", N, ""),
     },
-    "electronicDupFlag": {"*": ("none", N, "")},
+    "electronicDupFlag": {
+        "*": ("direct", "{table}.electronic_dup_flag", ""),
+    },
     "electronicTimestamp": {
-        "order_event": ("direct", "order_event.electronic_timestamp", ""),
-        "*": ("none", N, "Only order_event has it."),
+        "*": ("direct", "{table}.electronic_timestamp", ""),
     },
-    "seqNum": {"*": ("none", N, "")},
+    "seqNum": {
+        "quote_event": ("direct", "quote_event.sequence_number", ""),
+        "*": ("none", N, ""),
+    },
     "originatingIMID": {"*": ("none", N, "")},
     "infoBarrierID": {
         "*": ("direct", "{table}.info_barrier_id", ""),
@@ -122,24 +125,40 @@ SOURCES: dict[str, dict[str, tuple[str, str, str]]] = {
         "*": ("join", "{table}.order_event_id; order_event.multi_leg_flag", ""),
     },
     # ---- keys ----------------------------------------------------------------
-    "orderKeyDate": {"*": ("none", N, "order_request.order_key_date is a date with no time, on a table that is not an event.")},
+    "orderKeyDate": {
+        "order_event": ("direct", "order_event.order_key_date", ""),
+        "*": ("join", "{table}.order_event_id; order_event.order_key_date", ""),
+    },
     "orderID": {
         "order_event": ("direct", "order_event.cat_order_id", "The column's comment calls it CAT-assigned; the firm assigns orderID."),
         "*": ("join", "{table}.order_event_id; order_event.cat_order_id", ""),
     },
-    "quoteKeyDate": {"*": ("none", N, "")},
+    "quoteKeyDate": {
+        "quote_event": ("direct", "quote_event.quote_key_date", ""),
+        "*": ("join", "order_event.order_request_id; order_request.quote_event_id; quote_event.quote_key_date", "Through the order request that the quote led to."),
+    },
     "quoteID": {
         "quote_event": ("direct", "quote_event.quote_id", ""),
         "*": ("join", "order_event.order_request_id; order_request.quote_event_id; quote_event.quote_id", "Through the order request that the quote led to."),
     },
-    "tradeKeyDate": {"*": ("none", N, "")},
+    "tradeKeyDate": {
+        "*": ("direct", "execution.key_date", "One column holds the key date of a trade or of a fulfillment."),
+    },
     "tradeID": {"*": ("direct", "execution.cat_execution_id", "The column's comment calls it CAT-assigned; the firm assigns tradeID.")},
-    "fillKeyDate": {"*": ("none", N, "")},
+    "fillKeyDate": {
+        "*": ("direct", "execution.key_date", "One column holds the key date of a trade or of a fulfillment."),
+    },
     "fulfillmentID": {"*": ("direct", "execution.cat_execution_id", "One ID column serves trades and fulfillments.")},
-    "allocationKeyDate": {"*": ("none", N, "")},
+    "allocationKeyDate": {
+        "*": ("direct", "allocation.allocation_key_date", ""),
+    },
     "allocationID": {"*": ("direct", "allocation.allocation_id", "The table's own key; there is no separate business ID.")},
     # ---- manual orders -------------------------------------------------------
-    "manualOrderKeyDate": {"*": ("none", N, "")},
+    "manualOrderKeyDate": {
+        "order_event": ("join", "order_event.manual_order_event_id; order_event.order_key_date", "The key date of the manual order this message repeats."),
+        "order_modification": ("join", "order_modification.manual_order_event_id; order_event.order_key_date", "The key date of the manual order this message repeats."),
+        "*": ("none", N, ""),
+    },
     "manualOrderID": {
         "order_modification": ("direct", "order_modification.manual_order_id", ""),
         "order_event": ("join", "order_event.order_request_id; order_request.manual_order_id", ""),
@@ -157,14 +176,14 @@ SOURCES: dict[str, dict[str, tuple[str, str, str]]] = {
     },
     "price": {
         "order_event": ("direct", "order_event.price", ""),
-        "order_modification": ("partial", "order_modification.modified_field; order_modification.new_value", "Held as text, one changed field a row."),
+        "order_modification": ("direct", "order_modification.price", "The price as it stands after the modification."),
         "order_route": ("join", "order_route.order_event_id; order_event.price", "The order's price; a route has none of its own."),
         "execution": ("direct", "execution.execution_price", ""),
         "allocation": ("direct", "allocation.allocated_price", ""),
     },
     "quantity": {
         "order_event": ("direct", "order_event.quantity", ""),
-        "order_modification": ("partial", "order_modification.modified_field; order_modification.new_value", "Held as text, one changed field a row."),
+        "order_modification": ("direct", "order_modification.quantity", "The quantity as it stands after the modification."),
         "order_route": ("join", "order_route.order_event_id; order_event.quantity", "The order's quantity; a route has none of its own."),
         "execution": ("direct", "execution.execution_quantity", ""),
         "allocation": ("direct", "allocation.allocated_quantity", ""),
@@ -172,10 +191,11 @@ SOURCES: dict[str, dict[str, tuple[str, str, str]]] = {
     "minQty": {
         "order_event": ("direct", "order_event.min_quantity", ""),
         "order_route": ("join", "order_route.order_event_id; order_event.min_quantity", ""),
-        "order_modification": ("partial", "order_modification.modified_field; order_modification.new_value", "Held as text, one changed field a row."),
+        "order_modification": ("direct", "order_modification.min_quantity", ""),
     },
     "leavesQty": {
         "order_event": ("direct", "order_event.leaves_qty", ""),
+        "order_modification": ("direct", "order_modification.leaves_qty", ""),
         "*": ("join", "{table}.order_event_id; order_event.leaves_qty", "The order's current figure, not the figure at the event."),
     },
     "orderType": {
@@ -186,12 +206,16 @@ SOURCES: dict[str, dict[str, tuple[str, str, str]]] = {
         "order_event": ("translate", "order_event.time_in_force; order_event.expire_timestamp", "FIX-style words; CAT's value carries a date for some."),
         "*": ("join", "{table}.order_event_id; order_event.time_in_force", ""),
     },
-    "tradingSession": {"*": ("none", N, "")},
+    "tradingSession": {
+        "*": ("translate", "{table}.trading_session", "The order system's own values; the mapping to CAT's list is made when the record is derived."),
+    },
     "handlingInstructions": {
         "order_event": ("translate", "order_event.handling_instructions", "A pipe-delimited list; CAT's field is a list of names, some with a value."),
         "*": ("join", "{table}.order_event_id; order_event.handling_instructions", ""),
     },
-    "custDspIntrFlag": {"*": ("none", N, "")},
+    "custDspIntrFlag": {
+        "*": ("direct", "{table}.cust_dsp_intr_flag", ""),
+    },
     "firmDesignatedID": {
         "order_event": ("join", "order_event.customer_account_id; account.firm_designated_id", ""),
         "allocation": ("join", "allocation.allocated_account_id; account.firm_designated_id", ""),
@@ -207,7 +231,9 @@ SOURCES: dict[str, dict[str, tuple[str, str, str]]] = {
         "order_modification": ("join", "order_modification.order_event_id; order_event.affiliate_flag", ""),
     },
     "AffiliateFlag": {"*": ("direct", "{table}.affiliate_flag", "")},
-    "negotiatedTradeFlag": {"*": ("none", N, "")},
+    "negotiatedTradeFlag": {
+        "*": ("direct", "order_event.negotiated_trade_flag", ""),
+    },
     "representativeInd": {"*": ("none", N, "")},
     "atsDisplayInd": {
         "order_event": ("direct", "order_event.ats_display_ind", ""),
@@ -226,55 +252,83 @@ SOURCES: dict[str, dict[str, tuple[str, str, str]]] = {
     "nboQty": {"*": ("none", N, "")},
     "nbboSource": {"*": ("none", N, "")},
     "nbboTimestamp": {"*": ("none", N, "")},
-    "netPrice": {"*": ("none", N, "")},
-    "BFMMFlag": {"*": ("none", N, "")},
+    "netPrice": {
+        "*": ("direct", "{table}.net_price", ""),
+    },
+    "BFMMFlag": {
+        "*": ("direct", "{table}.bfmm_flag", ""),
+    },
     "openCloseIndicator": {"*": ("none", N, "")},
     "exchOriginCode": {"*": ("none", N, "")},
-    "triggerPrice": {"*": ("direct", "order_event.stop_price", "By the column's description (stop trigger price). Confirm against the spec's definition.")},
-    "pairedOrderID": {"*": ("none", N, "")},
-    "cancelQty": {"*": ("none", N, "")},
+    "triggerPrice": {
+        "*": ("direct", "order_event.trigger_price", ""),
+    },
+    "pairedOrderID": {
+        "*": ("direct", "{table}.paired_order_id", ""),
+    },
+    "cancelQty": {
+        "*": ("direct", "{table}.cancel_quantity", ""),
+    },
     "initiator": {
         "order_modification": ("translate", "order_modification.modification_source", "CLIENT, ALGO, COMPLIANCE, MARKET for CAT's list."),
-        "*": ("none", N, "Only order_modification says who started a change."),
+        "*": ("translate", "{table}.initiator", "The order system's own values; the mapping to CAT's list is made when the record is derived."),
     },
     "requestTimestamp": {
-        "order_modification": ("direct", "order_modification.request_timestamp", ""),
-        "*": ("none", N, "Only order_modification has it; cancel requests and internal route requests do not."),
+        "*": ("direct", "{table}.request_timestamp", ""),
     },
-    "priorOrderKeyDate": {"*": ("none", N, "")},
+    "priorOrderKeyDate": {
+        "order_event": ("join", "order_event.prior_order_event_id; order_event.order_key_date", ""),
+        "order_modification": ("join", "order_modification.prior_order_id; order_event.order_key_date", ""),
+        "*": ("join", "{table}.order_event_id; order_event.prior_order_event_id; order_event.order_key_date", "The order's prior order; whether a route can have a prior order of its own is not settled in the model."),
+    },
     "priorOrderID": {
         "order_event": ("direct", "order_event.original_order_id", ""),
         "order_modification": ("join", "order_modification.prior_order_id; order_event.cat_order_id", "The column holds the prior row's key, not the prior orderID."),
-        "*": ("none", N, ""),
+        "*": ("join", "{table}.order_event_id; order_event.original_order_id", "The order's prior order ID."),
     },
-    "parentOrderKeyDate": {"*": ("none", N, "")},
+    "parentOrderKeyDate": {
+        "order_event": ("join", "order_event.parent_order_id; order_event.order_key_date", ""),
+        "*": ("join", "{table}.order_event_id; order_event.parent_order_id; order_event.order_key_date", ""),
+    },
     "parentOrderID": {
         "order_event": ("join", "order_event.parent_order_id; order_event.cat_order_id", "The column holds the parent row's key."),
         "*": ("join", "{table}.order_event_id; order_event.parent_order_id; order_event.cat_order_id", ""),
     },
-    "aggregatedOrders": {"*": ("partial", "order_event.aggregated_orders", "A JSON list of order IDs. CAT's entry also carries the order's key date, a quantity and an IMID.")},
-    "aggregatedOrders.orderID": {"*": ("direct", "order_event.aggregated_orders", "")},
-    "aggregatedOrders.orderKeyDate": {"*": ("none", N, "")},
-    "aggregatedOrders.quantity": {"*": ("none", N, "")},
+    "aggregatedOrders": {
+        "order_event": ("join", "order_aggregation.representative_order_event_id", "One row of order_aggregation for each order represented."),
+        "*": ("join", "order_aggregation.order_modification_id", "The list as restated by the modification."),
+    },
+    "aggregatedOrders.orderID": {
+        "*": ("join", "order_aggregation.represented_order_event_id; order_event.cat_order_id", ""),
+    },
+    "aggregatedOrders.orderKeyDate": {
+        "*": ("join", "order_aggregation.represented_order_event_id; order_event.order_key_date", ""),
+    },
+    "aggregatedOrders.quantity": {
+        "*": ("direct", "order_aggregation.represented_quantity", ""),
+    },
     "aggregatedOrders.originatingIMID": {"*": ("none", N, "")},
     # ---- routes --------------------------------------------------------------
     "senderIMID": {
         "order_route": ("join", "order_route.sender_party_role_id; party_identifier.id_value", ""),
         "order_event": ("join", "order_event.sender_party_role_id; party_identifier.id_value", ""),
+        "quote_event": ("join", "quote_route.sender_party_role_id; party_identifier.id_value", ""),
         "*": ("none", N, ""),
     },
     "receiverIMID": {
         "order_route": ("join", "order_route.receiver_party_role_id; party_identifier.id_value", ""),
+        "quote_event": ("join", "quote_route.receiver_party_role_id; party_identifier.id_value", ""),
         "*": ("none", N, ""),
     },
     "senderType": {"*": ("none", N, "")},
     "destination": {
-        "order_route": ("partial", "order_route.receiver_party_role_id; order_route.destination_venue_id; venue.mic_code",
-            "A firm is reachable through its IMID. A venue has a MIC, which is not the ID CAT uses for an exchange."),
+        "order_route": ("partial", "order_route.receiver_party_role_id; order_route.destination_venue_id; venue.mic_code", "A firm is reachable through its IMID. A venue has a MIC, which is not the ID CAT uses for an exchange."),
+        "quote_event": ("partial", "quote_route.receiver_party_role_id; quote_route.destination_venue_id; venue.mic_code", "As for an order route: a venue has a MIC, not the ID CAT uses."),
         "*": ("none", N, ""),
     },
     "destinationType": {
         "order_route": ("translate", "order_route.destination_type", "Words for CAT's codes."),
+        "quote_event": ("translate", "quote_route.destination_type", "The order system's own values; the mapping to CAT's list is made when the record is derived."),
         "*": ("none", N, ""),
     },
     "routedOrderID": {
@@ -285,16 +339,28 @@ SOURCES: dict[str, dict[str, tuple[str, str, str]]] = {
     "priorRoutedOrderID": {"*": ("direct", "order_route.prior_routed_order_id", "")},
     "session": {
         "order_route": ("direct", "order_route.session_id", ""),
+        "quote_event": ("direct", "quote_route.session_id", ""),
         "*": ("none", N, ""),
     },
     "isoInd": {"*": ("translate", "order_route.iso_indicator", "A Boolean; CAT's field is a code.")},
     "IsoInd": {"*": ("translate", "order_route.iso_indicator", "A Boolean; CAT's field is a code.")},
     "routeRejectedFlag": {"*": ("derive", "order_route.route_status", "From the status REJECTED.")},
-    "dupROIDCond": {"*": ("none", N, "")},
-    "DupROIDCond": {"*": ("none", N, "")},
-    "receivingDeskType": {"*": ("none", N, "")},
-    "deskOrderID": {"*": ("none", N, "")},
-    "priorDeskOrderID": {"*": ("none", N, "")},
+    "dupROIDCond": {
+        "order_route": ("direct", "order_route.dup_roid_cond", ""),
+        "quote_event": ("direct", "quote_route.dup_roid_cond", ""),
+    },
+    "DupROIDCond": {
+        "*": ("direct", "order_route.dup_roid_cond", ""),
+    },
+    "receivingDeskType": {
+        "*": ("translate", "order_route.receiving_desk_type", "The order system's own values; the mapping to CAT's list is made when the record is derived."),
+    },
+    "deskOrderID": {
+        "*": ("direct", "order_route.desk_order_id", ""),
+    },
+    "priorDeskOrderID": {
+        "*": ("direct", "order_route.prior_desk_order_id", ""),
+    },
     # ---- multi-leg -----------------------------------------------------------
     "numberOfLegs": {"*": ("derive", "order_leg.order_event_id", "A count of the order's legs.")},
     "priceType": {"*": ("none", N, "order_request.price_type is the kind of order, not how a multi-leg price is quoted.")},
@@ -306,25 +372,69 @@ SOURCES: dict[str, dict[str, tuple[str, str, str]]] = {
     "legDetails.side": {"*": ("translate", "order_leg.leg_side", "Words for CAT's codes.")},
     "legDetails.legRatioQuantity": {"*": ("direct", "order_leg.leg_ratio", "")},
     # ---- quotes --------------------------------------------------------------
-    "onlyOneQuoteFlag": {"*": ("derive", "quote_event.bid_price; quote_event.ask_price", "From which side is filled in.")},
+    "onlyOneQuoteFlag": {
+        "*": ("direct", "quote_event.only_one_quote_flag", ""),
+    },
     "bidPrice": {"*": ("direct", "quote_event.bid_price", "")},
     "bidQty": {"*": ("direct", "quote_event.bid_quantity", "")},
     "askPrice": {"*": ("direct", "quote_event.ask_price", "")},
     "askQty": {"*": ("direct", "quote_event.ask_quantity", "")},
-    "unsolicitedInd": {"*": ("derive", "quote_event.quote_request_id", "Empty when the quote answered no request.")},
-    "unpricedInd": {"*": ("none", N, "")},
+    "unsolicitedInd": {
+        "*": ("translate", "quote_event.unsolicited_ind", "The order system's own values; the mapping to CAT's list is made when the record is derived."),
+    },
+    "unpricedInd": {
+        "*": ("direct", "quote_event.unpriced_flag", ""),
+    },
     "representativeQuoteInd": {"*": ("none", N, "")},
-    "askAggregatedOrders": {"*": ("none", N, "")},
-    "bidAggregatedOrders": {"*": ("none", N, "")},
-    "askAggregatedOrders.*": {"*": ("none", N, "")},
-    "bidAggregatedOrders.*": {"*": ("none", N, "")},
-    "routedQuoteID": {"*": ("none", N, "The model has no route of a quote.")},
-    "quoteRejectedFlag": {"*": ("none", N, "")},
-    "receivedQuoteID": {"*": ("none", N, "")},
-    "quoteWantedInd": {"*": ("none", N, "")},
-    "priorQuoteKeyDate": {"*": ("none", N, "")},
+    "askAggregatedOrders": {
+        "*": ("join", "order_aggregation.quote_event_id; order_aggregation.quote_side", "The rows of order_aggregation on the ask side of the quote."),
+    },
+    "bidAggregatedOrders": {
+        "*": ("join", "order_aggregation.quote_event_id; order_aggregation.quote_side", "The rows of order_aggregation on the bid side of the quote."),
+    },
+    "askAggregatedOrders.orderID": {
+        "*": ("join", "order_aggregation.represented_order_event_id; order_event.cat_order_id", ""),
+    },
+    "askAggregatedOrders.orderKeyDate": {
+        "*": ("join", "order_aggregation.represented_order_event_id; order_event.order_key_date", ""),
+    },
+    "askAggregatedOrders.quantity": {
+        "*": ("direct", "order_aggregation.represented_quantity", ""),
+    },
+    "askAggregatedOrders.originatingIMID": {
+        "*": ("none", N, ""),
+    },
+    "bidAggregatedOrders.orderID": {
+        "*": ("join", "order_aggregation.represented_order_event_id; order_event.cat_order_id", ""),
+    },
+    "bidAggregatedOrders.orderKeyDate": {
+        "*": ("join", "order_aggregation.represented_order_event_id; order_event.order_key_date", ""),
+    },
+    "bidAggregatedOrders.quantity": {
+        "*": ("direct", "order_aggregation.represented_quantity", ""),
+    },
+    "bidAggregatedOrders.originatingIMID": {
+        "*": ("none", N, ""),
+    },
+    "routedQuoteID": {
+        "*": ("direct", "quote_route.routed_quote_id", ""),
+    },
+    "quoteRejectedFlag": {
+        "*": ("direct", "quote_route.quote_rejected_flag", ""),
+    },
+    "receivedQuoteID": {
+        "*": ("direct", "quote_route.received_quote_id", ""),
+    },
+    "quoteWantedInd": {
+        "*": ("translate", "quote_event.quote_wanted_ind", "The order system's own values; the mapping to CAT's list is made when the record is derived."),
+    },
+    "priorQuoteKeyDate": {
+        "*": ("join", "quote_event.prior_quote_id; quote_event.quote_key_date", ""),
+    },
     "priorQuoteID": {"*": ("join", "quote_event.prior_quote_id; quote_event.quote_id", "The column holds the prior row's key.")},
-    "mpStatusCode": {"*": ("none", N, "")},
+    "mpStatusCode": {
+        "*": ("translate", "quote_event.mp_status_code", "The order system's own values; the mapping to CAT's list is made when the record is derived."),
+    },
     # ---- trades and fulfillments ---------------------------------------------
     "cancelFlag": {
         "execution": ("direct", "execution.cancel_flag", ""),
@@ -332,45 +442,136 @@ SOURCES: dict[str, dict[str, tuple[str, str, str]]] = {
     },
     "cancelTimestamp": {
         "execution": ("direct", "execution.cancel_timestamp", ""),
-        "allocation": ("none", N, ""),
+        "allocation": ("direct", "allocation.cancel_timestamp", ""),
     },
     "capacity": {"*": ("translate", "execution.capacity", "Words for CAT's codes.")},
-    "tapeTradeID": {"*": ("none", N, "")},
+    "tapeTradeID": {
+        "*": ("direct", "execution.tape_trade_id", ""),
+    },
     "marketCenterID": {"*": ("none", N, "execution.last_market is a MIC, not CAT's market center code.")},
     "sideDetailsInd": {"*": ("none", N, "")},
     "reportingExceptionCode": {"*": ("none", N, "")},
     "clearingFirm": {"*": ("partial", "clearing_record.execution_id; clearing_record.clearing_member_party_id", "The clearing member is a party; the number CAT asks for is not held.")},
     "counterparty": {"*": ("partial", "execution.contra_party_role_id; party_identifier.id_value", "The contra party is held; which identifier CAT asks for is not settled in the model.")},
     "fulfillmentLinkType": {"*": ("none", N, "")},
-    "priorFillKeyDate": {"*": ("none", N, "")},
-    "priorFulfillmentID": {"*": ("none", N, "")},
-    "buyDetails": {"*": ("partial", "execution.order_event_id; execution.contra_party_role_id", "An execution names one order. A trade between two of the firm's orders has nowhere to put the second.")},
-    "sellDetails": {"*": ("partial", "execution.order_event_id; execution.contra_party_role_id", "As buyDetails.")},
-    "clientDetails": {"*": ("partial", "execution.order_event_id", "An execution names one order; a fulfillment needs the client's order and the firm's.")},
-    "firmDetails": {"*": ("partial", "execution.order_event_id", "As clientDetails.")},
-    "sideDetails.orderKeyDate": {"*": ("none", N, "")},
-    "sideDetails.orderID": {"*": ("join", "execution.order_event_id; order_event.cat_order_id", "For the one order the execution names.")},
-    "sideDetails.side": {"*": ("join", "execution.order_event_id; order_event.side; execution.contra_side", "In words.")},
-    "sideDetails.quantity": {"*": ("none", N, "")},
-    "sideDetails.firmDesignatedID": {"*": ("join", "execution.order_event_id; order_event.customer_account_id; account.firm_designated_id", "")},
+    "priorFillKeyDate": {
+        "*": ("join", "execution.prior_execution_id; execution.key_date", ""),
+    },
+    "priorFulfillmentID": {
+        "*": ("join", "execution.prior_execution_id; execution.cat_execution_id", ""),
+    },
+    "buyDetails": {
+        "*": ("join", "execution_side.execution_id; execution_side.side_role", "The row of execution_side whose role is BUY."),
+    },
+    "sellDetails": {
+        "*": ("join", "execution_side.execution_id; execution_side.side_role", "The row of execution_side whose role is SELL."),
+    },
+    "clientDetails": {
+        "*": ("join", "execution_side.execution_id; execution_side.side_role", "The row of execution_side whose role is CLIENT."),
+    },
+    "firmDetails": {
+        "*": ("join", "execution_side.execution_id; execution_side.side_role", "The row of execution_side whose role is FIRM."),
+    },
+    "sideDetails.orderKeyDate": {
+        "*": ("join", "execution_side.order_event_id; order_event.order_key_date", ""),
+    },
+    "sideDetails.orderID": {
+        "*": ("join", "execution_side.order_event_id; order_event.cat_order_id", ""),
+    },
+    "sideDetails.side": {
+        "*": ("translate", "execution_side.side", "In words."),
+    },
+    "sideDetails.quantity": {
+        "*": ("direct", "execution_side.quantity", ""),
+    },
+    "sideDetails.firmDesignatedID": {
+        "*": ("join", "execution_side.account_id; account.firm_designated_id", ""),
+    },
     "sideDetails.accountHolderType": {"*": ("none", N, "")},
     "sideDetails.originatingIMID": {"*": ("none", N, "")},
-    "sideDetails.BFMMFlag": {"*": ("none", N, "")},
+    "sideDetails.BFMMFlag": {
+        "*": ("direct", "execution_side.bfmm_flag", ""),
+    },
     # ---- allocations ---------------------------------------------------------
     "institutionFlag": {"*": ("none", N, "")},
-    "tradeDate": {"*": ("derive", "allocation.execution_id; execution.execution_timestamp", "The date of the execution allocated.")},
+    "tradeDate": {
+        "*": ("direct", "allocation.trade_date", ""),
+    },
     "settlementDate": {"*": ("direct", "allocation.settlement_date", "")},
-    "allocationType": {"*": ("none", N, "allocation.allocation_method is how the split was worked out, a different thing.")},
+    "allocationType": {
+        "*": ("translate", "allocation.allocation_type", "The order system's own values; the mapping to CAT's list is made when the record is derived."),
+    },
     "DVPCustodianID": {"*": ("partial", "allocation.allocated_account_id; account.custodian_party_id", "The custodian is a party; the ID CAT asks for is not held.")},
     "correspondentCRD": {"*": ("direct", "allocation.correspondent_crd", "")},
     "newOrderFDID": {"*": ("direct", "allocation.new_order_fdid", "")},
-    "allocationInstructionTime": {"*": ("none", N, "")},
+    "allocationInstructionTime": {
+        "*": ("direct", "allocation.allocation_instruction_time", ""),
+    },
     "occClearingMemberID": {"*": ("none", N, "")},
-    "priorAllocationKeyDate": {"*": ("none", N, "")},
-    "priorAllocationID": {"*": ("none", N, "")},
+    "priorAllocationKeyDate": {
+        "*": ("join", "allocation.prior_allocation_id; allocation.allocation_key_date", ""),
+    },
+    "priorAllocationID": {
+        "*": ("direct", "allocation.prior_allocation_id", "The key of the allocation amended, which is its allocation ID."),
+    },
 }
 
 SIDE_GROUPS = ("buyDetails", "sellDetails", "clientDetails", "firmDetails")
+
+# Who would supply a field that has no source, or a partial one (the owner's
+# decision of 2026-12-31: split by ownership). A design reading, made against the
+# definitions in Appendix G of the pinned spec (PDF pp.412-442).
+#   order_system   a fact of the order's life that the firm's order system knows
+#   reference_data a fact about a party, an account or a venue, kept as master data
+#   reporting      assigned or worked out by the firm's CAT reporting step, or sent back by CAT
+#   market_data    the national best bid and offer at the time of the event
+OWNERS = ("order_system", "reference_data", "reporting", "market_data")
+
+# The twelve fields whose description in Appendix G opens "ATS only field"
+# (PDF pp.414-442). A firm that runs no alternative trading system does not report them.
+ATS_ONLY_FIELDS = frozenset((
+    "atsDisplayInd", "atsOrderType", "displayPrice", "displayQty", "nbboSource", "nbboTimestamp",
+    "nbbPrice", "nbbQty", "nboPrice", "nboQty", "seqNum", "workingPrice",
+))
+_OWNER_FIELDS = {
+    "reporting": (
+        "errorROEID firmROEID sideDetailsInd reportingExceptionCode representativeInd "
+        "representativeQuoteInd fulfillmentLinkType"
+    ),
+    "market_data": "nbbPrice nbbQty nboPrice nboQty nbboSource nbboTimestamp",
+    "reference_data": (
+        "originatingIMID destination receiverIMID senderIMID CATReporterIMID senderType firmDesignatedID "
+        "accountHolderType institutionFlag marketCenterID clearingFirm counterparty DVPCustodianID occClearingMemberID"
+    ),
+    "order_system": (
+        "orderKeyDate manualOrderKeyDate parentOrderKeyDate priorOrderKeyDate quoteKeyDate priorQuoteKeyDate "
+        "tradeKeyDate fillKeyDate priorFillKeyDate allocationKeyDate priorAllocationKeyDate "
+        "electronicDupFlag electronicTimestamp tradingSession custDspIntrFlag aggregatedOrders "
+        "askAggregatedOrders bidAggregatedOrders orderID quantity negotiatedTradeFlag seqNum displayPrice workingPrice "
+        "atsOrderType netPrice BFMMFlag dupROIDCond DupROIDCond pairedOrderID cancelQty receivingDeskType deskOrderID "
+        "priorDeskOrderID priorOrderID initiator requestTimestamp price minQty unpricedInd manualFlag routedQuoteID "
+        "quoteRejectedFlag destinationType session receivedQuoteID quoteWantedInd mpStatusCode onlyOneQuoteFlag "
+        "unsolicitedInd tapeTradeID buyDetails sellDetails clientDetails firmDetails priorFulfillmentID cancelTimestamp "
+        "allocationType allocationInstructionTime priorAllocationID openCloseIndicator exchOriginCode underlying "
+        "priceType legDetails triggerPrice tradeDate"
+    ),
+}
+OWNER_OF = {field: owner for owner, fields in _OWNER_FIELDS.items() for field in fields.split()}
+OWNER_NOTES = {
+    "errorROEID": "CAT sends it back in its error feedback.",
+    "firmROEID": "The reporter assigns it to each record (Appendix G).",
+    "sideDetailsInd": "Follows from which sides of the trade the reporter fills in.",
+    "representativeInd": "Judgement: a classification for reporting, worked out from whether the order represents client orders.",
+    "representativeQuoteInd": "Judgement: as representativeInd, for a quote.",
+    "fulfillmentLinkType": "Judgement: a classification for reporting, worked out from how the fulfillment came about.",
+    "reportingExceptionCode": "Judgement: the reason no tape identifier was supplied; the trade reporting step knows it.",
+    "electronicDupFlag": "Judgement: the order system knows that an electronic message repeats a manual event.",
+    "dupROIDCond": "Judgement: the routing system knows that it reused a routed order ID.",
+    "DupROIDCond": "Judgement: as dupROIDCond.",
+    "originatingIMID": "Judgement: used after a merger or acquisition (Appendix G); kept with the firm's identifiers.",
+    "senderType": "Judgement: the kind of sender is a fact about the counterparty.",
+    "institutionFlag": "A fact about the account (FINRA Rule 4512(c), Appendix G).",
+}
 
 
 def ddl_columns() -> dict[str, set[str]]:
@@ -440,6 +641,17 @@ def source_for(field: str, table: str) -> tuple[str, str, str]:
     return how, columns.replace("{table}", table), note
 
 
+def out_of_scope(field: str, table: str) -> bool:
+    """True for a field the firm modelled never reports.
+
+    The owner's decision (2026-12-31): the firm runs no alternative trading system,
+    so the ATS only fields need no source. seqNum stays in scope on the quote events,
+    where its Include Key is R or C; that point is open.
+    """
+    name = field.split(".")[-1]
+    return name in ATS_ONLY_FIELDS and not (name == "seqNum" and table == "quote_event")
+
+
 def build_rows() -> list[dict[str, str]]:
     """One row per product, table and field, with the events that carry it."""
     events = active_events()
@@ -462,7 +674,11 @@ def build_rows() -> list[dict[str, str]]:
         out.append({
             "product": product, "table": table, "cat_field": field,
             "events": " ".join(row["events"]), "required_on": " ".join(row["required"]),
-            "how": how, "source_columns": columns, "note": note,
+            "how": how, "source_columns": columns,
+            "owner": OWNER_OF[field.split(".")[-1]] if how in ("none", "partial") else "",
+            "ats_only": "Y" if field.split(".")[-1] in ATS_ONLY_FIELDS else "",
+            "in_scope": "N" if out_of_scope(field, table) else "Y",
+            "note": note, "owner_note": OWNER_NOTES.get(field.split(".")[-1], "") if how in ("none", "partial") else "",
         })
     return out
 
@@ -474,6 +690,8 @@ def check_rows(rows: list[dict[str, str]], tables: dict[str, set[str]]) -> list[
         where = f"{row['product']} {row['table']} {row['cat_field']}"
         if row["how"] not in HOWS:
             faults.append(f"{where}: unknown kind {row['how']!r}")
+        if (row["owner"] in OWNERS) != (row["how"] in ("none", "partial")):
+            faults.append(f"{where}: owner {row['owner']!r} with kind {row['how']}")
         if (row["how"] == "none") != (row["source_columns"] == ""):
             faults.append(f"{where}: kind {row['how']} with source {row['source_columns']!r}")
         for column in filter(None, row["source_columns"].split("; ")):
@@ -524,7 +742,7 @@ def to_markdown(rows: list[dict[str, str]], tables: dict[str, set[str]]) -> str:
         "",
         "## What this is",
         "",
-        "The transactional model (`ddl/CAT_PreTrade_DDL_DeltaLake.sql`, 83 tables) is the shape of an order management system: "
+        f"The transactional model (`ddl/CAT_PreTrade_DDL_DeltaLake.sql`, {len(tables)} tables) is the shape of an order management system: "
         "order requests, orders, routes, modifications, executions, allocations and quotes. "
         "This report asks one question of it: for every field of every active CAT event, is there a column that would supply the value?",
         "",
@@ -584,6 +802,48 @@ def to_markdown(rows: list[dict[str, str]], tables: dict[str, set[str]]) -> str:
     for (field, table), gap in sorted(gaps.items(), key=lambda item: (-len(item[1]["events"]), item[0])):
         lines.append(f"| `{field}` | `{table}` | {', '.join(gap['products'])} | {len(gap['events'])} events: {' '.join(gap['events'])} | {gap['note']} |")
 
+    gap_rows = [r for r in rows if r["owner"]]
+    lines += ["", "## Who owns each gap", "",
+              "The owner's decision (2026-12-31) is to split the gaps by ownership: the order-system model gains only the facts an order system knows, "
+              "and the rest is supplied where it belongs. Each field with no source, or a partial one, is given an owner here. "
+              "This is a design reading made against the definitions in Appendix G of the pinned spec (PDF pp.412-442); "
+              "the ones marked as judgement in the CSV's `owner_note` are the least certain.", "",
+              "| Owner | What it means | Gaps | Of them required on some event | Fields for an ATS only |", "|---|---|---|---|---|"]
+    meanings = {
+        "order_system": "A fact of the order's life that the firm's order system knows",
+        "reference_data": "A fact about a party, an account or a venue, kept as master data",
+        "reporting": "Assigned or worked out by the firm's CAT reporting step, or sent back by CAT",
+        "market_data": "The national best bid and offer at the time of the event",
+    }
+    for owner in OWNERS:
+        selected = [r for r in gap_rows if r["owner"] == owner]
+        lines.append(f"| {owner} | {meanings[owner]} | {len(selected)} | {sum(1 for r in selected if r['required_on'])} | {sum(1 for r in selected if r['ats_only'])} |")
+    lines.append(f"| **All** | | {len(gap_rows)} | {sum(1 for r in gap_rows if r['required_on'])} | {sum(1 for r in gap_rows if r['ats_only'])} |")
+    scoped = [r for r in gap_rows if r["in_scope"] == "Y"]
+    lines += ["", "### In scope", "",
+              "The owner's decision (2026-12-31): the firm modelled runs no alternative trading system. "
+              f"The ATS only fields therefore need no source, which takes {len(gap_rows) - len(scoped)} of the {len(gap_rows)} gaps out of scope "
+              "and with them the whole of market data. What is left to close:", "",
+              "| Owner | " + " | ".join(products) + " | All | Required on some event |", "|---|" + "---|" * (len(products) + 2)]
+    for owner in [o for o in OWNERS if any(r["owner"] == o for r in scoped)] + ["all"]:
+        selected = [r for r in scoped if owner in ("all", r["owner"])]
+        label = "**All**" if owner == "all" else owner
+        lines.append(f"| {label} | " + " | ".join(str(sum(1 for r in selected if r["product"] == p)) for p in products)
+                     + f" | {len(selected)} | {sum(1 for r in selected if r['required_on'])} |")
+    lines += ["", "The order-system gaps in scope, by table (the columns and structures the transactional model has to gain):", "",
+              "| Table | " + " | ".join(products) + " | Distinct fields |", "|---|" + "---|" * (len(products) + 1)]
+    for table in TABLE_BY_SUFFIX:
+        selected = [r for r in scoped if r["owner"] == "order_system" and r["table"] == table]
+        lines.append(f"| `{table}` | " + " | ".join(str(sum(1 for r in selected if r["product"] == p)) for p in products)
+                     + f" | {len({r['cat_field'] for r in selected})} |")
+    lines += ["", "A field for an ATS only is one of the twelve whose description in Appendix G opens \"ATS only field\" (PDF pp.414-442). "
+              "A firm that runs no alternative trading system does not report them. One of them, `seqNum`, is also carried by the quote events, "
+              "where its Include Key is R or C; there it is kept in scope, and the point is open.", "",
+              "The distinct fields behind those rows:", "", "| Owner | Fields |", "|---|---|"]
+    for owner in OWNERS:
+        names = sorted({r["cat_field"].split(".")[-1] + (" (ATS)" if r["ats_only"] else "") for r in gap_rows if r["owner"] == owner}, key=lambda n: (n.lower(), n))
+        lines.append(f"| {owner} | {', '.join('`' + n.replace(' (ATS)', '') + '`' + (' (ATS)' if n.endswith('(ATS)') else '') for n in names)} |")
+
     lines += ["", "## Event codes in the column comments", "",
               "Each of these tables has a `cat_event_type` column whose comment lists codes. Checked against `primary-sources/cat_im_event_types.csv` "
               "and against the table this model assigns each event to:", "",
@@ -591,22 +851,30 @@ def to_markdown(rows: list[dict[str, str]], tables: dict[str, set[str]]) -> str:
     for table, code, fault in event_code_notes(tables):
         lines.append(f"| `{table}` | {code} | {fault} |")
 
-    lines += ["", "## Structural gaps", "",
-              "Beyond single columns, the field list shows five things the model has no place for:", "",
-              "1. **Record identity.** No event table has a `firmROEID`, and none holds the time of a key date "
-              "(`orderKeyDate`, `tradeKeyDate`, `fillKeyDate`, `allocationKeyDate`, `quoteKeyDate`). Every one of the "
-              f"{len(events)} events needs both.",
-              "2. **Corrections.** `actionType` is on every event and has no column. `error_correction` records a change after the fact, in its own vocabulary.",
-              "3. **The second order of a trade or fulfillment.** `execution` names one order. A trade between two of the firm's orders, "
-              "and a fulfillment (the client's order and the firm's), need two sides, each with its own order, quantity and account.",
-              "4. **Modifications as records.** `order_modification` holds one changed field a row, as text. "
-              "A CAT modification restates the order's terms as they now stand.",
-              "5. **Quotes that travel.** `quote_event` describes a quote the firm publishes. The quote events for a routed, received, "
-              "modified or cancelled quote have no sender, receiver, destination or routed ID.",
+    left = collections.Counter(r["owner"] for r in rows if r["owner"] and r["in_scope"] == "Y")
+    lines += ["", "## What the model gained, and what is left", "",
+              "The first run of this report (2026-12-28) found five things the model had no place for. "
+              "The equity change of 2026-12-31 gave four of them a place; the fifth is left out of the order system on purpose.", "",
+              "| Gap found | Now |", "|---|---|",
+              "| No event table held the time of a key date | `order_event.order_key_date`, `quote_event.quote_key_date`, `execution.key_date`, `allocation.allocation_key_date`; "
+              "a prior, parent or manual order's key date is reached through `prior_order_event_id`, `parent_order_id` or `manual_order_event_id` |",
+              "| `execution` named one order | `execution_side`: one row for each side of a trade (BUY, SELL) or fulfillment (CLIENT, FIRM), each with its order, quantity and account |",
+              "| `order_modification` held one changed field a row, as text | It also holds the order's terms as they stand after the change: price, quantity, minimum quantity, open quantity, trading session, net price |",
+              "| `quote_event` had nothing for a quote that travels | `quote_route`: one row each time a quote is sent to, or received from, another firm or a quotation system |",
+              "| A list of represented orders was a JSON list of IDs | `order_aggregation`: one row for each order that an order, a modification or a quote stands for |",
+              "| No event table has `firmROEID` or `actionType` | Left out on purpose: the reporting step assigns them when the CAT record is derived |",
+              "",
+              f"What is left, in scope: {left['order_system']} order-system facts, all of options or multi-leg orders "
+              "(the open or close indicator, the exchange origin code, how a multi-leg price is quoted, the one underlying of a multi-leg order, the leg details); "
+              f"{left['reference_data']} of reference data (firm identifiers, the IDs CAT uses for exchanges and clearing, the account holder type); "
+              f"and {left['reporting']} that the reporting step supplies.",
+              "",
+              "The new columns hold the order system's own values. Where CAT has a list of codes (`tradingSession`, `initiator`, `receivingDeskType`, "
+              "`allocationType`, `unsolicitedInd`, `quoteWantedInd`, `mpStatusCode`), the kind is `translate`: the mapping to CAT's codes is made when the record is derived.",
               "",
               "## Every field", "",
               f"The full list, {len(rows)} rows, is `docs/oms_fit_gap/fit_gap_fields.csv`: product, table, field, the events that carry it, "
-              "the events that require it, the kind of source, the columns and a note. A sub-field is written `group.field`; "
+              "the events that require it, the kind of source, the columns, the owner of a gap, whether the field is for an ATS only, whether it is in scope, and notes. A sub-field is written `group.field`; "
               "the sides of a trade or fulfillment (`buyDetails`, `sellDetails`, `clientDetails`, `firmDetails`) share the group `sideDetails`.",
               ""]
     return "\n".join(lines)

@@ -282,7 +282,8 @@ def test_identifiers_come_from_the_keys_and_are_never_null():
         else:
             assert ident["columns"] == [s["column"] for s in keys[name]["properties"]], name
             assert all((ident["table"], c) in required for c in ident["columns"]), f"{name}: a nullable identifier"
-    assert subtypes == 6 and len(model["identity"]) == len(model["classes"]) == 103
+    # 106 since 2026-12-31: execution_side, order_aggregation and quote_route joined the transactional model.
+    assert subtypes == 6 and len(model["identity"]) == len(model["classes"]) == 106
 
 
 # ---------------------------------------------------------------- the round trip

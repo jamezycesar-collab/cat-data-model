@@ -121,7 +121,13 @@ map:Allocation
     rr:predicateObjectMap [ rr:predicate cat:Allocation.manualFlag ; rr:objectMap [ rr:column "manual_flag" ; rr:datatype xsd:boolean ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:Allocation.affiliateFlag ; rr:objectMap [ rr:column "affiliate_flag" ; rr:datatype xsd:boolean ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:Allocation.eventDate ; rr:objectMap [ rr:column "event_date" ; rr:datatype xsd:date ] ] ;
-    rr:predicateObjectMap [ rr:predicate cat:Allocation.recordSource ; rr:objectMap [ rr:column "record_source" ] ] .
+    rr:predicateObjectMap [ rr:predicate cat:Allocation.recordSource ; rr:objectMap [ rr:column "record_source" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:Allocation.allocationKeyDate ; rr:objectMap [ rr:column "allocation_key_date" ; rr:datatype xsd:dateTime ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:Allocation.tradeDate ; rr:objectMap [ rr:column "trade_date" ; rr:datatype xsd:date ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:Allocation.allocationType ; rr:objectMap [ rr:column "allocation_type" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:Allocation.allocationInstructionTime ; rr:objectMap [ rr:column "allocation_instruction_time" ; rr:datatype xsd:dateTime ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:Allocation.cancelTimestamp ; rr:objectMap [ rr:column "cancel_timestamp" ; rr:datatype xsd:dateTime ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:Allocation.priorAllocationId ; rr:objectMap [ rr:template "Allocation/{prior_allocation_id}" ; rr:termType rr:IRI ] ] .
 
 map:AllocationInstruction
     a rr:TriplesMap ;
@@ -428,7 +434,11 @@ map:Execution
     rr:predicateObjectMap [ rr:predicate cat:Execution.settlementDate ; rr:objectMap [ rr:column "settlement_date" ; rr:datatype xsd:date ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:Execution.settlementCurrency ; rr:objectMap [ rr:column "settlement_currency" ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:Execution.eventDate ; rr:objectMap [ rr:column "event_date" ; rr:datatype xsd:date ] ] ;
-    rr:predicateObjectMap [ rr:predicate cat:Execution.recordSource ; rr:objectMap [ rr:column "record_source" ] ] .
+    rr:predicateObjectMap [ rr:predicate cat:Execution.recordSource ; rr:objectMap [ rr:column "record_source" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:Execution.keyDate ; rr:objectMap [ rr:column "key_date" ; rr:datatype xsd:dateTime ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:Execution.electronicTimestamp ; rr:objectMap [ rr:column "electronic_timestamp" ; rr:datatype xsd:dateTime ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:Execution.tapeTradeId ; rr:objectMap [ rr:column "tape_trade_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:Execution.priorExecutionId ; rr:objectMap [ rr:template "Execution/{prior_execution_id}" ; rr:termType rr:IRI ] ] .
 
 map:ExecutionLeg
     a rr:TriplesMap ;
@@ -449,6 +459,21 @@ map:ExecutionLeg
     rr:predicateObjectMap [ rr:predicate cat:ExecutionLeg.settlementCurrency ; rr:objectMap [ rr:column "settlement_currency" ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:ExecutionLeg.eventDate ; rr:objectMap [ rr:column "event_date" ; rr:datatype xsd:date ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:ExecutionLeg.recordSource ; rr:objectMap [ rr:column "record_source" ] ] .
+
+map:ExecutionSide
+    a rr:TriplesMap ;
+    rr:logicalTable [ rr:tableName "execution_side" ] ;
+    rr:subjectMap [ rr:template "ExecutionSide/{execution_side_id}" ; rr:class cat:ExecutionSide ] ;
+    rr:predicateObjectMap [ rr:predicate cat:ExecutionSide.executionSideId ; rr:objectMap [ rr:column "execution_side_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:ExecutionSide.executionId ; rr:objectMap [ rr:template "Execution/{execution_id}" ; rr:termType rr:IRI ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:ExecutionSide.sideRole ; rr:objectMap [ rr:column "side_role" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:ExecutionSide.orderEventId ; rr:objectMap [ rr:template "OrderEvent/{order_event_id}" ; rr:termType rr:IRI ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:ExecutionSide.side ; rr:objectMap [ rr:column "side" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:ExecutionSide.quantity ; rr:objectMap [ rr:column "quantity" ; rr:datatype xsd:decimal ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:ExecutionSide.accountId ; rr:objectMap [ rr:template "Account/{account_id}" ; rr:termType rr:IRI ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:ExecutionSide.bfmmFlag ; rr:objectMap [ rr:column "bfmm_flag" ; rr:datatype xsd:boolean ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:ExecutionSide.eventDate ; rr:objectMap [ rr:column "event_date" ; rr:datatype xsd:date ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:ExecutionSide.recordSource ; rr:objectMap [ rr:column "record_source" ] ] .
 
 map:FixedIncomeAttributes
     a rr:TriplesMap ;
@@ -704,6 +729,20 @@ map:OptionAttributes
     rr:predicateObjectMap [ rr:predicate cat:OptionAttributes.effectiveDate ; rr:objectMap [ rr:column "effective_date" ; rr:datatype xsd:date ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:OptionAttributes.endDate ; rr:objectMap [ rr:column "end_date" ; rr:datatype xsd:date ] ] .
 
+map:OrderAggregation
+    a rr:TriplesMap ;
+    rr:logicalTable [ rr:tableName "order_aggregation" ] ;
+    rr:subjectMap [ rr:template "OrderAggregation/{order_aggregation_id}" ; rr:class cat:OrderAggregation ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderAggregation.orderAggregationId ; rr:objectMap [ rr:column "order_aggregation_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderAggregation.representativeOrderEventId ; rr:objectMap [ rr:template "OrderEvent/{representative_order_event_id}" ; rr:termType rr:IRI ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderAggregation.orderModificationId ; rr:objectMap [ rr:template "OrderModification/{order_modification_id}" ; rr:termType rr:IRI ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderAggregation.quoteEventId ; rr:objectMap [ rr:template "QuoteEvent/{quote_event_id}" ; rr:termType rr:IRI ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderAggregation.quoteSide ; rr:objectMap [ rr:column "quote_side" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderAggregation.representedOrderEventId ; rr:objectMap [ rr:template "OrderEvent/{represented_order_event_id}" ; rr:termType rr:IRI ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderAggregation.representedQuantity ; rr:objectMap [ rr:column "represented_quantity" ; rr:datatype xsd:decimal ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderAggregation.eventDate ; rr:objectMap [ rr:column "event_date" ; rr:datatype xsd:date ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderAggregation.recordSource ; rr:objectMap [ rr:column "record_source" ] ] .
+
 map:OrderEvent
     a rr:TriplesMap ;
     rr:logicalTable [ rr:tableName "order_event" ] ;
@@ -760,7 +799,21 @@ map:OrderEvent
     rr:predicateObjectMap [ rr:predicate cat:OrderEvent.ingestionTimestamp ; rr:objectMap [ rr:column "ingestion_timestamp" ; rr:datatype xsd:dateTime ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:OrderEvent.sourceSystem ; rr:objectMap [ rr:column "source_system" ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:OrderEvent.batchId ; rr:objectMap [ rr:template "ReportingSubmission/{batch_id}" ; rr:termType rr:IRI ] ] ;
-    rr:predicateObjectMap [ rr:predicate cat:OrderEvent.dataQualityScore ; rr:objectMap [ rr:column "data_quality_score" ; rr:datatype xsd:decimal ] ] .
+    rr:predicateObjectMap [ rr:predicate cat:OrderEvent.dataQualityScore ; rr:objectMap [ rr:column "data_quality_score" ; rr:datatype xsd:decimal ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderEvent.orderKeyDate ; rr:objectMap [ rr:column "order_key_date" ; rr:datatype xsd:dateTime ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderEvent.priorOrderEventId ; rr:objectMap [ rr:template "OrderEvent/{prior_order_event_id}" ; rr:termType rr:IRI ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderEvent.manualOrderEventId ; rr:objectMap [ rr:template "OrderEvent/{manual_order_event_id}" ; rr:termType rr:IRI ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderEvent.electronicDupFlag ; rr:objectMap [ rr:column "electronic_dup_flag" ; rr:datatype xsd:boolean ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderEvent.tradingSession ; rr:objectMap [ rr:column "trading_session" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderEvent.custDspIntrFlag ; rr:objectMap [ rr:column "cust_dsp_intr_flag" ; rr:datatype xsd:boolean ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderEvent.negotiatedTradeFlag ; rr:objectMap [ rr:column "negotiated_trade_flag" ; rr:datatype xsd:boolean ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderEvent.netPrice ; rr:objectMap [ rr:column "net_price" ; rr:datatype xsd:decimal ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderEvent.bfmmFlag ; rr:objectMap [ rr:column "bfmm_flag" ; rr:datatype xsd:boolean ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderEvent.pairedOrderId ; rr:objectMap [ rr:column "paired_order_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderEvent.cancelQuantity ; rr:objectMap [ rr:column "cancel_quantity" ; rr:datatype xsd:decimal ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderEvent.initiator ; rr:objectMap [ rr:column "initiator" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderEvent.requestTimestamp ; rr:objectMap [ rr:column "request_timestamp" ; rr:datatype xsd:dateTime ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderEvent.triggerPrice ; rr:objectMap [ rr:column "trigger_price" ; rr:datatype xsd:decimal ] ] .
 
 map:OrderLeg
     a rr:TriplesMap ;
@@ -798,7 +851,18 @@ map:OrderModification
     rr:predicateObjectMap [ rr:predicate cat:OrderModification.priorOrderId ; rr:objectMap [ rr:column "prior_order_id" ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:OrderModification.manualOrderId ; rr:objectMap [ rr:column "manual_order_id" ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:OrderModification.manualFlag ; rr:objectMap [ rr:column "manual_flag" ; rr:datatype xsd:boolean ] ] ;
-    rr:predicateObjectMap [ rr:predicate cat:OrderModification.eventDate ; rr:objectMap [ rr:column "event_date" ; rr:datatype xsd:date ] ] .
+    rr:predicateObjectMap [ rr:predicate cat:OrderModification.eventDate ; rr:objectMap [ rr:column "event_date" ; rr:datatype xsd:date ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderModification.price ; rr:objectMap [ rr:column "price" ; rr:datatype xsd:decimal ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderModification.quantity ; rr:objectMap [ rr:column "quantity" ; rr:datatype xsd:decimal ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderModification.minQuantity ; rr:objectMap [ rr:column "min_quantity" ; rr:datatype xsd:decimal ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderModification.leavesQty ; rr:objectMap [ rr:column "leaves_qty" ; rr:datatype xsd:decimal ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderModification.tradingSession ; rr:objectMap [ rr:column "trading_session" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderModification.netPrice ; rr:objectMap [ rr:column "net_price" ; rr:datatype xsd:decimal ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderModification.custDspIntrFlag ; rr:objectMap [ rr:column "cust_dsp_intr_flag" ; rr:datatype xsd:boolean ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderModification.bfmmFlag ; rr:objectMap [ rr:column "bfmm_flag" ; rr:datatype xsd:boolean ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderModification.electronicTimestamp ; rr:objectMap [ rr:column "electronic_timestamp" ; rr:datatype xsd:dateTime ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderModification.electronicDupFlag ; rr:objectMap [ rr:column "electronic_dup_flag" ; rr:datatype xsd:boolean ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderModification.manualOrderEventId ; rr:objectMap [ rr:template "OrderEvent/{manual_order_event_id}" ; rr:termType rr:IRI ] ] .
 
 map:OrderRequest
     a rr:TriplesMap ;
@@ -864,7 +928,19 @@ map:OrderRoute
     rr:predicateObjectMap [ rr:predicate cat:OrderRoute.priorRoutedOrderId ; rr:objectMap [ rr:column "prior_routed_order_id" ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:OrderRoute.isoIndicator ; rr:objectMap [ rr:column "iso_indicator" ; rr:datatype xsd:boolean ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:OrderRoute.infoBarrierId ; rr:objectMap [ rr:column "info_barrier_id" ] ] ;
-    rr:predicateObjectMap [ rr:predicate cat:OrderRoute.eventDate ; rr:objectMap [ rr:column "event_date" ; rr:datatype xsd:date ] ] .
+    rr:predicateObjectMap [ rr:predicate cat:OrderRoute.eventDate ; rr:objectMap [ rr:column "event_date" ; rr:datatype xsd:date ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderRoute.electronicTimestamp ; rr:objectMap [ rr:column "electronic_timestamp" ; rr:datatype xsd:dateTime ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderRoute.electronicDupFlag ; rr:objectMap [ rr:column "electronic_dup_flag" ; rr:datatype xsd:boolean ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderRoute.tradingSession ; rr:objectMap [ rr:column "trading_session" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderRoute.netPrice ; rr:objectMap [ rr:column "net_price" ; rr:datatype xsd:decimal ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderRoute.dupRoidCond ; rr:objectMap [ rr:column "dup_roid_cond" ; rr:datatype xsd:boolean ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderRoute.pairedOrderId ; rr:objectMap [ rr:column "paired_order_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderRoute.cancelQuantity ; rr:objectMap [ rr:column "cancel_quantity" ; rr:datatype xsd:decimal ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderRoute.initiator ; rr:objectMap [ rr:column "initiator" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderRoute.requestTimestamp ; rr:objectMap [ rr:column "request_timestamp" ; rr:datatype xsd:dateTime ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderRoute.receivingDeskType ; rr:objectMap [ rr:column "receiving_desk_type" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderRoute.deskOrderId ; rr:objectMap [ rr:column "desk_order_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:OrderRoute.priorDeskOrderId ; rr:objectMap [ rr:column "prior_desk_order_id" ] ] .
 
 map:Party
     a rr:TriplesMap ;
@@ -1078,7 +1154,17 @@ map:QuoteEvent
     rr:predicateObjectMap [ rr:predicate cat:QuoteEvent.quotingIdqs ; rr:objectMap [ rr:column "quoting_idqs" ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:QuoteEvent.currency ; rr:objectMap [ rr:column "currency" ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:QuoteEvent.eventDate ; rr:objectMap [ rr:column "event_date" ; rr:datatype xsd:date ] ] ;
-    rr:predicateObjectMap [ rr:predicate cat:QuoteEvent.recordSource ; rr:objectMap [ rr:column "record_source" ] ] .
+    rr:predicateObjectMap [ rr:predicate cat:QuoteEvent.recordSource ; rr:objectMap [ rr:column "record_source" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:QuoteEvent.quoteKeyDate ; rr:objectMap [ rr:column "quote_key_date" ; rr:datatype xsd:dateTime ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:QuoteEvent.sequenceNumber ; rr:objectMap [ rr:column "sequence_number" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:QuoteEvent.onlyOneQuoteFlag ; rr:objectMap [ rr:column "only_one_quote_flag" ; rr:datatype xsd:boolean ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:QuoteEvent.unsolicitedInd ; rr:objectMap [ rr:column "unsolicited_ind" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:QuoteEvent.unpricedFlag ; rr:objectMap [ rr:column "unpriced_flag" ; rr:datatype xsd:boolean ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:QuoteEvent.manualFlag ; rr:objectMap [ rr:column "manual_flag" ; rr:datatype xsd:boolean ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:QuoteEvent.electronicTimestamp ; rr:objectMap [ rr:column "electronic_timestamp" ; rr:datatype xsd:dateTime ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:QuoteEvent.quoteWantedInd ; rr:objectMap [ rr:column "quote_wanted_ind" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:QuoteEvent.initiator ; rr:objectMap [ rr:column "initiator" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:QuoteEvent.mpStatusCode ; rr:objectMap [ rr:column "mp_status_code" ] ] .
 
 map:QuoteRequest
     a rr:TriplesMap ;
@@ -1117,6 +1203,26 @@ map:QuoteResponse
     rr:predicateObjectMap [ rr:predicate cat:QuoteResponse.rejectionReason ; rr:objectMap [ rr:column "rejection_reason" ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:QuoteResponse.eventDate ; rr:objectMap [ rr:column "event_date" ; rr:datatype xsd:date ] ] ;
     rr:predicateObjectMap [ rr:predicate cat:QuoteResponse.recordSource ; rr:objectMap [ rr:column "record_source" ] ] .
+
+map:QuoteRoute
+    a rr:TriplesMap ;
+    rr:logicalTable [ rr:tableName "quote_route" ] ;
+    rr:subjectMap [ rr:template "QuoteRoute/{quote_route_id}" ; rr:class cat:QuoteRoute ] ;
+    rr:predicateObjectMap [ rr:predicate cat:QuoteRoute.quoteRouteId ; rr:objectMap [ rr:column "quote_route_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:QuoteRoute.quoteEventId ; rr:objectMap [ rr:template "QuoteEvent/{quote_event_id}" ; rr:termType rr:IRI ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:QuoteRoute.routeDirection ; rr:objectMap [ rr:column "route_direction" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:QuoteRoute.senderPartyRoleId ; rr:objectMap [ rr:template "PartyRole/{sender_party_role_id}" ; rr:termType rr:IRI ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:QuoteRoute.receiverPartyRoleId ; rr:objectMap [ rr:template "PartyRole/{receiver_party_role_id}" ; rr:termType rr:IRI ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:QuoteRoute.destinationVenueId ; rr:objectMap [ rr:template "Venue/{destination_venue_id}" ; rr:termType rr:IRI ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:QuoteRoute.destinationType ; rr:objectMap [ rr:column "destination_type" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:QuoteRoute.routedQuoteId ; rr:objectMap [ rr:column "routed_quote_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:QuoteRoute.receivedQuoteId ; rr:objectMap [ rr:column "received_quote_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:QuoteRoute.quoteRejectedFlag ; rr:objectMap [ rr:column "quote_rejected_flag" ; rr:datatype xsd:boolean ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:QuoteRoute.dupRoidCond ; rr:objectMap [ rr:column "dup_roid_cond" ; rr:datatype xsd:boolean ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:QuoteRoute.sessionId ; rr:objectMap [ rr:column "session_id" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:QuoteRoute.routeTimestamp ; rr:objectMap [ rr:column "route_timestamp" ; rr:datatype xsd:dateTime ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:QuoteRoute.eventDate ; rr:objectMap [ rr:column "event_date" ; rr:datatype xsd:date ] ] ;
+    rr:predicateObjectMap [ rr:predicate cat:QuoteRoute.recordSource ; rr:objectMap [ rr:column "record_source" ] ] .
 
 map:RefCatEventType
     a rr:TriplesMap ;
