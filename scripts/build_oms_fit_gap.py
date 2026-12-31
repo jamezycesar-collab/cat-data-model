@@ -230,7 +230,7 @@ SOURCES: dict[str, dict[str, tuple[str, str, str]]] = {
     "BFMMFlag": {"*": ("none", N, "")},
     "openCloseIndicator": {"*": ("none", N, "")},
     "exchOriginCode": {"*": ("none", N, "")},
-    "triggerPrice": {"*": ("direct", "order_event.stop_price", "By the column's description (stop trigger price). Confirm against the spec's definition.")},
+    "triggerPrice": {"*": ("partial", "order_event.stop_price", "The stop price set on the order. CAT asks for the price at which the order became effective, which differs for a trailing stop or a stop formula (Appendix G).")},
     "pairedOrderID": {"*": ("none", N, "")},
     "cancelQty": {"*": ("none", N, "")},
     "initiator": {
@@ -306,12 +306,12 @@ SOURCES: dict[str, dict[str, tuple[str, str, str]]] = {
     "legDetails.side": {"*": ("translate", "order_leg.leg_side", "Words for CAT's codes.")},
     "legDetails.legRatioQuantity": {"*": ("direct", "order_leg.leg_ratio", "")},
     # ---- quotes --------------------------------------------------------------
-    "onlyOneQuoteFlag": {"*": ("derive", "quote_event.bid_price; quote_event.ask_price", "From which side is filled in.")},
+    "onlyOneQuoteFlag": {"*": ("none", N, "Says whether the quoting system allows one active quote at a time (Appendix G); it cannot be read off a quote's prices.")},
     "bidPrice": {"*": ("direct", "quote_event.bid_price", "")},
     "bidQty": {"*": ("direct", "quote_event.bid_quantity", "")},
     "askPrice": {"*": ("direct", "quote_event.ask_price", "")},
     "askQty": {"*": ("direct", "quote_event.ask_quantity", "")},
-    "unsolicitedInd": {"*": ("derive", "quote_event.quote_request_id", "Empty when the quote answered no request.")},
+    "unsolicitedInd": {"*": ("partial", "quote_event.quote_request_id", "Empty when the quote answered no request. CAT's value also says which side is unsolicited (Appendix G).")},
     "unpricedInd": {"*": ("none", N, "")},
     "representativeQuoteInd": {"*": ("none", N, "")},
     "askAggregatedOrders": {"*": ("none", N, "")},
@@ -358,7 +358,7 @@ SOURCES: dict[str, dict[str, tuple[str, str, str]]] = {
     "sideDetails.BFMMFlag": {"*": ("none", N, "")},
     # ---- allocations ---------------------------------------------------------
     "institutionFlag": {"*": ("none", N, "")},
-    "tradeDate": {"*": ("derive", "allocation.execution_id; execution.execution_timestamp", "The date of the execution allocated.")},
+    "tradeDate": {"*": ("partial", "allocation.execution_id; execution.execution_timestamp", "The time of the execution allocated is held. CAT's Trade Date follows Appendix D, which the model does not apply.")},
     "settlementDate": {"*": ("direct", "allocation.settlement_date", "")},
     "allocationType": {"*": ("none", N, "allocation.allocation_method is how the split was worked out, a different thing.")},
     "DVPCustodianID": {"*": ("partial", "allocation.allocated_account_id; account.custodian_party_id", "The custodian is a party; the ID CAT asks for is not held.")},
@@ -371,6 +371,61 @@ SOURCES: dict[str, dict[str, tuple[str, str, str]]] = {
 }
 
 SIDE_GROUPS = ("buyDetails", "sellDetails", "clientDetails", "firmDetails")
+
+# Who would supply a field that has no source, or a partial one (the owner's
+# decision of 2026-12-31: split by ownership). A design reading, made against the
+# definitions in Appendix G of the pinned spec (PDF pp.412-442).
+#   order_system   a fact of the order's life that the firm's order system knows
+#   reference_data a fact about a party, an account or a venue, kept as master data
+#   reporting      assigned or worked out by the firm's CAT reporting step, or sent back by CAT
+#   market_data    the national best bid and offer at the time of the event
+OWNERS = ("order_system", "reference_data", "reporting", "market_data")
+
+# The twelve fields whose description in Appendix G opens "ATS only field"
+# (PDF pp.414-442). A firm that runs no alternative trading system does not report them.
+ATS_ONLY_FIELDS = frozenset((
+    "atsDisplayInd", "atsOrderType", "displayPrice", "displayQty", "nbboSource", "nbboTimestamp",
+    "nbbPrice", "nbbQty", "nboPrice", "nboQty", "seqNum", "workingPrice",
+))
+_OWNER_FIELDS = {
+    "reporting": (
+        "errorROEID firmROEID sideDetailsInd reportingExceptionCode representativeInd "
+        "representativeQuoteInd fulfillmentLinkType"
+    ),
+    "market_data": "nbbPrice nbbQty nboPrice nboQty nbboSource nbboTimestamp",
+    "reference_data": (
+        "originatingIMID destination receiverIMID senderIMID CATReporterIMID senderType firmDesignatedID "
+        "accountHolderType institutionFlag marketCenterID clearingFirm counterparty DVPCustodianID occClearingMemberID"
+    ),
+    "order_system": (
+        "orderKeyDate manualOrderKeyDate parentOrderKeyDate priorOrderKeyDate quoteKeyDate priorQuoteKeyDate "
+        "tradeKeyDate fillKeyDate priorFillKeyDate allocationKeyDate priorAllocationKeyDate "
+        "electronicDupFlag electronicTimestamp tradingSession custDspIntrFlag aggregatedOrders "
+        "askAggregatedOrders bidAggregatedOrders orderID quantity negotiatedTradeFlag seqNum displayPrice workingPrice "
+        "atsOrderType netPrice BFMMFlag dupROIDCond DupROIDCond pairedOrderID cancelQty receivingDeskType deskOrderID "
+        "priorDeskOrderID priorOrderID initiator requestTimestamp price minQty unpricedInd manualFlag routedQuoteID "
+        "quoteRejectedFlag destinationType session receivedQuoteID quoteWantedInd mpStatusCode onlyOneQuoteFlag "
+        "unsolicitedInd tapeTradeID buyDetails sellDetails clientDetails firmDetails priorFulfillmentID cancelTimestamp "
+        "allocationType allocationInstructionTime priorAllocationID openCloseIndicator exchOriginCode underlying "
+        "priceType legDetails triggerPrice tradeDate"
+    ),
+}
+OWNER_OF = {field: owner for owner, fields in _OWNER_FIELDS.items() for field in fields.split()}
+OWNER_NOTES = {
+    "errorROEID": "CAT sends it back in its error feedback.",
+    "firmROEID": "The reporter assigns it to each record (Appendix G).",
+    "sideDetailsInd": "Follows from which sides of the trade the reporter fills in.",
+    "representativeInd": "Judgement: a classification for reporting, worked out from whether the order represents client orders.",
+    "representativeQuoteInd": "Judgement: as representativeInd, for a quote.",
+    "fulfillmentLinkType": "Judgement: a classification for reporting, worked out from how the fulfillment came about.",
+    "reportingExceptionCode": "Judgement: the reason no tape identifier was supplied; the trade reporting step knows it.",
+    "electronicDupFlag": "Judgement: the order system knows that an electronic message repeats a manual event.",
+    "dupROIDCond": "Judgement: the routing system knows that it reused a routed order ID.",
+    "DupROIDCond": "Judgement: as dupROIDCond.",
+    "originatingIMID": "Judgement: used after a merger or acquisition (Appendix G); kept with the firm's identifiers.",
+    "senderType": "Judgement: the kind of sender is a fact about the counterparty.",
+    "institutionFlag": "A fact about the account (FINRA Rule 4512(c), Appendix G).",
+}
 
 
 def ddl_columns() -> dict[str, set[str]]:
@@ -462,7 +517,10 @@ def build_rows() -> list[dict[str, str]]:
         out.append({
             "product": product, "table": table, "cat_field": field,
             "events": " ".join(row["events"]), "required_on": " ".join(row["required"]),
-            "how": how, "source_columns": columns, "note": note,
+            "how": how, "source_columns": columns,
+            "owner": OWNER_OF[field.split(".")[-1]] if how in ("none", "partial") else "",
+            "ats_only": "Y" if field.split(".")[-1] in ATS_ONLY_FIELDS else "",
+            "note": note, "owner_note": OWNER_NOTES.get(field.split(".")[-1], "") if how in ("none", "partial") else "",
         })
     return out
 
@@ -474,6 +532,8 @@ def check_rows(rows: list[dict[str, str]], tables: dict[str, set[str]]) -> list[
         where = f"{row['product']} {row['table']} {row['cat_field']}"
         if row["how"] not in HOWS:
             faults.append(f"{where}: unknown kind {row['how']!r}")
+        if (row["owner"] in OWNERS) != (row["how"] in ("none", "partial")):
+            faults.append(f"{where}: owner {row['owner']!r} with kind {row['how']}")
         if (row["how"] == "none") != (row["source_columns"] == ""):
             faults.append(f"{where}: kind {row['how']} with source {row['source_columns']!r}")
         for column in filter(None, row["source_columns"].split("; ")):
@@ -584,6 +644,31 @@ def to_markdown(rows: list[dict[str, str]], tables: dict[str, set[str]]) -> str:
     for (field, table), gap in sorted(gaps.items(), key=lambda item: (-len(item[1]["events"]), item[0])):
         lines.append(f"| `{field}` | `{table}` | {', '.join(gap['products'])} | {len(gap['events'])} events: {' '.join(gap['events'])} | {gap['note']} |")
 
+    gap_rows = [r for r in rows if r["owner"]]
+    lines += ["", "## Who owns each gap", "",
+              "The owner's decision (2026-12-31) is to split the gaps by ownership: the order-system model gains only the facts an order system knows, "
+              "and the rest is supplied where it belongs. Each field with no source, or a partial one, is given an owner here. "
+              "This is a design reading made against the definitions in Appendix G of the pinned spec (PDF pp.412-442); "
+              "the ones marked as judgement in the CSV's `owner_note` are the least certain.", "",
+              "| Owner | What it means | Gaps | Of them required on some event | Fields for an ATS only |", "|---|---|---|---|---|"]
+    meanings = {
+        "order_system": "A fact of the order's life that the firm's order system knows",
+        "reference_data": "A fact about a party, an account or a venue, kept as master data",
+        "reporting": "Assigned or worked out by the firm's CAT reporting step, or sent back by CAT",
+        "market_data": "The national best bid and offer at the time of the event",
+    }
+    for owner in OWNERS:
+        selected = [r for r in gap_rows if r["owner"] == owner]
+        lines.append(f"| {owner} | {meanings[owner]} | {len(selected)} | {sum(1 for r in selected if r['required_on'])} | {sum(1 for r in selected if r['ats_only'])} |")
+    lines.append(f"| **All** | | {len(gap_rows)} | {sum(1 for r in gap_rows if r['required_on'])} | {sum(1 for r in gap_rows if r['ats_only'])} |")
+    lines += ["", "A field for an ATS only is one of the twelve whose description in Appendix G opens \"ATS only field\" (PDF pp.414-442). "
+              "A firm that runs no alternative trading system does not report them. One of them, `seqNum`, is also carried by the quote events, "
+              "where its Include Key is R or C; the dictionary's wording is followed here and the point is open.", "",
+              "The distinct fields behind those rows:", "", "| Owner | Fields |", "|---|---|"]
+    for owner in OWNERS:
+        names = sorted({r["cat_field"].split(".")[-1] + (" (ATS)" if r["ats_only"] else "") for r in gap_rows if r["owner"] == owner}, key=lambda n: (n.lower(), n))
+        lines.append(f"| {owner} | {', '.join('`' + n.replace(' (ATS)', '') + '`' + (' (ATS)' if n.endswith('(ATS)') else '') for n in names)} |")
+
     lines += ["", "## Event codes in the column comments", "",
               "Each of these tables has a `cat_event_type` column whose comment lists codes. Checked against `primary-sources/cat_im_event_types.csv` "
               "and against the table this model assigns each event to:", "",
@@ -606,7 +691,7 @@ def to_markdown(rows: list[dict[str, str]], tables: dict[str, set[str]]) -> str:
               "",
               "## Every field", "",
               f"The full list, {len(rows)} rows, is `docs/oms_fit_gap/fit_gap_fields.csv`: product, table, field, the events that carry it, "
-              "the events that require it, the kind of source, the columns and a note. A sub-field is written `group.field`; "
+              "the events that require it, the kind of source, the columns, the owner of a gap, whether the field is for an ATS only, and notes. A sub-field is written `group.field`; "
               "the sides of a trade or fulfillment (`buyDetails`, `sellDetails`, `clientDetails`, `firmDetails`) share the group `sideDetails`.",
               ""]
     return "\n".join(lines)

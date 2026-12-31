@@ -23,30 +23,30 @@ A field is counted once for each table that has to supply it, because the same f
 
 | Product | Fields to supply | direct | translate | join | derive | partial | none | With some source |
 |---|---|---|---|---|---|---|---|---|
-| equity | 294 | 60 | 11 | 49 | 11 | 14 | 149 | 145 (49%) |
-| option | 203 | 46 | 7 | 44 | 8 | 11 | 87 | 116 (57%) |
-| multileg | 159 | 34 | 8 | 34 | 8 | 12 | 63 | 96 (60%) |
-| **All** | 656 | 140 | 26 | 127 | 27 | 37 | 299 | 357 (54%) |
+| equity | 294 | 59 | 11 | 49 | 8 | 17 | 150 | 144 (48%) |
+| option | 203 | 45 | 7 | 44 | 7 | 13 | 87 | 116 (57%) |
+| multileg | 159 | 33 | 8 | 34 | 8 | 13 | 63 | 96 (60%) |
+| **All** | 656 | 137 | 26 | 127 | 23 | 43 | 300 | 356 (54%) |
 
 Fields that are required on at least one event:
 
 | Product | Required fields | direct | translate | join | derive | partial | none |
 |---|---|---|---|---|---|---|---|
-| equity | 147 | 36 | 10 | 28 | 11 | 4 | 58 |
-| option | 118 | 31 | 6 | 28 | 8 | 5 | 40 |
+| equity | 147 | 36 | 10 | 28 | 8 | 6 | 59 |
+| option | 118 | 31 | 6 | 28 | 7 | 6 | 40 |
 | multileg | 79 | 20 | 7 | 15 | 8 | 4 | 25 |
-| **All** | 344 | 87 | 23 | 71 | 27 | 13 | 123 |
+| **All** | 344 | 87 | 23 | 71 | 23 | 16 | 124 |
 
 By table:
 
 | Table | Events | Fields to supply | direct | translate | join | derive | partial | none |
 |---|---|---|---|---|---|---|---|---|
-| `order_event` | 24 | 181 | 53 | 13 | 27 | 5 | 5 | 78 |
+| `order_event` | 24 | 181 | 50 | 13 | 27 | 5 | 8 | 78 |
 | `order_modification` | 13 | 141 | 20 | 5 | 33 | 4 | 14 | 65 |
 | `order_route` | 30 | 152 | 25 | 6 | 45 | 7 | 5 | 64 |
-| `quote_event` | 8 | 43 | 7 | 0 | 2 | 3 | 1 | 30 |
+| `quote_event` | 8 | 43 | 7 | 0 | 2 | 1 | 2 | 31 |
 | `execution` | 9 | 87 | 19 | 2 | 12 | 2 | 11 | 41 |
-| `allocation` | 4 | 52 | 16 | 0 | 8 | 6 | 1 | 21 |
+| `allocation` | 4 | 52 | 16 | 0 | 8 | 4 | 3 | 21 |
 
 ## Required fields with no source
 
@@ -98,6 +98,7 @@ These stop a record from being reported at all. One line per field; the events a
 | `custDspIntrFlag` | `order_modification` | equity | 2 events: MEOM MEOMR |  |
 | `destination` | `quote_event` | equity | 2 events: MERQ MERQS |  |
 | `dupROIDCond` | `quote_event` | equity | 2 events: MERQ MEQR |  |
+| `onlyOneQuoteFlag` | `quote_event` | equity | 2 events: MENQ MEQR | Says whether the quoting system allows one active quote at a time (Appendix G); it cannot be read off a quote's prices. |
 | `quoteRejectedFlag` | `quote_event` | equity | 2 events: MERQ MERQS |  |
 | `sideDetails.orderKeyDate` | `execution` | equity, option | 2 events: MEOFS MOOFS |  |
 | `sideDetailsInd` | `execution` | equity, option | 2 events: MEOT MOOT |  |
@@ -115,6 +116,29 @@ These stop a record from being reported at all. One line per field; the events a
 | `routedQuoteID` | `quote_event` | equity | 1 events: MERQS | The model has no route of a quote. |
 | `seqNum` | `quote_event` | equity | 1 events: MEQR |  |
 | `tapeTradeID` | `execution` | option | 1 events: MOOT |  |
+
+## Who owns each gap
+
+The owner's decision (2026-12-31) is to split the gaps by ownership: the order-system model gains only the facts an order system knows, and the rest is supplied where it belongs. Each field with no source, or a partial one, is given an owner here. This is a design reading made against the definitions in Appendix G of the pinned spec (PDF pp.412-442); the ones marked as judgement in the CSV's `owner_note` are the least certain.
+
+| Owner | What it means | Gaps | Of them required on some event | Fields for an ATS only |
+|---|---|---|---|---|
+| order_system | A fact of the order's life that the firm's order system knows | 226 | 100 | 11 |
+| reference_data | A fact about a party, an account or a venue, kept as master data | 59 | 15 | 0 |
+| reporting | Assigned or worked out by the firm's CAT reporting step, or sent back by CAT | 40 | 25 | 0 |
+| market_data | The national best bid and offer at the time of the event | 18 | 0 | 18 |
+| **All** | | 343 | 140 | 29 |
+
+A field for an ATS only is one of the twelve whose description in Appendix G opens "ATS only field" (PDF pp.414-442). A firm that runs no alternative trading system does not report them. One of them, `seqNum`, is also carried by the quote events, where its Include Key is R or C; the dictionary's wording is followed here and the point is open.
+
+The distinct fields behind those rows:
+
+| Owner | Fields |
+|---|---|
+| order_system | `aggregatedOrders`, `allocationInstructionTime`, `allocationKeyDate`, `allocationType`, `askAggregatedOrders`, `atsOrderType` (ATS), `BFMMFlag`, `bidAggregatedOrders`, `buyDetails`, `cancelQty`, `cancelTimestamp`, `clientDetails`, `custDspIntrFlag`, `deskOrderID`, `destinationType`, `displayPrice` (ATS), `DupROIDCond`, `dupROIDCond`, `electronicDupFlag`, `electronicTimestamp`, `exchOriginCode`, `fillKeyDate`, `firmDetails`, `initiator`, `legDetails`, `manualFlag`, `manualOrderKeyDate`, `minQty`, `mpStatusCode`, `negotiatedTradeFlag`, `netPrice`, `onlyOneQuoteFlag`, `openCloseIndicator`, `orderID`, `orderKeyDate`, `pairedOrderID`, `parentOrderKeyDate`, `price`, `priceType`, `priorAllocationID`, `priorAllocationKeyDate`, `priorDeskOrderID`, `priorFillKeyDate`, `priorFulfillmentID`, `priorOrderID`, `priorOrderKeyDate`, `priorQuoteKeyDate`, `quantity`, `quoteKeyDate`, `quoteRejectedFlag`, `quoteWantedInd`, `receivedQuoteID`, `receivingDeskType`, `requestTimestamp`, `routedQuoteID`, `sellDetails`, `seqNum` (ATS), `session`, `tapeTradeID`, `tradeDate`, `tradeKeyDate`, `tradingSession`, `triggerPrice`, `underlying`, `unpricedInd`, `unsolicitedInd`, `workingPrice` (ATS) |
+| reference_data | `accountHolderType`, `CATReporterIMID`, `clearingFirm`, `counterparty`, `destination`, `DVPCustodianID`, `firmDesignatedID`, `institutionFlag`, `marketCenterID`, `occClearingMemberID`, `originatingIMID`, `receiverIMID`, `senderIMID`, `senderType` |
+| reporting | `errorROEID`, `firmROEID`, `fulfillmentLinkType`, `reportingExceptionCode`, `representativeInd`, `representativeQuoteInd`, `sideDetailsInd` |
+| market_data | `nbboSource` (ATS), `nbboTimestamp` (ATS), `nbbPrice` (ATS), `nbbQty` (ATS), `nboPrice` (ATS), `nboQty` (ATS) |
 
 ## Event codes in the column comments
 
@@ -145,4 +169,4 @@ Beyond single columns, the field list shows five things the model has no place f
 
 ## Every field
 
-The full list, 656 rows, is `docs/oms_fit_gap/fit_gap_fields.csv`: product, table, field, the events that carry it, the events that require it, the kind of source, the columns and a note. A sub-field is written `group.field`; the sides of a trade or fulfillment (`buyDetails`, `sellDetails`, `clientDetails`, `firmDetails`) share the group `sideDetails`.
+The full list, 656 rows, is `docs/oms_fit_gap/fit_gap_fields.csv`: product, table, field, the events that carry it, the events that require it, the kind of source, the columns, the owner of a gap, whether the field is for an ATS only, and notes. A sub-field is written `group.field`; the sides of a trade or fulfillment (`buyDetails`, `sellDetails`, `clientDetails`, `firmDetails`) share the group `sideDetails`.

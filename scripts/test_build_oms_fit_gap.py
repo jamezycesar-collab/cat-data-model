@@ -59,6 +59,34 @@ def test_required_on_matches_the_extract():
     assert rows[("equity", "execution", "sideDetails.side")]["events"].split() == ["MEOT", "MEOTS", "MEOF", "MEOFS"]
 
 
+def test_every_gap_has_an_owner_and_nothing_else_does():
+    rows = fit_gap.build_rows()
+    for row in rows:
+        assert (row["owner"] in fit_gap.OWNERS) == (row["how"] in ("none", "partial")), row
+    owners = {r["cat_field"]: r["owner"] for r in rows if r["owner"]}
+    assert owners["firmROEID"] == "reporting"
+    assert owners["orderKeyDate"] == "order_system"
+    assert owners["nbbPrice"] == "market_data"
+    assert owners["sideDetails.originatingIMID"] == "reference_data"
+    assert set(fit_gap.OWNER_NOTES) <= set(fit_gap.OWNER_OF)
+
+
+def test_ats_only_fields_are_the_twelve_of_the_dictionary():
+    assert len(fit_gap.ATS_ONLY_FIELDS) == 12
+    rows = fit_gap.build_rows()
+    flagged = {r["cat_field"] for r in rows if r["ats_only"]}
+    assert flagged == set(fit_gap.ATS_ONLY_FIELDS)
+    assert all(r["owner"] == "market_data" for r in rows if r["cat_field"].startswith(("nbb", "nbo")))
+
+
+def test_answers_corrected_against_the_dictionary():
+    rows = {(r["product"], r["table"], r["cat_field"]): r for r in fit_gap.build_rows()}
+    assert rows[("equity", "quote_event", "onlyOneQuoteFlag")]["how"] == "none"
+    assert rows[("equity", "quote_event", "unsolicitedInd")]["how"] == "partial"
+    assert rows[("equity", "order_event", "triggerPrice")]["how"] == "partial"
+    assert rows[("equity", "allocation", "tradeDate")]["how"] == "partial"
+
+
 def test_comment_codes_that_are_not_events_are_found():
     notes = fit_gap.event_code_notes(fit_gap.ddl_columns())
     assert ("order_event", "EOA", "not a CAT IM event code") in notes

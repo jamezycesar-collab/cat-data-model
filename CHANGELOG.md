@@ -2,6 +2,41 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Fit-gap: who owns each gap
+
+On the owner's decision (2026-12-31): split the gaps by ownership. The order-system model is to gain only the facts an order system knows; reporting facts are assigned when the CAT records are derived; market data and reference data come from their own sources. Analysis only: no DDL, pipeline or reference data changed.
+
+### Added
+
+- Every field with no source, or a partial one, has an owner in `docs/oms_fit_gap/fit_gap_fields.csv` (`owner`, `owner_note`) and in a new section of `docs/OMS_FIT_GAP.md`: `order_system`, `reference_data`, `reporting` or `market_data`. The reading was made against the definitions in Appendix G of the pinned spec (PDF pp.412-442); thirteen fields carry a note, ten of them marked as judgement.
+- `ats_only` marks the twelve fields whose description in Appendix G opens "ATS only field" (PDF pp.414-442).
+
+| Owner | Gaps | Required on some event | For an ATS only |
+|---|---|---|---|
+| order_system | 226 | 100 | 11 |
+| reference_data | 59 | 15 | 0 |
+| reporting | 40 | 25 | 0 |
+| market_data | 18 | 0 | 18 |
+| All | 343 | 140 | 29 |
+
+For equity alone: 167 gaps, of which 92 are order-system facts not for an ATS only (58 distinct fields), 28 reference data, 18 reporting, and 29 for an ATS only.
+
+### Corrected
+
+Four answers of the first pass were made from the field's name and did not hold against Appendix G:
+
+- `onlyOneQuoteFlag` says whether the quoting system allows one active quote at a time. It cannot be read off a quote's prices: now `none`, was `derive`.
+- `unsolicitedInd` also says which side is unsolicited: now `partial`.
+- `triggerPrice` is the price at which the order became effective, not the stop price set on it: now `partial`, was `direct`.
+- `tradeDate` follows Appendix D's Trade Date, which the model does not apply: now `partial`.
+
+The totals move with them: 300 of 656 fields have no source (was 299), 124 of them required on some event (was 123).
+
+### Open
+
+- Whether the firm modelled runs an ATS. If not, the twelve ATS only fields need no source.
+- `seqNum` is called ATS only by the dictionary and is also carried by the quote events with Include Key R or C.
+
 ## [Unreleased] - Order-system fit-gap
 
 On the owner's ask (2026-12-28). The owner's direction: the source of the CAT records is an order management system, as at an investment firm; the build runs on local Spark first and Databricks after; a record that fails a rule is quarantined and reported. This is the first step, analysis only: no DDL, pipeline or reference data changed.
