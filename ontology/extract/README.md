@@ -63,7 +63,7 @@ Columns that describe the load (`load_dts`, `record_source`, `hash_diff`, hash k
 Written by hand on 2026-12-14 from the report generated that day, after the entity catalog and the
 relationship matrix were corrected. The counts are the report's.
 
-1. **Entity scope. Decided 2026-12-14: 90 concepts.** The DDL defines 83 transactional entities, in
+1. **Entity scope. Decided 2026-12-14: 90 concepts, 93 since three tables were added on 2026-12-31.** The DDL then defined 83 transactional entities (86 now), in
    all four dialects, and the entity catalog states 83. `README.md` said "about 93", counting the
    Multi-Leg and CAIS areas, which exist only as Data Vault and Gold structures; it now says 83. No
    source file lists 93 entities. The ontology models the 83 plus the seven business concepts whose

@@ -106,7 +106,13 @@ ex:Allocation-1
     cat:Allocation.manualFlag true ;
     cat:Allocation.affiliateFlag true ;
     cat:Allocation.eventDate "2026-01-02"^^xsd:date ;
-    cat:Allocation.recordSource "Allocation-1 record_source" .
+    cat:Allocation.recordSource "Allocation-1 record_source" ;
+    cat:Allocation.allocationKeyDate "2026-01-02T03:04:05Z"^^xsd:dateTime ;
+    cat:Allocation.tradeDate "2026-01-02"^^xsd:date ;
+    cat:Allocation.allocationType "Allocation-1 allocation_type" ;
+    cat:Allocation.allocationInstructionTime "2026-01-02T03:04:05Z"^^xsd:dateTime ;
+    cat:Allocation.cancelTimestamp "2026-01-02T03:04:05Z"^^xsd:dateTime ;
+    cat:Allocation.priorAllocationId ex:Allocation-1 .
 
 ex:AllocationInstruction-1
     a cat:AllocationInstruction ;
@@ -415,7 +421,11 @@ ex:Execution-1
     cat:Execution.settlementDate "2026-01-02"^^xsd:date ;
     cat:Execution.settlementCurrency "AED" ;
     cat:Execution.eventDate "2026-01-02"^^xsd:date ;
-    cat:Execution.recordSource "Execution-1 record_source" .
+    cat:Execution.recordSource "Execution-1 record_source" ;
+    cat:Execution.keyDate "2026-01-02T03:04:05Z"^^xsd:dateTime ;
+    cat:Execution.electronicTimestamp "2026-01-02T03:04:05Z"^^xsd:dateTime ;
+    cat:Execution.tapeTradeId "Execution-1 tape_trade_id" ;
+    cat:Execution.priorExecutionId ex:Execution-1 .
 
 ex:ExecutionLeg-1
     a cat:ExecutionLeg ;
@@ -434,6 +444,19 @@ ex:ExecutionLeg-1
     cat:ExecutionLeg.settlementCurrency "AED" ;
     cat:ExecutionLeg.eventDate "2026-01-02"^^xsd:date ;
     cat:ExecutionLeg.recordSource "ExecutionLeg-1 record_source" .
+
+ex:ExecutionSide-1
+    a cat:ExecutionSide ;
+    cat:ExecutionSide.executionSideId "ExecutionSide-1 execution_side_id" ;
+    cat:ExecutionSide.executionId ex:Execution-1 ;
+    cat:ExecutionSide.sideRole "ExecutionSide-1 side_role" ;
+    cat:ExecutionSide.orderEventId ex:OrderEvent-1 ;
+    cat:ExecutionSide.side "ExecutionSide-1 side" ;
+    cat:ExecutionSide.quantity "1.5"^^xsd:decimal ;
+    cat:ExecutionSide.accountId ex:Account-1 ;
+    cat:ExecutionSide.bfmmFlag true ;
+    cat:ExecutionSide.eventDate "2026-01-02"^^xsd:date ;
+    cat:ExecutionSide.recordSource "ExecutionSide-1 record_source" .
 
 ex:FixedIncomeAttributes-1
     a cat:FixedIncomeAttributes ;
@@ -717,6 +740,18 @@ ex:OptionAttributes-1
     cat:Instrument.effectiveDate "2026-01-02"^^xsd:date ;
     cat:Instrument.endDate "2026-01-02"^^xsd:date .
 
+ex:OrderAggregation-1
+    a cat:OrderAggregation ;
+    cat:OrderAggregation.orderAggregationId "OrderAggregation-1 order_aggregation_id" ;
+    cat:OrderAggregation.representativeOrderEventId ex:OrderEvent-1 ;
+    cat:OrderAggregation.orderModificationId ex:OrderModification-1 ;
+    cat:OrderAggregation.quoteEventId ex:QuoteEvent-1 ;
+    cat:OrderAggregation.quoteSide "OrderAggregation-1 quote_side" ;
+    cat:OrderAggregation.representedOrderEventId ex:OrderEvent-1 ;
+    cat:OrderAggregation.representedQuantity "1.5"^^xsd:decimal ;
+    cat:OrderAggregation.eventDate "2026-01-02"^^xsd:date ;
+    cat:OrderAggregation.recordSource "OrderAggregation-1 record_source" .
+
 ex:OrderEvent-1
     a cat:OrderEvent ;
     cat:OrderEvent.orderEventId "OrderEvent-1 order_event_id" ;
@@ -771,7 +806,21 @@ ex:OrderEvent-1
     cat:OrderEvent.ingestionTimestamp "2026-01-02T03:04:05Z"^^xsd:dateTime ;
     cat:OrderEvent.sourceSystem "OrderEvent-1 source_system" ;
     cat:OrderEvent.batchId ex:ReportingSubmission-1 ;
-    cat:OrderEvent.dataQualityScore "1.5"^^xsd:decimal .
+    cat:OrderEvent.dataQualityScore "1.5"^^xsd:decimal ;
+    cat:OrderEvent.orderKeyDate "2026-01-02T03:04:05Z"^^xsd:dateTime ;
+    cat:OrderEvent.priorOrderEventId ex:OrderEvent-1 ;
+    cat:OrderEvent.manualOrderEventId ex:OrderEvent-1 ;
+    cat:OrderEvent.electronicDupFlag true ;
+    cat:OrderEvent.tradingSession "OrderEvent-1 trading_session" ;
+    cat:OrderEvent.custDspIntrFlag true ;
+    cat:OrderEvent.negotiatedTradeFlag true ;
+    cat:OrderEvent.netPrice "1.5"^^xsd:decimal ;
+    cat:OrderEvent.bfmmFlag true ;
+    cat:OrderEvent.pairedOrderId "OrderEvent-1 paired_order_id" ;
+    cat:OrderEvent.cancelQuantity "1.5"^^xsd:decimal ;
+    cat:OrderEvent.initiator "OrderEvent-1 initiator" ;
+    cat:OrderEvent.requestTimestamp "2026-01-02T03:04:05Z"^^xsd:dateTime ;
+    cat:OrderEvent.triggerPrice "1.5"^^xsd:decimal .
 
 ex:OrderLeg-1
     a cat:OrderLeg ;
@@ -805,7 +854,18 @@ ex:OrderModification-1
     cat:OrderModification.priorOrderId "OrderModification-1 prior_order_id" ;
     cat:OrderModification.manualOrderId "OrderModification-1 manual_order_id" ;
     cat:OrderModification.manualFlag true ;
-    cat:OrderModification.eventDate "2026-01-02"^^xsd:date .
+    cat:OrderModification.eventDate "2026-01-02"^^xsd:date ;
+    cat:OrderModification.price "1.5"^^xsd:decimal ;
+    cat:OrderModification.quantity "1.5"^^xsd:decimal ;
+    cat:OrderModification.minQuantity "1.5"^^xsd:decimal ;
+    cat:OrderModification.leavesQty "1.5"^^xsd:decimal ;
+    cat:OrderModification.tradingSession "OrderModification-1 trading_session" ;
+    cat:OrderModification.netPrice "1.5"^^xsd:decimal ;
+    cat:OrderModification.custDspIntrFlag true ;
+    cat:OrderModification.bfmmFlag true ;
+    cat:OrderModification.electronicTimestamp "2026-01-02T03:04:05Z"^^xsd:dateTime ;
+    cat:OrderModification.electronicDupFlag true ;
+    cat:OrderModification.manualOrderEventId ex:OrderEvent-1 .
 
 ex:OrderRequest-1
     a cat:OrderRequest ;
@@ -867,7 +927,19 @@ ex:OrderRoute-1
     cat:OrderRoute.priorRoutedOrderId "OrderRoute-1 prior_routed_order_id" ;
     cat:OrderRoute.isoIndicator true ;
     cat:OrderRoute.infoBarrierId "OrderRoute-1 info_barrier_id" ;
-    cat:OrderRoute.eventDate "2026-01-02"^^xsd:date .
+    cat:OrderRoute.eventDate "2026-01-02"^^xsd:date ;
+    cat:OrderRoute.electronicTimestamp "2026-01-02T03:04:05Z"^^xsd:dateTime ;
+    cat:OrderRoute.electronicDupFlag true ;
+    cat:OrderRoute.tradingSession "OrderRoute-1 trading_session" ;
+    cat:OrderRoute.netPrice "1.5"^^xsd:decimal ;
+    cat:OrderRoute.dupRoidCond true ;
+    cat:OrderRoute.pairedOrderId "OrderRoute-1 paired_order_id" ;
+    cat:OrderRoute.cancelQuantity "1.5"^^xsd:decimal ;
+    cat:OrderRoute.initiator "OrderRoute-1 initiator" ;
+    cat:OrderRoute.requestTimestamp "2026-01-02T03:04:05Z"^^xsd:dateTime ;
+    cat:OrderRoute.receivingDeskType "OrderRoute-1 receiving_desk_type" ;
+    cat:OrderRoute.deskOrderId "OrderRoute-1 desk_order_id" ;
+    cat:OrderRoute.priorDeskOrderId "OrderRoute-1 prior_desk_order_id" .
 
 ex:Party-1
     a cat:Party ;
@@ -1057,7 +1129,17 @@ ex:QuoteEvent-1
     cat:QuoteEvent.quotingIdqs "QuoteEvent-1 quoting_idqs" ;
     cat:QuoteEvent.currency "AED" ;
     cat:QuoteEvent.eventDate "2026-01-02"^^xsd:date ;
-    cat:QuoteEvent.recordSource "QuoteEvent-1 record_source" .
+    cat:QuoteEvent.recordSource "QuoteEvent-1 record_source" ;
+    cat:QuoteEvent.quoteKeyDate "2026-01-02T03:04:05Z"^^xsd:dateTime ;
+    cat:QuoteEvent.sequenceNumber "QuoteEvent-1 sequence_number" ;
+    cat:QuoteEvent.onlyOneQuoteFlag true ;
+    cat:QuoteEvent.unsolicitedInd "QuoteEvent-1 unsolicited_ind" ;
+    cat:QuoteEvent.unpricedFlag true ;
+    cat:QuoteEvent.manualFlag true ;
+    cat:QuoteEvent.electronicTimestamp "2026-01-02T03:04:05Z"^^xsd:dateTime ;
+    cat:QuoteEvent.quoteWantedInd "QuoteEvent-1 quote_wanted_ind" ;
+    cat:QuoteEvent.initiator "QuoteEvent-1 initiator" ;
+    cat:QuoteEvent.mpStatusCode "QuoteEvent-1 mp_status_code" .
 
 ex:QuoteRequest-1
     a cat:QuoteRequest ;
@@ -1092,6 +1174,24 @@ ex:QuoteResponse-1
     cat:QuoteResponse.rejectionReason "QuoteResponse-1 rejection_reason" ;
     cat:QuoteResponse.eventDate "2026-01-02"^^xsd:date ;
     cat:QuoteResponse.recordSource "QuoteResponse-1 record_source" .
+
+ex:QuoteRoute-1
+    a cat:QuoteRoute ;
+    cat:QuoteRoute.quoteRouteId "QuoteRoute-1 quote_route_id" ;
+    cat:QuoteRoute.quoteEventId ex:QuoteEvent-1 ;
+    cat:QuoteRoute.routeDirection "QuoteRoute-1 route_direction" ;
+    cat:QuoteRoute.senderPartyRoleId ex:PartyRole-1 ;
+    cat:QuoteRoute.receiverPartyRoleId ex:PartyRole-1 ;
+    cat:QuoteRoute.destinationVenueId ex:Venue-1 ;
+    cat:QuoteRoute.destinationType "QuoteRoute-1 destination_type" ;
+    cat:QuoteRoute.routedQuoteId "QuoteRoute-1 routed_quote_id" ;
+    cat:QuoteRoute.receivedQuoteId "QuoteRoute-1 received_quote_id" ;
+    cat:QuoteRoute.quoteRejectedFlag true ;
+    cat:QuoteRoute.dupRoidCond true ;
+    cat:QuoteRoute.sessionId "QuoteRoute-1 session_id" ;
+    cat:QuoteRoute.routeTimestamp "2026-01-02T03:04:05Z"^^xsd:dateTime ;
+    cat:QuoteRoute.eventDate "2026-01-02"^^xsd:date ;
+    cat:QuoteRoute.recordSource "QuoteRoute-1 record_source" .
 
 ex:RefCatEventType-1
     a cat:RefCatEventType ;

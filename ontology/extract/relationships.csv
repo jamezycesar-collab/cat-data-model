@@ -12,6 +12,7 @@ allocation,allocation_instruction_id,allocation_instruction,instruction_id,N:1,c
 allocation,execution_id,execution,execution_id,N:1,column_comment+relationship_matrix,yes,yes,Block fill source
 allocation,instrument_id,instrument,instrument_id,N:1,column_comment+relationship_matrix,yes,yes,Allocated instrument
 allocation,order_event_id,order_event,order_event_id,N:1,column_comment+relationship_matrix,yes,yes,Parent order
+allocation,prior_allocation_id,allocation,allocation_id,N:1,column_comment+relationship_matrix,yes,yes,Allocation amended
 allocation_instruction,account_id,account,account_id,N:1,column_comment+relationship_matrix,yes,yes,Target account
 allocation_instruction,instrument_id,instrument,instrument_id,N:1,column_comment+relationship_matrix,yes,yes,Instrument scope
 allocation_instruction,order_event_id,order_event,order_event_id,N:1,column_comment+relationship_matrix,yes,yes,Order-specific instruction
@@ -46,11 +47,15 @@ error_correction,reporter_party_role_id,party_role,party_role_id,N:1,column_comm
 execution,contra_party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,Contra party
 execution,execution_venue_id,venue,venue_id,N:1,column_comment+relationship_matrix,yes,yes,Execution venue
 execution,order_event_id,order_event,order_event_id,N:1,column_comment+relationship_matrix,yes,yes,Parent order
+execution,prior_execution_id,execution,execution_id,N:1,column_comment+relationship_matrix,yes,yes,Fulfillment amended
 execution,quote_event_id,quote_event,quote_event_id,N:1,column_comment+relationship_matrix,yes,yes,source quote linkage
 execution_leg,execution_id,execution,execution_id,N:1,column_comment+relationship_matrix,yes,yes,Parent execution
 execution_leg,instrument_id,instrument,instrument_id,N:1,column_comment+relationship_matrix,yes,yes,Leg instrument
 execution_leg,instrument_leg_id,instrument_leg,leg_id,N:1,column_comment+relationship_matrix,yes,yes,Canonical leg
 execution_leg,leg_venue_id,venue,venue_id,N:1,column_comment+relationship_matrix,yes,yes,Leg-specific venue
+execution_side,account_id,account,account_id,N:1,column_comment+relationship_matrix,yes,yes,Account on this side
+execution_side,execution_id,execution,execution_id,N:1,column_comment+relationship_matrix,yes,yes,Parent trade or fulfillment
+execution_side,order_event_id,order_event,order_event_id,N:1,column_comment+relationship_matrix,yes,yes,Order on this side
 fixed_income_attributes,day_count_convention,ref_day_count,,,column_comment,yes,yes,
 fixed_income_attributes,instrument_id,instrument,instrument_id,1:1,column_comment+constraint_comment+relationship_matrix,yes,yes,FK to instrument.instrument_id - PK of 1:1 subtype
 fixed_income_attributes,issuer_party_id,party,party_id,N:1,column_comment+constraint_comment+relationship_matrix,yes,yes,FK to party.party_id - bond issuer
@@ -71,17 +76,24 @@ margin_call,collateral_agreement_id,collateral_agreement,collateral_agreement_id
 natural_person,party_id,party,party_id,1:1,column_comment+relationship_matrix,yes,yes,Supertype/subtype
 option_attributes,instrument_id,instrument,instrument_id,1:1,column_comment+constraint_comment+relationship_matrix,yes,yes,FK to instrument.instrument_id - PK of 1:1 subtype
 option_attributes,underlying_instrument_id,instrument,instrument_id,N:1,column_comment+constraint_comment+relationship_matrix,yes,yes,FK to instrument.instrument_id - underlying security (self-ref via instrument)
+order_aggregation,order_modification_id,order_modification,modification_id,N:1,column_comment+relationship_matrix,yes,yes,List as restated by a modification
+order_aggregation,quote_event_id,quote_event,quote_event_id,N:1,column_comment+relationship_matrix,yes,yes,Quote that stands for orders
+order_aggregation,representative_order_event_id,order_event,order_event_id,N:1,column_comment+relationship_matrix,yes,yes,Order that stands for others
+order_aggregation,represented_order_event_id,order_event,order_event_id,N:1,column_comment+relationship_matrix,yes,yes,Order represented
 order_event,batch_id,reporting_submission,submission_id,N:1,column_comment+relationship_matrix,yes,yes,FK to reporting_submission.submission_id - links to CAT batch submission
 order_event,customer_account_id,account,account_id,N:1,column_comment+relationship_matrix,yes,yes,FK to account.account_id - customer account (null for proprietary/market-making)
 order_event,destination_venue_id,venue,venue_id,N:1,column_comment+relationship_matrix,yes,yes,FK to venue.venue_id - destination for routed orders
 order_event,instrument_id,instrument,instrument_id,N:1,column_comment+relationship_matrix,yes,yes,Order instrument
+order_event,manual_order_event_id,order_event,order_event_id,N:1,column_comment+relationship_matrix,yes,yes,Manual order an electronic message repeats
 order_event,order_request_id,order_request,order_request_id,N:1,column_comment+relationship_matrix,yes,yes,MEIR/MOIR -> MENO chain
 order_event,parent_order_id,order_event,order_event_id,N:1,column_comment+relationship_matrix,yes,yes,MECO/MLCO parent
+order_event,prior_order_event_id,order_event,order_event_id,N:1,column_comment+relationship_matrix,yes,yes,Order replaced when a new order ID was assigned
 order_event,reporter_party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,FK to party_role.party_role_id - the firm reporting this event to CAT
 order_event,rfe_id,request_for_execution,rfe_id,N:1,column_comment+relationship_matrix,yes,yes,RFE->Order chain
 order_event,sender_party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,FK to party_role.party_role_id - sending broker (for routed orders)
 order_leg,instrument_id,instrument,instrument_id,N:1,column_comment+relationship_matrix,yes,yes,Leg instrument
 order_leg,order_event_id,order_event,order_event_id,N:1,column_comment+relationship_matrix,yes,yes,Multi-leg child
+order_modification,manual_order_event_id,order_event,order_event_id,N:1,column_comment+relationship_matrix,yes,yes,Manual order an electronic message repeats
 order_modification,order_event_id,order_event,order_event_id,N:1,column_comment+relationship_matrix,yes,yes,Modified order
 order_request,instrument_id,instrument,instrument_id,N:1,column_comment+relationship_matrix,yes,yes,Order request instrument
 order_request,ioi_id,indication_of_interest,ioi_id,N:1,column_comment+relationship_matrix,yes,yes,FK to indication_of_interest.ioi_id - if this request was triggered by an IOI
@@ -125,6 +137,10 @@ quote_request,venue_id,venue,venue_id,N:1,column_comment+relationship_matrix,yes
 quote_response,quote_event_id,quote_event,quote_event_id,N:1,column_comment+relationship_matrix,yes,yes,RFQ<->Quote junction (Quote side)
 quote_response,quote_request_id,quote_request,quote_request_id,N:1,column_comment+relationship_matrix,yes,yes,RFQ<->Quote junction (RFQ side)
 quote_response,responding_party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,Responder
+quote_route,destination_venue_id,venue,venue_id,N:1,column_comment+relationship_matrix,yes,yes,Destination quotation system or venue
+quote_route,quote_event_id,quote_event,quote_event_id,N:1,column_comment+relationship_matrix,yes,yes,Quote routed or received
+quote_route,receiver_party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,Receiving firm
+quote_route,sender_party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,Sending firm
 regulatory_hold,account_id,account,account_id,N:1,column_comment+relationship_matrix,yes,yes,Held account
 regulatory_hold,execution_id,execution,execution_id,N:1,column_comment+relationship_matrix,yes,yes,Held execution
 regulatory_hold,instrument_id,instrument,instrument_id,N:1,column_comment+relationship_matrix,yes,yes,FK to instrument.instrument_id (scope to specific security)

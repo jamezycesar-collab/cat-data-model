@@ -51,6 +51,12 @@ CREATE TABLE IF NOT EXISTS allocation (
  affiliate_flag BOOLEAN COMMENT 'CAT affiliateFlag - TRUE if allocated account is an affiliate',
  event_date DATE NOT NULL COMMENT 'Partition key - derived from allocation_timestamp',
  record_source STRING NOT NULL COMMENT 'Source system lineage identifier',
+ allocation_key_date TIMESTAMP COMMENT 'Date and time the allocation ID was assigned - CAT allocationKeyDate',
+ trade_date DATE COMMENT 'CAT tradeDate - the Trade Date of the orders being allocated (CAT IM Appendix D)',
+ allocation_type STRING COMMENT 'CAT allocationType - the kind of account allocated to, as the order system holds it; allocation_method is how the split was worked out',
+ allocation_instruction_time TIMESTAMP COMMENT 'CAT allocationInstructionTime - when the allocation instruction was received',
+ cancel_timestamp TIMESTAMP COMMENT 'CAT cancelTimestamp - when the allocation was cancelled',
+ prior_allocation_id STRING COMMENT 'FK to allocation.allocation_id - the allocation this one amends; gives CAT priorAllocationID and priorAllocationKeyDate',
  _created_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit',
  _updated_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit'
 )

@@ -25,7 +25,7 @@ the model, and the other files as statements about it.
 
 ## Scope
 
-The ontology models **92 concepts**: the 83 transactional entities, and
+The ontology models **95 concepts**: the 86 transactional entities, and
 9 business concepts that have a Data Vault hub but no transactional entity. `scope.csv` lists them.
 
 Concepts taken from hubs:
@@ -57,19 +57,19 @@ Hub concepts whose name is also a transactional entity:
 
 ## 1. Entities
 
-The transactional model has **83 entities**, counted as `CREATE TABLE` statements in
+The transactional model has **86 entities**, counted as `CREATE TABLE` statements in
 `ddl/CAT_PreTrade_DDL_DeltaLake.sql`.
 
 | Where | Count |
 |---|---:|
-| `ddl/CAT_PreTrade_DDL_DeltaLake.sql` | 83 |
-| `ddl/CAT_PreTrade_DDL_Hive.sql` | 83 |
-| `ddl/CAT_PreTrade_DDL_Fabric_Lakehouse.sql` | 83 |
-| `ddl/CAT_PreTrade_DDL_Fabric_Warehouse.sql` | 83 |
-| `ddl/expanded-model/NN_*.sql` (split by subject area) | 83 |
-| `docs/entity_catalog_expanded.md`, entities listed | 83 |
-| `docs/entity_catalog_expanded.md`, stated total | 83 |
-| `README.md`, stated total | 83 |
+| `ddl/CAT_PreTrade_DDL_DeltaLake.sql` | 86 |
+| `ddl/CAT_PreTrade_DDL_Hive.sql` | 86 |
+| `ddl/CAT_PreTrade_DDL_Fabric_Lakehouse.sql` | 86 |
+| `ddl/CAT_PreTrade_DDL_Fabric_Warehouse.sql` | 86 |
+| `ddl/expanded-model/NN_*.sql` (split by subject area) | 86 |
+| `docs/entity_catalog_expanded.md`, entities listed | 86 |
+| `docs/entity_catalog_expanded.md`, stated total | 86 |
+| `README.md`, stated total | 86 |
 
 In the DDL but not in the entity catalog:
 - none
@@ -84,14 +84,14 @@ Split files whose column list differs from the canonical file:
 |---|---:|
 | agreement | 9 |
 | allocation | 2 |
-| execution | 2 |
+| execution | 3 |
 | instrument | 14 |
 | operations | 3 |
-| order | 5 |
+| order | 6 |
 | party | 14 |
 | position | 2 |
 | posttrade | 4 |
-| pretrade | 5 |
+| pretrade | 6 |
 | reference | 16 |
 | regulatory | 3 |
 | venue | 4 |
@@ -106,18 +106,18 @@ Split files whose column list differs from the canonical file:
 
 ## 2. Attributes
 
-**1518 attributes** across the 83 entities; 165 are audit columns
-(name starts with `_`), 703 are `NOT NULL`, and 0 have no comment.
+**1615 attributes** across the 86 entities; 171 are audit columns
+(name starts with `_`), 719 are `NOT NULL`, and 0 have no comment.
 
 | Data type | Attributes |
 |---|---:|
 | BIGINT | 3 |
-| BOOLEAN | 92 |
-| DATE | 202 |
-| DECIMAL | 141 |
+| BOOLEAN | 107 |
+| DATE | 206 |
+| DECIMAL | 153 |
 | INT | 23 |
-| STRING | 832 |
-| TIMESTAMP | 225 |
+| STRING | 879 |
+| TIMESTAMP | 244 |
 
 ## 3. Primary keys
 
@@ -126,7 +126,7 @@ catalog, or both.
 
 | Status | Entities |
 |---|---:|
-| agree | 66 |
+| agree | 69 |
 | catalog_only | 17 |
 
 Column comments and catalog name different keys:
@@ -143,14 +143,14 @@ Catalog keys that name an attribute the entity does not have:
 
 ## 4. Relationships
 
-**170 distinct foreign keys** are stated. The DDL declares none as an enforced constraint.
-`docs/relationship_matrix.csv` has 160 rows.
+**186 distinct foreign keys** are stated. The DDL declares none as an enforced constraint.
+`docs/relationship_matrix.csv` has 176 rows.
 
 | Stated in | Foreign keys |
 |---|---:|
 | column_comment | 10 |
 | column_comment+constraint_comment+relationship_matrix | 17 |
-| column_comment+relationship_matrix | 143 |
+| column_comment+relationship_matrix | 159 |
 
 Stated foreign keys that point at an entity or attribute that does not exist:
 - `venue_trading_session.holiday_schedule_id -> holiday. (column_comment; source yes, target no_such_entity)`
@@ -190,7 +190,7 @@ loaded by `ref-data-pipelines/` and are not part of the DDL:
 
 ## 6. Silver and Gold structures
 
-1434 `CREATE TABLE` statements define 359 distinct tables across all dialects.
+1452 `CREATE TABLE` statements define 362 distinct tables across all dialects.
 
 | Layer / structure | Distinct tables |
 |---|---:|
@@ -203,7 +203,7 @@ loaded by `ref-data-pipelines/` and are not part of the DDL:
 | silver_dv2/point_in_time | 19 |
 | silver_dv2/reference | 16 |
 | silver_dv2/satellite | 88 |
-| transactional/entity | 67 |
+| transactional/entity | 70 |
 | transactional/reference_entity | 16 |
 
 Hubs defined outside `ddl/dv2/` (business concepts that have no transactional entity):
