@@ -2,6 +2,53 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Order-system model: the equity facts an order system knows
+
+On the owner's ask (2026-12-31, "Build as proposed"). The transactional model gains the order-system facts that the fit-gap found missing for equity. Reporting facts, reference data and the ATS only fields are not added, by the owner's decisions of the same day.
+
+### Changed (DDL, in all four dialects and both split-by-subject folders)
+
+57 columns on six tables, all nullable:
+
+| Table | Added |
+|---|---|
+| `order_event` (14) | `order_key_date`, `prior_order_event_id`, `manual_order_event_id`, `electronic_dup_flag`, `trading_session`, `cust_dsp_intr_flag`, `negotiated_trade_flag`, `net_price`, `bfmm_flag`, `paired_order_id`, `cancel_quantity`, `initiator`, `request_timestamp`, `trigger_price` |
+| `order_modification` (11) | The order's terms as they stand after the change: `price`, `quantity`, `min_quantity`, `leaves_qty`, `trading_session`, `net_price`, `cust_dsp_intr_flag`, `bfmm_flag`; and `electronic_timestamp`, `electronic_dup_flag`, `manual_order_event_id` |
+| `order_route` (12) | `electronic_timestamp`, `electronic_dup_flag`, `trading_session`, `net_price`, `dup_roid_cond`, `paired_order_id`, `cancel_quantity`, `initiator`, `request_timestamp`, `receiving_desk_type`, `desk_order_id`, `prior_desk_order_id` |
+| `quote_event` (10) | `quote_key_date`, `sequence_number`, `only_one_quote_flag`, `unsolicited_ind`, `unpriced_flag`, `manual_flag`, `electronic_timestamp`, `quote_wanted_ind`, `initiator`, `mp_status_code` |
+| `execution` (4) | `key_date`, `electronic_timestamp`, `tape_trade_id`, `prior_execution_id` |
+| `allocation` (6) | `allocation_key_date`, `trade_date`, `allocation_type`, `allocation_instruction_time`, `cancel_timestamp`, `prior_allocation_id` |
+
+Three tables, 83 to 86 entities:
+
+- **`execution_side`**: one row for each side of a trade (BUY, SELL) or fulfillment (CLIENT, FIRM), with its order, quantity and account. An execution named one order before.
+- **`order_aggregation`**: one row for each order that a representative order, a modification of one, or a quote stands for. It replaces the JSON list of IDs in `order_event.aggregated_orders`, which stays for now.
+- **`quote_route`**: one row each time a quote is sent to, or received from, another firm or a quotation system.
+
+Design points, all this model's own:
+
+- A prior, parent or manual order's key date has no column: it is reached through `prior_order_event_id`, `parent_order_id` or `manual_order_event_id`.
+- The new columns hold the order system's own values. Where CAT has a list of codes (`tradingSession`, `initiator`, `receivingDeskType`, `allocationType`, `unsolicitedInd`, `quoteWantedInd`, `mpStatusCode`), the mapping to CAT's codes is made when the record is derived, and the fit-gap says `translate`.
+- Every column comment names the CAT field it serves; the definitions were read from Appendix G of the pinned spec (PDF pp.412-442).
+
+### Result, from the regenerated fit-gap
+
+- Equity has no order-system gap left (93 before). All products: 527 of 656 fields have some source (80%; 356 before), and 37 required fields have none (124 before).
+- Left in scope: 19 order-system facts of options and multi-leg orders, 57 of reference data, 40 that the reporting step supplies.
+
+### Also
+
+- `ontology/alignment/concept_alignment.csv` and `ontology/alignment/second_pass/standards_alignment.csv` have rows for the three tables: `quote_route` as a subclass of FIBO's Occurrence, as `order_route` is; the other two and all six CDM and ISO 20022 rows as no match, after a search of the pinned indexes. The ontology outputs are regenerated (95 concepts in the extract's count, 92 before).
+- `docs/entity_catalog_expanded.md`, `docs/relationship_matrix.csv` (16 relationships), `README.md` and the count statements are updated.
+- `scripts/test_build_oms_fit_gap.py` (13 tests) now also holds the six DDL copies to the same columns, in the same order, for the nine tables the events use.
+
+### Not done
+
+- The event codes named wrongly in the `cat_event_type` comments are not corrected.
+- `order_event.aggregated_orders` is not removed.
+- The three tables are not in the Data Vault mapping, the diagrams, the business dictionary workbook or Silver. Nothing loads them yet.
+- Option and multi-leg order-system facts, reference data and the reporting step are later steps.
+
 ## [Unreleased] - Fit-gap: who owns each gap
 
 On the owner's decision (2026-12-31): split the gaps by ownership. The order-system model is to gain only the facts an order system knows; reporting facts are assigned when the CAT records are derived; market data and reference data come from their own sources. Analysis only: no DDL, pipeline or reference data changed.

@@ -26,7 +26,7 @@ limitations under the License.
 ## 1. Layer Overview
 
 ```
-Bronze (3NF, 83 entities)
+Bronze (3NF, 86 entities; the three added 2026-12-31 are not in this mapping)
  |
  v [, hash_diff, SCD2]
  |

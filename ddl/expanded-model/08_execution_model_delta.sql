@@ -54,6 +54,10 @@ CREATE TABLE IF NOT EXISTS execution (
  settlement_currency STRING COMMENT 'ISO 4217 settlement currency',
  event_date DATE NOT NULL COMMENT 'Partition key - derived from execution_timestamp',
  record_source STRING NOT NULL COMMENT 'Source system lineage identifier',
+ key_date TIMESTAMP COMMENT 'Date and time the trade or fulfillment ID (cat_execution_id) was assigned - CAT tradeKeyDate on a trade, fillKeyDate on a fulfillment',
+ electronic_timestamp TIMESTAMP COMMENT 'CAT electronicTimestamp - when a manual trade or fulfillment was entered into an electronic system',
+ tape_trade_id STRING COMMENT 'CAT tapeTradeID - the identifier the firm gave the trade reporting facility for this trade',
+ prior_execution_id STRING COMMENT 'FK to execution.execution_id - the fulfillment this one amends; gives CAT priorFulfillmentID and priorFillKeyDate',
  _created_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit',
  _updated_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit'
 )
@@ -113,6 +117,40 @@ TBLPROPERTIES (
 
 -- Z-ORDER BY (execution_id, leg_number)
 
+
+-- ----------------------------------------------------------------------------
+-- Entity: execution_side (added 2026-12-31)
+-- Sides of a trade or fulfillment
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS execution_side (
+ execution_side_id STRING NOT NULL COMMENT 'UUID v4 - Primary key',
+ execution_id STRING NOT NULL COMMENT 'FK to execution.execution_id',
+ side_role STRING NOT NULL COMMENT 'BUY or SELL for a trade side; CLIENT or FIRM for a fulfillment side',
+ order_event_id STRING COMMENT 'FK to order_event.order_event_id - the order on this side; gives CAT orderID and orderKeyDate of the side',
+ side STRING NOT NULL COMMENT 'Side of the order on this side of the trade, in the words of order_event.side',
+ quantity DECIMAL(18,4) COMMENT 'Quantity of this order in the trade or fulfillment - CAT quantity of the side',
+ account_id STRING COMMENT 'FK to account.account_id - the account on this side; gives CAT firmDesignatedID',
+ bfmm_flag BOOLEAN COMMENT 'CAT BFMMFlag of the side - TRUE when a short sale relies on the bona fide market making exception',
+ event_date DATE NOT NULL COMMENT 'Partition key - the event date of the execution',
+ record_source STRING NOT NULL COMMENT 'Source system lineage identifier',
+ _created_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit',
+ _updated_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit'
+)
+USING DELTA
+COMMENT 'One row for each side of a trade or fulfillment that the firm holds - CAT buyDetails and sellDetails on a trade, clientDetails and firmDetails on a fulfillment; a trade between two of the firm orders has two rows'
+PARTITIONED BY (event_date)
+TBLPROPERTIES (
+ 'delta.autoOptimize.optimizeWrite' = 'true',
+ 'delta.autoOptimize.autoCompact' = 'true',
+ 'delta.columnMapping.mode' = 'name',
+ 'delta.enableChangeDataFeed' = 'true',
+ 'description' = 'Sides of a trade or fulfillment',
+ 'compression.codec' = 'zstd',
+ 'subject_area' = 'execution',
+ 'source_lineage' = ' section Execution Stage - execution_side'
+);
+
+
 -- ============================================================================
--- END OF FILE - 2 CREATE TABLE statements
+-- END OF FILE - 3 CREATE TABLE statements
 -- ============================================================================

@@ -1,8 +1,8 @@
 # Entity Catalog - Expanded Enterprise Trade Lifecycle Model
 
 **Platform:** Azure Databricks Delta Lake (primary) / Hive 3.x on HDInsight (compatibility variant)
-**Total unique entities:** 83
-**Generation date:** 2026-04-21
+**Total unique entities:** 86
+**Generation date:** 2026-04-21 (three entities added 2026-12-31: `quote_route`, `order_aggregation`, `execution_side`)
 
 ---
 
@@ -14,16 +14,16 @@
 | 2 | Instrument Model | 14 | `02_instrument_model_delta.sql` |
 | 3 | Venue Model | 4 | `03_venue_model_delta.sql` |
 | 4 | Agreement Model | 9 | `04_agreement_model_delta.sql` |
-| 5 | Pre-Trade (Quote/RFE/IOI) | 5 | `05_pretrade_model_delta.sql` |
+| 5 | Pre-Trade (Quote/RFE/IOI) | 6 | `05_pretrade_model_delta.sql` |
 | 6 | Order Request | 1 | `06_order_request_model_delta.sql` |
-| 7 | Order Stage | 4 | `07_order_stage_model_delta.sql` |
-| 8 | Execution | 2 | `08_execution_model_delta.sql` |
+| 7 | Order Stage | 5 | `07_order_stage_model_delta.sql` |
+| 8 | Execution | 3 | `08_execution_model_delta.sql` |
 | 9 | Allocation | 2 | `09_allocation_model_delta.sql` |
 | 10 | Post-Trade (Confirmation/Clearing/Settlement) | 4 | `10_posttrade_model_delta.sql` |
 | 11 | Position | 2 | `11_position_model_delta.sql` |
 | 12 | Operations & Regulatory | 6 | `12_operations_regulatory_model_delta.sql` |
 | 13 | Reference Tables | 16 | `13_reference_tables_delta.sql` |
-| | **TOTAL** | **83** | |
+| | **TOTAL** | **86** | |
 
 ---
 
@@ -93,13 +93,14 @@
 | `securities_loan` | Transaction | New | `loan_id` |
 | `commission_schedule` | Detail | New | `schedule_id` |
 
-## 5. Pre-Trade (Quote/RFE/IOI) (5 entities)
+## 5. Pre-Trade (Quote/RFE/IOI) (6 entities)
 
 | Entity | CAT Event | FIX Msg | Primary Key |
 |---|---|---|---|
 | `quote_request` | MEQR | 35=R | `quote_request_id` |
 | `quote_event` | MEQS | 35=S | `quote_event_id` |
 | `quote_response` | - | - | `quote_response_id` |
+| `quote_route` | - | - | `quote_route_id` |
 | `request_for_execution` | - | - | `rfe_id` |
 | `indication_of_interest` | - | 35=6 | `ioi_id` |
 
@@ -109,7 +110,7 @@
 |---|---|---|
 | `order_request` | MEIR / MOIR | `order_request_id` |
 
-## 7. Order Stage (4 entities)
+## 7. Order Stage (5 entities)
 
 | Entity | CAT Events | FIX Msg | Primary Key |
 |---|---|---|---|
@@ -117,13 +118,15 @@
 | `order_route` | MEOR, MEIR, MEIC, MEIM, MLOR, MOOR, MOFA | - | `route_id` |
 | `order_modification` | MEOM, MEOMR, MECOM, MLOM, MLICR, MOOM, MOCOM, EOM | 35=G | `modification_id` |
 | `order_leg` | MLNO-linkage | 555-group | `order_leg_id` |
+| `order_aggregation` | - | - | `order_aggregation_id` |
 
-## 8. Execution (2 entities)
+## 8. Execution (3 entities)
 
 | Entity | CAT Events | FIX Msg | Primary Key |
 |---|---|---|---|
 | `execution` | MEOT, MEOTS, MEOF, MOOT (and Section 5.2 multi-leg events MLOR/MLOC/...), MOOF, | 35=8 | `execution_id` |
 | `execution_leg` | Section 5.2 multi-leg events | 555-group | `execution_leg_id` |
+| `execution_side` | - | - | `execution_side_id` |
 
 ## 9. Allocation (2 entities)
 
