@@ -92,12 +92,16 @@ FILE_NAME_TEMPLATE = "{submitter_id}_{reporter_crd}_{gen_date}_{group}{file_kind
 # specification.
 CAIS_FILE_NAME_TEMPLATE = "{submitter_id}_{reporter_crd}_{gen_date}_{group}_{file_no:04d}.json"
 
-# Section 6.4.1 (PDF pp.369-370): "All Reportable Events for a Trading Day are
-# required to be reported to CAT by 8:00 AM ET on the next Trading Day." An
-# earlier time at which the job starts is a schedule, not this deadline.
-# Allocations fall under the same rule; the specification names no other time
-# for them, and gives 8AM on the next CAT Trading Day for an Amended Allocation
-# (PDF p.191).
+# CAT IM Tech Specs v4.2.0r4, Section 6.4.1 (PDF p.331): "All Reportable Events
+# for a Trading Day are required to be reported to CAT by 8:00 AM ET on the
+# next Trading Day." An earlier time at which the job starts is a schedule, not
+# this deadline.
+# Allocations are covered by that sentence. Appendix F, the Glossary (PDF
+# p.410), defines a Reportable Event: "Includes, but is not limited to, the
+# original receipt or origination, modification, cancellation, routing,
+# execution (in whole or in part) and allocation of an order, and receipt of a
+# routed order". The specification also has an Amended Allocation "due at 8AM
+# on the next CAT Trading Day after the change was booked" (PDF p.184).
 # CAIS Tech Specs v2.2.0r4, Section 5.4.1 (PDF p.99): customer and account data
 # is due "by 8:00 a.m. Eastern Time on the CAT Trading Day following the day
 # such information was received by the Industry Member". That day is counted
