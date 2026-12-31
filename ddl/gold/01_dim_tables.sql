@@ -64,7 +64,6 @@ CREATE TABLE IF NOT EXISTS dim_party (
  dim_party_sk BIGINT NOT NULL COMMENT 'Surrogate key: 64-bit hash of the business key and the version start, set by the dimension pipeline',
  party_id_bk STRING NOT NULL COMMENT 'Business key from Silver hub_party',
  lei STRING COMMENT 'ISO 17442 Legal Entity Identifier',
- cat_imid STRING COMMENT 'Not filled since 2026-12-22 - a firm has several IMIDs, see dim_cat_reporter',
  crd STRING COMMENT 'FINRA Central Registration Depository ID',
  fdid STRING COMMENT 'CAT Firm Designated ID (CAIS)',
  party_type STRING NOT NULL COMMENT 'LEGAL_ENTITY | NATURAL_PERSON',

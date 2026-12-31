@@ -33,7 +33,7 @@ EMPTY = {
  "cat_reporter": set(),
  "desk": {"desk_type", "parent_desk_id_bk", "lei"},
  "instrument": set(),
- "party": {"cat_imid"},
+ "party": set(),
  "trader": set(),
  "venue": {"venue_type", "market_category"},
 }
