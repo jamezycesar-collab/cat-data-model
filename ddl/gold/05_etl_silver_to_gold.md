@@ -77,7 +77,7 @@ What follows from reading snapshots:
 - Two changes to one key within a day are seen as one.
 - Silver keeps its snapshots for `pit_retention_days` (7). A day that aged out before the pipeline ran cannot be replayed: its changes are dated to the next snapshot still there.
 - The party's ultimate parent is not in a satellite. It is read from `link_party_hierarchy`, through the row of `sat_link_party_hierarchy_control` in force on the snapshot day that carries `ultimate_parent_flag`.
-- `dim_party.cat_imid` is written empty. A firm can report under several CAT IMIDs, so the IMID is not an attribute of the party (decided 2026-12-22). `dim_cat_reporter` holds one row per IMID and version and names the party the IMID belongs to. It is built the same way, from `pit_cat_reporter`, which names the `link_party_cat_reporter` row in force each day. A fact finds its reporter by the IMID it was reported under and the event date, and its firm through the reporter.
+- `dim_party` has no IMID column. A firm can report under several CAT IMIDs, so the IMID is not an attribute of the party (decided 2026-12-22; the column, empty since then, was removed on 2026-12-31). `dim_cat_reporter` holds one row per IMID and version and names the party the IMID belongs to. It is built the same way, from `pit_cat_reporter`, which names the `link_party_cat_reporter` row in force each day. A fact finds its reporter by the IMID it was reported under and the event date, and its firm through the reporter.
 
 Which Silver column feeds each Gold column is listed in `dlt-pipelines/tests/test_dim_columns.py`, which fails if a notebook reads anything else.
 
@@ -105,11 +105,11 @@ WHEN MATCHED AND tgt.row_hash <> src.row_hash THEN
  tgt.is_current = FALSE,
  tgt.effective_end_date = src.effective_start_date - INTERVAL 1 DAY
 WHEN NOT MATCHED THEN
- INSERT (dim_party_sk, party_id_bk, lei, cat_imid, crd, fdid, party_type, party_status,
+ INSERT (dim_party_sk, party_id_bk, lei, crd, fdid, party_type, party_status,
  legal_form, incorporation_country, domicile_country, tax_residency,
  ultimate_parent_party_id, g_sib_flag, pep_flag, mifid_ii_category,
  effective_start_date, effective_end_date, is_current, row_hash,
- dv2_source_hk, load_date, record_source) VALUES (xxhash64(concat_ws(chr(31), src.party_id_bk, cast(src.effective_start_date AS STRING))), src.party_id_bk, src.lei, src.cat_imid,
+ dv2_source_hk, load_date, record_source) VALUES (xxhash64(concat_ws(chr(31), src.party_id_bk, cast(src.effective_start_date AS STRING))), src.party_id_bk, src.lei,
  src.crd, src.fdid, src.party_type, src.party_status, src.legal_form,
  src.incorporation_country, src.domicile_country, src.tax_residency,
  src.ultimate_parent_party_id, src.g_sib_flag, src.pep_flag,

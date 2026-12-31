@@ -60,7 +60,6 @@ CREATE TABLE dim_party (
  dim_party_sk BIGINT NOT NULL,
  party_id_bk NVARCHAR(40) NOT NULL,
  lei NVARCHAR(20) NULL,
- cat_imid NVARCHAR(8) NULL,
  crd NVARCHAR(20) NULL,
  fdid NVARCHAR(40) NULL,
  party_type NVARCHAR(40) NOT NULL,

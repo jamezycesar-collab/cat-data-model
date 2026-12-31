@@ -26,7 +26,6 @@ DIM_PARTY_SCHEMA = [
  ("dim_party_sk", "BIGINT"),
  ("party_id_bk", "STRING"),
  ("lei", "STRING"),
- ("cat_imid", "STRING"),
  ("crd", "STRING"),
  ("fdid", "STRING"),
  ("party_type", "STRING"),
@@ -113,11 +112,6 @@ def party_snapshot(snapshot_date):
   .select(
    F.col("h.party_bk").alias("party_id_bk"),
    F.col("sd.lei").alias("lei"),
-   # A firm can report under several CAT IMIDs (CAT IM 2.4.1), so the IMID is not
-   # an attribute of the party: dim_cat_reporter holds one row per IMID and
-   # names its party. This column is written empty. It leaves the DDL when the
-   # three core event facts carry the reporter themselves.
-   F.lit(None).cast("string").alias("cat_imid"),
    F.col("si.crd").alias("crd"),
    F.col("si.fdid").alias("fdid"),
    F.col("sd.party_type").alias("party_type"),

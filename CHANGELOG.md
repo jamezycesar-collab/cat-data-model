@@ -2,6 +2,18 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - `dim_party.cat_imid` removed
+
+### Removed
+
+- `cat_imid` from `dim_party`, in `ddl/gold/01_dim_tables.sql`, `ddl/gold/08_fabric_warehouse_variant.sql`, the party notebook (`dlt-pipelines/dim_pipelines/dlt_dim_party.py`) and the Gold diagram. The column has been written empty since 2026-12-22, when the IMID became its own dimension (`dim_cat_reporter`), and no fact, view or test has read it since the generic event facts were retired on 2026-12-24.
+- A `dim_party` table created before this change keeps the column until it is dropped (`ALTER TABLE ... DROP COLUMN`, which on Delta needs column mapping) or the table is rebuilt. No migration script is included.
+
+### Changed
+
+- `dlt-pipelines/tests/test_dim_columns.py`: `dim_party` has no column that is written empty any more. Six such columns remain across the dimensions.
+- `ddl/gold/05_etl_silver_to_gold.md` and `CLAUDE.md`. In `CLAUDE.md` the multi-leg entry still said the reporting firm is found by `dim_party.cat_imid`; the pipeline has found it through `dim_cat_reporter` since 2026-12-22, and the entry now says so.
+
 ## [Unreleased] - Order-system fit-gap
 
 On the owner's ask (2026-12-28). The owner's direction: the source of the CAT records is an order management system, as at an investment firm; the build runs on local Spark first and Databricks after; a record that fails a rule is quarantined and reported. This is the first step, analysis only: no DDL, pipeline or reference data changed.
