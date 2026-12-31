@@ -129,7 +129,29 @@ The owner's decision (2026-12-31) is to split the gaps by ownership: the order-s
 | market_data | The national best bid and offer at the time of the event | 18 | 0 | 18 |
 | **All** | | 343 | 140 | 29 |
 
-A field for an ATS only is one of the twelve whose description in Appendix G opens "ATS only field" (PDF pp.414-442). A firm that runs no alternative trading system does not report them. One of them, `seqNum`, is also carried by the quote events, where its Include Key is R or C; the dictionary's wording is followed here and the point is open.
+### In scope
+
+The owner's decision (2026-12-31): the firm modelled runs no alternative trading system. The ATS only fields therefore need no source, which takes 28 of the 343 gaps out of scope and with them the whole of market data. What is left to close:
+
+| Owner | equity | option | multileg | All | Required on some event |
+|---|---|---|---|---|---|
+| order_system | 93 | 67 | 56 | 216 | 100 |
+| reference_data | 28 | 19 | 12 | 59 | 15 |
+| reporting | 18 | 14 | 8 | 40 | 25 |
+| **All** | 139 | 100 | 76 | 315 | 140 |
+
+The order-system gaps in scope, by table (the columns and structures the transactional model has to gain):
+
+| Table | equity | option | multileg | Distinct fields |
+|---|---|---|---|---|
+| `order_event` | 18 | 16 | 20 | 25 |
+| `order_modification` | 15 | 14 | 16 | 20 |
+| `order_route` | 18 | 18 | 20 | 24 |
+| `quote_event` | 22 | 0 | 0 | 22 |
+| `execution` | 13 | 12 | 0 | 13 |
+| `allocation` | 7 | 7 | 0 | 7 |
+
+A field for an ATS only is one of the twelve whose description in Appendix G opens "ATS only field" (PDF pp.414-442). A firm that runs no alternative trading system does not report them. One of them, `seqNum`, is also carried by the quote events, where its Include Key is R or C; there it is kept in scope, and the point is open.
 
 The distinct fields behind those rows:
 
@@ -169,4 +191,4 @@ Beyond single columns, the field list shows five things the model has no place f
 
 ## Every field
 
-The full list, 656 rows, is `docs/oms_fit_gap/fit_gap_fields.csv`: product, table, field, the events that carry it, the events that require it, the kind of source, the columns, the owner of a gap, whether the field is for an ATS only, and notes. A sub-field is written `group.field`; the sides of a trade or fulfillment (`buyDetails`, `sellDetails`, `clientDetails`, `firmDetails`) share the group `sideDetails`.
+The full list, 656 rows, is `docs/oms_fit_gap/fit_gap_fields.csv`: product, table, field, the events that carry it, the events that require it, the kind of source, the columns, the owner of a gap, whether the field is for an ATS only, whether it is in scope, and notes. A sub-field is written `group.field`; the sides of a trade or fulfillment (`buyDetails`, `sellDetails`, `clientDetails`, `firmDetails`) share the group `sideDetails`.

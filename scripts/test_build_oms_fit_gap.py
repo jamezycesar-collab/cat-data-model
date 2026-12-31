@@ -79,6 +79,15 @@ def test_ats_only_fields_are_the_twelve_of_the_dictionary():
     assert all(r["owner"] == "market_data" for r in rows if r["cat_field"].startswith(("nbb", "nbo")))
 
 
+def test_ats_only_fields_are_out_of_scope_except_the_quote_sequence_number():
+    rows = fit_gap.build_rows()
+    out = {(r["table"], r["cat_field"]) for r in rows if r["in_scope"] == "N"}
+    assert {field for _, field in out} == set(fit_gap.ATS_ONLY_FIELDS)
+    assert ("quote_event", "seqNum") not in out
+    assert ("order_event", "seqNum") in out
+    assert not [r for r in rows if r["owner"] == "market_data" and r["in_scope"] == "Y"]
+
+
 def test_answers_corrected_against_the_dictionary():
     rows = {(r["product"], r["table"], r["cat_field"]): r for r in fit_gap.build_rows()}
     assert rows[("equity", "quote_event", "onlyOneQuoteFlag")]["how"] == "none"

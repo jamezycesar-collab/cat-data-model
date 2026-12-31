@@ -32,10 +32,13 @@ Four answers of the first pass were made from the field's name and did not hold 
 
 The totals move with them: 300 of 656 fields have no source (was 299), 124 of them required on some event (was 123).
 
+### Scope: no ATS
+
+The owner's decision (2026-12-31): the firm modelled runs no alternative trading system. The twelve ATS only fields need no source (`in_scope` is N for them in the CSV), which takes 28 of the 343 gaps out of scope, and with them the whole of market data. Left to close: 315 gaps (equity 139, option 100, multi-leg 76): 216 order-system facts, 59 reference data and 40 reporting. `docs/OMS_FIT_GAP.md`, "In scope", has them by product and by table.
+
 ### Open
 
-- Whether the firm modelled runs an ATS. If not, the twelve ATS only fields need no source.
-- `seqNum` is called ATS only by the dictionary and is also carried by the quote events with Include Key R or C.
+- `seqNum` is called ATS only by the dictionary and is also carried by the quote events with Include Key R or C. It is kept in scope there.
 
 ## [Unreleased] - Order-system fit-gap
 

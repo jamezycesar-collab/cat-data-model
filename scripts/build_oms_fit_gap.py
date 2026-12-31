@@ -495,6 +495,17 @@ def source_for(field: str, table: str) -> tuple[str, str, str]:
     return how, columns.replace("{table}", table), note
 
 
+def out_of_scope(field: str, table: str) -> bool:
+    """True for a field the firm modelled never reports.
+
+    The owner's decision (2026-12-31): the firm runs no alternative trading system,
+    so the ATS only fields need no source. seqNum stays in scope on the quote events,
+    where its Include Key is R or C; that point is open.
+    """
+    name = field.split(".")[-1]
+    return name in ATS_ONLY_FIELDS and not (name == "seqNum" and table == "quote_event")
+
+
 def build_rows() -> list[dict[str, str]]:
     """One row per product, table and field, with the events that carry it."""
     events = active_events()
@@ -520,6 +531,7 @@ def build_rows() -> list[dict[str, str]]:
             "how": how, "source_columns": columns,
             "owner": OWNER_OF[field.split(".")[-1]] if how in ("none", "partial") else "",
             "ats_only": "Y" if field.split(".")[-1] in ATS_ONLY_FIELDS else "",
+            "in_scope": "N" if out_of_scope(field, table) else "Y",
             "note": note, "owner_note": OWNER_NOTES.get(field.split(".")[-1], "") if how in ("none", "partial") else "",
         })
     return out
@@ -661,9 +673,26 @@ def to_markdown(rows: list[dict[str, str]], tables: dict[str, set[str]]) -> str:
         selected = [r for r in gap_rows if r["owner"] == owner]
         lines.append(f"| {owner} | {meanings[owner]} | {len(selected)} | {sum(1 for r in selected if r['required_on'])} | {sum(1 for r in selected if r['ats_only'])} |")
     lines.append(f"| **All** | | {len(gap_rows)} | {sum(1 for r in gap_rows if r['required_on'])} | {sum(1 for r in gap_rows if r['ats_only'])} |")
+    scoped = [r for r in gap_rows if r["in_scope"] == "Y"]
+    lines += ["", "### In scope", "",
+              "The owner's decision (2026-12-31): the firm modelled runs no alternative trading system. "
+              f"The ATS only fields therefore need no source, which takes {len(gap_rows) - len(scoped)} of the {len(gap_rows)} gaps out of scope "
+              "and with them the whole of market data. What is left to close:", "",
+              "| Owner | " + " | ".join(products) + " | All | Required on some event |", "|---|" + "---|" * (len(products) + 2)]
+    for owner in [o for o in OWNERS if any(r["owner"] == o for r in scoped)] + ["all"]:
+        selected = [r for r in scoped if owner in ("all", r["owner"])]
+        label = "**All**" if owner == "all" else owner
+        lines.append(f"| {label} | " + " | ".join(str(sum(1 for r in selected if r["product"] == p)) for p in products)
+                     + f" | {len(selected)} | {sum(1 for r in selected if r['required_on'])} |")
+    lines += ["", "The order-system gaps in scope, by table (the columns and structures the transactional model has to gain):", "",
+              "| Table | " + " | ".join(products) + " | Distinct fields |", "|---|" + "---|" * (len(products) + 1)]
+    for table in TABLE_BY_SUFFIX:
+        selected = [r for r in scoped if r["owner"] == "order_system" and r["table"] == table]
+        lines.append(f"| `{table}` | " + " | ".join(str(sum(1 for r in selected if r["product"] == p)) for p in products)
+                     + f" | {len({r['cat_field'] for r in selected})} |")
     lines += ["", "A field for an ATS only is one of the twelve whose description in Appendix G opens \"ATS only field\" (PDF pp.414-442). "
               "A firm that runs no alternative trading system does not report them. One of them, `seqNum`, is also carried by the quote events, "
-              "where its Include Key is R or C; the dictionary's wording is followed here and the point is open.", "",
+              "where its Include Key is R or C; there it is kept in scope, and the point is open.", "",
               "The distinct fields behind those rows:", "", "| Owner | Fields |", "|---|---|"]
     for owner in OWNERS:
         names = sorted({r["cat_field"].split(".")[-1] + (" (ATS)" if r["ats_only"] else "") for r in gap_rows if r["owner"] == owner}, key=lambda n: (n.lower(), n))
@@ -691,7 +720,7 @@ def to_markdown(rows: list[dict[str, str]], tables: dict[str, set[str]]) -> str:
               "",
               "## Every field", "",
               f"The full list, {len(rows)} rows, is `docs/oms_fit_gap/fit_gap_fields.csv`: product, table, field, the events that carry it, "
-              "the events that require it, the kind of source, the columns, the owner of a gap, whether the field is for an ATS only, and notes. A sub-field is written `group.field`; "
+              "the events that require it, the kind of source, the columns, the owner of a gap, whether the field is for an ATS only, whether it is in scope, and notes. A sub-field is written `group.field`; "
               "the sides of a trade or fulfillment (`buyDetails`, `sellDetails`, `clientDetails`, `firmDetails`) share the group `sideDetails`.",
               ""]
     return "\n".join(lines)
