@@ -49,6 +49,7 @@ execution,execution_venue_id,venue,venue_id,N:1,column_comment+relationship_matr
 execution,order_event_id,order_event,order_event_id,N:1,column_comment+relationship_matrix,yes,yes,Parent order
 execution,prior_execution_id,execution,execution_id,N:1,column_comment+relationship_matrix,yes,yes,Fulfillment amended
 execution,quote_event_id,quote_event,quote_event_id,N:1,column_comment+relationship_matrix,yes,yes,source quote linkage
+execution,trade_report_venue_id,venue,venue_id,N:1,column_comment+relationship_matrix,yes,yes,Where the trade was reported
 execution_leg,execution_id,execution,execution_id,N:1,column_comment+relationship_matrix,yes,yes,Parent execution
 execution_leg,instrument_id,instrument,instrument_id,N:1,column_comment+relationship_matrix,yes,yes,Leg instrument
 execution_leg,instrument_leg_id,instrument_leg,leg_id,N:1,column_comment+relationship_matrix,yes,yes,Canonical leg
@@ -86,6 +87,7 @@ order_event,destination_venue_id,venue,venue_id,N:1,column_comment+relationship_
 order_event,instrument_id,instrument,instrument_id,N:1,column_comment+relationship_matrix,yes,yes,Order instrument
 order_event,manual_order_event_id,order_event,order_event_id,N:1,column_comment+relationship_matrix,yes,yes,Manual order an electronic message repeats
 order_event,order_request_id,order_request,order_request_id,N:1,column_comment+relationship_matrix,yes,yes,MEIR/MOIR -> MENO chain
+order_event,originating_party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,Firm that first reported the order
 order_event,parent_order_id,order_event,order_event_id,N:1,column_comment+relationship_matrix,yes,yes,MECO/MLCO parent
 order_event,prior_order_event_id,order_event,order_event_id,N:1,column_comment+relationship_matrix,yes,yes,Order replaced when a new order ID was assigned
 order_event,reporter_party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,FK to party_role.party_role_id - the firm reporting this event to CAT
@@ -126,10 +128,13 @@ position,custodian_party_id,party,party_id,N:1,column_comment+relationship_matri
 position,instrument_id,instrument,instrument_id,N:1,column_comment+relationship_matrix,yes,yes,Position instrument
 position_break,position_id,position,position_id,N:1,column_comment+relationship_matrix,yes,yes,Broken position
 position_break,resolver_party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,Break resolver
+quote_event,account_id,account,account_id,N:1,column_comment+relationship_matrix,yes,yes,Account that originates the quote
 quote_event,instrument_id,instrument,instrument_id,N:1,column_comment+relationship_matrix,yes,yes,Quoted instrument
+quote_event,originating_party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,Firm that first reported the quote
 quote_event,prior_quote_id,quote_event,quote_event_id,N:1,column_comment+relationship_matrix,yes,yes,Self-FK to quote_event.quote_event_id - prior version when quote is updated/superseded
 quote_event,quote_request_id,quote_request,quote_request_id,N:1,column_comment+relationship_matrix,yes,yes,Response to RFQ
 quote_event,quoting_party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,Market maker
+quote_event,reporter_party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,Firm reporting the quote event
 quote_event,venue_id,venue,venue_id,N:1,column_comment+relationship_matrix,yes,yes,Quote venue
 quote_request,instrument_id,instrument,instrument_id,N:1,column_comment+relationship_matrix,yes,yes,RFQ instrument
 quote_request,requesting_party_role_id,party_role,party_role_id,N:1,column_comment+relationship_matrix,yes,yes,RFQ requester

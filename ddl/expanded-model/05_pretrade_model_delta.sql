@@ -99,6 +99,9 @@ CREATE TABLE IF NOT EXISTS quote_event (
  quote_wanted_ind STRING COMMENT 'CAT quoteWantedInd - whether a quote message received is a request for a bid or for an ask',
  initiator STRING COMMENT 'CAT initiator - who initiated the cancel of the quote, as the order system holds it',
  mp_status_code STRING COMMENT 'CAT mpStatusCode - whether the market maker quote was open or closed',
+ reporter_party_role_id STRING COMMENT 'FK to party_role.party_role_id - the firm reporting this quote event to CAT, which for a quote received is not the quoting party; gives CAT CATReporterIMID',
+ account_id STRING COMMENT 'FK to account.account_id - the account that originates the quote; gives CAT firmDesignatedID and accountHolderType',
+ originating_party_role_id STRING COMMENT 'FK to party_role.party_role_id - the firm that first reported the quote, where a merger or acquisition moved it; gives CAT originatingIMID',
  _created_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit',
  _updated_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit'
 )

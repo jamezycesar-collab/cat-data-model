@@ -39,6 +39,8 @@ CREATE TABLE IF NOT EXISTS venue (
  ats_form_type STRING COMMENT 'For ATSs: ATS-N (NMS stock), ATS-C (options), ATS-R',
  effective_date DATE NOT NULL COMMENT 'SCD2 effective date',
  end_date DATE NOT NULL DEFAULT DATE'9999-12-31' COMMENT 'SCD2 end date',
+ cat_exchange_id STRING COMMENT 'The identifier CAT uses for this exchange or facility as a route destination or sender (CAT IM Appendix G, destination and senderIMID); a MIC is not that identifier',
+ cat_market_center_id STRING COMMENT 'The CAT marketCenterID code of this exchange or trade reporting facility (CAT IM Appendix G)',
  _created_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit',
  _updated_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit'
 )

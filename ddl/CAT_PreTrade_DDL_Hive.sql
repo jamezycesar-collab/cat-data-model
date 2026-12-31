@@ -218,7 +218,7 @@ TBLPROPERTIES (
 CREATE TABLE IF NOT EXISTS party_identifier (
  identifier_id STRING NOT NULL COMMENT 'UUID v4 - Primary key',
  party_id STRING NOT NULL COMMENT 'FK to party.party_id',
- id_type STRING NOT NULL COMMENT 'Identifier scheme: LEI, EIN, SSN, CRD, IMID, MPID, FDID, LTID, SWIFT_BIC, DTCC_PARTICIPANT, NFA_ID, IARD, SEC_FILE_NUMBER, CFTC_ID, PASSPORT, NATIONAL_ID',
+ id_type STRING NOT NULL COMMENT 'Identifier scheme: LEI, EIN, SSN, CRD, IMID, MPID, FDID, LTID, SWIFT_BIC, DTCC_PARTICIPANT, CLEARING_NUMBER, OCC_CLEARING_MEMBER, NFA_ID, IARD, SEC_FILE_NUMBER, CFTC_ID, PASSPORT, NATIONAL_ID',
  id_value STRING NOT NULL COMMENT 'Identifier value - encrypted for SSN/TIN/passport; plaintext for LEI/EIN',
  id_issuer STRING COMMENT 'NEW - Issuing organization / LOU / government agency (e.g., GLEIF-accredited LOU, IRS, UK Passport Office)',
  id_country STRING COMMENT 'NEW - ISO 3166-1 alpha-2 country of issuance (jurisdiction of the identifier)',
@@ -331,6 +331,8 @@ CREATE TABLE IF NOT EXISTS account (
  custodian_party_id STRING COMMENT 'NEW - FK to party.party_id identifying custodian for this account; NULL for self-custody',
  effective_date DATE NOT NULL COMMENT 'SCD2 effective date',
  end_date DATE NOT NULL DEFAULT DATE'9999-12-31' COMMENT 'SCD2 end date',
+ account_holder_type STRING COMMENT 'CAT accountHolderType - the type of beneficial owner of the account, as the firm classifies it; serves allocations, the sides of a trade and quotes',
+ institution_flag BOOLEAN COMMENT 'CAT institutionFlag - TRUE when the account meets the definition of institution under FINRA Rule 4512(c)',
  _created_at TIMESTAMP COMMENT 'CDF audit',
  _updated_at TIMESTAMP COMMENT 'CDF audit'
 )
@@ -1122,6 +1124,8 @@ CREATE TABLE IF NOT EXISTS venue (
  ats_form_type STRING COMMENT 'For ATSs: ATS-N (NMS stock), ATS-C (options), ATS-R',
  effective_date DATE NOT NULL COMMENT 'SCD2 effective date',
  end_date DATE NOT NULL DEFAULT DATE'9999-12-31' COMMENT 'SCD2 end date',
+ cat_exchange_id STRING COMMENT 'The identifier CAT uses for this exchange or facility as a route destination or sender (CAT IM Appendix G, destination and senderIMID); a MIC is not that identifier',
+ cat_market_center_id STRING COMMENT 'The CAT marketCenterID code of this exchange or trade reporting facility (CAT IM Appendix G)',
  _created_at TIMESTAMP COMMENT 'CDF audit',
  _updated_at TIMESTAMP COMMENT 'CDF audit'
 )
@@ -1796,6 +1800,9 @@ CREATE TABLE IF NOT EXISTS quote_event (
  quote_wanted_ind STRING COMMENT 'CAT quoteWantedInd - whether a quote message received is a request for a bid or for an ask',
  initiator STRING COMMENT 'CAT initiator - who initiated the cancel of the quote, as the order system holds it',
  mp_status_code STRING COMMENT 'CAT mpStatusCode - whether the market maker quote was open or closed',
+ reporter_party_role_id STRING COMMENT 'FK to party_role.party_role_id - the firm reporting this quote event to CAT, which for a quote received is not the quoting party; gives CAT CATReporterIMID',
+ account_id STRING COMMENT 'FK to account.account_id - the account that originates the quote; gives CAT firmDesignatedID and accountHolderType',
+ originating_party_role_id STRING COMMENT 'FK to party_role.party_role_id - the firm that first reported the quote, where a merger or acquisition moved it; gives CAT originatingIMID',
  _created_at TIMESTAMP COMMENT 'CDF audit',
  _updated_at TIMESTAMP COMMENT 'CDF audit'
 )
@@ -2171,6 +2178,11 @@ CREATE TABLE IF NOT EXISTS order_event (
  initiator STRING COMMENT 'CAT initiator - who initiated the cancel, as the order system holds it',
  request_timestamp TIMESTAMP COMMENT 'CAT requestTimestamp - when the cancel request was received, where no separate request event is kept',
  trigger_price DECIMAL(18,8) COMMENT 'CAT triggerPrice - the price at which the order became effective; differs from stop_price for a trailing stop or a stop formula',
+ open_close_indicator STRING COMMENT 'CAT openCloseIndicator - whether the order opens or closes a position in the originator account, as the order system holds it; options',
+ multi_leg_price_type STRING COMMENT 'CAT priceType - how the net price of a multi-leg order is represented, as the order system holds it',
+ underlying_symbol STRING COMMENT 'CAT underlying - the symbol of the underlying instrument for one or more option legs of a multi-leg order (CAT IM Section 2.4.5)',
+ originating_party_role_id STRING COMMENT 'FK to party_role.party_role_id - the firm that first reported the order, where a merger or acquisition moved it to this reporter; gives CAT originatingIMID',
+ sender_type STRING COMMENT 'CAT senderType - the kind of party the order was received from, as the order system holds it',
  _created_at TIMESTAMP COMMENT 'CDF audit',
  _updated_at TIMESTAMP COMMENT 'CDF audit'
 )
@@ -2231,6 +2243,7 @@ CREATE TABLE IF NOT EXISTS order_route (
  receiving_desk_type STRING COMMENT 'CAT receivingDeskType - the kind of desk that received an internal route, as the order system holds it',
  desk_order_id STRING COMMENT 'CAT deskOrderID - identifier the desk assigned to an internal route',
  prior_desk_order_id STRING COMMENT 'CAT priorDeskOrderID - the desk order ID before an internal route was modified',
+ exch_origin_code STRING COMMENT 'CAT exchOriginCode - the code for the origin of the account exactly as sent to an options exchange',
  _created_at TIMESTAMP COMMENT 'CDF audit',
  _updated_at TIMESTAMP COMMENT 'CDF audit'
 )
@@ -2283,6 +2296,8 @@ CREATE TABLE IF NOT EXISTS order_modification (
  electronic_timestamp TIMESTAMP COMMENT 'CAT electronicTimestamp - when a manual modification was entered into an electronic system',
  electronic_dup_flag BOOLEAN COMMENT 'CAT electronicDupFlag - TRUE when the event is a duplicative electronic message of a manual event',
  manual_order_event_id STRING COMMENT 'FK to order_event.order_event_id - the manual order that this electronic message repeats; gives CAT manualOrderKeyDate',
+ open_close_indicator STRING COMMENT 'CAT openCloseIndicator as it stands after this modification',
+ multi_leg_price_type STRING COMMENT 'CAT priceType as it stands after this modification',
  _created_at TIMESTAMP COMMENT 'CDF audit',
  _updated_at TIMESTAMP COMMENT 'CDF audit'
 )
@@ -2317,6 +2332,7 @@ CREATE TABLE IF NOT EXISTS order_leg (
  settlement_currency STRING COMMENT 'ISO 4217 settlement currency for this leg (may differ in FX legs)',
  strategy_code STRING COMMENT 'SPREAD, BUTTERFLY, STRADDLE, STRANGLE, CONDOR, CALENDAR, COLLAR, RISK_REVERSAL, CUSTOM',
  record_source STRING NOT NULL COMMENT 'Source system lineage identifier',
+ open_close_indicator STRING COMMENT 'CAT openCloseIndicator of the leg - whether the leg opens or closes a position, as the order system holds it',
  _created_at TIMESTAMP COMMENT 'CDF audit',
  _updated_at TIMESTAMP COMMENT 'CDF audit'
 )
@@ -2424,6 +2440,7 @@ CREATE TABLE IF NOT EXISTS execution (
  electronic_timestamp TIMESTAMP COMMENT 'CAT electronicTimestamp - when a manual trade or fulfillment was entered into an electronic system',
  tape_trade_id STRING COMMENT 'CAT tapeTradeID - the identifier the firm gave the trade reporting facility for this trade',
  prior_execution_id STRING COMMENT 'FK to execution.execution_id - the fulfillment this one amends; gives CAT priorFulfillmentID and priorFillKeyDate',
+ trade_report_venue_id STRING COMMENT 'FK to venue.venue_id - the exchange or trade reporting facility the trade was reported to; gives CAT marketCenterID for an equity trade',
  _created_at TIMESTAMP COMMENT 'CDF audit',
  _updated_at TIMESTAMP COMMENT 'CDF audit'
 )

@@ -26,7 +26,9 @@ ex:Account-1
     cat:Account.optionsLevel 1 ;
     cat:Account.custodianPartyId ex:Party-1 ;
     cat:Account.effectiveDate "2026-01-02"^^xsd:date ;
-    cat:Account.endDate "2026-01-02"^^xsd:date .
+    cat:Account.endDate "2026-01-02"^^xsd:date ;
+    cat:Account.accountHolderType "Account-1 account_holder_type" ;
+    cat:Account.institutionFlag true .
 
 ex:Agreement-1
     a cat:Agreement ;
@@ -425,7 +427,8 @@ ex:Execution-1
     cat:Execution.keyDate "2026-01-02T03:04:05Z"^^xsd:dateTime ;
     cat:Execution.electronicTimestamp "2026-01-02T03:04:05Z"^^xsd:dateTime ;
     cat:Execution.tapeTradeId "Execution-1 tape_trade_id" ;
-    cat:Execution.priorExecutionId ex:Execution-1 .
+    cat:Execution.priorExecutionId ex:Execution-1 ;
+    cat:Execution.tradeReportVenueId ex:Venue-1 .
 
 ex:ExecutionLeg-1
     a cat:ExecutionLeg ;
@@ -820,7 +823,12 @@ ex:OrderEvent-1
     cat:OrderEvent.cancelQuantity "1.5"^^xsd:decimal ;
     cat:OrderEvent.initiator "OrderEvent-1 initiator" ;
     cat:OrderEvent.requestTimestamp "2026-01-02T03:04:05Z"^^xsd:dateTime ;
-    cat:OrderEvent.triggerPrice "1.5"^^xsd:decimal .
+    cat:OrderEvent.triggerPrice "1.5"^^xsd:decimal ;
+    cat:OrderEvent.openCloseIndicator "OrderEvent-1 open_close_indicator" ;
+    cat:OrderEvent.multiLegPriceType "OrderEvent-1 multi_leg_price_type" ;
+    cat:OrderEvent.underlyingSymbol "OrderEvent-1 underlying_symbol" ;
+    cat:OrderEvent.originatingPartyRoleId ex:PartyRole-1 ;
+    cat:OrderEvent.senderType "OrderEvent-1 sender_type" .
 
 ex:OrderLeg-1
     a cat:OrderLeg ;
@@ -836,7 +844,8 @@ ex:OrderLeg-1
     cat:OrderLeg.legReferenceId "OrderLeg-1 leg_reference_id" ;
     cat:OrderLeg.settlementCurrency "AED" ;
     cat:OrderLeg.strategyCode "OrderLeg-1 strategy_code" ;
-    cat:OrderLeg.recordSource "OrderLeg-1 record_source" .
+    cat:OrderLeg.recordSource "OrderLeg-1 record_source" ;
+    cat:OrderLeg.openCloseIndicator "OrderLeg-1 open_close_indicator" .
 
 ex:OrderModification-1
     a cat:OrderModification ;
@@ -865,7 +874,9 @@ ex:OrderModification-1
     cat:OrderModification.bfmmFlag true ;
     cat:OrderModification.electronicTimestamp "2026-01-02T03:04:05Z"^^xsd:dateTime ;
     cat:OrderModification.electronicDupFlag true ;
-    cat:OrderModification.manualOrderEventId ex:OrderEvent-1 .
+    cat:OrderModification.manualOrderEventId ex:OrderEvent-1 ;
+    cat:OrderModification.openCloseIndicator "OrderModification-1 open_close_indicator" ;
+    cat:OrderModification.multiLegPriceType "OrderModification-1 multi_leg_price_type" .
 
 ex:OrderRequest-1
     a cat:OrderRequest ;
@@ -939,7 +950,8 @@ ex:OrderRoute-1
     cat:OrderRoute.requestTimestamp "2026-01-02T03:04:05Z"^^xsd:dateTime ;
     cat:OrderRoute.receivingDeskType "OrderRoute-1 receiving_desk_type" ;
     cat:OrderRoute.deskOrderId "OrderRoute-1 desk_order_id" ;
-    cat:OrderRoute.priorDeskOrderId "OrderRoute-1 prior_desk_order_id" .
+    cat:OrderRoute.priorDeskOrderId "OrderRoute-1 prior_desk_order_id" ;
+    cat:OrderRoute.exchOriginCode "OrderRoute-1 exch_origin_code" .
 
 ex:Party-1
     a cat:Party ;
@@ -1139,7 +1151,10 @@ ex:QuoteEvent-1
     cat:QuoteEvent.electronicTimestamp "2026-01-02T03:04:05Z"^^xsd:dateTime ;
     cat:QuoteEvent.quoteWantedInd "QuoteEvent-1 quote_wanted_ind" ;
     cat:QuoteEvent.initiator "QuoteEvent-1 initiator" ;
-    cat:QuoteEvent.mpStatusCode "QuoteEvent-1 mp_status_code" .
+    cat:QuoteEvent.mpStatusCode "QuoteEvent-1 mp_status_code" ;
+    cat:QuoteEvent.reporterPartyRoleId ex:PartyRole-1 ;
+    cat:QuoteEvent.accountId ex:Account-1 ;
+    cat:QuoteEvent.originatingPartyRoleId ex:PartyRole-1 .
 
 ex:QuoteRequest-1
     a cat:QuoteRequest ;
@@ -1749,7 +1764,9 @@ ex:Venue-1
     cat:Venue.regulatoryStatus "Venue-1 regulatory_status" ;
     cat:Venue.atsFormType "Venue-1 ats_form_type" ;
     cat:Venue.effectiveDate "2026-01-02"^^xsd:date ;
-    cat:Venue.endDate "2026-01-02"^^xsd:date .
+    cat:Venue.endDate "2026-01-02"^^xsd:date ;
+    cat:Venue.catExchangeId "Venue-1 cat_exchange_id" ;
+    cat:Venue.catMarketCenterId "Venue-1 cat_market_center_id" .
 
 ex:VenueAssetClass-1
     a cat:VenueAssetClass ;

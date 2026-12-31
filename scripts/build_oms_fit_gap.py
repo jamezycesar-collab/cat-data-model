@@ -79,7 +79,7 @@ SOURCES: dict[str, dict[str, tuple[str, str, str]]] = {
     "CATReporterIMID": {
         "order_event": ("join", "order_event.reporter_party_role_id; party_role.party_id; party_identifier.id_value", "The party's identifier of type IMID."),
         "*": ("join", "{table}.order_event_id; order_event.reporter_party_role_id; party_identifier.id_value", "Through the order, then the party's identifier of type IMID."),
-        "quote_event": ("partial", "quote_event.quoting_party_role_id; party_identifier.id_value", "Right when the firm made the quote. A quote the firm received has no reporter column."),
+        "quote_event": ("join", "quote_event.reporter_party_role_id; party_identifier.id_value", ""),
     },
     "eventTimestamp": {
         "order_event": ("direct", "order_event.event_timestamp", ""),
@@ -100,8 +100,10 @@ SOURCES: dict[str, dict[str, tuple[str, str, str]]] = {
         "*": ("join", "{table}.order_event_id; order_event.instrument_id; option_attributes.occ_symbol", ""),
         "allocation": ("join", "allocation.instrument_id; option_attributes.occ_symbol", ""),
     },
-    "underlying": {"*": ("partial", "order_leg.instrument_id; option_attributes.underlying_instrument_id; instrument.primary_symbol",
-        "Reachable leg by leg. The model has no rule for the one underlying of a multi-leg order.")},
+    "underlying": {
+        "order_event": ("direct", "order_event.underlying_symbol", ""),
+        "*": ("join", "{table}.order_event_id; order_event.underlying_symbol", ""),
+    },
     "manualFlag": {
         "*": ("direct", "{table}.manual_flag", ""),
     },
@@ -115,7 +117,11 @@ SOURCES: dict[str, dict[str, tuple[str, str, str]]] = {
         "quote_event": ("direct", "quote_event.sequence_number", ""),
         "*": ("none", N, ""),
     },
-    "originatingIMID": {"*": ("none", N, "")},
+    "originatingIMID": {
+        "order_event": ("join", "order_event.originating_party_role_id; party_identifier.id_value", "The identifier of type IMID of the firm that first reported the order."),
+        "quote_event": ("join", "quote_event.originating_party_role_id; party_identifier.id_value", ""),
+        "*": ("join", "{table}.order_event_id; order_event.originating_party_role_id; party_identifier.id_value", ""),
+    },
     "infoBarrierID": {
         "*": ("direct", "{table}.info_barrier_id", ""),
         "order_modification": ("join", "order_modification.order_event_id; order_event.info_barrier_id", ""),
@@ -219,12 +225,13 @@ SOURCES: dict[str, dict[str, tuple[str, str, str]]] = {
     "firmDesignatedID": {
         "order_event": ("join", "order_event.customer_account_id; account.firm_designated_id", ""),
         "allocation": ("join", "allocation.allocated_account_id; account.firm_designated_id", ""),
-        "quote_event": ("none", N, ""),
+        "quote_event": ("join", "quote_event.account_id; account.firm_designated_id", ""),
         "*": ("join", "{table}.order_event_id; order_event.customer_account_id; account.firm_designated_id", ""),
     },
     "accountHolderType": {
-        "order_event": ("join", "order_event.order_request_id; order_request.account_holder_type", "On the order request. order_event.account_type is a different list."),
-        "*": ("none", N, "account has account_type and account_subtype, neither of them CAT's list."),
+        "order_event": ("join", "order_event.order_request_id; order_request.account_holder_type", "On the order request; account.account_holder_type holds it for the account."),
+        "quote_event": ("join", "quote_event.account_id; account.account_holder_type", ""),
+        "allocation": ("join", "allocation.allocated_account_id; account.account_holder_type", ""),
     },
     "affiliateFlag": {
         "*": ("direct", "{table}.affiliate_flag", ""),
@@ -258,8 +265,14 @@ SOURCES: dict[str, dict[str, tuple[str, str, str]]] = {
     "BFMMFlag": {
         "*": ("direct", "{table}.bfmm_flag", ""),
     },
-    "openCloseIndicator": {"*": ("none", N, "")},
-    "exchOriginCode": {"*": ("none", N, "")},
+    "openCloseIndicator": {
+        "order_event": ("translate", "order_event.open_close_indicator", "The order system's own values; the mapping to CAT's list is made when the record is derived."),
+        "order_modification": ("translate", "order_modification.open_close_indicator", "The order system's own values; the mapping to CAT's list is made when the record is derived."),
+        "*": ("join", "{table}.order_event_id; order_event.open_close_indicator", ""),
+    },
+    "exchOriginCode": {
+        "*": ("direct", "order_route.exch_origin_code", ""),
+    },
     "triggerPrice": {
         "*": ("direct", "order_event.trigger_price", ""),
     },
@@ -307,29 +320,35 @@ SOURCES: dict[str, dict[str, tuple[str, str, str]]] = {
     "aggregatedOrders.quantity": {
         "*": ("direct", "order_aggregation.represented_quantity", ""),
     },
-    "aggregatedOrders.originatingIMID": {"*": ("none", N, "")},
+    "aggregatedOrders.originatingIMID": {
+        "*": ("join", "order_aggregation.represented_order_event_id; order_event.originating_party_role_id; party_identifier.id_value", ""),
+    },
     # ---- routes --------------------------------------------------------------
     "senderIMID": {
         "order_route": ("join", "order_route.sender_party_role_id; party_identifier.id_value", ""),
         "order_event": ("join", "order_event.sender_party_role_id; party_identifier.id_value", ""),
         "quote_event": ("join", "quote_route.sender_party_role_id; party_identifier.id_value", ""),
-        "*": ("none", N, ""),
+        "*": ("join", "{table}.order_event_id; order_event.sender_party_role_id; party_identifier.id_value", ""),
     },
     "receiverIMID": {
         "order_route": ("join", "order_route.receiver_party_role_id; party_identifier.id_value", ""),
         "quote_event": ("join", "quote_route.receiver_party_role_id; party_identifier.id_value", ""),
-        "*": ("none", N, ""),
+        "order_event": ("join", "order_event.reporter_party_role_id; party_identifier.id_value", "On an order received, the receiver is the reporting firm."),
+        "*": ("join", "{table}.order_event_id; order_event.reporter_party_role_id; party_identifier.id_value", "On an order received, the receiver is the reporting firm."),
     },
-    "senderType": {"*": ("none", N, "")},
+    "senderType": {
+        "order_event": ("translate", "order_event.sender_type", "The order system's own values; the mapping to CAT's list is made when the record is derived."),
+        "*": ("join", "{table}.order_event_id; order_event.sender_type", ""),
+    },
     "destination": {
-        "order_route": ("partial", "order_route.receiver_party_role_id; order_route.destination_venue_id; venue.mic_code", "A firm is reachable through its IMID. A venue has a MIC, which is not the ID CAT uses for an exchange."),
-        "quote_event": ("partial", "quote_route.receiver_party_role_id; quote_route.destination_venue_id; venue.mic_code", "As for an order route: a venue has a MIC, not the ID CAT uses."),
-        "*": ("none", N, ""),
+        "order_route": ("join", "order_route.receiver_party_role_id; party_identifier.id_value; order_route.destination_venue_id; venue.cat_exchange_id", "A firm by its IMID; an exchange or facility by venue.cat_exchange_id."),
+        "quote_event": ("join", "quote_route.receiver_party_role_id; party_identifier.id_value; quote_route.destination_venue_id; venue.cat_exchange_id", "A firm by its IMID; a facility by venue.cat_exchange_id."),
+        "*": ("join", "order_route.order_event_id; order_route.receiver_party_role_id; party_identifier.id_value; order_route.destination_venue_id; venue.cat_exchange_id", "Reached through the order's route."),
     },
     "destinationType": {
         "order_route": ("translate", "order_route.destination_type", "Words for CAT's codes."),
         "quote_event": ("translate", "quote_route.destination_type", "The order system's own values; the mapping to CAT's list is made when the record is derived."),
-        "*": ("none", N, ""),
+        "*": ("join", "order_route.order_event_id; order_route.destination_type", "A supplement to an order carries its route's destination; reached through the order's route."),
     },
     "routedOrderID": {
         "order_route": ("direct", "order_route.routed_order_id", ""),
@@ -340,7 +359,7 @@ SOURCES: dict[str, dict[str, tuple[str, str, str]]] = {
     "session": {
         "order_route": ("direct", "order_route.session_id", ""),
         "quote_event": ("direct", "quote_route.session_id", ""),
-        "*": ("none", N, ""),
+        "*": ("join", "order_route.order_event_id; order_route.session_id", "Reached through the order's route."),
     },
     "isoInd": {"*": ("translate", "order_route.iso_indicator", "A Boolean; CAT's field is a code.")},
     "IsoInd": {"*": ("translate", "order_route.iso_indicator", "A Boolean; CAT's field is a code.")},
@@ -363,12 +382,21 @@ SOURCES: dict[str, dict[str, tuple[str, str, str]]] = {
     },
     # ---- multi-leg -----------------------------------------------------------
     "numberOfLegs": {"*": ("derive", "order_leg.order_event_id", "A count of the order's legs.")},
-    "priceType": {"*": ("none", N, "order_request.price_type is the kind of order, not how a multi-leg price is quoted.")},
-    "legDetails": {"*": ("partial", "order_leg.order_event_id", "Five of the six sub-fields have a source.")},
+    "priceType": {
+        "order_event": ("translate", "order_event.multi_leg_price_type", "The order system's own values; the mapping to CAT's list is made when the record is derived."),
+        "order_modification": ("translate", "order_modification.multi_leg_price_type", "The order system's own values; the mapping to CAT's list is made when the record is derived."),
+        "*": ("join", "{table}.order_event_id; order_event.multi_leg_price_type", ""),
+    },
+    "legDetails": {
+        "order_event": ("join", "order_leg.order_event_id", "One row of order_leg for each leg."),
+        "*": ("join", "{table}.order_event_id; order_leg.order_event_id", "The legs of the order; a route or a modification has no legs of its own."),
+    },
     "legDetails.legRefID": {"*": ("direct", "order_leg.leg_reference_id", "")},
     "legDetails.symbol": {"*": ("join", "order_leg.instrument_id; instrument.primary_symbol", "")},
     "legDetails.optionID": {"*": ("join", "order_leg.instrument_id; option_attributes.occ_symbol", "")},
-    "legDetails.openCloseIndicator": {"*": ("none", N, "")},
+    "legDetails.openCloseIndicator": {
+        "*": ("translate", "order_leg.open_close_indicator", "The order system's own values; the mapping to CAT's list is made when the record is derived."),
+    },
     "legDetails.side": {"*": ("translate", "order_leg.leg_side", "Words for CAT's codes.")},
     "legDetails.legRatioQuantity": {"*": ("direct", "order_leg.leg_ratio", "")},
     # ---- quotes --------------------------------------------------------------
@@ -402,7 +430,7 @@ SOURCES: dict[str, dict[str, tuple[str, str, str]]] = {
         "*": ("direct", "order_aggregation.represented_quantity", ""),
     },
     "askAggregatedOrders.originatingIMID": {
-        "*": ("none", N, ""),
+        "*": ("join", "order_aggregation.represented_order_event_id; order_event.originating_party_role_id; party_identifier.id_value", ""),
     },
     "bidAggregatedOrders.orderID": {
         "*": ("join", "order_aggregation.represented_order_event_id; order_event.cat_order_id", ""),
@@ -414,7 +442,7 @@ SOURCES: dict[str, dict[str, tuple[str, str, str]]] = {
         "*": ("direct", "order_aggregation.represented_quantity", ""),
     },
     "bidAggregatedOrders.originatingIMID": {
-        "*": ("none", N, ""),
+        "*": ("join", "order_aggregation.represented_order_event_id; order_event.originating_party_role_id; party_identifier.id_value", ""),
     },
     "routedQuoteID": {
         "*": ("direct", "quote_route.routed_quote_id", ""),
@@ -448,11 +476,17 @@ SOURCES: dict[str, dict[str, tuple[str, str, str]]] = {
     "tapeTradeID": {
         "*": ("direct", "execution.tape_trade_id", ""),
     },
-    "marketCenterID": {"*": ("none", N, "execution.last_market is a MIC, not CAT's market center code.")},
+    "marketCenterID": {
+        "*": ("join", "execution.trade_report_venue_id; execution.execution_venue_id; venue.cat_market_center_id", "Where an equity trade was reported; where an option trade occurred."),
+    },
     "sideDetailsInd": {"*": ("none", N, "")},
     "reportingExceptionCode": {"*": ("none", N, "")},
-    "clearingFirm": {"*": ("partial", "clearing_record.execution_id; clearing_record.clearing_member_party_id", "The clearing member is a party; the number CAT asks for is not held.")},
-    "counterparty": {"*": ("partial", "execution.contra_party_role_id; party_identifier.id_value", "The contra party is held; which identifier CAT asks for is not settled in the model.")},
+    "clearingFirm": {
+        "*": ("join", "clearing_record.execution_id; clearing_record.clearing_member_party_id; party_identifier.id_value", "The clearing member's identifier of type CLEARING_NUMBER."),
+    },
+    "counterparty": {
+        "*": ("join", "execution.contra_party_role_id; party_identifier.id_value", "The contra party's identifier of type IMID."),
+    },
     "fulfillmentLinkType": {"*": ("none", N, "")},
     "priorFillKeyDate": {
         "*": ("join", "execution.prior_execution_id; execution.key_date", ""),
@@ -487,13 +521,19 @@ SOURCES: dict[str, dict[str, tuple[str, str, str]]] = {
     "sideDetails.firmDesignatedID": {
         "*": ("join", "execution_side.account_id; account.firm_designated_id", ""),
     },
-    "sideDetails.accountHolderType": {"*": ("none", N, "")},
-    "sideDetails.originatingIMID": {"*": ("none", N, "")},
+    "sideDetails.accountHolderType": {
+        "*": ("join", "execution_side.account_id; account.account_holder_type", ""),
+    },
+    "sideDetails.originatingIMID": {
+        "*": ("join", "execution_side.order_event_id; order_event.originating_party_role_id; party_identifier.id_value", ""),
+    },
     "sideDetails.BFMMFlag": {
         "*": ("direct", "execution_side.bfmm_flag", ""),
     },
     # ---- allocations ---------------------------------------------------------
-    "institutionFlag": {"*": ("none", N, "")},
+    "institutionFlag": {
+        "*": ("join", "allocation.allocated_account_id; account.institution_flag", ""),
+    },
     "tradeDate": {
         "*": ("direct", "allocation.trade_date", ""),
     },
@@ -501,13 +541,17 @@ SOURCES: dict[str, dict[str, tuple[str, str, str]]] = {
     "allocationType": {
         "*": ("translate", "allocation.allocation_type", "The order system's own values; the mapping to CAT's list is made when the record is derived."),
     },
-    "DVPCustodianID": {"*": ("partial", "allocation.allocated_account_id; account.custodian_party_id", "The custodian is a party; the ID CAT asks for is not held.")},
+    "DVPCustodianID": {
+        "*": ("join", "allocation.allocated_account_id; account.custodian_party_id; party_identifier.id_value", "The custodian's clearing number (CLEARING_NUMBER) or, for a bank, its DTC number (DTCC_PARTICIPANT, a reading of this model). The word FOREIGN, where it has neither, is set when the record is derived."),
+    },
     "correspondentCRD": {"*": ("direct", "allocation.correspondent_crd", "")},
     "newOrderFDID": {"*": ("direct", "allocation.new_order_fdid", "")},
     "allocationInstructionTime": {
         "*": ("direct", "allocation.allocation_instruction_time", ""),
     },
-    "occClearingMemberID": {"*": ("none", N, "")},
+    "occClearingMemberID": {
+        "*": ("join", "clearing_record.allocation_id; clearing_record.clearing_member_party_id; party_identifier.id_value", "The clearing member's identifier of type OCC_CLEARING_MEMBER."),
+    },
     "priorAllocationKeyDate": {
         "*": ("join", "allocation.prior_allocation_id; allocation.allocation_key_date", ""),
     },
@@ -864,10 +908,15 @@ def to_markdown(rows: list[dict[str, str]], tables: dict[str, set[str]]) -> str:
               "| A list of represented orders was a JSON list of IDs | `order_aggregation`: one row for each order that an order, a modification or a quote stands for |",
               "| No event table has `firmROEID` or `actionType` | Left out on purpose: the reporting step assigns them when the CAT record is derived |",
               "",
-              f"What is left, in scope: {left['order_system']} order-system facts, all of options or multi-leg orders "
-              "(the open or close indicator, the exchange origin code, how a multi-leg price is quoted, the one underlying of a multi-leg order, the leg details); "
-              f"{left['reference_data']} of reference data (firm identifiers, the IDs CAT uses for exchanges and clearing, the account holder type); "
-              f"and {left['reporting']} that the reporting step supplies.",
+              "The change of 2026-12-31 closed the rest of what the model can hold: the option and multi-leg order facts "
+              "(`open_close_indicator`, `multi_leg_price_type`, `underlying_symbol`, `exch_origin_code`) and the reference data "
+              "(`account.account_holder_type` and `institution_flag`, `venue.cat_exchange_id` and `cat_market_center_id`, the originating firm, "
+              "the reporter and the account of a quote, where a trade was reported, and the identifier types CLEARING_NUMBER and OCC_CLEARING_MEMBER).",
+              "",
+              f"What is left, in scope: {left['order_system']} order-system facts, {left['reference_data']} of reference data, "
+              f"and {left['reporting']} that the reporting step supplies when the CAT record is derived "
+              "(`firmROEID`, `errorROEID`, `representativeInd`, `representativeQuoteInd`, `sideDetailsInd`, `fulfillmentLinkType`, `reportingExceptionCode`). "
+              "Having a source is not the same as being right: `join` and `translate` say where a value comes from, and the derivation still has to be written and tested.",
               "",
               "The new columns hold the order system's own values. Where CAT has a list of codes (`tradingSession`, `initiator`, `receivingDeskType`, "
               "`allocationType`, `unsolicitedInd`, `quoteWantedInd`, `mpStatusCode`), the kind is `translate`: the mapping to CAT's codes is made when the record is derived.",

@@ -65,9 +65,9 @@ def test_every_gap_has_an_owner_and_nothing_else_does():
         assert (row["owner"] in fit_gap.OWNERS) == (row["how"] in ("none", "partial")), row
     owners = {r["cat_field"]: r["owner"] for r in rows if r["owner"]}
     assert owners["firmROEID"] == "reporting"
-    assert owners["openCloseIndicator"] == "order_system"
     assert owners["nbbPrice"] == "market_data"
-    assert owners["sideDetails.originatingIMID"] == "reference_data"
+    # since 2026-12-31 only what the reporting step supplies is left in scope
+    assert {r["owner"] for r in rows if r["owner"] and r["in_scope"] == "Y"} == {"reporting"}
     assert set(fit_gap.OWNER_NOTES) <= set(fit_gap.OWNER_OF)
 
 
@@ -76,7 +76,7 @@ def test_ats_only_fields_are_the_twelve_of_the_dictionary():
     rows = fit_gap.build_rows()
     flagged = {r["cat_field"] for r in rows if r["ats_only"]}
     assert flagged == set(fit_gap.ATS_ONLY_FIELDS)
-    assert all(r["owner"] == "market_data" for r in rows if r["cat_field"].startswith(("nbb", "nbo")))
+    assert all(r["owner"] == "market_data" and r["in_scope"] == "N" for r in rows if r["cat_field"].startswith(("nbb", "nbo")))
 
 
 def test_ats_only_fields_are_out_of_scope_except_the_quote_sequence_number():
@@ -89,10 +89,13 @@ def test_ats_only_fields_are_out_of_scope_except_the_quote_sequence_number():
     assert not [r for r in rows if r["owner"] == "market_data" and r["in_scope"] == "Y"]
 
 
-def test_equity_has_no_order_system_gap_left():
+def test_only_reporting_facts_are_left_in_scope():
     rows = fit_gap.build_rows()
-    left = [r for r in rows if r["product"] == "equity" and r["owner"] == "order_system" and r["in_scope"] == "Y"]
-    assert left == []
+    left = [r for r in rows if r["owner"] and r["in_scope"] == "Y"]
+    assert {r["owner"] for r in left} == {"reporting"} and len(left) == 40
+    assert {r["cat_field"] for r in left} == {"errorROEID", "firmROEID", "representativeInd", "representativeQuoteInd",
+                                              "sideDetailsInd", "reportingExceptionCode", "fulfillmentLinkType"}
+    assert not [r for r in rows if r["how"] == "partial"]
     by_key = {(r["product"], r["table"], r["cat_field"]): r for r in rows}
     assert by_key[("equity", "order_event", "orderKeyDate")]["source_columns"] == "order_event.order_key_date"
     assert by_key[("equity", "execution", "buyDetails")]["source_columns"].startswith("execution_side.")
@@ -100,15 +103,17 @@ def test_equity_has_no_order_system_gap_left():
     assert by_key[("equity", "order_modification", "aggregatedOrders")]["source_columns"] == "order_aggregation.order_modification_id"
     # what the reporting step and reference data supply is still a gap, by design
     assert by_key[("equity", "order_event", "firmROEID")]["owner"] == "reporting"
-    assert by_key[("equity", "execution", "sideDetails.originatingIMID")]["owner"] == "reference_data"
+    assert by_key[("option", "allocation", "institutionFlag")]["source_columns"] == "allocation.allocated_account_id; account.institution_flag"
+    assert by_key[("multileg", "order_event", "legDetails.openCloseIndicator")]["source_columns"] == "order_leg.open_close_indicator"
+    assert by_key[("equity", "execution", "sideDetails.originatingIMID")]["source_columns"].startswith("execution_side.order_event_id; order_event.originating_party_role_id")
 
 
-def test_the_six_ddl_copies_agree_on_the_tables_the_events_use():
+def test_the_ddl_copies_agree_on_the_tables_the_events_use():
     import re
     from pathlib import Path
 
     repo = Path(fit_gap.__file__).resolve().parents[1]
-    tables = list(fit_gap.TABLE_BY_SUFFIX) + ["execution_side", "order_aggregation", "quote_route"]
+    tables = list(fit_gap.TABLE_BY_SUFFIX) + ["execution_side", "order_aggregation", "quote_route", "order_leg", "account", "venue", "party_identifier"]
 
     def columns(text: str, table: str) -> list[str]:
         start = text.index(f"CREATE TABLE IF NOT EXISTS {table} (\n")
@@ -125,8 +130,9 @@ def test_the_six_ddl_copies_agree_on_the_tables_the_events_use():
         for folder in split:
             holders = [p for p in sorted((repo / "ddl" / folder).glob("*.sql"))
                        if f"CREATE TABLE IF NOT EXISTS {table} (\n" in p.read_text(encoding="utf-8")]
-            assert len(holders) == 1, (folder, table)
-            assert columns(holders[0].read_text(encoding="utf-8"), table) == expected, (folder, table)
+            assert holders, (folder, table)  # the Delta folder holds some party tables in two files
+            for holder in holders:
+                assert columns(holder.read_text(encoding="utf-8"), table) == expected, (holder.name, table)
 
 
 def test_comment_codes_that_are_not_events_are_found():

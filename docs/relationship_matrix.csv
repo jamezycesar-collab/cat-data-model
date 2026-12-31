@@ -175,3 +175,8 @@ execution_side,order_event_id,order_event,order_event_id,N:1,execution,Order on 
 execution_side,account_id,account,account_id,N:1,execution,Account on this side
 execution,prior_execution_id,execution,execution_id,N:1,execution,Fulfillment amended
 allocation,prior_allocation_id,allocation,allocation_id,N:1,allocation,Allocation amended
+order_event,originating_party_role_id,party_role,party_role_id,N:1,order,Firm that first reported the order
+quote_event,reporter_party_role_id,party_role,party_role_id,N:1,pretrade,Firm reporting the quote event
+quote_event,account_id,account,account_id,N:1,pretrade,Account that originates the quote
+quote_event,originating_party_role_id,party_role,party_role_id,N:1,pretrade,Firm that first reported the quote
+execution,trade_report_venue_id,venue,venue_id,N:1,execution,Where the trade was reported
