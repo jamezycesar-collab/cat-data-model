@@ -23,30 +23,30 @@ A field is counted once for each table that has to supply it, because the same f
 
 | Product | Fields to supply | direct | translate | join | derive | partial | none | With some source |
 |---|---|---|---|---|---|---|---|---|
-| equity | 294 | 111 | 24 | 79 | 8 | 6 | 66 | 228 (77%) |
-| option | 203 | 78 | 15 | 66 | 7 | 2 | 35 | 168 (82%) |
-| multileg | 159 | 53 | 14 | 49 | 8 | 7 | 28 | 131 (82%) |
-| **All** | 656 | 242 | 53 | 194 | 23 | 15 | 129 | 527 (80%) |
+| equity | 294 | 111 | 25 | 104 | 8 | 0 | 46 | 248 (84%) |
+| option | 203 | 79 | 18 | 85 | 7 | 0 | 14 | 189 (93%) |
+| multileg | 159 | 55 | 20 | 68 | 8 | 0 | 8 | 151 (94%) |
+| **All** | 656 | 245 | 63 | 257 | 23 | 0 | 68 | 588 (89%) |
 
 Fields that are required on at least one event:
 
 | Product | Required fields | direct | translate | join | derive | partial | none |
 |---|---|---|---|---|---|---|---|
-| equity | 147 | 60 | 22 | 41 | 8 | 1 | 15 |
-| option | 118 | 44 | 14 | 37 | 7 | 1 | 15 |
-| multileg | 79 | 27 | 13 | 21 | 8 | 3 | 7 |
-| **All** | 344 | 131 | 49 | 99 | 23 | 5 | 37 |
+| equity | 147 | 60 | 23 | 45 | 8 | 0 | 11 |
+| option | 118 | 44 | 16 | 42 | 7 | 0 | 9 |
+| multileg | 79 | 27 | 14 | 25 | 8 | 0 | 5 |
+| **All** | 344 | 131 | 53 | 112 | 23 | 0 | 25 |
 
 By table:
 
 | Table | Events | Fields to supply | direct | translate | join | derive | partial | none |
 |---|---|---|---|---|---|---|---|---|
-| `order_event` | 24 | 181 | 73 | 19 | 45 | 5 | 2 | 37 |
-| `order_modification` | 13 | 141 | 42 | 8 | 48 | 4 | 2 | 37 |
-| `order_route` | 30 | 152 | 52 | 15 | 58 | 7 | 5 | 15 |
-| `quote_event` | 8 | 43 | 19 | 5 | 9 | 1 | 2 | 7 |
-| `execution` | 9 | 87 | 30 | 4 | 24 | 2 | 3 | 24 |
-| `allocation` | 4 | 52 | 26 | 2 | 10 | 4 | 1 | 9 |
+| `order_event` | 24 | 181 | 74 | 25 | 58 | 5 | 0 | 19 |
+| `order_modification` | 13 | 141 | 42 | 11 | 65 | 4 | 0 | 19 |
+| `order_route` | 30 | 152 | 54 | 16 | 68 | 7 | 0 | 7 |
+| `quote_event` | 8 | 43 | 19 | 5 | 15 | 1 | 0 | 3 |
+| `execution` | 9 | 87 | 30 | 4 | 35 | 2 | 0 | 16 |
+| `allocation` | 4 | 52 | 26 | 2 | 16 | 4 | 0 | 4 |
 
 ## Required fields with no source
 
@@ -59,17 +59,11 @@ These stop a record from being reported at all. One line per field; the events a
 | `firmROEID` | `order_modification` | equity, option, multileg | 13 events: MECOM MEOM MEOMS MEOMR MEOJ MOCOM MOOM MOOMS MOOMR MOOJ MLCOM MLOM MLOMR | No event table has it. order_request has firm_roe_id, but an order request is not a CAT event; order_event.record_id is described as a physical record ID. |
 | `firmROEID` | `execution` | equity, option | 9 events: MEOT MEOTS MEOF MEOFS MEFA MOOT MOOF MOOFS MOFA | No event table has it. order_request has firm_roe_id, but an order request is not a CAT event; order_event.record_id is described as a physical record ID. |
 | `firmROEID` | `quote_event` | equity | 8 events: MENQ MENQS MERQ MERQS MEQR MEQC MEQM MEQS | No event table has it. order_request has firm_roe_id, but an order request is not a CAT event; order_event.record_id is described as a physical record ID. |
-| `accountHolderType` | `allocation` | equity, option | 4 events: MEPA MEAA MOPA MOAA | account has account_type and account_subtype, neither of them CAT's list. |
 | `firmROEID` | `allocation` | equity, option | 4 events: MEPA MEAA MOPA MOAA | No event table has it. order_request has firm_roe_id, but an order request is not a CAT event; order_event.record_id is described as a physical record ID. |
 | `fulfillmentLinkType` | `execution` | equity, option | 4 events: MEOF MEFA MOOF MOFA |  |
-| `institutionFlag` | `allocation` | equity, option | 4 events: MEPA MEAA MOPA MOAA |  |
-| `receiverIMID` | `order_event` | equity, option, multileg | 3 events: MEOA MOOA MLOA |  |
 | `representativeInd` | `order_event` | equity, option, multileg | 3 events: MENO MONO MLNO |  |
 | `representativeInd` | `order_modification` | equity, option, multileg | 3 events: MEOM MOOM MLOM |  |
-| `senderType` | `order_event` | equity, option, multileg | 3 events: MEOA MOOA MLOA |  |
 | `sideDetailsInd` | `execution` | equity, option | 2 events: MEOT MOOT |  |
-| `marketCenterID` | `execution` | option | 1 events: MOOT | execution.last_market is a MIC, not CAT's market center code. |
-| `openCloseIndicator` | `order_event` | option | 1 events: MOCO |  |
 | `representativeQuoteInd` | `quote_event` | equity | 1 events: MENQS |  |
 
 ## Who owns each gap
@@ -78,30 +72,28 @@ The owner's decision (2026-12-31) is to split the gaps by ownership: the order-s
 
 | Owner | What it means | Gaps | Of them required on some event | Fields for an ATS only |
 |---|---|---|---|---|
-| order_system | A fact of the order's life that the firm's order system knows | 29 | 4 | 10 |
-| reference_data | A fact about a party, an account or a venue, kept as master data | 57 | 13 | 0 |
+| order_system | A fact of the order's life that the firm's order system knows | 10 | 0 | 10 |
+| reference_data | A fact about a party, an account or a venue, kept as master data | 0 | 0 | 0 |
 | reporting | Assigned or worked out by the firm's CAT reporting step, or sent back by CAT | 40 | 25 | 0 |
 | market_data | The national best bid and offer at the time of the event | 18 | 0 | 18 |
-| **All** | | 144 | 42 | 28 |
+| **All** | | 68 | 25 | 28 |
 
 ### In scope
 
-The owner's decision (2026-12-31): the firm modelled runs no alternative trading system. The ATS only fields therefore need no source, which takes 28 of the 144 gaps out of scope and with them the whole of market data. What is left to close:
+The owner's decision (2026-12-31): the firm modelled runs no alternative trading system. The ATS only fields therefore need no source, which takes 28 of the 68 gaps out of scope and with them the whole of market data. What is left to close:
 
 | Owner | equity | option | multileg | All | Required on some event |
 |---|---|---|---|---|---|
-| order_system | 0 | 4 | 15 | 19 | 4 |
-| reference_data | 26 | 19 | 12 | 57 | 13 |
 | reporting | 18 | 14 | 8 | 40 | 25 |
-| **All** | 44 | 37 | 35 | 116 | 42 |
+| **All** | 18 | 14 | 8 | 40 | 25 |
 
 The order-system gaps in scope, by table (the columns and structures the transactional model has to gain):
 
 | Table | equity | option | multileg | Distinct fields |
 |---|---|---|---|---|
-| `order_event` | 0 | 1 | 6 | 7 |
-| `order_modification` | 0 | 1 | 4 | 5 |
-| `order_route` | 0 | 2 | 5 | 6 |
+| `order_event` | 0 | 0 | 0 | 0 |
+| `order_modification` | 0 | 0 | 0 | 0 |
+| `order_route` | 0 | 0 | 0 | 0 |
 | `quote_event` | 0 | 0 | 0 | 0 |
 | `execution` | 0 | 0 | 0 | 0 |
 | `allocation` | 0 | 0 | 0 | 0 |
@@ -112,8 +104,8 @@ The distinct fields behind those rows:
 
 | Owner | Fields |
 |---|---|
-| order_system | `atsOrderType` (ATS), `destinationType`, `displayPrice` (ATS), `exchOriginCode`, `legDetails`, `openCloseIndicator`, `priceType`, `seqNum` (ATS), `session`, `underlying`, `workingPrice` (ATS) |
-| reference_data | `accountHolderType`, `CATReporterIMID`, `clearingFirm`, `counterparty`, `destination`, `DVPCustodianID`, `firmDesignatedID`, `institutionFlag`, `marketCenterID`, `occClearingMemberID`, `originatingIMID`, `receiverIMID`, `senderIMID`, `senderType` |
+| order_system | `atsOrderType` (ATS), `displayPrice` (ATS), `seqNum` (ATS), `workingPrice` (ATS) |
+| reference_data |  |
 | reporting | `errorROEID`, `firmROEID`, `fulfillmentLinkType`, `reportingExceptionCode`, `representativeInd`, `representativeQuoteInd`, `sideDetailsInd` |
 | market_data | `nbboSource` (ATS), `nbboTimestamp` (ATS), `nbbPrice` (ATS), `nbbQty` (ATS), `nboPrice` (ATS), `nboQty` (ATS) |
 
@@ -147,7 +139,9 @@ The first run of this report (2026-12-28) found five things the model had no pla
 | A list of represented orders was a JSON list of IDs | `order_aggregation`: one row for each order that an order, a modification or a quote stands for |
 | No event table has `firmROEID` or `actionType` | Left out on purpose: the reporting step assigns them when the CAT record is derived |
 
-What is left, in scope: 19 order-system facts, all of options or multi-leg orders (the open or close indicator, the exchange origin code, how a multi-leg price is quoted, the one underlying of a multi-leg order, the leg details); 57 of reference data (firm identifiers, the IDs CAT uses for exchanges and clearing, the account holder type); and 40 that the reporting step supplies.
+The change of 2027-01-01 closed the rest of what the model can hold: the option and multi-leg order facts (`open_close_indicator`, `multi_leg_price_type`, `underlying_symbol`, `exch_origin_code`) and the reference data (`account.account_holder_type` and `institution_flag`, `venue.cat_exchange_id` and `cat_market_center_id`, the originating firm, the reporter and the account of a quote, where a trade was reported, and the identifier types CLEARING_NUMBER and OCC_CLEARING_MEMBER).
+
+What is left, in scope: 0 order-system facts, 0 of reference data, and 40 that the reporting step supplies when the CAT record is derived (`firmROEID`, `errorROEID`, `representativeInd`, `representativeQuoteInd`, `sideDetailsInd`, `fulfillmentLinkType`, `reportingExceptionCode`). Having a source is not the same as being right: `join` and `translate` say where a value comes from, and the derivation still has to be written and tested.
 
 The new columns hold the order system's own values. Where CAT has a list of codes (`tradingSession`, `initiator`, `receivingDeskType`, `allocationType`, `unsolicitedInd`, `quoteWantedInd`, `mpStatusCode`), the kind is `translate`: the mapping to CAT's codes is made when the record is derived.
 

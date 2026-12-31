@@ -2,6 +2,50 @@
 
 All notable changes to the data model are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - Order-system model: option, multi-leg and reference-data facts
+
+On the owner's ask (2027-01-01, "close the gaps 1st before proceeding"). The transactional model gains the last facts the fit-gap found missing that the model can hold. No table is added.
+
+### Changed (DDL, in every copy that holds each table: four dialects and the split-by-subject folders)
+
+17 columns on eight tables, all nullable, and one comment:
+
+| Table | Added | Serves |
+|---|---|---|
+| `order_event` | `open_close_indicator`, `multi_leg_price_type`, `underlying_symbol`, `originating_party_role_id`, `sender_type` | CAT openCloseIndicator, priceType, underlying, originatingIMID, senderType |
+| `order_modification` | `open_close_indicator`, `multi_leg_price_type` | The same two, as they stand after the change |
+| `order_leg` | `open_close_indicator` | The leg's openCloseIndicator |
+| `order_route` | `exch_origin_code` | CAT exchOriginCode |
+| `quote_event` | `reporter_party_role_id`, `account_id`, `originating_party_role_id` | CATReporterIMID of a quote received; firmDesignatedID and accountHolderType of a quote; originatingIMID |
+| `execution` | `trade_report_venue_id` | Where an equity trade was reported, for marketCenterID |
+| `account` | `account_holder_type`, `institution_flag` | CAT accountHolderType and institutionFlag of an account |
+| `venue` | `cat_exchange_id`, `cat_market_center_id` | The identifier CAT uses for an exchange or facility; a MIC is not it |
+| `party_identifier.id_type` (comment) | `CLEARING_NUMBER`, `OCC_CLEARING_MEMBER` join the list of schemes | CAT clearingFirm, DVPCustodianID, occClearingMemberID |
+
+Design points, all this model's own, read against Appendix G of the pinned spec (PDF pp.412-442):
+
+- Reference data is reached by joins the model already had the keys for: a firm's IMID and clearing numbers through `party_identifier`, an exchange's CAT identifier through `venue`, an account's holder type through `account`.
+- On an order received, CAT's receiverIMID is the reporting firm; no column is added for it.
+- `DVPCustodianID` reads the custodian's clearing number or, for a bank, its DTC number. This model takes the existing `DTCC_PARTICIPANT` scheme to be that DTC number; the word `FOREIGN`, where a custodian has neither, is set when the record is derived.
+- `venue.cat_exchange_id` and `cat_market_center_id` are empty until the reference pipeline loads the spec's lists into them.
+
+### Result, from the regenerated fit-gap
+
+- 588 of 656 fields have some source (89%; 527 before). No field is `partial` any more.
+- In scope, 40 gaps are left, all of them what the reporting step supplies when the CAT record is derived: `firmROEID`, `errorROEID`, `representativeInd`, `representativeQuoteInd`, `sideDetailsInd`, `fulfillmentLinkType`, `reportingExceptionCode`. They are left out of the order system on purpose. The other 28 fields with no source are the ATS only fields, out of scope.
+- A source is not a proof: `join` and `translate` say where a value comes from. The derivation still has to be written and tested.
+
+### Also
+
+- `docs/relationship_matrix.csv` has the five new relationships; the ontology outputs are regenerated.
+- `scripts/test_build_oms_fit_gap.py` (13 tests) now holds every DDL copy to the same columns for thirteen tables, and pins what is left in scope to the seven reporting fields.
+
+### Not done
+
+- The spec's lists of exchange identifiers and market center codes are not loaded into `venue`.
+- The wrong event codes in the `cat_event_type` comments are not corrected.
+- The staging layer of CAT-shaped records, the derivation and the loaders.
+
 ## [Unreleased] - Order-system model: the equity facts an order system knows
 
 On the owner's ask (2026-12-31, "Build as proposed"). The transactional model gains the order-system facts that the fit-gap found missing for equity. Reporting facts, reference data and the ATS only fields are not added, by the owner's decisions of the same day.

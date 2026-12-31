@@ -113,6 +113,11 @@ CREATE TABLE IF NOT EXISTS order_event (
  initiator STRING COMMENT 'CAT initiator - who initiated the cancel, as the order system holds it',
  request_timestamp TIMESTAMP COMMENT 'CAT requestTimestamp - when the cancel request was received, where no separate request event is kept',
  trigger_price DECIMAL(18,8) COMMENT 'CAT triggerPrice - the price at which the order became effective; differs from stop_price for a trailing stop or a stop formula',
+ open_close_indicator STRING COMMENT 'CAT openCloseIndicator - whether the order opens or closes a position in the originator account, as the order system holds it; options',
+ multi_leg_price_type STRING COMMENT 'CAT priceType - how the net price of a multi-leg order is represented, as the order system holds it',
+ underlying_symbol STRING COMMENT 'CAT underlying - the symbol of the underlying instrument for one or more option legs of a multi-leg order (CAT IM Section 2.4.5)',
+ originating_party_role_id STRING COMMENT 'FK to party_role.party_role_id - the firm that first reported the order, where a merger or acquisition moved it to this reporter; gives CAT originatingIMID',
+ sender_type STRING COMMENT 'CAT senderType - the kind of party the order was received from, as the order system holds it',
  _created_at TIMESTAMP COMMENT 'CDF audit',
  _updated_at TIMESTAMP COMMENT 'CDF audit'
 )
@@ -173,6 +178,7 @@ CREATE TABLE IF NOT EXISTS order_route (
  receiving_desk_type STRING COMMENT 'CAT receivingDeskType - the kind of desk that received an internal route, as the order system holds it',
  desk_order_id STRING COMMENT 'CAT deskOrderID - identifier the desk assigned to an internal route',
  prior_desk_order_id STRING COMMENT 'CAT priorDeskOrderID - the desk order ID before an internal route was modified',
+ exch_origin_code STRING COMMENT 'CAT exchOriginCode - the code for the origin of the account exactly as sent to an options exchange',
  _created_at TIMESTAMP COMMENT 'CDF audit',
  _updated_at TIMESTAMP COMMENT 'CDF audit'
 )
@@ -225,6 +231,8 @@ CREATE TABLE IF NOT EXISTS order_modification (
  electronic_timestamp TIMESTAMP COMMENT 'CAT electronicTimestamp - when a manual modification was entered into an electronic system',
  electronic_dup_flag BOOLEAN COMMENT 'CAT electronicDupFlag - TRUE when the event is a duplicative electronic message of a manual event',
  manual_order_event_id STRING COMMENT 'FK to order_event.order_event_id - the manual order that this electronic message repeats; gives CAT manualOrderKeyDate',
+ open_close_indicator STRING COMMENT 'CAT openCloseIndicator as it stands after this modification',
+ multi_leg_price_type STRING COMMENT 'CAT priceType as it stands after this modification',
  _created_at TIMESTAMP COMMENT 'CDF audit',
  _updated_at TIMESTAMP COMMENT 'CDF audit'
 )
@@ -259,6 +267,7 @@ CREATE TABLE IF NOT EXISTS order_leg (
  settlement_currency STRING COMMENT 'ISO 4217 settlement currency for this leg (may differ in FX legs)',
  strategy_code STRING COMMENT 'SPREAD, BUTTERFLY, STRADDLE, STRANGLE, CONDOR, CALENDAR, COLLAR, RISK_REVERSAL, CUSTOM',
  record_source STRING NOT NULL COMMENT 'Source system lineage identifier',
+ open_close_indicator STRING COMMENT 'CAT openCloseIndicator of the leg - whether the leg opens or closes a position, as the order system holds it',
  _created_at TIMESTAMP COMMENT 'CDF audit',
  _updated_at TIMESTAMP COMMENT 'CDF audit'
 )

@@ -56,17 +56,17 @@
     "split_files_with_different_columns": []
   },
   "attributes": {
-    "total": 1615,
+    "total": 1632,
     "audit_columns": 171,
     "not_nullable": 719,
     "without_comment": 0,
     "data_types": {
       "BIGINT": 3,
-      "BOOLEAN": 107,
+      "BOOLEAN": 108,
       "DATE": 206,
       "DECIMAL": 153,
       "INT": 23,
-      "STRING": 879,
+      "STRING": 895,
       "TIMESTAMP": 244
     }
   },
@@ -81,13 +81,13 @@
     "catalog_keys_naming_missing_attributes": []
   },
   "relationships": {
-    "total": 186,
+    "total": 191,
     "by_evidence": {
       "column_comment": 10,
       "column_comment+constraint_comment+relationship_matrix": 17,
-      "column_comment+relationship_matrix": 159
+      "column_comment+relationship_matrix": 164
     },
-    "relationship_matrix_rows": 176,
+    "relationship_matrix_rows": 181,
     "unresolved": [
       "venue_trading_session.holiday_schedule_id -> holiday. (column_comment; source yes, target no_such_entity)"
     ],

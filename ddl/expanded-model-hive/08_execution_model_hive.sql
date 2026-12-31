@@ -69,6 +69,7 @@ CREATE TABLE IF NOT EXISTS execution (
  electronic_timestamp TIMESTAMP COMMENT 'CAT electronicTimestamp - when a manual trade or fulfillment was entered into an electronic system',
  tape_trade_id STRING COMMENT 'CAT tapeTradeID - the identifier the firm gave the trade reporting facility for this trade',
  prior_execution_id STRING COMMENT 'FK to execution.execution_id - the fulfillment this one amends; gives CAT priorFulfillmentID and priorFillKeyDate',
+ trade_report_venue_id STRING COMMENT 'FK to venue.venue_id - the exchange or trade reporting facility the trade was reported to; gives CAT marketCenterID for an equity trade',
  _created_at TIMESTAMP COMMENT 'CDF audit',
  _updated_at TIMESTAMP COMMENT 'CDF audit'
 )

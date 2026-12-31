@@ -106,17 +106,17 @@ Split files whose column list differs from the canonical file:
 
 ## 2. Attributes
 
-**1615 attributes** across the 86 entities; 171 are audit columns
+**1632 attributes** across the 86 entities; 171 are audit columns
 (name starts with `_`), 719 are `NOT NULL`, and 0 have no comment.
 
 | Data type | Attributes |
 |---|---:|
 | BIGINT | 3 |
-| BOOLEAN | 107 |
+| BOOLEAN | 108 |
 | DATE | 206 |
 | DECIMAL | 153 |
 | INT | 23 |
-| STRING | 879 |
+| STRING | 895 |
 | TIMESTAMP | 244 |
 
 ## 3. Primary keys
@@ -143,14 +143,14 @@ Catalog keys that name an attribute the entity does not have:
 
 ## 4. Relationships
 
-**186 distinct foreign keys** are stated. The DDL declares none as an enforced constraint.
-`docs/relationship_matrix.csv` has 176 rows.
+**191 distinct foreign keys** are stated. The DDL declares none as an enforced constraint.
+`docs/relationship_matrix.csv` has 181 rows.
 
 | Stated in | Foreign keys |
 |---|---:|
 | column_comment | 10 |
 | column_comment+constraint_comment+relationship_matrix | 17 |
-| column_comment+relationship_matrix | 159 |
+| column_comment+relationship_matrix | 164 |
 
 Stated foreign keys that point at an entity or attribute that does not exist:
 - `venue_trading_session.holiday_schedule_id -> holiday. (column_comment; source yes, target no_such_entity)`

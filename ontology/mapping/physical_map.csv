@@ -17,6 +17,8 @@ Account,Account.optionsLevel,datatype,account,options_level,table,column,,xsd:in
 Account,Account.custodianPartyId,object,account,custodian_party_id,table,template,Party,,Account,"the column holds party.party_id, the key of the record it refers to"
 Account,Account.effectiveDate,datatype,account,effective_date,table,column,,xsd:date,Account,the column holds the value
 Account,Account.endDate,datatype,account,end_date,table,column,,xsd:date,Account,the column holds the value
+Account,Account.accountHolderType,datatype,account,account_holder_type,table,column,,xsd:string,Account,the column holds the value
+Account,Account.institutionFlag,datatype,account,institution_flag,table,column,,xsd:boolean,Account,the column holds the value
 Agreement,Agreement.agreementId,datatype,agreement,agreement_id,table,column,,xsd:string,Agreement,the column holds the value
 Agreement,Agreement.agreementType,datatype,agreement,agreement_type,table,column,,xsd:string,Agreement,the column holds the value
 Agreement,Agreement.agreementSubtype,datatype,agreement,agreement_subtype,table,column,,xsd:string,Agreement,the column holds the value
@@ -327,6 +329,7 @@ Execution,Execution.keyDate,datatype,execution,key_date,table,column,,xsd:dateTi
 Execution,Execution.electronicTimestamp,datatype,execution,electronic_timestamp,table,column,,xsd:dateTime,Execution,the column holds the value
 Execution,Execution.tapeTradeId,datatype,execution,tape_trade_id,table,column,,xsd:string,Execution,the column holds the value
 Execution,Execution.priorExecutionId,object,execution,prior_execution_id,table,template,Execution,,Execution,"the column holds execution.execution_id, the key of the record it refers to"
+Execution,Execution.tradeReportVenueId,object,execution,trade_report_venue_id,table,template,Venue,,Execution,"the column holds venue.venue_id, the key of the record it refers to"
 ExecutionLeg,ExecutionLeg.executionLegId,datatype,execution_leg,execution_leg_id,table,column,,xsd:string,ExecutionLeg,the column holds the value
 ExecutionLeg,ExecutionLeg.catEventType,datatype,execution_leg,cat_event_type,table,column,,xsd:string,ExecutionLeg,the column holds the value
 ExecutionLeg,ExecutionLeg.executionId,object,execution_leg,execution_id,table,template,Execution,,ExecutionLeg,"the column holds execution.execution_id, the key of the record it refers to"
@@ -617,6 +620,11 @@ OrderEvent,OrderEvent.cancelQuantity,datatype,order_event,cancel_quantity,table,
 OrderEvent,OrderEvent.initiator,datatype,order_event,initiator,table,column,,xsd:string,OrderEvent,the column holds the value
 OrderEvent,OrderEvent.requestTimestamp,datatype,order_event,request_timestamp,table,column,,xsd:dateTime,OrderEvent,the column holds the value
 OrderEvent,OrderEvent.triggerPrice,datatype,order_event,trigger_price,table,column,,xsd:decimal,OrderEvent,the column holds the value
+OrderEvent,OrderEvent.openCloseIndicator,datatype,order_event,open_close_indicator,table,column,,xsd:string,OrderEvent,the column holds the value
+OrderEvent,OrderEvent.multiLegPriceType,datatype,order_event,multi_leg_price_type,table,column,,xsd:string,OrderEvent,the column holds the value
+OrderEvent,OrderEvent.underlyingSymbol,datatype,order_event,underlying_symbol,table,column,,xsd:string,OrderEvent,the column holds the value
+OrderEvent,OrderEvent.originatingPartyRoleId,object,order_event,originating_party_role_id,table,template,PartyRole,,OrderEvent,"the column holds party_role.party_role_id, the key of the record it refers to"
+OrderEvent,OrderEvent.senderType,datatype,order_event,sender_type,table,column,,xsd:string,OrderEvent,the column holds the value
 OrderLeg,OrderLeg.orderLegId,datatype,order_leg,order_leg_id,table,column,,xsd:string,OrderLeg,the column holds the value
 OrderLeg,OrderLeg.orderEventId,object,order_leg,order_event_id,table,template,OrderEvent,,OrderLeg,"the column holds order_event.order_event_id, the key of the record it refers to"
 OrderLeg,OrderLeg.legNumber,datatype,order_leg,leg_number,table,column,,xsd:integer,OrderLeg,the column holds the value
@@ -630,6 +638,7 @@ OrderLeg,OrderLeg.legReferenceId,datatype,order_leg,leg_reference_id,table,colum
 OrderLeg,OrderLeg.settlementCurrency,datatype,order_leg,settlement_currency,table,column,,xsd:string,OrderLeg,the column holds the value
 OrderLeg,OrderLeg.strategyCode,datatype,order_leg,strategy_code,table,column,,xsd:string,OrderLeg,the column holds the value
 OrderLeg,OrderLeg.recordSource,datatype,order_leg,record_source,table,column,,xsd:string,OrderLeg,the column holds the value
+OrderLeg,OrderLeg.openCloseIndicator,datatype,order_leg,open_close_indicator,table,column,,xsd:string,OrderLeg,the column holds the value
 OrderModification,OrderModification.modificationId,datatype,order_modification,modification_id,table,column,,xsd:string,OrderModification,the column holds the value
 OrderModification,OrderModification.orderEventId,object,order_modification,order_event_id,table,template,OrderEvent,,OrderModification,"the column holds order_event.order_event_id, the key of the record it refers to"
 OrderModification,OrderModification.modifiedField,datatype,order_modification,modified_field,table,column,,xsd:string,OrderModification,the column holds the value
@@ -656,6 +665,8 @@ OrderModification,OrderModification.bfmmFlag,datatype,order_modification,bfmm_fl
 OrderModification,OrderModification.electronicTimestamp,datatype,order_modification,electronic_timestamp,table,column,,xsd:dateTime,OrderModification,the column holds the value
 OrderModification,OrderModification.electronicDupFlag,datatype,order_modification,electronic_dup_flag,table,column,,xsd:boolean,OrderModification,the column holds the value
 OrderModification,OrderModification.manualOrderEventId,object,order_modification,manual_order_event_id,table,template,OrderEvent,,OrderModification,"the column holds order_event.order_event_id, the key of the record it refers to"
+OrderModification,OrderModification.openCloseIndicator,datatype,order_modification,open_close_indicator,table,column,,xsd:string,OrderModification,the column holds the value
+OrderModification,OrderModification.multiLegPriceType,datatype,order_modification,multi_leg_price_type,table,column,,xsd:string,OrderModification,the column holds the value
 OrderRequest,OrderRequest.orderRequestId,datatype,order_request,order_request_id,table,column,,xsd:string,OrderRequest,the column holds the value
 OrderRequest,OrderRequest.catEventType,datatype,order_request,cat_event_type,table,column,,xsd:string,OrderRequest,the column holds the value
 OrderRequest,OrderRequest.receivedTimestamp,datatype,order_request,received_timestamp,table,column,,xsd:dateTime,OrderRequest,the column holds the value
@@ -724,6 +735,7 @@ OrderRoute,OrderRoute.requestTimestamp,datatype,order_route,request_timestamp,ta
 OrderRoute,OrderRoute.receivingDeskType,datatype,order_route,receiving_desk_type,table,column,,xsd:string,OrderRoute,the column holds the value
 OrderRoute,OrderRoute.deskOrderId,datatype,order_route,desk_order_id,table,column,,xsd:string,OrderRoute,the column holds the value
 OrderRoute,OrderRoute.priorDeskOrderId,datatype,order_route,prior_desk_order_id,table,column,,xsd:string,OrderRoute,the column holds the value
+OrderRoute,OrderRoute.exchOriginCode,datatype,order_route,exch_origin_code,table,column,,xsd:string,OrderRoute,the column holds the value
 Party,Party.partyId,datatype,party,party_id,table,column,,xsd:string,Party,the column holds the value
 Party,Party.partyType,datatype,party,party_type,table,column,,xsd:string,Party,the column holds the value
 Party,Party.partyStatus,datatype,party,party_status,table,column,,xsd:string,Party,the column holds the value
@@ -888,6 +900,9 @@ QuoteEvent,QuoteEvent.electronicTimestamp,datatype,quote_event,electronic_timest
 QuoteEvent,QuoteEvent.quoteWantedInd,datatype,quote_event,quote_wanted_ind,table,column,,xsd:string,QuoteEvent,the column holds the value
 QuoteEvent,QuoteEvent.initiator,datatype,quote_event,initiator,table,column,,xsd:string,QuoteEvent,the column holds the value
 QuoteEvent,QuoteEvent.mpStatusCode,datatype,quote_event,mp_status_code,table,column,,xsd:string,QuoteEvent,the column holds the value
+QuoteEvent,QuoteEvent.reporterPartyRoleId,object,quote_event,reporter_party_role_id,table,template,PartyRole,,QuoteEvent,"the column holds party_role.party_role_id, the key of the record it refers to"
+QuoteEvent,QuoteEvent.accountId,object,quote_event,account_id,table,template,Account,,QuoteEvent,"the column holds account.account_id, the key of the record it refers to"
+QuoteEvent,QuoteEvent.originatingPartyRoleId,object,quote_event,originating_party_role_id,table,template,PartyRole,,QuoteEvent,"the column holds party_role.party_role_id, the key of the record it refers to"
 QuoteRequest,QuoteRequest.quoteRequestId,datatype,quote_request,quote_request_id,table,column,,xsd:string,QuoteRequest,the column holds the value
 QuoteRequest,QuoteRequest.catEventType,datatype,quote_request,cat_event_type,table,column,,xsd:string,QuoteRequest,the column holds the value
 QuoteRequest,QuoteRequest.quoteReqId,datatype,quote_request,quote_req_id,table,column,,xsd:string,QuoteRequest,the column holds the value
@@ -1408,6 +1423,8 @@ Venue,Venue.regulatoryStatus,datatype,venue,regulatory_status,table,column,,xsd:
 Venue,Venue.atsFormType,datatype,venue,ats_form_type,table,column,,xsd:string,Venue,the column holds the value
 Venue,Venue.effectiveDate,datatype,venue,effective_date,table,column,,xsd:date,Venue,the column holds the value
 Venue,Venue.endDate,datatype,venue,end_date,table,column,,xsd:date,Venue,the column holds the value
+Venue,Venue.catExchangeId,datatype,venue,cat_exchange_id,table,column,,xsd:string,Venue,the column holds the value
+Venue,Venue.catMarketCenterId,datatype,venue,cat_market_center_id,table,column,,xsd:string,Venue,the column holds the value
 VenueAssetClass,VenueAssetClass.venueId,object,venue_asset_class,venue_id,table,template,Venue,,VenueAssetClass,"the column holds venue.venue_id, the key of the record it refers to"
 VenueAssetClass,VenueAssetClass.assetClass,datatype,venue_asset_class,asset_class,table,column,,xsd:string,VenueAssetClass,the column holds the value
 VenueAssetClass,VenueAssetClass.tradingProtocol,datatype,venue_asset_class,trading_protocol,table,column,,xsd:string,VenueAssetClass,the column holds the value

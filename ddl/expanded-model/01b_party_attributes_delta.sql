@@ -26,7 +26,7 @@
 CREATE TABLE IF NOT EXISTS party_identifier (
  identifier_id STRING NOT NULL COMMENT 'UUID v4 - Primary key',
  party_id STRING NOT NULL COMMENT 'FK to party.party_id',
- id_type STRING NOT NULL COMMENT 'Identifier scheme: LEI, EIN, SSN, CRD, IMID, MPID, FDID, LTID, SWIFT_BIC, DTCC_PARTICIPANT, NFA_ID, IARD, SEC_FILE_NUMBER, CFTC_ID, PASSPORT, NATIONAL_ID',
+ id_type STRING NOT NULL COMMENT 'Identifier scheme: LEI, EIN, SSN, CRD, IMID, MPID, FDID, LTID, SWIFT_BIC, DTCC_PARTICIPANT, CLEARING_NUMBER, OCC_CLEARING_MEMBER, NFA_ID, IARD, SEC_FILE_NUMBER, CFTC_ID, PASSPORT, NATIONAL_ID',
  id_value STRING NOT NULL COMMENT 'Identifier value - encrypted for SSN/TIN/passport; plaintext for LEI/EIN',
  id_issuer STRING COMMENT 'NEW - Issuing organization / LOU / government agency (e.g., GLEIF-accredited LOU, IRS, UK Passport Office)',
  id_country STRING COMMENT 'NEW - ISO 3166-1 alpha-2 country of issuance (jurisdiction of the identifier)',
@@ -150,6 +150,8 @@ CREATE TABLE IF NOT EXISTS account (
  custodian_party_id STRING COMMENT 'NEW - FK to party.party_id identifying custodian for this account; NULL for self-custody',
  effective_date DATE NOT NULL COMMENT 'SCD2 effective date',
  end_date DATE NOT NULL DEFAULT DATE'9999-12-31' COMMENT 'SCD2 end date',
+ account_holder_type STRING COMMENT 'CAT accountHolderType - the type of beneficial owner of the account, as the firm classifies it; serves allocations, the sides of a trade and quotes',
+ institution_flag BOOLEAN COMMENT 'CAT institutionFlag - TRUE when the account meets the definition of institution under FINRA Rule 4512(c)',
  _created_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit',
  _updated_at TIMESTAMP GENERATED ALWAYS AS (current_timestamp) COMMENT 'CDF audit'
 )
